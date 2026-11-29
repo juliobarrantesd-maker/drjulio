@@ -534,7 +534,7 @@
     <div id="citasLista"></div>
     <div class="card">
       <h2>🤖 Recordatorios automáticos</h2>
-      <div class="sub">Gratis. Google manda los <b>correos</b> y tu iPhone manda los <b>SMS</b>, solos, el día antes de la cita. Solo se copia a tu Google: nombre, teléfono, correo, fecha y hora de la cita.</div>
+      <div class="sub">Gratis. Google manda los <b>correos</b> y tu iPhone manda los <b>SMS</b>, solos, <b>7 días antes</b> y <b>1 día antes</b> de cada cita. Solo se copia a tu Google: nombre, teléfono, correo, fecha y hora de la cita.</div>
       <div id="autoEstado"></div>
 
       <div class="section-title">Paso 1 · Google (correos) — una sola vez, más fácil en la computadora</div>
@@ -563,9 +563,9 @@
           <div class="auto-acc sub2">5. Dentro del repetir: <b>Obtener valor del diccionario</b> → <b>Valor</b> de <b>tel</b> en <i>Elemento repetido</i>.</div>
           <div class="auto-acc sub2">6. Dentro del repetir: <b>Enviar mensaje</b> → en el mensaje elegí la variable del paso 4 (<i>msg</i>) y en destinatario la del paso 5 (<i>tel</i>). Tocá la flechita y apagá <b>Mostrar al ejecutar</b>.</div>
         </li>
-        <li>Tocá <b>OK</b>. Listo: todos los días a esa hora manda solo los SMS de los que tienen cita mañana.</li>
+        <li>Tocá <b>OK</b>. Listo: todos los días a esa hora revisa la agenda y manda SMS solo a quien tenga cita en 7 días o mañana.</li>
       </ol>
-      <button class="btn btn-secondary btn-sm" onclick="probarSMS()">🔎 Probar: ver qué SMS saldrían mañana</button>
+      <button class="btn btn-secondary btn-sm" onclick="probarSMS()">🔎 Probar: ver qué SMS saldrían hoy</button>
       <button class="btn btn-ghost btn-sm" onclick="autoSync(true)">🔄 Sincronizar ahora</button>
     </div>
 
@@ -2445,7 +2445,7 @@ function agendarPara(pid){
 function citaItemHTML(x,vencida){
   const p=x.p,c=x.c;
   const _ra=String(c.recordado||'');
-  const rec=_ra.startsWith('auto:')?`<div class="cita-ok">🤖 Recordatorio automático enviado (${esc(_ra.slice(5).replace(/ \S+$/,''))})</div>`:_ra?`<div class="cita-ok">✓ Recordatorio enviado por ${esc(_ra.split(' ')[0])}</div>`:(autoActivo()&&x.c.fecha>=hoyLocal()?`<div class="cita-meta" style="margin-top:-2px">🤖 Se le avisa solo el día antes</div>`:'');
+  const rec=_ra.startsWith('auto:')?`<div class="cita-ok">🤖 Recordatorio automático enviado (${esc(_ra.slice(5).replace(/ \S+$/,''))})</div>`:_ra?`<div class="cita-ok">✓ Recordatorio enviado por ${esc(_ra.split(' ')[0])}</div>`:(autoActivo()&&x.c.fecha>=hoyLocal()?`<div class="cita-meta" style="margin-top:-2px">🤖 Se le avisa solo 7 días antes y 1 día antes</div>`:'');
   return `<div class="cita-item${vencida?' vencida':''}">
     <div class="cita-top"><span class="cita-nom" onclick="abrirDetalle('${p.id}')">${esc(p.nombre)}</span><span class="cita-hora">${c.hora?esc(horaBonita(c.hora)):'sin hora'}</span></div>
     <div class="cita-meta">${esc(diaSemana(c.fecha))} ${esc(fmtDate(c.fecha))}${c.motivo?' · '+esc(c.motivo):''}${p.telefono?' · 📞 '+esc(p.telefono):' · ⚠ sin teléfono'}</div>
@@ -2509,6 +2509,7 @@ function restaurarPlantilla(){ lsSet(CITA_PLANTILLA_KEY,CITA_PLANTILLA_DEF); car
    Pegá todo este código en script.google.com (proyecto nuevo) y seguí los pasos de la app. */
 var CLAVE = '__CLAVE__';
 var ZONA = 'America/Managua';
+var AVISOS = [7, 1];   /* días antes de la cita en que se avisa a cada paciente */
 var REMITENTE = 'Consultorio Dr. Julio Barrantes';
 var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -2538,10 +2539,15 @@ function marcar(id, via) {
   P().setProperty(k, JSON.stringify(o));
 }
 function fechaEn(dias) { return Utilities.formatDate(new Date(Date.now() + dias * 86400000), ZONA, 'yyyy-MM-dd'); }
-function citasDeManana() {
-  var d = leerTodo(), man = fechaEn(1);
-  return { lista: d.citas.filter(function (c) { return c.fecha === man; }), env: d.env, cfg: d.cfg };
+function citasDeHoy() {
+  var d = leerTodo(), lista = [];
+  AVISOS.forEach(function (n) {
+    var f = fechaEn(n);
+    d.citas.forEach(function (c) { if (c.fecha === f) lista.push({ c: c, dias: n }); });
+  });
+  return { lista: lista, env: d.env, cfg: d.cfg };
 }
+function yaEnviado(env, id, clave) { return !!(env[id] && env[id][clave]); }
 
 /* ---------- mensaje ---------- */
 function hora12(h) {
@@ -2566,12 +2572,13 @@ function mensaje(c, cfg) {
 
 /* ---------- correo diario (lo llama Google solo, a las 7 a.m.) ---------- */
 function enviarCorreos() {
-  var d = citasDeManana(), n = 0;
-  d.lista.forEach(function (c) {
-    if (!c.correo || (d.env[c.id] && d.env[c.id].Correo)) return;
+  var d = citasDeHoy(), n = 0;
+  d.lista.forEach(function (x) {
+    var c = x.c, k = 'Correo-' + x.dias;
+    if (!c.correo || yaEnviado(d.env, c.id, k)) return;
     try {
       MailApp.sendEmail({ to: c.correo, subject: 'Recordatorio de cita — ' + REMITENTE, body: mensaje(c, d.cfg), name: REMITENTE });
-      marcar(c.id, 'Correo'); n++;
+      marcar(c.id, k); n++;
     } catch (err) { Logger.log('No se pudo enviar a ' + c.correo + ': ' + err); }
   });
   Logger.log('Correos enviados: ' + n);
@@ -2581,7 +2588,13 @@ function enviarCorreos() {
 /* ---------- conexión con la app y con el Atajo ---------- */
 function salida(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function enviadosDe(env) {
-  var o = {}; Object.keys(env).forEach(function (id) { o[id] = Object.keys(env[id]).join(' y '); }); return o;
+  var o = {};
+  Object.keys(env).forEach(function (id) {
+    o[id] = Object.keys(env[id]).sort().reverse().map(function (k) {
+      var p = k.split('-'); return p[0] + (p[1] ? ' ' + (p[1] === '1' ? '1 día' : p[1] + ' días') + ' antes' : '');
+    }).join(', ');
+  });
+  return o;
 }
 
 /* La app manda aquí las citas pendientes cada vez que cambian. */
@@ -2606,16 +2619,17 @@ function doPost(e) {
   } finally { lock.releaseLock(); }
 }
 
-/* El Atajo del iPhone pide aquí los SMS de mañana (accion=sms). La app usa accion=estado. */
+/* El Atajo del iPhone pide aquí los SMS del día (accion=sms). La app usa accion=estado. */
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.clave !== CLAVE) return salida({ ok: false, error: 'clave' });
   if (p.accion === 'sms') {
-    var d = citasDeManana(), out = [];
-    d.lista.forEach(function (c) {
-      if (!c.tel || (d.env[c.id] && d.env[c.id].SMS)) return;
-      out.push({ tel: '+' + c.tel, msg: mensaje(c, d.cfg), nombre: c.nombre });
-      if (p.prueba !== '1') marcar(c.id, 'SMS');
+    var d = citasDeHoy(), out = [];
+    d.lista.forEach(function (x) {
+      var c = x.c, k = 'SMS-' + x.dias;
+      if (!c.tel || yaEnviado(d.env, c.id, k)) return;
+      out.push({ tel: '+' + c.tel, msg: mensaje(c, d.cfg), nombre: c.nombre, dias: x.dias });
+      if (p.prueba !== '1') marcar(c.id, k);
     });
     return salida({ ok: true, total: out.length, citas: out });
   }
@@ -2687,7 +2701,7 @@ function aplicarEnviados(env){
   let cambio = false;
   citasPendientes().forEach(x => {
     const via = env[x.c.id];
-    if(via && !String(x.c.recordado || '').startsWith('auto:')){
+    if(via && String(x.c.recordado || '').slice(5).replace(/ \S+$/,'') !== via){
       x.c.recordado = 'auto:' + via + ' ' + new Date().toISOString(); x.c.mod = new Date().toISOString(); cambio = true;
     }
   });
@@ -2712,8 +2726,8 @@ async function probarSMS(){
     const r = await fetch(DB.auto.url + '?clave=' + encodeURIComponent(autoCfg().clave) + '&accion=sms&prueba=1');
     const d = await r.json();
     if(!d.ok){ alert('Google no reconoce la clave. Repetí el Paso 1.'); return; }
-    if(!d.citas.length){ alert('Prueba OK ✓\n\nPara mañana no hay SMS pendientes (o ya se mandaron).'); return; }
-    alert('Prueba OK ✓  Mañana el Atajo mandaría ' + d.citas.length + ' SMS:\n\n' + d.citas.map(c => '• ' + c.nombre + ' (' + c.tel + ')').join('\n') + '\n\nEjemplo:\n' + d.citas[0].msg);
+    if(!d.citas.length){ alert('Prueba OK ✓\n\nHoy no hay SMS pendientes (o ya se mandaron).'); return; }
+    alert('Prueba OK ✓  Hoy el Atajo mandaría ' + d.citas.length + ' SMS:\n\n' + d.citas.map(c => '• ' + c.nombre + ' (' + c.tel + ')').join('\n') + '\n\nEjemplo:\n' + d.citas[0].msg);
   }catch(e){ alert('No se pudo conectar con Google.'); }
 }
 
@@ -2724,7 +2738,7 @@ function renderAuto(){
   let h;
   if(!autoActivo()) h = '<div class="alert alert-info" style="font-size:13px">Todavía no está activado. Seguí los 2 pasos de abajo (se hacen <b>una sola vez</b>).</div>';
   else if(autoError) h = '<div class="alert" style="background:#fff3f0;border:1px solid #e0b4a8;font-size:13px;border-radius:8px;padding:10px 12px">⚠ ' + esc(autoError) + '</div>';
-  else h = '<div class="alert" style="background:#e8f6ee;border:1px solid #25d366;color:#145a33;font-size:13px;border-radius:8px;padding:10px 12px">✅ <b>Activado.</b> Correos todos los días a las 7 a.m.; SMS a la hora de tu Atajo. Los pacientes con cita <b>mañana</b> reciben el aviso solos.'
+  else h = '<div class="alert" style="background:#e8f6ee;border:1px solid #25d366;color:#145a33;font-size:13px;border-radius:8px;padding:10px 12px">✅ <b>Activado.</b> Google revisa la agenda cada mañana (correos a las 7 a.m.; SMS a la hora de tu Atajo). Cada paciente recibe el aviso solo <b>7 días antes</b> y <b>1 día antes</b> de su cita.'
       + (autoUltimo ? '<br><small>Última conexión: ' + autoUltimo.hora.toLocaleTimeString('es-NI', { hour: '2-digit', minute: '2-digit' }) + ' · ' + autoUltimo.n + ' cita(s) en Google</small>' : '') + '</div>';
   el.innerHTML = h;
   const btnOff = document.getElementById('autoOff'); if(btnOff) btnOff.classList.toggle('hidden', !autoActivo());
