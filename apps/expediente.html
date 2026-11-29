@@ -568,6 +568,8 @@
         </li>
       </ol>
 
+      <div class="muted" style="font-size:12px;margin:4px 0 8px"><b>¿Ya lo tenías hecho en Google?</b> Solo necesitás el enlace: en tu proyecto tocá <b>Implementar → Gestionar implementaciones</b>, copiá la <b>URL de la aplicación web</b> (/exec), pegala arriba y tocá <b>Conectar</b>. Si pide la clave: <button class="btn btn-ghost btn-sm" onclick="pedirClave()">Pegar clave de Google</button></div>
+
       <div class="section-title">Paso 2 · iPhone (SMS) — una sola vez</div>
       <ol class="auto-pasos">
         <li><button class="btn btn-primary btn-sm" onclick="copiarEnlaceAtajo()">📋 Copiar enlace para el Atajo</button></li>
@@ -2827,7 +2829,16 @@ function conectarGoogle(){
   if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){ alert('Ese no parece el enlace de Google.\n\nTiene que empezar con https://script.google.com/ y terminar en /exec'); return; }
   u = u.replace(/\/dev(\?.*)?$/, '/exec').replace(/\?.*$/, '');
   autoCfg().url = u; _saveDBorig(DB);
-  autoSync(true);
+  autoSync(true).then(ok=>{ if(!ok && /clave/.test(autoError)) pedirClave(); });
+}
+/* Si el proyecto de Google ya existía (hecho antes, en otra dirección de la app), usar SU clave en vez de rehacerlo */
+function pedirClave(){
+  const k = prompt('Google ya está hecho, pero con otra clave (se creó cuando la app estaba en la dirección vieja).\n\nNo hace falta rehacerlo:\n1. Abrí tu proyecto en script.google.com\n2. En la línea 3 dice:  var CLAVE = \'…\';\n3. Copiá solo lo que está entre las comillas y pegalo aquí:');
+  if(!k) return;
+  const c = k.trim().replace(/^var\s+CLAVE\s*=\s*/,'').replace(/[';"\s]/g,'');
+  if(!c){ return; }
+  autoCfg().clave = c; _saveDBorig(DB);
+  autoSync(true).then(ok=>{ if(!ok && /clave/.test(autoError)) alert('Esa clave tampoco coincide. Revisá que copiaste todo lo que está entre las comillas.'); });
 }
 function desconectarGoogle(){
   if(!confirm('¿Apagar los recordatorios automáticos? (Las citas que ya estén en Google pueden recibir el mensaje igual hasta que borres el proyecto en Google.)')) return;
