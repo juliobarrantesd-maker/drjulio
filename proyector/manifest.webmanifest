@@ -1,6 +1,6 @@
 {
-  "name": "Proyector de culto",
-  "short_name": "Proyector",
+  "name": "Culto Pantalla",
+  "short_name": "Culto Pantalla",
   "description": "Biblia, cantos, imágenes y PowerPoint para proyectar en el culto",
   "start_url": "./",
   "scope": "./",

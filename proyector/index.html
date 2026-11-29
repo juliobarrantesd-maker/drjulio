@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1230">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Culto Pantalla">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Proyector de culto</title>
+<title>Culto Pantalla</title>
 <style>
 :root{
   --bg:#eeeae0;--panel:#fbfaf6;--panel2:#f3f0e7;--line:#d9d3c4;--tx:#1b2328;--mut:#667078;
@@ -331,7 +332,7 @@ dialog h3{font:600 22px var(--serif);color:var(--gold)}
   <header class="top">
     <div class="brand">
       <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="var(--gold)" stroke-width="2"/><path d="M17.6 8h4.8v8.6H31v4.8h-8.6V32h-4.8V21.4H9v-4.8h8.6z" fill="var(--gold)"/></svg>
-      <div><b>Proyector de culto</b><span class="mut">Biblia · Cantos · Imágenes</span></div>
+      <div><b>Culto Pantalla</b><span class="mut">Biblia · Cantos · Imágenes</span></div>
     </div>
     <div class="topbtns">
       <button class="sm" id="btnTheme" title="Cambiar entre claro y oscuro" aria-label="Cambiar entre claro y oscuro">Claro / oscuro</button>
@@ -2021,7 +2022,7 @@ applyTheme();fillBooks();renderVers();renderPers();setTab('biblia');
 dbAll('proyector-medios','m',(k,v)=>{MEDIA[k]=v}).then(()=>renderAll());
 loadEmbedded();
 $('#bStop').onclick=stopProjection;
-if(PANEL){win=window.opener;panelReady=false;document.title='Panel · Proyector de culto';document.documentElement.classList.add('modo-panel');try{win.postMessage({k:'panel-hello'},'*')}catch(e){}}
+if(PANEL){win=window.opener;panelReady=false;document.title='Panel · Culto Pantalla';document.documentElement.classList.add('modo-panel');try{win.postMessage({k:'panel-hello'},'*')}catch(e){}}
 </script>
 <script>
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
