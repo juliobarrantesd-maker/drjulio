@@ -2,7 +2,7 @@
 // Permite que Recetario, Laboratorio y Expediente funcionen sin conexión.
 // Estrategia: red primero (para recibir actualizaciones al resubir),
 // con respaldo a caché cuando no hay internet.
-const CACHE = 'drjulio-v18';
+const CACHE = 'drjulio-v19';
 
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 
