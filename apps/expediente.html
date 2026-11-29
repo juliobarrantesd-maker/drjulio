@@ -2830,6 +2830,10 @@ function conectarGoogle(){
   let u = (document.getElementById('auto_url').value || '').trim();
   if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){ alert('Ese no parece el enlace de Google.\n\nTiene que empezar con https://script.google.com/ y terminar en /exec'); return; }
   u = u.replace(/\/dev(\?.*)?$/, '/exec').replace(/\?.*$/, '');
+  if(/\/home\/projects\/|\/edit/.test(u) || !/\/macros\/s\//.test(u)){
+    alert('Ese es el enlace para EDITAR el proyecto, no el que necesito.\n\nEn esa misma página de Google:\n1. Arriba a la derecha tocá el botón azul "Implementar"\n2. Elegí "Gestionar implementaciones"\n3. Copiá la "URL de la aplicación web" (empieza con https://script.google.com/macros/s/ y termina en /exec)\n\nSi ahí no aparece ninguna: "Implementar" → "Nueva implementación" → ⚙️ → "Aplicación web" → Ejecutar como: Yo → Quién tiene acceso: Cualquier usuario → Implementar.');
+    return;
+  }
   autoCfg().url = u; _saveDBorig(DB);
   autoSync(true).then(ok=>{ if(!ok && /clave/.test(autoError)) pedirClave(); });
 }
