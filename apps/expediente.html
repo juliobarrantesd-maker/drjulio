@@ -2379,7 +2379,9 @@ async function forzarActualizar(){
 /* ================= CITAS Y RECORDATORIOS ================= */
 const CITA_PLANTILLA_KEY='emr_julio_cita_plantilla';
 const CITA_PAIS_KEY='emr_julio_cita_pais';
-const CITA_PLANTILLA_DEF='Hola {nombre}, le saluda el consultorio del Dr. Julio Barrantes. Le recordamos su cita {cuando}, a las {hora}, en el consultorio. Si no puede asistir, por favor avísenos por este medio. ¡Gracias!';
+const CITA_PLANTILLA_DEF='Hola {nombre}, le saluda el Dr. Julio Barrantes. Le recordamos su cita {cuando}, a las {hora}, en la Clínica Seniors. Ubicación: https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Seniors+Nicaragua . Por favor confírmenos si asistirá. ¡Gracias!';
+/* cambiar el mensaje viejo guardado por el nuevo */
+try{ const _v=localStorage.getItem('emr_julio_cita_plantilla'); if(_v && /consultorio del Dr\. Julio Barrantes/.test(_v)) localStorage.removeItem('emr_julio_cita_plantilla'); }catch(e){}
 let citaPacienteId=null, citaEditando=null;
 
 function lsGet(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } }
@@ -2625,10 +2627,10 @@ function restaurarPlantilla(){ lsSet(CITA_PLANTILLA_KEY,CITA_PLANTILLA_DEF); car
 var CLAVE = '__CLAVE__';
 var ZONA = 'America/Managua';
 var AVISOS = [7, 1];   /* días antes de la cita en que se avisa a cada paciente */
-var REMITENTE = 'Consultorio Dr. Julio Barrantes';
+var REMITENTE = 'Dr. Julio Barrantes — Clínica Seniors';
 var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-var PLANTILLA_DEF = 'Hola {nombre}, le saluda el consultorio del Dr. Julio Barrantes. Le recordamos su cita {cuando}, a las {hora}, en el consultorio. Si no puede asistir, por favor avísenos. ¡Gracias!';
+var PLANTILLA_DEF = 'Hola {nombre}, le saluda el Dr. Julio Barrantes. Le recordamos su cita {cuando}, a las {hora}, en la Clínica Seniors. Ubicación: https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Seniors+Nicaragua . Por favor confírmenos si asistirá. ¡Gracias!';
 
 /* 1) Ejecutá esta función UNA vez (botón ▶ Ejecutar) y tocá "Permitir". */
 function instalar() {
