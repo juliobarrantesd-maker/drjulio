@@ -74,6 +74,7 @@
     white-space:nowrap;border-bottom:3px solid transparent;
   }
   .nav button.active{color:#fff;border-bottom-color:var(--cream);background:rgba(255,255,255,.08);}
+  @media(max-width:560px){.nav button{padding:11px 7px;font-size:12px;flex:1 0 auto}}
 
   .wrap{max-width:920px;margin:0 auto;padding:16px;}
   .view{display:none;}
@@ -131,6 +132,23 @@
   .pitem .pmeta{font-family:'Helvetica Neue',Arial,sans-serif;font-size:12px;color:var(--muted);}
   .pitem .pexp{font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;color:var(--teal);font-weight:600;}
 
+
+  /* Citas */
+  .cita-res{margin:-6px 0 10px}
+  .cita-res .opt{padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:#fff;cursor:pointer;font-family:'Helvetica Neue',Arial,sans-serif;font-size:14px}
+  .cita-res .opt small{color:var(--muted);display:block;font-size:11.5px}
+  .cita-elegido{background:var(--cream-2);border:1.5px solid var(--teal-light);border-radius:9px;padding:10px 12px;margin:-6px 0 12px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .cita-grupo{font-family:'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:13px;color:var(--teal-deep);text-transform:uppercase;letter-spacing:.04em;margin:18px 2px 8px}
+  .cita-item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;font-family:'Helvetica Neue',Arial,sans-serif}
+  .cita-item.vencida{border-color:#e0b4a8;background:#fff8f5}
+  .cita-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .cita-nom{font-weight:600;font-size:15px;color:var(--ink);cursor:pointer}
+  .cita-hora{font-weight:700;color:var(--teal-deep);font-size:14px;white-space:nowrap}
+  .cita-meta{font-size:12px;color:var(--muted);margin:2px 0 6px}
+  .cita-ok{font-size:11.5px;color:#1a7f4b;font-weight:600;margin-bottom:4px}
+  .cita-btns .btn{margin:4px 4px 0 0}
+  .btn-wa{background:#25d366;color:#fff}
+  .cita-banner{display:block;width:100%;text-align:left;background:#e8f6ee;border:1.5px solid #25d366;color:#145a33;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;cursor:pointer}
   .empty{text-align:center;color:var(--muted);padding:36px 16px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:13.5px;}
 
   /* Resumen paciente */
@@ -287,6 +305,7 @@
 
 <nav class="nav">
   <button data-view="pacientes" class="active">Pacientes</button>
+  <button data-view="citas">Citas</button>
   <button data-view="nuevo">Nuevo expediente</button>
   <button data-view="reportes">Reportes</button>
   <button data-view="ajustes">Respaldo</button>
@@ -300,6 +319,7 @@
       <input id="searchBox" placeholder="Buscar por nombre, cédula o Nº de expediente…">
       <button class="btn btn-primary btn-sm" onclick="goNuevo()">+ Nuevo</button>
     </div>
+    <div id="citasBanner"></div>
     <ul class="plist" id="patientList"></ul>
     <div class="empty" id="emptyPatients">Aún no hay expedientes. Tocá <b>+ Nuevo</b> para abrir el primero.</div>
   </div>
@@ -314,6 +334,7 @@
       <div id="detalleTimeline"></div>
       <div class="actions">
         <button class="btn btn-primary" onclick="nuevoEncuentro()">+ Nueva evolución (SOAP)</button>
+        <button class="btn btn-secondary" onclick="agendarPara(currentPatientId)">📅 Agendar cita</button>
         <button class="btn btn-secondary btn-sm" onclick="reporteCronologico()">Reporte cronológico</button>
         <button class="btn btn-ghost btn-sm" onclick="editarPaciente()">Editar datos del paciente</button>
         <button class="btn btn-danger btn-sm" onclick="eliminarPaciente()">Eliminar paciente</button>
@@ -343,8 +364,10 @@
       </div>
       <div class="row2">
         <div><label>Procedencia</label><input id="f_procedencia" placeholder="Municipio / departamento"></div>
-        <div><label>Teléfono</label><input id="f_telefono"></div>
+        <div><label>Teléfono / WhatsApp</label><input id="f_telefono" inputmode="tel" placeholder="8888-8888"></div>
       </div>
+      <label>Correo electrónico</label>
+      <input id="f_correo" type="email" inputmode="email" autocapitalize="off" placeholder="paciente@correo.com">
       <label>Dirección</label>
       <input id="f_direccion">
 
@@ -458,6 +481,12 @@
       <div class="lab-presets"><button type="button" class="lab-preset" onclick="labLugar('Clínica EcoDiagnóstica (imagenología)')">EcoDiagnóstica</button><button type="button" class="lab-preset" onclick="labLugar('Centro de Diagnóstico por Imágenes Linda Vista')">Imágenes Linda Vista</button><button type="button" class="lab-preset" onclick="labLugar('Radioimagen YM')">Radioimagen YM</button><button type="button" class="lab-preset" onclick="labLugar('Ultradiagnóstico')">Ultradiagnóstico</button><button type="button" class="lab-preset" onclick="labLugar('Imagenología Hospital Vivian Pellas')">Vivian Pellas (Imagen)</button><button type="button" class="lab-preset" onclick="labLugar('Imagenología Hospital Bautista')">Bautista (Imagen)</button><button type="button" class="lab-preset" onclick="labLugar('Imagenología Hospital Militar')">Militar (Imagen)</button></div>
       <input id="e_lab_lugar" class="cop-inp" style="width:100%;margin-top:6px" placeholder="Lugar indicado (podés escribirlo o editarlo)" oninput="labSync()">
 
+      <div class="section-title">Próxima cita (opcional)</div>
+      <div class="row2">
+        <div><label>Fecha</label><input id="e_cita_fecha" type="date"></div>
+        <div><label>Hora</label><input id="e_cita_hora" type="time"></div>
+      </div>
+      <div class="muted" style="font-size:12px;margin:-4px 0 6px">Si la llenás, al guardar la consulta queda agendada en <b>Citas</b> para mandarle el recordatorio.</div>
       <div class="actions">
         <button class="btn btn-primary" onclick="guardarEncuentro()">Guardar consulta</button>
         <button class="btn btn-secondary" onclick="generarDocs()">Generar documentos ›</button>
@@ -474,6 +503,39 @@
         <button class="btn btn-primary btn-sm" onclick="pdfNota()">PDF Nota de evolución</button>
       </div>
       <div id="docsPreview"></div>
+    </div>
+  </div>
+
+
+  <!-- ===== VISTA: CITAS ===== -->
+  <div class="view" id="view-citas">
+    <div class="card">
+      <h2 id="citaFormTitle">Agendar cita</h2>
+      <div class="sub">Elegí el paciente, la fecha y la hora. Después le mandás el recordatorio con un toque.</div>
+      <label>Paciente</label>
+      <input id="cita_buscar" placeholder="🔍 Escribí el nombre o la cédula…" autocomplete="off" oninput="citaBuscar(this.value)">
+      <div id="cita_resultados" class="cita-res"></div>
+      <div id="cita_elegido" class="cita-elegido hidden"></div>
+      <div class="row2">
+        <div><label>Fecha</label><input id="cita_fecha" type="date"></div>
+        <div><label>Hora</label><input id="cita_hora" type="time"></div>
+      </div>
+      <label>Motivo</label>
+      <input id="cita_motivo" placeholder="Control, resultados de laboratorio, curación…">
+      <div class="actions" style="margin-top:8px">
+        <button class="btn btn-primary" onclick="guardarCita()">Guardar cita</button>
+        <button class="btn btn-ghost btn-sm hidden" id="citaCancelEdit" onclick="limpiarFormCita()">Cancelar cambio</button>
+      </div>
+    </div>
+    <div id="citasLista"></div>
+    <div class="card">
+      <h2>Mensaje del recordatorio</h2>
+      <div class="sub">Podés cambiar el texto. Se reemplazan solos: <b>{nombre}</b>, <b>{cuando}</b>, <b>{dia}</b>, <b>{fecha}</b>, <b>{hora}</b>, <b>{motivo}</b>.</div>
+      <textarea id="cita_plantilla" style="min-height:110px" oninput="guardarPlantilla()"></textarea>
+      <div class="row2">
+        <div><label>Código de país para WhatsApp</label><input id="cita_pais" inputmode="numeric" placeholder="505" oninput="guardarPlantilla()"></div>
+        <div style="align-self:end"><button class="btn btn-ghost btn-sm" onclick="restaurarPlantilla()">Volver al mensaje original</button></div>
+      </div>
     </div>
   </div>
 
@@ -701,7 +763,7 @@ function goNuevo(){
   editingPatientId=null;
   document.getElementById('nuevoTitle').textContent='Apertura de expediente';
   { const bb=document.getElementById('nuevoBackBtn'); if(bb) bb.textContent='‹ Cancelar'; }
-  ['f_nombre','f_cedula','f_fnac','f_edad','f_ocupacion','f_procedencia','f_telefono','f_direccion','f_app','f_apnp','f_afam','f_aqx','f_alergias'].forEach(id=>document.getElementById(id).value='');
+  ['f_nombre','f_cedula','f_fnac','f_edad','f_ocupacion','f_procedencia','f_telefono','f_correo','f_direccion','f_app','f_apnp','f_afam','f_aqx','f_alergias'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('f_sexo').value=''; document.getElementById('f_civil').value='';
   showView('nuevo');
 }
@@ -719,6 +781,7 @@ function editarPaciente(){
   document.getElementById('f_ocupacion').value=p.ocupacion||'';
   document.getElementById('f_procedencia').value=p.procedencia||'';
   document.getElementById('f_telefono').value=p.telefono||'';
+  document.getElementById('f_correo').value=p.correo||'';
   document.getElementById('f_direccion').value=p.direccion||'';
   document.getElementById('f_app').value=p.app||'';
   document.getElementById('f_apnp').value=p.apnp||'';
@@ -744,6 +807,7 @@ function readPatientForm(){
     ocupacion:document.getElementById('f_ocupacion').value.trim(),
     procedencia:document.getElementById('f_procedencia').value.trim(),
     telefono:document.getElementById('f_telefono').value.trim(),
+    correo:(document.getElementById('f_correo')||{value:''}).value.trim(),
     direccion:document.getElementById('f_direccion').value.trim(),
     app:document.getElementById('f_app').value.trim(),
     apnp:document.getElementById('f_apnp').value.trim(),
@@ -810,6 +874,8 @@ function resumenHTML(p){
     <div class="kv"><b>${p.edad?esc(p.edad)+' años':''}</b> ${esc(p.sexo||'')} ${p.civil?'· '+esc(p.civil):''} ${p.ocupacion?'· '+esc(p.ocupacion):''}</div>
     ${p.cedula?`<div class="kv">Cédula: ${esc(p.cedula)}</div>`:''}
     ${p.procedencia?`<div class="kv">Procedencia: ${esc(p.procedencia)}</div>`:''}
+    ${contactoHTML(p)}
+    ${proximaCitaHTML(p)}
     ${last?`<div class="kv" style="margin-top:8px">Última cita: <b>${fmtDate(last.fecha)}</b> (${esc(last.via)})</div>
       <div class="kv">Dx previo: <b>${esc(last.dx||'—')}</b></div>`:'<div class="kv" style="margin-top:8px;color:var(--muted)">Sin consultas registradas.</div>'}
     <div class="chips">${chips}</div>
@@ -1162,8 +1228,18 @@ function guardarEncuentro(){
   p.encuentros = p.encuentros||[];
   p.encuentros.push(e);
   p.modificado=new Date().toISOString();
+  const _cf=document.getElementById('e_cita_fecha'), _ch=document.getElementById('e_cita_hora');
+  let _citaMsg='';
+  if(_cf && _cf.value){
+    p.citas=p.citas||[];
+    if(!p.citas.some(c=>c.fecha===_cf.value && c.estado==='pend')){
+      p.citas.push({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),fecha:_cf.value,hora:_ch.value||'',motivo:'Control',estado:'pend',recordado:'',mod:new Date().toISOString()});
+      _citaMsg=' y próxima cita agendada';
+    }
+    _cf.value=''; _ch.value='';
+  }
   saveDB(DB);
-  toast('Consulta guardada');
+  toast('Consulta guardada'+_citaMsg);
   generatedDocs={patient:p,enc:e};
   return e;
 }
@@ -1422,9 +1498,12 @@ function mergeDB(incoming){
     if(!cur){ DB.patients.push(ip); byId[ip.id]=ip; np++; ne+=(ip.encuentros||[]).length; return; }
     const encIds=new Set((cur.encuentros||[]).map(e=>e.id));
     (ip.encuentros||[]).forEach(e=>{ if(!encIds.has(e.id)){ cur.encuentros=cur.encuentros||[]; cur.encuentros.push(e); ne++; } });
+    const _cm={}; (cur.citas||[]).forEach(c=>_cm[c.id]=c);
+    (ip.citas||[]).forEach(c=>{ if(!_cm[c.id] || (c.mod||'')>(_cm[c.id].mod||'')) _cm[c.id]=c; });
     if((ip.modificado||'') > (cur.modificado||'')){
       const enc=cur.encuentros; Object.assign(cur, ip); cur.encuentros=enc;
     }
+    cur.citas=Object.values(_cm);
   });
   return {pac:np, enc:ne};
 }
@@ -2137,6 +2216,249 @@ async function forzarActualizar(){
     if(document.body) document.body.appendChild(b);
     else document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(b);});
   }catch(e){}
+})();
+
+</script>
+<script>
+/* ================= CITAS Y RECORDATORIOS ================= */
+const CITA_PLANTILLA_KEY='emr_julio_cita_plantilla';
+const CITA_PAIS_KEY='emr_julio_cita_pais';
+const CITA_PLANTILLA_DEF='Hola {nombre}, le saluda el consultorio del Dr. Julio Barrantes. Le recordamos su cita {cuando}, a las {hora}, en el consultorio. Si no puede asistir, por favor avísenos por este medio. ¡Gracias!';
+let citaPacienteId=null, citaEditando=null;
+
+function lsGet(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function isoLocal(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function hoyLocal(){ return isoLocal(new Date()); }
+function mananaLocal(){ const d=new Date(); d.setDate(d.getDate()+1); return isoLocal(d); }
+function diaSemana(iso){ return new Date(iso+'T00:00:00').toLocaleDateString('es-NI',{weekday:'long'}); }
+function fechaLarga(iso){ return new Date(iso+'T00:00:00').toLocaleDateString('es-NI',{day:'numeric',month:'long'}); }
+function horaBonita(h){
+  if(!h) return '';
+  const [H,M]=h.split(':').map(Number); const ap=H>=12?'p. m.':'a. m.'; const h12=((H+11)%12)+1;
+  return h12+':'+String(M).padStart(2,'0')+' '+ap;
+}
+function soloDigitos(t){ return (t||'').replace(/\D/g,''); }
+function telWhatsApp(t){
+  let d=soloDigitos(t); if(!d) return '';
+  const pais=soloDigitos(lsGet(CITA_PAIS_KEY,'505'))||'505';
+  if(d.length<=8) d=pais+d;
+  return d;
+}
+function todasLasCitas(){
+  const out=[];
+  DB.patients.forEach(p=>(p.citas||[]).forEach(c=>out.push({c:c,p:p})));
+  return out.sort((a,b)=>(a.c.fecha+(a.c.hora||'99')).localeCompare(b.c.fecha+(b.c.hora||'99')));
+}
+function citasPendientes(){ return todasLasCitas().filter(x=>x.c.estado==='pend'); }
+function proximaCita(p){
+  const hoy=hoyLocal();
+  return (p.citas||[]).filter(c=>c.estado==='pend'&&c.fecha>=hoy).sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')))[0]||null;
+}
+
+/* ---- ficha del paciente ---- */
+function contactoHTML(p){
+  const partes=[];
+  if(p.telefono) partes.push('📞 '+esc(p.telefono));
+  if(p.correo) partes.push('✉️ '+esc(p.correo));
+  return partes.length?`<div class="kv">${partes.join(' · ')}</div>`:'';
+}
+function proximaCitaHTML(p){
+  const c=proximaCita(p); if(!c) return '';
+  return `<div class="kv" style="margin-top:6px">📅 Próxima cita: <b>${esc(diaSemana(c.fecha))} ${esc(fmtDate(c.fecha))}${c.hora?' · '+esc(horaBonita(c.hora)):''}</b>${c.motivo?' ('+esc(c.motivo)+')':''}</div>`;
+}
+
+/* ---- mensaje ---- */
+function textoRecordatorio(p,c){
+  const nombre=(p.nombre||'').trim().split(/\s+/)[0]||'';
+  const hoy=hoyLocal(), man=mananaLocal();
+  const dia=c.fecha===hoy?'hoy':c.fecha===man?'mañana':diaSemana(c.fecha);
+  return lsGet(CITA_PLANTILLA_KEY,CITA_PLANTILLA_DEF)
+    .replace(/\{nombre\}/g,nombre)
+    .replace(/\{cuando\}/g,(c.fecha===hoy?'hoy ':c.fecha===man?'mañana ':'el ')+diaSemana(c.fecha)+' '+fechaLarga(c.fecha))
+    .replace(/\{dia\}/g,dia)
+    .replace(/\{fecha\}/g,fechaLarga(c.fecha))
+    .replace(/\{hora\}/g,c.hora?horaBonita(c.hora):'(hora por confirmar)')
+    .replace(/\{motivo\}/g,c.motivo||'control');
+}
+function findCita(pid,cid){ const p=getPatient(pid); if(!p) return {}; return {p:p,c:(p.citas||[]).find(x=>x.id===cid)}; }
+function marcarRecordado(p,c,via){ c.recordado=via+' '+new Date().toISOString(); c.mod=new Date().toISOString(); p.modificado=c.mod; saveDB(DB); setTimeout(()=>{renderCitas();renderCitasBanner();},400); }
+function enviarWhatsApp(pid,cid){
+  const {p,c}=findCita(pid,cid); if(!c) return;
+  const tel=telWhatsApp(p.telefono);
+  if(!tel){ alert('Este paciente no tiene teléfono guardado.\n\nAbrí su expediente → "Editar datos del paciente" y agregá el número.'); return; }
+  marcarRecordado(p,c,'WhatsApp');
+  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(textoRecordatorio(p,c)),'_blank');
+}
+function enviarSMS(pid,cid){
+  const {p,c}=findCita(pid,cid); if(!c) return;
+  const tel=soloDigitos(p.telefono);
+  if(!tel){ alert('Este paciente no tiene teléfono guardado.'); return; }
+  marcarRecordado(p,c,'SMS');
+  location.href='sms:'+tel+'&body='+encodeURIComponent(textoRecordatorio(p,c));
+}
+function enviarCorreo(pid,cid){
+  const {p,c}=findCita(pid,cid); if(!c) return;
+  if(!p.correo){ alert('Este paciente no tiene correo guardado.\n\nAbrí su expediente → "Editar datos del paciente" y agregá el correo.'); return; }
+  marcarRecordado(p,c,'Correo');
+  location.href='mailto:'+encodeURIComponent(p.correo)+'?subject='+encodeURIComponent('Recordatorio de cita — Dr. Julio Barrantes')+'&body='+encodeURIComponent(textoRecordatorio(p,c));
+}
+function agregarCalendario(pid,cid){
+  const {p,c}=findCita(pid,cid); if(!c) return;
+  const f=c.fecha.replace(/-/g,'');
+  let dt;
+  if(c.hora){
+    const [H,M]=c.hora.split(':').map(Number); const fin=new Date(c.fecha+'T'+c.hora+':00'); fin.setMinutes(fin.getMinutes()+30);
+    const hf=String(fin.getHours()).padStart(2,'0')+String(fin.getMinutes()).padStart(2,'0');
+    dt='DTSTART:'+f+'T'+String(H).padStart(2,'0')+String(M).padStart(2,'0')+'00\r\nDTEND:'+isoLocal(fin).replace(/-/g,'')+'T'+hf+'00';
+  } else {
+    const d=new Date(c.fecha+'T00:00:00'); d.setDate(d.getDate()+1);
+    dt='DTSTART;VALUE=DATE:'+f+'\r\nDTEND;VALUE=DATE:'+isoLocal(d).replace(/-/g,'');
+  }
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Consultorio//Citas//ES','BEGIN:VEVENT','UID:'+c.id+'@consultorio',
+    'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',dt,
+    'SUMMARY:Cita: '+(p.nombre||'').replace(/[,;]/g,' '),'DESCRIPTION:'+((c.motivo||'')+(p.telefono?' · Tel '+p.telefono:'')).replace(/[,;]/g,' '),
+    'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Mandar recordatorio','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');
+  a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
+  a.download='cita_'+c.fecha+'.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---- estado ---- */
+function cambiarEstadoCita(pid,cid,estado){
+  const {p,c}=findCita(pid,cid); if(!c) return;
+  if(estado==='borrar'){
+    if(!confirm('¿Cancelar la cita de '+p.nombre+' del '+fmtDate(c.fecha)+'?')) return;
+    p.citas=p.citas.filter(x=>x.id!==cid);
+  } else { c.estado=estado; c.mod=new Date().toISOString(); }
+  p.modificado=new Date().toISOString();
+  saveDB(DB); renderCitas(); renderCitasBanner();
+}
+function editarCita(pid,cid){
+  const {p,c}=findCita(pid,cid); if(!c) return;
+  citaEditando={pid:pid,cid:cid};
+  elegirPacienteCita(pid);
+  document.getElementById('cita_fecha').value=c.fecha;
+  document.getElementById('cita_hora').value=c.hora||'';
+  document.getElementById('cita_motivo').value=c.motivo||'';
+  document.getElementById('citaFormTitle').textContent='Cambiar cita';
+  document.getElementById('citaCancelEdit').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+
+/* ---- formulario ---- */
+function citaBuscar(q){
+  const box=document.getElementById('cita_resultados'); const f=norm(q);
+  if(!f){ box.innerHTML=''; return; }
+  const list=DB.patients.filter(p=>norm(p.nombre).includes(f)||norm(p.cedula).includes(f)||norm(p.expediente).includes(f)).slice(0,8);
+  box.innerHTML=list.length?list.map(p=>`<div class="opt" onclick="elegirPacienteCita('${p.id}')">${esc(p.nombre)}<small>Exp. ${esc(p.expediente)}${p.telefono?' · 📞 '+esc(p.telefono):' · sin teléfono'}</small></div>`).join('')
+    :'<div class="muted" style="font-size:12.5px;padding:4px 2px">No se encontró. Si es nuevo, abrí primero su expediente en <b>Nuevo expediente</b>.</div>';
+}
+function elegirPacienteCita(pid){
+  const p=getPatient(pid); if(!p) return;
+  citaPacienteId=pid;
+  document.getElementById('cita_buscar').value='';
+  document.getElementById('cita_buscar').classList.add('hidden');
+  document.getElementById('cita_resultados').innerHTML='';
+  const el=document.getElementById('cita_elegido');
+  el.innerHTML=`<span><b>${esc(p.nombre)}</b><br><small class="muted">${p.telefono?'📞 '+esc(p.telefono):'⚠ sin teléfono'}${p.correo?' · ✉️ '+esc(p.correo):''}</small></span><button class="btn btn-ghost btn-sm" onclick="quitarPacienteCita()">Cambiar</button>`;
+  el.classList.remove('hidden');
+}
+function quitarPacienteCita(){
+  citaPacienteId=null;
+  document.getElementById('cita_elegido').classList.add('hidden');
+  const b=document.getElementById('cita_buscar'); b.classList.remove('hidden'); b.focus();
+}
+function limpiarFormCita(){
+  citaEditando=null; quitarPacienteCita(); document.getElementById('cita_buscar').blur();
+  ['cita_fecha','cita_hora','cita_motivo'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('citaFormTitle').textContent='Agendar cita';
+  document.getElementById('citaCancelEdit').classList.add('hidden');
+}
+function guardarCita(){
+  if(!citaPacienteId){ toast('Elegí el paciente'); return; }
+  const fecha=document.getElementById('cita_fecha').value;
+  if(!fecha){ toast('Elegí la fecha'); return; }
+  const hora=document.getElementById('cita_hora').value, motivo=document.getElementById('cita_motivo').value.trim();
+  const now=new Date().toISOString();
+  if(citaEditando){
+    const {p:op,c:oc}=findCita(citaEditando.pid,citaEditando.cid);
+    if(op) op.citas=op.citas.filter(x=>x.id!==citaEditando.cid);
+    if(op) op.modificado=now;
+  }
+  const p=getPatient(citaPacienteId);
+  p.citas=p.citas||[];
+  p.citas.push({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),fecha:fecha,hora:hora,motivo:motivo,estado:'pend',recordado:'',mod:now});
+  p.modificado=now;
+  saveDB(DB);
+  toast(citaEditando?'Cita cambiada':'Cita guardada');
+  limpiarFormCita(); renderCitas(); renderCitasBanner();
+}
+function agendarPara(pid){
+  showView('citas'); limpiarFormCita(); elegirPacienteCita(pid); renderCitas();
+  document.getElementById('cita_fecha').focus();
+}
+
+/* ---- lista ---- */
+function citaItemHTML(x,vencida){
+  const p=x.p,c=x.c;
+  const rec=c.recordado?`<div class="cita-ok">✓ Recordatorio enviado por ${esc(c.recordado.split(' ')[0])}</div>`:'';
+  return `<div class="cita-item${vencida?' vencida':''}">
+    <div class="cita-top"><span class="cita-nom" onclick="abrirDetalle('${p.id}')">${esc(p.nombre)}</span><span class="cita-hora">${c.hora?esc(horaBonita(c.hora)):'sin hora'}</span></div>
+    <div class="cita-meta">${esc(diaSemana(c.fecha))} ${esc(fmtDate(c.fecha))}${c.motivo?' · '+esc(c.motivo):''}${p.telefono?' · 📞 '+esc(p.telefono):' · ⚠ sin teléfono'}</div>
+    ${rec}
+    <div class="cita-btns">
+      ${vencida?'':`<button class="btn btn-wa btn-sm" onclick="enviarWhatsApp('${p.id}','${c.id}')">WhatsApp</button>
+      <button class="btn btn-secondary btn-sm" onclick="enviarSMS('${p.id}','${c.id}')">SMS</button>
+      ${p.correo?`<button class="btn btn-secondary btn-sm" onclick="enviarCorreo('${p.id}','${c.id}')">Correo</button>`:''}
+      <button class="btn btn-ghost btn-sm" onclick="agregarCalendario('${p.id}','${c.id}')">📅 A mi calendario</button>`}
+      <button class="btn btn-ghost btn-sm" onclick="cambiarEstadoCita('${p.id}','${c.id}','hecha')">✓ Vino</button>
+      ${vencida?`<button class="btn btn-ghost btn-sm" onclick="cambiarEstadoCita('${p.id}','${c.id}','falto')">No vino</button>`:''}
+      <button class="btn btn-ghost btn-sm" onclick="editarCita('${p.id}','${c.id}')">Cambiar</button>
+      <button class="btn btn-ghost btn-sm" onclick="cambiarEstadoCita('${p.id}','${c.id}','borrar')">✕</button>
+    </div></div>`;
+}
+function renderCitas(){
+  const box=document.getElementById('citasLista'); if(!box) return;
+  const hoy=hoyLocal(), man=mananaLocal(), pend=citasPendientes();
+  const G={vencidas:[],hoy:[],man:[],prox:[]};
+  pend.forEach(x=>{ if(x.c.fecha<hoy) G.vencidas.push(x); else if(x.c.fecha===hoy) G.hoy.push(x); else if(x.c.fecha===man) G.man.push(x); else G.prox.push(x); });
+  let h='';
+  const grupo=(t,arr,venc)=>{ if(!arr.length) return; h+=`<div class="cita-grupo">${t} (${arr.length})</div>`+arr.map(x=>citaItemHTML(x,venc)).join(''); };
+  grupo('Hoy',G.hoy); grupo('Mañana',G.man); grupo('Próximos días',G.prox); grupo('Ya pasaron: ¿vino?',G.vencidas,true);
+  if(!pend.length) h='<div class="empty">No hay citas pendientes.<br>Agendá una arriba, o desde la ficha del paciente con <b>📅 Agendar cita</b>.</div>';
+  box.innerHTML=h;
+}
+function renderCitasBanner(){
+  const el=document.getElementById('citasBanner'); if(!el) return;
+  const hoy=hoyLocal(), man=mananaLocal();
+  const pend=citasPendientes().filter(x=>(x.c.fecha===hoy||x.c.fecha===man));
+  const sinRec=pend.filter(x=>!x.c.recordado).length;
+  if(!pend.length){ el.innerHTML=''; return; }
+  const nh=pend.filter(x=>x.c.fecha===hoy).length, nm=pend.length-nh;
+  const partes=[]; if(nh) partes.push(nh+' hoy'); if(nm) partes.push(nm+' mañana');
+  el.innerHTML=`<button class="cita-banner" onclick="showView('citas');renderCitas()">📅 Citas: ${partes.join(' y ')}${sinRec?` · <u>${sinRec} sin recordatorio</u> ›`:' · recordatorios enviados ✓'}</button>`;
+}
+
+/* ---- plantilla ---- */
+function cargarPlantilla(){
+  document.getElementById('cita_plantilla').value=lsGet(CITA_PLANTILLA_KEY,CITA_PLANTILLA_DEF);
+  document.getElementById('cita_pais').value=lsGet(CITA_PAIS_KEY,'505');
+}
+function guardarPlantilla(){
+  lsSet(CITA_PLANTILLA_KEY,document.getElementById('cita_plantilla').value||CITA_PLANTILLA_DEF);
+  lsSet(CITA_PAIS_KEY,soloDigitos(document.getElementById('cita_pais').value)||'505');
+}
+function restaurarPlantilla(){ lsSet(CITA_PLANTILLA_KEY,CITA_PLANTILLA_DEF); cargarPlantilla(); toast('Mensaje original restaurado'); }
+
+/* ---- enganches ---- */
+(function(){
+  cargarPlantilla();
+  const _sv=showView;
+  showView=function(v){ _sv(v); if(v==='citas') renderCitas(); if(v==='pacientes') renderCitasBanner(); };
+  renderCitasBanner();
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ renderCitasBanner(); renderCitas(); } });
 })();
 
 </script>
