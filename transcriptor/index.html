@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transcriptor</title>
+<meta name="theme-color" content="#1f6f5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Transcriptor">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  :root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mut:#6b6a64;--line:#e2e0d8;--acc:#1f6f5c;--rec:#c0392b}
+  @media (prefers-color-scheme:dark){:root{--bg:#161614;--card:#201f1d;--ink:#f0eee8;--mut:#9a988f;--line:#34332f;--acc:#4fb39a;--rec:#e8695a}}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  main{max-width:900px;height:100%;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+  h1{font-size:20px;margin:0}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  button,select{font:inherit;font-size:16px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  button{cursor:pointer}
+  button:hover{border-color:var(--acc)}
+  button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+  button.rec{background:var(--rec);border-color:var(--rec);color:#fff}
+  button:disabled{opacity:.45;cursor:default}
+  select{padding:8px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff;margin-right:7px;animation:p 1.1s infinite}
+  @keyframes p{50%{opacity:.25}}
+  textarea{flex:1;min-height:200px;width:100%;resize:none;font:inherit;font-size:17px;line-height:1.6;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+  .status{color:var(--mut);font-size:14px;min-height:20px}
+  .spacer{flex:1}
+  .bar label{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Transcriptor</h1>
+  <div class="bar">
+    <label>Fuente
+      <select id="src">
+        <option value="tab">Audio de una pestaña de Chrome (sirve con audífonos)</option>
+        <option value="mic">Micrófono</option>
+      </select>
+    </label>
+    <label>Idioma
+      <select id="lang">
+        <option value="spanish">Español</option>
+        <option value="english">English</option>
+        <option value="auto">Automático</option>
+      </select>
+    </label>
+    <label>Calidad
+      <select id="model">
+        <option value="Xenova/whisper-small">Mejor (small)</option>
+        <option value="Xenova/whisper-base">Rápida (base)</option>
+        <option value="Xenova/whisper-tiny">Ligera (tiny)</option>
+      </select>
+    </label>
+  </div>
+  <div class="bar">
+    <button id="rec" class="pri">🎙 Empezar</button>
+    <button id="file">📂 Transcribir archivo</button>
+    <input type="file" id="fileIn" accept="audio/*,video/*" hidden>
+    <button id="copy">Copiar texto</button>
+    <button id="save">Guardar .txt</button>
+    <button id="clear">Limpiar</button>
+    <button id="sum" class="pri">✨ Resumen</button>
+    <select id="mode"><option value="corto">Corto</option><option value="medio" selected>Medio</option><option value="detallado">Detallado</option></select>
+    <span class="spacer"></span>
+    <span id="status" class="status">Listo.</span>
+  </div>
+  <textarea id="txt" placeholder="Aquí aparece la transcripción, en el mismo cuadro, subiendo conforme llega más."></textarea>
+</main>
+
+<script type="module">
+const $=i=>document.getElementById(i);
+const txt=$('txt'),statusEl=$('status'),recBtn=$('rec');
+const setStatus=t=>statusEl.textContent=t;
+
+let asr=null,loadedModel=null,running=false,ctx=null,stream=null,proc=null,srcNode=null,timer=null,wake=null,busy=false;
+let chunks=[],buffered=0;
+const SR=16000;
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(IOS||!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){
+  // en iPhone/iPad no existe "audio de pestaña": solo micrófono
+  $('src').querySelector('option[value="tab"]').remove();$('src').value='mic';
+}
+if(IOS){
+  // el modelo grande no cabe en la memoria del iPhone: se queda "cargando" y Safari recarga la página
+  $('model').querySelector('option[value="Xenova/whisper-small"]').remove();
+  $('model').value='Xenova/whisper-base';
+}
+
+function flash(btn,msg){const o=btn.textContent;btn.textContent=msg;setTimeout(()=>btn.textContent=o,1500)}
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(txt.value);flash($('copy'),'¡Copiado!')}
+  catch(e){txt.select();document.execCommand('copy');flash($('copy'),'¡Copiado!')}
+};
+$('clear').onclick=()=>{txt.value=''};
+$('save').onclick=()=>{
+  const b=new Blob([txt.value],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download='transcripcion-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.txt';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+
+async function loadModel(){
+  const id=$('model').value;
+  if(asr&&loadedModel===id)return;
+  setStatus('Preparando el modelo…');
+  const tf=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3');
+  // en iPhone siempre la versión liviana (77 MB); la de WebGPU pesa ~290 MB y el iPhone no la aguanta
+  const gpu=!!navigator.gpu&&!IOS;
+  const files={};
+  const opts={progress_callback:p=>{
+    if(p.status==='progress'&&p.total){
+      files[p.file]=[p.loaded,p.total];
+      let l=0,t=0;for(const k in files){l+=files[k][0];t+=files[k][1]}
+      setStatus('Descargando modelo, solo la primera vez: '+Math.round(l/1e6)+' de '+Math.round(t/1e6)+' MB… deje la app abierta');
+    }else if(p.status==='ready'){setStatus('Modelo listo, arrancando…')}
+  }};
+  try{
+    asr=await tf.pipeline('automatic-speech-recognition',id,{...opts,device:gpu?'webgpu':'wasm',dtype:gpu?'fp32':'q8'});
+  }catch(e){
+    asr=await tf.pipeline('automatic-speech-recognition',id,{...opts,device:'wasm',dtype:'q8'});
+  }
+  loadedModel=id;
+}
+
+function rms(a,from,to){let s=0;for(let i=from;i<to;i++)s+=a[i]*a[i];return Math.sqrt(s/Math.max(1,to-from))}
+
+function takeBuffer(){
+  const out=new Float32Array(buffered);let o=0;
+  for(const c of chunks){out.set(c,o);o+=c.length}
+  chunks=[];buffered=0;return out;
+}
+
+async function transcribe(audio){
+  if(rms(audio,0,audio.length)<0.004)return;
+  busy=true;
+  try{
+    const lang=$('lang').value;
+    const r=await asr(audio,{task:'transcribe',...(lang==='auto'?{}:{language:lang})});
+    let t=(r.text||'').trim();
+    if(!t||/^\[.*\]$/.test(t)||/^\(.*\)$/.test(t))return;
+    const v=txt.value;
+    txt.value=v+(v&&!/\s$/.test(v)?' ':'')+t;
+    txt.scrollTop=txt.scrollHeight;
+  }catch(e){setStatus('Error al transcribir un tramo.')}
+  finally{busy=false}
+}
+
+function tick(){
+  if(busy||!running)return;
+  const secs=buffered/SR;
+  if(secs<4)return;
+  const last=chunks[chunks.length-1];
+  const quiet=last&&rms(last,0,last.length)<0.006;
+  if(secs>=11||(secs>=5&&quiet)){transcribe(takeBuffer())}
+}
+
+async function requestWake(){try{if(navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
+
+function downsample(d,rate){
+  if(rate===SR)return new Float32Array(d);
+  const ratio=rate/SR,n=Math.floor(d.length/ratio),out=new Float32Array(n);
+  for(let i=0;i<n;i++){const a=Math.floor(i*ratio),b=Math.min(d.length,Math.floor((i+1)*ratio));let s=0;for(let j=a;j<b;j++)s+=d[j];out[i]=s/Math.max(1,b-a)}
+  return out;
+}
+
+async function start(){
+  recBtn.disabled=true;
+  // iPhone: el audio solo arranca si se crea dentro del toque
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  try{ctx.resume()}catch(e){}
+  try{
+    const src=$('src').value;
+    if(src==='tab'){
+      stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+      if(!stream.getAudioTracks().length){
+        stream.getTracks().forEach(t=>t.stop());stream=null;
+        setStatus('No se compartió audio. Elija una pestaña de Chrome y marque "Also share tab audio".');
+        cleanup();recBtn.disabled=false;return;
+      }
+    }else{
+      stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});
+    }
+    await loadModel();
+    if(ctx.state!=='running'){try{await ctx.resume()}catch(e){}}
+    const rate=ctx.sampleRate;
+    srcNode=ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks()));
+    proc=ctx.createScriptProcessor(4096,1,1);
+    proc.onaudioprocess=e=>{
+      if(!running)return;
+      const d=downsample(e.inputBuffer.getChannelData(0),rate);
+      chunks.push(d);buffered+=d.length;
+    };
+    srcNode.connect(proc);proc.connect(ctx.destination);
+    if(src==='tab')srcNode.connect(ctx.destination); // para seguir oyendo la pestaña
+    stream.getAudioTracks()[0].onended=()=>{ if(running){stop(true)} };
+    running=true;chunks=[];buffered=0;
+    timer=setInterval(tick,400);
+    requestWake();
+    recBtn.innerHTML='<span class="dot"></span>Detener';recBtn.className='rec';
+    setStatus('Escuchando…');
+  }catch(e){
+    setStatus(e&&e.name==='NotAllowedError'?'Se canceló el permiso del micrófono. En iPhone: Ajustes → Safari → Micrófono → Permitir.':'No se pudo iniciar: '+(e&&e.message||e));
+    cleanup();
+  }
+  recBtn.disabled=false;
+}
+
+function cleanup(){
+  clearInterval(timer);timer=null;
+  try{proc&&proc.disconnect()}catch(e){}
+  try{srcNode&&srcNode.disconnect()}catch(e){}
+  try{ctx&&ctx.close()}catch(e){}
+  try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  try{wake&&wake.release()}catch(e){}
+  proc=srcNode=ctx=stream=wake=null;running=false;
+  recBtn.textContent='🎙 Empezar';recBtn.className='pri';
+}
+
+async function stop(ended){
+  const rest=buffered>SR*0.8?takeBuffer():null;
+  cleanup();
+  if(rest){setStatus('Terminando de transcribir…');while(busy)await new Promise(r=>setTimeout(r,200));await transcribe(rest)}
+  setStatus(ended?'Se cortó el audio (¿se durmió la Mac o se cerró la pestaña?). Dele Empezar para seguir.':'Listo.');
+}
+
+
+const PROMPTS={
+  corto:'Resume en español en máximo 5 viñetas cortas.',
+  medio:'Haz un resumen en español: primero un párrafo de 3-4 oraciones, luego "Puntos clave" en viñetas, y si hay tareas, fechas o cifras mencionadas, una sección "Pendientes / datos".',
+  detallado:'Haz un resumen detallado en español organizado por secciones con subtítulos, siguiendo el orden del contenido, e incluye al final los puntos clave y cualquier cifra, fecha o nombre importante.'
+};
+$('sum').onclick=()=>{
+  const t=txt.value.trim();
+  if(!t){setStatus('Primero hace falta texto.');return}
+  const full=PROMPTS[$('mode').value]+' Es una transcripción automática: corrige errores de reconocimiento por contexto sin inventar contenido. Sin preámbulos, solo el resumen.\n\nTRANSCRIPCIÓN:\n'+t;
+  const fallback=()=>{const a=document.createElement('textarea');a.value=full;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()};
+  try{navigator.clipboard.writeText(full).catch(fallback)}catch(e){fallback()}
+  window.open('https://claude.ai/new','_blank');
+  setStatus(IOS?'Copiado con la instrucción. En Claude, toque el cuadro → Pegar, y envíe.':'Copiado con la instrucción. Pegue en Claude (⌘V) y envíe.');
+};
+recBtn.onclick=()=>{ if(running)stop(false); else start() };
+
+// Transcribir un archivo de audio o video (en iPhone el micrófono pausa lo que suena, así que esto es lo que sirve para videos/audios del mismo teléfono)
+$('file').onclick=()=>{ if(running){setStatus('Primero detenga la grabación.');return} $('fileIn').click() };
+$('fileIn').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const fileBtn=$('file');fileBtn.disabled=recBtn.disabled=true;
+  try{
+    setStatus('Leyendo el archivo…');
+    const buf=await f.arrayBuffer();
+    const C=window.AudioContext||window.webkitAudioContext;
+    let ac;try{ac=new C({sampleRate:SR})}catch(_){ac=new C()}
+    const ab=await new Promise((res,rej)=>{const p=ac.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});
+    try{ac.close()}catch(_){}
+    let mono=ab.getChannelData(0);
+    if(ab.numberOfChannels>1){
+      const r=ab.getChannelData(1),m=new Float32Array(mono.length);
+      for(let i=0;i<m.length;i++)m[i]=(mono[i]+r[i])/2;
+      mono=m;
+    }
+    const audio=downsample(mono,ab.sampleRate);
+    await loadModel();
+    const step=SR*28;
+    for(let i=0;i<audio.length;i+=step){
+      setStatus('Transcribiendo el archivo… '+Math.round(i/audio.length*100)+'% (deje la pantalla encendida)');
+      await transcribe(audio.subarray(i,Math.min(audio.length,i+step)));
+    }
+    setStatus('Listo: archivo transcrito.');
+  }catch(err){
+    setStatus('No se pudo leer ese archivo. Pruebe con un audio (m4a, mp3) o un video; si es muy largo, córtelo en partes.');
+  }finally{fileBtn.disabled=recBtn.disabled=false}
+};
+$('model').onchange=()=>{asr=null;loadedModel=null};
+</script>
+</body>
+</html>

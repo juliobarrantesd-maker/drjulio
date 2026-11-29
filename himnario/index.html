@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2937">
+<title>Himnario Ducuali</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== BARRA SUPERIOR (fija) ===== -->
+<header id="top-bar">
+  <button id="btn-back" class="icon-btn hidden" aria-label="Volver">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <button id="btn-inicio" class="icon-btn" aria-label="Volver al himnario">
+    <svg viewBox="0 0 24 24"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
+  </button>
+  <h1 id="top-title">Himnario Ducuali</h1>
+</header>
+
+<!-- ===== CONTENIDO CON SCROLL PROPIO (la barra de arriba queda fuera de este scroll) ===== -->
+<div id="app-content">
+
+<!-- ===== VISTA: INICIO (menú principal) ===== -->
+<main id="view-home" class="view">
+  <div class="home-header">
+    <h1 class="home-titulo">Himnario con cantos<br>de la iglesia de Cristo<br>en Ducuali</h1>
+    <img class="home-logo" src="icons/icon-192.png" alt="Himnario">
+  </div>
+
+  <div class="home-menu">
+    <button id="btn-home-buscar-numero" class="home-menu-btn">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
+      Buscar por número
+    </button>
+    <button id="btn-home-buscar-todos" class="home-menu-btn">
+      <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/><line x1="4" y1="6" x2="4.01" y2="6"/><line x1="4" y1="12" x2="4.01" y2="12"/><line x1="4" y1="18" x2="4.01" y2="18"/></svg>
+      Buscar todos
+    </button>
+    <button id="btn-home-favoritos" class="home-menu-btn">
+      <svg viewBox="0 0 24 24" class="icon-fill"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3"/></svg>
+      Favoritos
+    </button>
+    <button id="btn-home-ajustes" class="home-menu-btn">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      Ajustes
+    </button>
+  </div>
+
+  <div class="home-versiculo">
+    <p id="home-versiculo-texto"></p>
+    <p id="home-versiculo-cita" class="home-versiculo-cita"></p>
+  </div>
+
+  <p class="home-creditos">Hecho con la ayuda siempre de Dios. Con amor y cariño inmenso a mi mamita Rosalina Duarte Martínez, a quien irracionalmente quisiera que fuera eterna, aunque eso no se puede. Y, por supuesto, a su mejor amiga y hermana que la acompaña en todo, mi querida tía Flor Duarte Martínez. Dios las bendiga mucho.</p>
+</main>
+
+<!-- ===== VISTA: BUSCAR POR NÚMERO (teclado solo numérico) ===== -->
+<main id="view-buscar-numero" class="view hidden">
+  <div class="buscar-numero-wrap">
+    <label for="input-buscar-numero-directo">N.º:</label>
+    <div class="autocomplete-wrap">
+      <input id="input-buscar-numero-directo" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Ej. 5" autocomplete="off">
+      <ul id="autocomplete-lista-buscar-numero" class="autocomplete-lista hidden"></ul>
+    </div>
+    <button id="btn-buscar-numero-directo" class="btn-secondary">Buscar</button>
+  </div>
+  <p id="buscar-numero-error" class="empty-msg hidden"></p>
+</main>
+
+<!-- ===== VISTA: AJUSTES ===== -->
+<main id="view-ajustes" class="view hidden">
+  <ul class="ajustes-lista">
+    <li>
+      <span>Tema claro / oscuro</span>
+      <button id="btn-tema-ajustes" class="btn-secondary">Cambiar a oscuro</button>
+    </li>
+    <li>
+      <span>Tamaño de letra de los himnos</span>
+      <div class="font-size-wrap">
+        <button id="btn-font-menos-ajustes" class="btn-font" aria-label="Reducir tamaño de letra">A-</button>
+        <button id="btn-font-mas-ajustes" class="btn-font" aria-label="Aumentar tamaño de letra">A+</button>
+      </div>
+    </li>
+  </ul>
+  <ul class="ajustes-lista">
+    <li class="ajustes-link" id="btn-ajustes-agregar">➕ Agregar himno <span>›</span></li>
+    <li class="ajustes-link" id="btn-ajustes-ayuda">❓ Tutorial de uso <span>›</span></li>
+  </ul>
+</main>
+
+<!-- ===== VISTA: TUTORIAL DE USO ===== -->
+<main id="view-ayuda" class="view hidden">
+  <div class="ayuda-contenido">
+    <h2>Cómo usar el himnario</h2>
+
+    <h3>Buscar un himno</h3>
+    <p>Toca "Buscar por número" y escribe el número (el teclado es solo numérico), o "Buscar todos" para ver la lista completa y escribir un número o parte del nombre o de la letra. Los resultados se filtran mientras escribes.</p>
+
+    <h3>⭐ Favoritos</h3>
+    <p>Toca la estrella junto a cualquier himno para guardarlo como favorito. Los verás todos juntos tocando "Favoritos" en el menú principal.</p>
+
+    <h3>➕ Agregar un himno nuevo</h3>
+    <p>Desde "Ajustes → Agregar himno". Escribe el coro una sola vez (si lo tiene) y cada estrofa aparte; la app arma el orden completo automáticamente (estrofa 1, coro, estrofa 2, coro...).</p>
+
+    <h3>Tamaño de letra y tema claro/oscuro</h3>
+    <p>Desde "Ajustes" puedes cambiar entre modo claro y oscuro, y ajustar el tamaño de letra de los himnos con A-/A+.</p>
+
+    <h3>🏠 Volver al inicio</h3>
+    <p>Te lleva directo al menú principal desde cualquier pantalla.</p>
+  </div>
+</main>
+
+<!-- ===== VISTA: LISTA ===== -->
+<main id="view-lista" class="view hidden">
+  <div class="search-wrap">
+    <input id="input-buscar" type="search" placeholder="Buscar por número o palabra..." autocomplete="off">
+  </div>
+  <ul id="lista-himnos" class="hymn-list"></ul>
+  <p id="lista-vacia" class="empty-msg hidden">No se encontraron himnos.</p>
+</main>
+
+<!-- ===== VISTA: FAVORITOS ===== -->
+<main id="view-favoritos" class="view hidden">
+  <ul id="lista-favoritos" class="hymn-list"></ul>
+  <p id="favoritos-vacio" class="empty-msg">Aún no tienes himnos favoritos. Marca la estrella ⭐ en cualquier himno.</p>
+</main>
+
+<!-- ===== VISTA: DETALLE ===== -->
+<main id="view-detalle" class="view hidden">
+  <div class="detalle-header">
+    <button id="btn-favorito-detalle" class="btn-favorito" aria-label="Marcar como favorito">☆</button>
+    <span id="detalle-numero" class="hymn-number-big"></span>
+    <h2 id="detalle-nombre"></h2>
+    <p id="detalle-ref" class="historial-info hidden"></p>
+  </div>
+  <div class="detalle-actions">
+    <div class="font-size-wrap">
+      <span>Tamaño de letra</span>
+      <button id="btn-font-menos" class="btn-font" aria-label="Reducir tamaño de letra">A-</button>
+      <button id="btn-font-mas" class="btn-font" aria-label="Aumentar tamaño de letra">A+</button>
+    </div>
+  </div>
+  <pre id="detalle-letra" class="hymn-lyrics"></pre>
+</main>
+
+<!-- ===== VISTA: AGREGAR HIMNO ===== -->
+<main id="view-agregar" class="view hidden">
+  <p class="hint-text">Escribe el coro una sola vez (si lo hay) y cada estrofa por separado. La app arma el himno completo en el orden: estrofa 1, coro, estrofa 2, coro, y así.</p>
+
+  <div class="agregar-campo agregar-campo--numero">
+    <label for="input-nuevo-numero">Número</label>
+    <input id="input-nuevo-numero" type="number" inputmode="numeric" placeholder="Se asigna automáticamente">
+  </div>
+
+  <div class="agregar-campo">
+    <label for="input-nuevo-nombre">Nombre del himno</label>
+    <input id="input-nuevo-nombre" type="text" placeholder="Nombre del himno" autocomplete="off">
+  </div>
+
+  <div class="agregar-campo">
+    <label for="input-nuevo-coro">Coro (opcional)</label>
+    <textarea id="input-nuevo-coro" rows="4" placeholder="Si el himno tiene coro, escríbelo aquí una sola vez..."></textarea>
+  </div>
+
+  <div id="estrofas-contenedor"></div>
+
+  <button id="btn-agregar-estrofa" class="btn-secondary btn-agregar-estrofa">+ Agregar estrofa</button>
+
+  <div class="agregar-acciones">
+    <button id="btn-cancelar-nuevo" class="btn-secondary">Cancelar</button>
+    <button id="btn-guardar-nuevo" class="btn-primary">Guardar himno</button>
+  </div>
+</main>
+
+</div><!-- fin #app-content -->
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
