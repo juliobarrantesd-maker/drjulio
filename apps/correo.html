@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Correo — Dr. Julio Barrantes</title>
+<meta name="theme-color" content="#0f4c4c">
+<style>
+  :root{
+    --verde:#0f4c4c; --verde2:#0f7a6f; --crema:#faf6ef; --tarjeta:#fff; --texto:#2b2a26; --muted:#7a7364;
+    --borde:#e8e1d3; --rojo:#c0392b; --suave:#eef6f4;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;background:var(--crema);color:var(--texto);font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:15px;}
+  body{padding-bottom:40px;}
+  a{color:var(--verde2);}
+  .hidden{display:none !important;}
+  header{position:sticky;top:0;z-index:5;background:var(--crema);padding:calc(46px + env(safe-area-inset-top)) 14px 6px;border-bottom:1px solid var(--borde);}
+  .fila{display:flex;align-items:center;gap:8px;}
+  h1{margin:0;font-size:21px;color:var(--verde);font-weight:800;flex:1;}
+  h1 small{font-size:13px;color:#fff;background:var(--rojo);border-radius:10px;padding:1px 7px;vertical-align:middle;margin-left:4px;}
+  .ib{background:var(--verde);color:#fff;border:none;border-radius:18px;padding:8px 12px;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;}
+  .ib.ghost{background:#fff;color:var(--verde);border:1px solid var(--borde);}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none;}
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{flex:none;border:1px solid var(--borde);background:#fff;color:var(--verde);border-radius:16px;padding:5px 11px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .chip.on{background:var(--verde);color:#fff;border-color:var(--verde);}
+  .chip .pt{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+  input,textarea,select{width:100%;font:inherit;padding:10px 11px;border:1px solid var(--borde);border-radius:10px;background:#fff;color:var(--texto);}
+  textarea{min-height:150px;resize:vertical;line-height:1.45;}
+  label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin:10px 0 4px;}
+  .buscar{margin-top:6px;padding:8px 11px;font-size:14px;}
+  .wrap{padding:10px 12px;}
+  .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:14px;margin-bottom:12px;}
+  .card h2{margin:0 0 6px;font-size:16.5px;color:var(--verde);}
+  .muted{color:var(--muted);}
+  .sub{font-size:13px;color:var(--muted);line-height:1.5;}
+  .item{display:flex;gap:10px;padding:11px 12px;background:#fff;border-bottom:1px solid #f1ece2;cursor:pointer;}
+  .item:active{background:var(--suave);}
+  .av{flex:none;width:38px;height:38px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .cuerpo{flex:1;min-width:0;}
+  .l1{display:flex;gap:6px;align-items:baseline;}
+  .de{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px;}
+  .hr{flex:none;font-size:12px;color:var(--muted);}
+  .as{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;margin-top:1px;}
+  .ex{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted);margin-top:1px;}
+  .item.nl .de,.item.nl .as{font-weight:800;}
+  .item.nl .hr{color:var(--verde2);font-weight:700;}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;color:#fff;border-radius:6px;padding:1px 6px;margin-right:5px;vertical-align:1px;}
+  .vacio{text-align:center;padding:40px 20px;color:var(--muted);line-height:1.6;}
+  .mas{display:block;margin:14px auto;}
+  .vista{position:fixed;left:0;right:0;top:0;bottom:0;background:var(--crema);z-index:30;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:90px;}
+  .barra{position:sticky;top:0;z-index:2;background:var(--crema);display:flex;align-items:center;gap:6px;padding:calc(46px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--borde);}
+  .barra .tt{flex:1;font-weight:800;color:var(--verde);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .msg{background:#fff;border:1px solid var(--borde);border-radius:12px;margin:10px 12px;overflow:hidden;}
+  .msg .cab{padding:10px 12px;border-bottom:1px solid #f1ece2;font-size:13px;line-height:1.45;cursor:pointer;}
+  .msg .cab b{font-size:14.5px;}
+  .msg iframe{width:100%;border:0;display:block;min-height:60px;}
+  .msg.cerrado iframe,.msg.cerrado .adjs{display:none;}
+  .adjs{padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid #f1ece2;}
+  .adj{border:1px solid var(--borde);background:var(--suave);border-radius:8px;padding:6px 9px;font-size:12.5px;cursor:pointer;font-family:inherit;color:var(--verde);}
+  .acciones{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#fff;border-top:1px solid var(--borde);display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));overflow-x:auto;}
+  .acciones button{flex:1 0 auto;}
+  .plantillas{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;}
+  .firma{white-space:pre-wrap;font-size:13px;color:var(--muted);background:#fbf9f4;border:1px dashed var(--borde);border-radius:10px;padding:8px 10px;margin-top:8px;}
+  .ck{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0;}
+  .ck input{width:auto;}
+  ol.pasos{padding-left:20px;margin:8px 0;line-height:1.55;font-size:14px;}
+  ol.pasos li{margin-bottom:8px;}
+  .estado{border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0;line-height:1.45;}
+  .estado.ok{background:#e6f4ee;color:#1d6b4a;}
+  .estado.mal{background:#fbeaea;color:#9b2c2c;}
+  .estado.info{background:var(--suave);color:var(--verde);}
+  .cuenta{border:1px solid var(--borde);border-radius:12px;padding:10px;margin:10px 0;background:#fffdf9;}
+  .colores{display:flex;gap:6px;margin-top:4px;}
+  .colores span{width:24px;height:24px;border-radius:50%;cursor:pointer;border:3px solid transparent;}
+  .colores span.on{border-color:#2b2a26;}
+  #toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2b2a26;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:100;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center;}
+  #toast.on{opacity:.95;}
+  .cargando{text-align:center;padding:18px;color:var(--muted);font-size:13.5px;}
+  code{background:#f3efe6;border-radius:5px;padding:1px 5px;font-size:12.5px;word-break:break-all;}
+  small{font-size:12px;}
+</style></head>
+<body>
+
+<header>
+  <div class="fila">
+    <h1>✉️ Correo <small id="cnt" class="hidden"></small></h1>
+    <button class="ib ghost" onclick="cargar(true)" title="Actualizar">🔄</button>
+    <button class="ib ghost" onclick="abrirAjustes()" title="Ajustes">⚙️</button>
+    <button class="ib" onclick="redactar()">✏️ Nuevo</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <input class="buscar" id="q" type="search" placeholder="🔎 Buscar (nombre, asunto, palabra…)" autocomplete="off" onkeydown="if(event.key==='Enter'){this.blur();cargar(true);}">
+</header>
+
+<div id="lista"></div>
+
+<!-- ===== Vista: hilo ===== -->
+<div class="vista hidden" id="vHilo">
+  <div class="barra"><button class="ib ghost" onclick="cerrarVista('vHilo')">‹ Volver</button><div class="tt" id="hTit"></div><button class="ib ghost" id="hEstrella" onclick="mover('destacar')">☆</button></div>
+  <div id="hMsgs"></div>
+  <div class="acciones">
+    <button class="ib" onclick="responder(false)">↩︎ Responder</button>
+    <button class="ib ghost" onclick="responder(true)">↩︎ Todos</button>
+    <button class="ib ghost" onclick="reenviar()">↪︎ Reenviar</button>
+    <button class="ib ghost" onclick="mover('archivar')">📥 Archivar</button>
+    <button class="ib ghost" onclick="mover('noleido')">● No leído</button>
+    <button class="ib ghost" onclick="mover('eliminar')">🗑</button>
+  </div>
+</div>
+
+<!-- ===== Vista: redactar / responder ===== -->
+<div class="vista hidden" id="vRed">
+  <div class="barra"><button class="ib ghost" onclick="cerrarVista('vRed')">✕</button><div class="tt" id="rTit">Nuevo correo</div><button class="ib" id="rEnviar" onclick="enviar()">Enviar ➤</button></div>
+  <div class="wrap">
+    <label>Desde</label>
+    <select id="rDesde" onchange="pintarFirma()"></select>
+    <div id="rParaBox">
+      <label>Para</label>
+      <input id="rPara" type="email" multiple placeholder="correo@ejemplo.com" autocomplete="email" autocapitalize="off">
+      <label>Asunto</label>
+      <input id="rAsunto" placeholder="Asunto">
+    </div>
+    <div id="rRespA" class="estado info hidden"></div>
+    <label>Mensaje</label>
+    <div class="plantillas" id="rPlant"></div>
+    <textarea id="rTexto" placeholder="Escribí tu mensaje…"></textarea>
+    <label class="ck"><input type="checkbox" id="rConFirma" checked onchange="pintarFirma()"> Agregar mi firma</label>
+    <div class="firma" id="rFirma"></div>
+    <label class="ck" id="rCitarBox"><input type="checkbox" id="rCitar" checked> Incluir el mensaje anterior debajo</label>
+    <label class="ck" id="rArchBox"><input type="checkbox" id="rArchivar"> Archivar la conversación al enviar</label>
+    <label>Adjuntos <small class="muted">(fotos, PDF… hasta 15 MB en total)</small></label>
+    <input type="file" id="rAdj" multiple onchange="pintarAdj()">
+    <div id="rAdjLista" class="sub"></div>
+  </div>
+</div>
+
+<!-- ===== Vista: WhatsApp ===== -->
+<div class="vista hidden" id="vWA">
+  <div class="barra"><button class="ib ghost" onclick="cerrarVista('vWA')">‹ Volver</button><div class="tt">💬 WhatsApp rápido</div></div>
+  <div class="wrap">
+    <div class="card">
+      <h2>Mandar un mensaje sin escribirlo</h2>
+      <div class="sub">Elegí una plantilla, poné el número y se abre WhatsApp con el texto ya escrito. Solo tocás enviar.</div>
+      <label>Número (con código de país)</label>
+      <input id="waNum" type="tel" inputmode="tel" placeholder="505 8888 8888">
+      <label>Mensaje</label>
+      <div class="plantillas" id="waPlant"></div>
+      <textarea id="waTexto" style="min-height:110px" placeholder="Escribí o elegí una plantilla…"></textarea>
+      <div class="fila" style="margin-top:10px;flex-wrap:wrap">
+        <button class="ib" onclick="abrirWA()">Abrir en WhatsApp</button>
+        <button class="ib ghost" onclick="copiar(document.getElementById('waTexto').value,'Texto copiado ✓')">📋 Copiar</button>
+        <button class="ib ghost" onclick="editarPlantillas('wa')">✎ Plantillas</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🤖 Que WhatsApp conteste solo</h2>
+      <div class="sub">WhatsApp no deja que ninguna app (ni esta, ni yo) lea tus chats: solo Meta tiene esa llave. Lo que <b>sí</b> sirve, y es gratis, es <b>WhatsApp Business</b> (la app verde con la "B"). Pasás tu mismo número sin perder los chats y queda así:</div>
+      <ol class="pasos">
+        <li>Instalá <b>WhatsApp Business</b> desde el App Store y entrá con tu número. Te ofrece pasar tus chats: aceptá.</li>
+        <li><b>Configuración → Herramientas para la empresa → Mensaje de ausencia</b>: activalo, elegí <b>"Fuera del horario comercial"</b> y escribí algo como: <i>"Gracias por escribir al Dr. Julio Barrantes. En este momento no estoy en consulta; le respondo apenas pueda. Para emergencias llame al 911."</i></li>
+        <li><b>Mensaje de bienvenida</b>: se manda solo la primera vez que alguien te escribe (o tras 14 días sin hablar). Ponele horario y ubicación de la clínica.</li>
+        <li><b>Respuestas rápidas</b>: guardá tus respuestas de siempre con un atajo, por ejemplo <code>/ubicacion</code>, <code>/cita</code>, <code>/resultados</code>. En cualquier chat escribís <code>/</code> y elegís.</li>
+        <li><b>Perfil de empresa</b>: horario, dirección y correo de la consulta. Los pacientes lo ven antes de escribirte.</li>
+      </ol>
+      <div class="sub">Las plantillas de arriba sirven también para copiarlas como respuestas rápidas.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Vista: ajustes ===== -->
+<div class="vista hidden" id="vAj">
+  <div class="barra"><button class="ib ghost" onclick="cerrarVista('vAj')">‹ Volver</button><div class="tt">⚙️ Configurar correo</div></div>
+  <div class="wrap">
+    <div id="ajEstado"></div>
+
+    <div class="card">
+      <h2>Paso 1 · Conectar Gmail <small class="muted">(una sola vez, más fácil en la computadora)</small></h2>
+      <div class="sub">Todo tu correo llega a <b>una</b> cuenta de Gmail y esta app lo muestra. Google hace el trabajo gratis las 24 horas: avisa correos nuevos y contesta solo si vos querés. Nada pasa por otros servidores.</div>
+      <ol class="pasos">
+        <li><button class="ib" onclick="copiarCodigo()">📋 Copiar código</button></li>
+        <li>Abrí <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener"><b>script.google.com</b></a> (proyecto <b>nuevo</b>, no el de Citas). Fijate arriba a la derecha que esté la cuenta de Gmail donde querés <b>recibir todo</b>.</li>
+        <li>Borrá lo que aparece, <b>pegá</b> el código y tocá 💾 <b>Guardar</b>. Ponele de nombre <i>Correo consultorio</i>.</li>
+        <li>Arriba, al lado de ▶ <b>Ejecutar</b>, elegí <b>instalar</b> y tocá ▶ <b>Ejecutar</b>. Google pide permiso: <b>Revisar permisos</b> → tu cuenta → <b>Configuración avanzada</b> → <b>Ir a … (no seguro)</b> → <b>Permitir</b>. <small class="muted">(Dice "no seguro" porque el programa es tuyo y Google no lo revisó; es normal.)</small></li>
+        <li>Tocá <b>Implementar</b> → <b>Nueva implementación</b> → ⚙️ → <b>Aplicación web</b>. "Ejecutar como": <b>Yo</b>. "Quién tiene acceso": <b>Cualquier usuario</b>. Tocá <b>Implementar</b> y copiá la <b>URL de la aplicación web</b> (termina en <b>/exec</b>).</li>
+        <li>Pegala aquí:
+          <input id="ajUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:6px">
+          <div class="fila" style="margin-top:6px"><button class="ib" onclick="conectar()">Conectar</button><button class="ib ghost hidden" id="ajOff" onclick="desconectar()">Desconectar</button></div>
+        </li>
+      </ol>
+      <div class="sub"><b>¿Cambiaste de teléfono?</b> Pegá el mismo enlace y la clave: <button class="ib ghost" style="padding:4px 9px;font-size:12px" onclick="pegarClave()">Pegar clave</button> · <button class="ib ghost" style="padding:4px 9px;font-size:12px" onclick="verClave()">Ver mi clave</button><br>🔒 La clave es como la contraseña de tu correo: no la compartas.</div>
+    </div>
+
+    <div class="card">
+      <h2>Paso 2 · Traer iCloud (y otros correos)</h2>
+      <div class="sub">Así te llegan acá los correos de iCloud y podés contestar <b>desde</b> tu dirección de iCloud. Lo mismo sirve para el correo de la consulta u otro Gmail.</div>
+      <div class="section-title" style="font-weight:800;margin-top:10px;color:var(--verde)">A) Recibir</div>
+      <ol class="pasos">
+        <li>En la computadora entrá a <a href="https://www.icloud.com/mail" target="_blank" rel="noopener">icloud.com/mail</a> → ⚙️ <b>Configuración</b> → <b>Reenvío</b> (o <i>Reglas</i>).</li>
+        <li>Activá <b>"Reenviar mi correo electrónico a"</b> y poné tu Gmail (el del Paso 1). Marcá <b>"Eliminar mensajes después de reenviar"</b> si no querés tenerlos repetidos.</li>
+        <li><b>Otro Gmail</b> (por ejemplo el de la consulta): en ese Gmail → ⚙️ <b>Ver toda la configuración</b> → <b>Reenvío y correo POP/IMAP</b> → <b>Añadir una dirección de reenvío</b> → tu Gmail principal. Gmail manda un código de confirmación: te aparece aquí mismo en la bandeja.</li>
+      </ol>
+      <div class="section-title" style="font-weight:800;color:var(--verde)">B) Responder como iCloud</div>
+      <ol class="pasos">
+        <li>Sacá una <b>contraseña de app</b>: <a href="https://account.apple.com" target="_blank" rel="noopener">account.apple.com</a> → <b>Inicio de sesión y seguridad</b> → <b>Contraseñas específicas de apps</b> → <b>+</b> → nombre "Gmail". Copiala.</li>
+        <li>En tu Gmail principal (computadora) → ⚙️ <b>Ver toda la configuración</b> → <b>Cuentas</b> → <b>"Enviar como" → Añadir otra dirección</b>. Poné tu nombre y tu correo de iCloud, <b>desmarcá</b> "Tratar como alias" y tocá Siguiente.</li>
+        <li>Servidor SMTP: <code>smtp.mail.me.com</code> · Puerto <code>587</code> · Usuario: tu correo de iCloud completo · Contraseña: la de app del paso 1 · <b>TLS</b>. Te llega un código: aparece en esta bandeja, copialo y confirmá.</li>
+        <li>Para otro Gmail es igual pero el servidor es <code>smtp.gmail.com</code> (y la contraseña de app se saca en <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>).</li>
+        <li>Volvé aquí y tocá <button class="ib ghost" style="padding:4px 9px;font-size:12px" onclick="refrescarCuentas()">🔄 Buscar mis direcciones</button></li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Paso 3 · Tus cuentas y firmas</h2>
+      <div class="sub">Cada dirección con su nombre, color y firma. Al contestar, la app elige sola la dirección a la que te escribieron.</div>
+      <label>Tu nombre (como lo ven los pacientes)</label>
+      <input id="ajNombre" placeholder="Dr. Julio Barrantes">
+      <div id="ajCuentas"></div>
+      <button class="ib ghost" onclick="agregarCuenta()">+ Agregar dirección</button>
+      <div class="sub" style="margin-top:6px">Las que solo <b>recibís</b> (sin el paso 2B) se contestan desde tu Gmail principal.</div>
+    </div>
+
+    <div class="card">
+      <h2>Paso 4 · Avisos en el iPhone 🔔</h2>
+      <div class="sub">Google revisa tu correo <b>cada minuto</b> y te manda un aviso al teléfono, aunque la app esté cerrada. Se usa la app gratis <b>ntfy</b> (no pide cuenta).</div>
+      <ol class="pasos">
+        <li>Instalá <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener"><b>ntfy</b></a> del App Store y permití notificaciones.</li>
+        <li>Tocá <b>+</b> y en "Topic" pegá tu canal privado: <code id="ajTema"></code> <button class="ib ghost" style="padding:4px 9px;font-size:12px" onclick="copiar(C().tema,'Canal copiado ✓')">📋</button> → <b>Subscribe</b>.</li>
+        <li><button class="ib ghost" onclick="probarAviso()">🔔 Mandar aviso de prueba</button></li>
+      </ol>
+      <label class="ck"><input type="checkbox" id="ajAvisos" checked> Avisarme de cada correo nuevo</label>
+      <label class="ck"><input type="checkbox" id="ajDiscreto"> Aviso discreto (solo "Correo nuevo", sin remitente ni asunto)</label>
+      <div class="sub">🔒 El canal es largo y al azar para que nadie lo adivine. Si usás el modo normal, el remitente y el asunto pasan por el servidor de ntfy; con el modo discreto no pasa nada del correo.</div>
+    </div>
+
+    <div class="card">
+      <h2>Paso 5 · Respuesta automática 🤖</h2>
+      <div class="sub">Actívala en cada cuenta (Paso 3). Contesta <b>una sola vez al día</b> a cada persona, y nunca a boletines, publicidad ni correos automáticos.</div>
+      <label>Cuándo contestar solo</label>
+      <select id="ajModo"><option value="fuera">Solo fuera de mi horario</option><option value="siempre">Siempre</option></select>
+      <div class="fila">
+        <div style="flex:1"><label>Horario desde</label><input id="ajHIni" type="number" min="0" max="23" value="8"></div>
+        <div style="flex:1"><label>hasta</label><input id="ajHFin" type="number" min="1" max="24" value="17"></div>
+      </div>
+      <label class="ck"><input type="checkbox" id="ajSab"> Trabajo los sábados</label>
+    </div>
+
+    <div class="card">
+      <h2>Plantillas de respuesta</h2>
+      <div class="sub">Respuestas que usás seguido. Aparecen como botones al escribir.</div>
+      <button class="ib ghost" onclick="editarPlantillas('mail')" style="margin-top:8px">✎ Editar plantillas de correo</button>
+    </div>
+
+    <button class="ib" style="width:100%;padding:13px;font-size:15px" onclick="guardarAjustes()">💾 Guardar todo</button>
+    <div class="sub" style="text-align:center;margin-top:12px">Cuando todo funcione, podés borrar las apps de Gmail y Mail del teléfono: todo queda aquí.</div>
+  </div>
+</div>
+
+<!-- ===== Vista: plantillas ===== -->
+<div class="vista hidden" id="vPl">
+  <div class="barra"><button class="ib ghost" onclick="cerrarVista('vPl')">‹ Volver</button><div class="tt" id="plTit">Plantillas</div><button class="ib" onclick="guardarPlantillas()">Guardar</button></div>
+  <div class="wrap"><div class="sub">Una plantilla por bloque. Primera línea = nombre del botón; el resto = el texto. Podés usar <code>{nombre}</code> y se cambia por el nombre de la persona.</div>
+  <div id="plLista"></div><button class="ib ghost" onclick="plAgregar()">+ Agregar plantilla</button></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============ configuración local ============ */
+const CFG_KEY = 'drjulio_correo_cfg', CACHE_KEY = 'drjulio_correo_cache';
+const COLORES = ['#0f7a6f','#2f6fd6','#8e44ad','#d35400','#c0392b','#2c3e50','#b8860b'];
+const PL_MAIL_DEF = [
+  { n:'Gracias', t:'Hola {nombre}:\n\nGracias por escribir. Recibí su mensaje y le respondo con más detalle a la brevedad.' },
+  { n:'Agendar cita', t:'Hola {nombre}:\n\nCon gusto le atiendo. Por favor indíqueme qué día y hora le queda mejor para agendar su cita en la Clínica Seniors.' },
+  { n:'Cita confirmada', t:'Hola {nombre}:\n\nSu cita queda confirmada. Le esperamos en la Clínica Seniors. Si necesita cambiarla, por favor avíseme con anticipación.' },
+  { n:'Resultados', t:'Hola {nombre}:\n\nYa revisé sus resultados. Le adjunto la interpretación y las indicaciones. Cualquier duda, con gusto la conversamos en consulta.' },
+  { n:'Receta adjunta', t:'Hola {nombre}:\n\nLe adjunto su receta. Siga las indicaciones tal como están escritas y no suspenda el tratamiento sin consultarme.' }
+];
+const PL_WA_DEF = [
+  { n:'Confirmar cita', t:'Hola {nombre}, le saluda el Dr. Julio Barrantes. Le confirmo su cita en la Clínica Seniors. ¿Me confirma su asistencia, por favor?' },
+  { n:'Ubicación', t:'Le comparto la ubicación de la Clínica Seniors: https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Seniors' },
+  { n:'Resultados listos', t:'Hola {nombre}, ya tengo sus resultados. Le espero en consulta para explicárselos, o si prefiere se los envío por correo.' },
+  { n:'Revise su correo', t:'Hola {nombre}, le acabo de enviar la información a su correo electrónico. Por favor revise también la carpeta de spam.' },
+  { n:'Ocupado', t:'Hola, estoy en consulta en este momento. Le respondo apenas termine. Gracias por su paciencia.' }
+];
+function azar(n){ const a = new Uint8Array(n), abc = 'abcdefghijkmnpqrstuvwxyz23456789'; crypto.getRandomValues(a); return Array.from(a, x => abc[x % abc.length]).join(''); }
+function lsGet(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+let _cfg = null;
+function C(){
+  if(_cfg) return _cfg;
+  _cfg = lsGet(CFG_KEY, {}) || {};
+  if(!_cfg.clave) _cfg.clave = azar(32);
+  if(!_cfg.tema) _cfg.tema = 'drjulio-' + azar(20);
+  if(!_cfg.cuentas) _cfg.cuentas = [];
+  if(!_cfg.plMail) _cfg.plMail = PL_MAIL_DEF;
+  if(!_cfg.plWA) _cfg.plWA = PL_WA_DEF;
+  if(_cfg.nombre == null) _cfg.nombre = 'Dr. Julio Barrantes';
+  if(!_cfg.horario) _cfg.horario = { modo:'fuera', ini:8, fin:17, sab:false };
+  if(_cfg.avisos == null) _cfg.avisos = true;
+  guardarC(); return _cfg;
+}
+function guardarC(){ lsSet(CFG_KEY, _cfg); }
+function conectado(){ return !!C().url; }
+
+/* ============ utilidades ============ */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function nombreDe(from){ const s = String(from || ''); const m = s.match(/^\s*"?([^"<]*?)"?\s*<[^>]+>/); return (m && m[1].trim()) || s.replace(/[<>]/g,'').split('@')[0]; }
+function correoDe(from){ const m = String(from || '').match(/<([^>]+)>/); return (m ? m[1] : String(from || '')).trim().toLowerCase(); }
+function primerNombre(from){ const n = nombreDe(from); return /@/.test(n) ? '' : (n.split(/\s+/)[0] || ''); }
+function hora(ms){
+  const d = new Date(ms), hoy = new Date();
+  if(d.toDateString() === hoy.toDateString()) return d.toLocaleTimeString('es', { hour:'numeric', minute:'2-digit' });
+  const ayer = new Date(Date.now() - 86400000);
+  if(d.toDateString() === ayer.toDateString()) return 'ayer';
+  return d.toLocaleDateString('es', { day:'numeric', month:'short', year: d.getFullYear() === hoy.getFullYear() ? undefined : '2-digit' });
+}
+function fechaLarga(ms){ return new Date(ms).toLocaleString('es', { weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit' }); }
+function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 2600); }
+async function copiar(t, msg){
+  try{ await navigator.clipboard.writeText(t); toast(msg || 'Copiado ✓'); }
+  catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); toast(msg || 'Copiado ✓'); }catch(x){ prompt('Copiá esto:', t); } ta.remove(); }
+}
+function cuenta(correo){ const c = String(correo || '').toLowerCase(); return C().cuentas.find(x => x.correo.toLowerCase() === c) || null; }
+function colorDe(correo, i){ const cu = cuenta(correo); return cu ? cu.color : COLORES[(i || 0) % COLORES.length]; }
+function abrirVista(id){ document.getElementById(id).classList.remove('hidden'); document.getElementById(id).scrollTop = 0; }
+function cerrarVista(id){ document.getElementById(id).classList.add('hidden'); if(id === 'vHilo'){ hiloActual = null; if(location.hash) history.replaceState(null, '', location.pathname + location.search); } }
+
+/* ============ conexión con Google ============ */
+async function api(accion, datos){
+  if(!conectado()) throw new Error('sin-conexion');
+  const body = JSON.stringify(Object.assign({ clave: C().clave, accion }, datos || {}));
+  let r;
+  try{ r = await fetch(C().url, { method:'POST', body, redirect:'follow' }); }
+  catch(e){ throw new Error(navigator.onLine ? 'No pude hablar con Google. Revisá el enlace (Paso 1).' : 'Sin internet.'); }
+  let d; try{ d = await r.json(); }catch(e){ throw new Error('Google no respondió bien. Revisá que "Quién tiene acceso" diga "Cualquier usuario".'); }
+  if(!d.ok){
+    if(d.error === 'clave') throw new Error('Google no reconoce la clave. Copiá el código otra vez (Paso 1), reemplazalo en Google y hacé una implementación nueva.');
+    throw new Error(d.error || 'Error de Google');
+  }
+  return d;
+}
+
+/* ============ bandeja ============ */
+let filtro = 'todos', bandeja = lsGet(CACHE_KEY, []) || [], hayMas = false, cargandoB = false, noLeidos = 0, vistosIds = null;
+function pintarChips(){
+  const cs = C().cuentas;
+  let h = `<button class="chip ${filtro==='todos'?'on':''}" onclick="ponerFiltro('todos')">Todos</button>`
+        + `<button class="chip ${filtro==='noleidos'?'on':''}" onclick="ponerFiltro('noleidos')">No leídos</button>`;
+  cs.forEach(c => { h += `<button class="chip ${filtro===c.correo?'on':''}" onclick="ponerFiltro('${esc(c.correo)}')"><span class="pt" style="background:${c.color}"></span>${esc(c.etiqueta || c.correo)}</button>`; });
+  h += `<button class="chip ${filtro==='destacados'?'on':''}" onclick="ponerFiltro('destacados')">⭐</button>`;
+  h += `<button class="chip ${filtro==='enviados'?'on':''}" onclick="ponerFiltro('enviados')">Enviados</button>`;
+  h += `<button class="chip" onclick="abrirVista('vWA');pintarPlantillas('wa')">💬 WhatsApp</button>`;
+  document.getElementById('chips').innerHTML = h;
+}
+function ponerFiltro(f){ filtro = f; pintarChips(); cargar(true); }
+function consulta(){
+  const q = (document.getElementById('q').value || '').trim();
+  let base = filtro === 'enviados' ? 'in:sent' : filtro === 'destacados' ? 'is:starred' : q ? 'in:anywhere -in:trash -in:spam' : 'in:inbox';
+  if(filtro === 'noleidos') base += ' is:unread';
+  if(filtro.indexOf('@') > 0) base += ` (to:${filtro} OR cc:${filtro} OR deliveredto:${filtro})`;
+  return q ? base + ' ' + q : base;
+}
+function pintarLista(){
+  const el = document.getElementById('lista');
+  const cnt = document.getElementById('cnt');
+  if(noLeidos > 0){ cnt.textContent = noLeidos; cnt.classList.remove('hidden'); } else cnt.classList.add('hidden');
+  try{ parent.postMessage({ tipo:'correo-noleidos', n: noLeidos }, '*'); }catch(e){}
+  if(!conectado()){
+    el.innerHTML = `<div class="vacio">📬<br><b>Todos tus correos en un solo lugar</b><br>Gmail, iCloud y el correo de la consulta, con avisos y respuestas automáticas.<br><br><button class="ib" onclick="abrirAjustes()">Empezar a configurar</button></div>`;
+    return;
+  }
+  let lista = bandeja;
+  if(!lista.length){ el.innerHTML = cargandoB ? '<div class="cargando">Cargando correos…</div>' : '<div class="vacio">🎉 No hay correos aquí.</div>'; return; }
+  el.innerHTML = lista.map((m, i) => {
+    const cu = cuenta(m.cuenta), col = cu ? cu.color : '#7a7364';
+    const quien = m.deMi && filtro !== 'enviados' ? 'Yo' + (m.n > 1 ? ' …' : '') : nombreDe(m.de);
+    return `<div class="item ${m.noLeido?'nl':''}" onclick="abrirHilo('${m.id}')">
+      <div class="av" style="background:${col}">${esc((nombreDe(m.de)[0] || '?').toUpperCase())}</div>
+      <div class="cuerpo">
+        <div class="l1"><div class="de">${esc(quien)}${m.n>1?` <span class="muted" style="font-weight:400">(${m.n})</span>`:''}</div><div class="hr">${m.adj?'📎 ':''}${m.destacado?'⭐ ':''}${hora(m.fecha)}</div></div>
+        <div class="as">${cu && C().cuentas.length > 1 ? `<span class="tag" style="background:${col}">${esc(cu.etiqueta)}</span>` : ''}${esc(m.asunto)}</div>
+        <div class="ex">${esc(m.extracto)}</div>
+      </div></div>`;
+  }).join('') + (hayMas ? `<button class="ib ghost mas" onclick="cargarMas()">Ver más</button>` : '') + (cargandoB ? '<div class="cargando">Actualizando…</div>' : '');
+}
+async function cargar(manual){
+  if(!conectado()){ pintarLista(); return; }
+  cargandoB = true; if(manual) pintarLista();
+  try{
+    const d = await api('bandeja', { q: consulta(), max: 30 });
+    const nuevos = vistosIds ? d.lista.filter(m => m.noLeido && !m.deMi && !vistosIds.has(m.id)) : [];
+    vistosIds = new Set(d.lista.map(m => m.id));
+    bandeja = d.lista; hayMas = d.mas; noLeidos = d.noLeidos;
+    if(filtro === 'todos' && !document.getElementById('q').value) lsSet(CACHE_KEY, bandeja);
+    if(nuevos.length && !manual){ toast('📬 ' + (nuevos.length === 1 ? 'Correo nuevo de ' + nombreDe(nuevos[0].de) : nuevos.length + ' correos nuevos')); try{ navigator.vibrate && navigator.vibrate(120); }catch(e){} }
+  }catch(e){ if(manual) toast(e.message); }
+  cargandoB = false; pintarLista();
+}
+async function cargarMas(){
+  cargandoB = true; pintarLista();
+  try{ const d = await api('bandeja', { q: consulta(), inicio: bandeja.length, max: 30 }); bandeja = bandeja.concat(d.lista); hayMas = d.mas; }
+  catch(e){ toast(e.message); }
+  cargandoB = false; pintarLista();
+}
+
+/* ============ hilo ============ */
+let hiloActual = null;
+async function abrirHilo(id){
+  abrirVista('vHilo');
+  document.getElementById('hTit').textContent = '';
+  document.getElementById('hMsgs').innerHTML = '<div class="cargando">Abriendo…</div>';
+  const b = bandeja.find(x => x.id === id); if(b && b.noLeido){ b.noLeido = false; noLeidos = Math.max(0, noLeidos - 1); pintarLista(); }
+  try{
+    const d = await api('hilo', { id });
+    hiloActual = d; pintarHilo();
+  }catch(e){ document.getElementById('hMsgs').innerHTML = `<div class="vacio">${esc(e.message)}</div>`; }
+}
+function pintarHilo(){
+  const d = hiloActual, ms = d.mensajes;
+  document.getElementById('hTit').textContent = d.asunto || '(sin asunto)';
+  document.getElementById('hEstrella').textContent = d.destacado ? '⭐' : '☆';
+  const cu = cuenta(d.cuenta);
+  let h = cu ? `<div class="wrap" style="padding-bottom:0"><span class="tag" style="background:${cu.color}">${esc(cu.etiqueta)}</span><span class="sub">llegó a ${esc(cu.correo)}</span></div>` : '';
+  h += ms.map((m, i) => `
+    <div class="msg ${i < ms.length - 1 && ms.length > 2 ? 'cerrado' : ''}" id="m_${i}">
+      <div class="cab" onclick="this.parentNode.classList.toggle('cerrado');ajustar(${i})">
+        <div class="fila"><b style="flex:1">${esc(m.deMi ? 'Yo' : nombreDe(m.de))}</b><span class="muted">${fechaLarga(m.fecha)}</span></div>
+        <div class="muted">${esc(correoDe(m.de))}${m.para ? ' → ' + esc(m.para) : ''}${m.cc ? '<br>cc: ' + esc(m.cc) : ''}</div>
+      </div>
+      <iframe id="f_${i}" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>
+      ${m.adjuntos.length ? `<div class="adjs">${m.adjuntos.map((a, j) => `<button class="adj" onclick="bajarAdjunto('${m.id}',${j},this)">📎 ${esc(a.nombre)} <span class="muted">${tam(a.tam)}</span></button>`).join('')}</div>` : ''}
+    </div>`).join('');
+  document.getElementById('hMsgs').innerHTML = h;
+  ms.forEach((m, i) => {
+    const f = document.getElementById('f_' + i);
+    f.onload = () => ajustar(i);
+    f.srcdoc = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank">'
+      + '<style>html{margin:0;padding:0;}body{margin:0;padding:10px 12px;font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;color:#2b2a26;word-wrap:break-word;overflow-wrap:anywhere;}img{max-width:100%;height:auto;}table{max-width:100%!important;}pre{white-space:pre-wrap;}blockquote{margin:0 0 0 6px;padding-left:8px;border-left:2px solid #ddd;color:#666;}</style>'
+      + m.html;
+  });
+  const ult = document.getElementById('m_' + (ms.length - 1)); if(ult && ms.length > 1) setTimeout(() => ult.scrollIntoView({ block:'start' }), 50);
+}
+function ajustar(i){
+  const f = document.getElementById('f_' + i); if(!f) return;
+  try{ const doc = f.contentDocument; if(doc && doc.documentElement) f.style.height = (Math.min(doc.documentElement.scrollHeight, 20000) + 4) + 'px'; }catch(e){ f.style.height = '500px'; }
+  setTimeout(() => { try{ const doc = f.contentDocument; if(doc) f.style.height = (Math.min(doc.documentElement.scrollHeight, 20000) + 4) + 'px'; }catch(e){} }, 700);
+}
+function tam(b){ return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+async function bajarAdjunto(mid, i, btn){
+  const txt = btn.innerHTML; btn.innerHTML = '⏳ Bajando…';
+  try{
+    const d = await api('adjunto', { mid, i });
+    const bin = atob(d.b64), arr = new Uint8Array(bin.length); for(let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+    const url = URL.createObjectURL(new Blob([arr], { type: d.tipo || 'application/octet-stream' }));
+    const a = document.createElement('a'); a.href = url; a.download = d.nombre; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }catch(e){ toast(e.message); }
+  btn.innerHTML = txt;
+}
+async function mover(que){
+  if(!hiloActual) return;
+  if(que === 'destacar' && hiloActual.destacado) que = 'nodestacar';
+  if(que === 'eliminar' && !confirm('¿Mandar esta conversación a la papelera?')) return;
+  const id = hiloActual.id;
+  try{
+    await api('mover', { id, que });
+    if(que === 'destacar' || que === 'nodestacar'){ hiloActual.destacado = que === 'destacar'; pintarHilo(); const b = bandeja.find(x => x.id === id); if(b) b.destacado = hiloActual.destacado; pintarLista(); return; }
+    const b = bandeja.find(x => x.id === id);
+    if(que === 'noleido'){ if(b){ b.noLeido = true; noLeidos++; } }
+    else bandeja = bandeja.filter(x => x.id !== id);
+    cerrarVista('vHilo'); pintarLista();
+    toast({ archivar:'Archivado ✓', eliminar:'En la papelera ✓', noleido:'Marcado como no leído' }[que] || 'Listo ✓');
+  }catch(e){ toast(e.message); }
+}
+
+/* ============ redactar / responder ============ */
+let modoRed = null; // {tipo:'nuevo'|'responder'|'reenviar', todos, id, mid}
+function opcionesDesde(pref){
+  const cs = C().cuentas.filter(c => c.envia);
+  const sel = document.getElementById('rDesde');
+  const lista = cs.length ? cs : [{ correo: C().principal || 'mi Gmail', etiqueta: 'Gmail' }];
+  sel.innerHTML = lista.map(c => `<option value="${esc(c.correo)}">${esc(c.etiqueta ? c.etiqueta + ' — ' + c.correo : c.correo)}</option>`).join('');
+  const p = pref && lista.find(c => c.correo.toLowerCase() === String(pref).toLowerCase());
+  sel.value = p ? p.correo : lista[0].correo;
+}
+function firmaDe(correo){ const cu = cuenta(correo); return cu ? (cu.firma || '') : ''; }
+function pintarFirma(){
+  const f = firmaDe(document.getElementById('rDesde').value), on = document.getElementById('rConFirma').checked;
+  const el = document.getElementById('rFirma');
+  el.textContent = f || 'Todavía no tenés firma para esta dirección. Ponela en ⚙️ → Paso 3.';
+  el.style.opacity = on ? 1 : .4;
+}
+function pintarPlantillas(cual){
+  const pl = cual === 'wa' ? C().plWA : C().plMail;
+  const box = document.getElementById(cual === 'wa' ? 'waPlant' : 'rPlant');
+  box.innerHTML = pl.map((p, i) => `<button class="chip" onclick="usarPlantilla('${cual}',${i})">${esc(p.n)}</button>`).join('');
+}
+function usarPlantilla(cual, i){
+  const p = (cual === 'wa' ? C().plWA : C().plMail)[i]; if(!p) return;
+  let nombre = '';
+  if(cual === 'mail' && modoRed && modoRed.tipo === 'responder' && hiloActual){ const ent = hiloActual.mensajes.slice().reverse().find(m => !m.deMi); nombre = ent ? primerNombre(ent.de) : ''; }
+  const t = p.t.replace(/\{nombre\}/g, nombre).replace(/Hola ,/g, 'Hola,').replace(/Hola :/g, 'Hola:');
+  const ta = document.getElementById(cual === 'wa' ? 'waTexto' : 'rTexto');
+  ta.value = ta.value.trim() ? ta.value.replace(/\s*$/, '') + '\n\n' + t : t;
+  ta.focus();
+}
+function prepararRed(tipo, titulo){
+  modoRed = { tipo };
+  document.getElementById('rTit').textContent = titulo;
+  document.getElementById('rTexto').value = '';
+  document.getElementById('rAdj').value = ''; pintarAdj();
+  document.getElementById('rConFirma').checked = true;
+  document.getElementById('rArchivar').checked = false;
+  document.getElementById('rCitar').checked = true;
+  document.getElementById('rParaBox').classList.toggle('hidden', tipo === 'responder');
+  document.getElementById('rRespA').classList.toggle('hidden', tipo !== 'responder');
+  document.getElementById('rCitarBox').classList.toggle('hidden', tipo !== 'responder');
+  document.getElementById('rArchBox').classList.toggle('hidden', tipo !== 'responder');
+  pintarPlantillas('mail');
+}
+function redactar(){
+  if(!conectado()){ abrirAjustes(); return; }
+  prepararRed('nuevo', 'Nuevo correo');
+  document.getElementById('rPara').value = ''; document.getElementById('rAsunto').value = '';
+  opcionesDesde(filtro.indexOf('@') > 0 ? filtro : null); pintarFirma();
+  abrirVista('vRed'); setTimeout(() => document.getElementById('rPara').focus(), 200);
+}
+function responder(todos){
+  if(!hiloActual) return;
+  prepararRed('responder', todos ? 'Responder a todos' : 'Responder');
+  modoRed.todos = todos; modoRed.id = hiloActual.id;
+  const ent = hiloActual.mensajes.slice().reverse().find(m => !m.deMi) || hiloActual.mensajes[hiloActual.mensajes.length - 1];
+  document.getElementById('rRespA').innerHTML = `Para: <b>${esc(nombreDe(ent.de))}</b> &lt;${esc(correoDe(ent.de))}&gt;${todos && ent.cc ? '<br>y a todos en copia' : ''}<br>Asunto: ${esc(/^re:/i.test(hiloActual.asunto) ? hiloActual.asunto : 'Re: ' + hiloActual.asunto)}`;
+  opcionesDesde(hiloActual.cuenta); pintarFirma();
+  document.getElementById('rArchivar').checked = !!C().archivarAlResponder;
+  abrirVista('vRed'); setTimeout(() => document.getElementById('rTexto').focus(), 200);
+}
+function reenviar(){
+  if(!hiloActual) return;
+  const m = hiloActual.mensajes[hiloActual.mensajes.length - 1];
+  prepararRed('reenviar', 'Reenviar');
+  modoRed.mid = m.id;
+  document.getElementById('rPara').value = '';
+  document.getElementById('rAsunto').value = /^(fwd?|rv):/i.test(hiloActual.asunto) ? hiloActual.asunto : 'Fwd: ' + hiloActual.asunto;
+  opcionesDesde(hiloActual.cuenta); pintarFirma();
+  abrirVista('vRed'); setTimeout(() => document.getElementById('rPara').focus(), 200);
+}
+function pintarAdj(){
+  const fs = Array.from(document.getElementById('rAdj').files || []);
+  document.getElementById('rAdjLista').textContent = fs.map(f => '📎 ' + f.name + ' (' + tam(f.size) + ')').join('   ');
+}
+function leerB64(f){ return new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = mal; r.readAsDataURL(f); }); }
+async function enviar(){
+  const texto0 = document.getElementById('rTexto').value.replace(/\s+$/, '');
+  if(!texto0.trim() && !confirm('El mensaje está vacío. ¿Enviar igual?')) return;
+  const desde = document.getElementById('rDesde').value;
+  const firma = document.getElementById('rConFirma').checked ? firmaDe(desde) : '';
+  const texto = texto0 + (firma ? '\n\n' + firma : '');
+  const fs = Array.from(document.getElementById('rAdj').files || []);
+  if(fs.reduce((s, f) => s + f.size, 0) > 15 * 1048576){ alert('Los adjuntos pasan de 15 MB. Mandalos en dos correos.'); return; }
+  const datos = { desde, texto, nombre: (cuenta(desde) || {}).remitente || C().nombre };
+  if(modoRed.tipo !== 'responder'){
+    datos.para = document.getElementById('rPara').value.trim();
+    datos.asunto = document.getElementById('rAsunto').value.trim();
+    if(!/@/.test(datos.para)){ alert('Falta el correo de la persona en "Para".'); return; }
+  }
+  const btn = document.getElementById('rEnviar'); btn.disabled = true; btn.textContent = 'Enviando…';
+  try{
+    datos.adjuntos = [];
+    for(const f of fs) datos.adjuntos.push({ nombre: f.name, tipo: f.type || 'application/octet-stream', b64: await leerB64(f) });
+    if(modoRed.tipo === 'responder'){
+      datos.id = modoRed.id; datos.todos = modoRed.todos; datos.citar = document.getElementById('rCitar').checked; datos.archivar = document.getElementById('rArchivar').checked;
+      await api('responder', datos);
+      if(datos.archivar){ bandeja = bandeja.filter(x => x.id !== datos.id); cerrarVista('vHilo'); }
+      else setTimeout(() => { if(hiloActual && hiloActual.id === datos.id) abrirHilo(datos.id); }, 1500);
+    } else if(modoRed.tipo === 'reenviar'){
+      datos.mid = modoRed.mid; await api('reenviar', datos);
+    } else await api('enviar', datos);
+    cerrarVista('vRed'); toast('Enviado ✓'); setTimeout(() => cargar(false), 2500);
+  }catch(e){ alert('No se envió.\n\n' + e.message); }
+  btn.disabled = false; btn.textContent = 'Enviar ➤';
+}
+
+/* ============ WhatsApp ============ */
+function abrirWA(){
+  let n = (document.getElementById('waNum').value || '').replace(/\D/g, '');
+  if(n.length === 8) n = '505' + n;
+  const t = document.getElementById('waTexto').value.replace(/\{nombre\}/g, '').replace(/Hola ,/g, 'Hola,');
+  lsSet('drjulio_wa_ultimo', document.getElementById('waNum').value);
+  window.open('https://wa.me/' + n + (t ? '?text=' + encodeURIComponent(t) : ''), '_blank');
+}
+
+/* ============ plantillas ============ */
+let plCual = 'mail';
+function editarPlantillas(cual){
+  plCual = cual;
+  document.getElementById('plTit').textContent = cual === 'wa' ? 'Plantillas de WhatsApp' : 'Plantillas de correo';
+  const pl = cual === 'wa' ? C().plWA : C().plMail;
+  document.getElementById('plLista').innerHTML = pl.map(p => plBloque(p.n + '\n' + p.t)).join('');
+  abrirVista('vPl');
+}
+function plBloque(v){ return `<div class="cuenta"><textarea class="plt" style="min-height:120px">${esc(v)}</textarea><button class="ib ghost" style="margin-top:6px;padding:4px 10px;font-size:12px" onclick="this.parentNode.remove()">Quitar</button></div>`; }
+function plAgregar(){ document.getElementById('plLista').insertAdjacentHTML('beforeend', plBloque('Nombre del botón\nTexto de la plantilla…')); }
+function guardarPlantillas(){
+  const pl = Array.from(document.querySelectorAll('#plLista .plt')).map(t => { const ls = t.value.split('\n'); return { n: ls[0].trim(), t: ls.slice(1).join('\n').trim() }; }).filter(p => p.n && p.t);
+  if(plCual === 'wa') C().plWA = pl; else C().plMail = pl;
+  guardarC(); cerrarVista('vPl'); pintarPlantillas(plCual); toast('Plantillas guardadas ✓');
+}
+
+/* ============ ajustes ============ */
+function abrirAjustes(){
+  const c = C();
+  document.getElementById('ajUrl').value = c.url || '';
+  document.getElementById('ajOff').classList.toggle('hidden', !c.url);
+  document.getElementById('ajNombre').value = c.nombre || '';
+  document.getElementById('ajTema').textContent = c.tema;
+  document.getElementById('ajAvisos').checked = c.avisos !== false;
+  document.getElementById('ajDiscreto').checked = !!c.discreto;
+  document.getElementById('ajModo').value = c.horario.modo;
+  document.getElementById('ajHIni').value = c.horario.ini;
+  document.getElementById('ajHFin').value = c.horario.fin;
+  document.getElementById('ajSab').checked = !!c.horario.sab;
+  pintarCuentas(); pintarEstado();
+  abrirVista('vAj');
+}
+let estadoGoogle = null;
+function pintarEstado(msg, tipo){
+  const el = document.getElementById('ajEstado');
+  if(msg){ el.innerHTML = `<div class="estado ${tipo || 'info'}">${msg}</div>`; return; }
+  if(!conectado()) el.innerHTML = '<div class="estado info">Seguí los pasos de abajo. Toma unos 10 minutos y se hace una sola vez.</div>';
+  else if(estadoGoogle) el.innerHTML = `<div class="estado ok">✅ Conectado a <b>${esc(estadoGoogle.principal)}</b> · ${estadoGoogle.noLeidos} sin leer${estadoGoogle.revisado ? ' · Google revisó por última vez ' + hora(estadoGoogle.revisado) : ''}</div>`;
+  else el.innerHTML = '<div class="estado ok">✅ Conectado.</div>';
+}
+function codigoGoogle(){
+  let app = location.href; try{ if(window.parent !== window) app = parent.location.href; }catch(e){}
+  app = app.replace(/[#?].*$/, '');
+  return document.getElementById('gasCode').textContent.trim()
+    .replace('__CLAVE__', C().clave).replace('__TEMA__', C().tema).replace('__APP__', app) + '\n';
+}
+function copiarCodigo(){ copiar(codigoGoogle(), 'Código copiado ✓ Ahora pegalo en Google'); }
+async function conectar(){
+  let u = (document.getElementById('ajUrl').value || '').trim();
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){ alert('Ese no parece el enlace de Google.\n\nTiene que empezar con https://script.google.com/ y terminar en /exec'); return; }
+  if(/\/edit|\/home\/projects/.test(u)){ alert('Ese es el enlace para EDITAR el proyecto.\n\nEn Google tocá "Implementar" → "Gestionar implementaciones" y copiá la "URL de la aplicación web" (termina en /exec).'); return; }
+  u = u.replace(/\/dev(\?.*)?$/, '/exec').replace(/\?.*$/, '');
+  C().url = u; guardarC();
+  pintarEstado('Conectando…');
+  try{
+    await refrescarCuentas(true);
+    document.getElementById('ajOff').classList.remove('hidden');
+    await guardarAjustes(true);
+    cargar(true);
+  }catch(e){ pintarEstado('❌ ' + esc(e.message), 'mal'); }
+}
+function desconectar(){
+  if(!confirm('¿Desconectar esta app de tu Gmail? (Tu correo no se borra.)')) return;
+  delete C().url; guardarC(); bandeja = []; lsSet(CACHE_KEY, []); estadoGoogle = null;
+  document.getElementById('ajOff').classList.add('hidden'); pintarEstado(); pintarLista();
+}
+function pegarClave(){
+  const k = prompt('Pegá la clave (está en la línea 3 del código en Google: var CLAVE = \'…\'). Solo lo que está entre comillas:');
+  if(!k) return; C().clave = k.trim().replace(/^['"]|['"]$/g, ''); guardarC(); toast('Clave guardada ✓');
+  const t = prompt('¿Y el canal de avisos? (línea 4: var TEMA = \'…\'). Dejalo vacío si no lo sabés.');
+  if(t && t.trim()){ C().tema = t.trim().replace(/^['"]|['"]$/g, ''); guardarC(); document.getElementById('ajTema').textContent = C().tema; }
+}
+function verClave(){ if(confirm('Tu clave da acceso a tu correo. ¿Mostrarla?')) prompt('Tu clave:', C().clave); }
+async function refrescarCuentas(lanzar){
+  try{
+    const d = await api('estado');
+    estadoGoogle = d; C().principal = d.principal;
+    const cs = C().cuentas, ya = new Set(cs.map(c => c.correo.toLowerCase()));
+    const enviables = [d.principal].concat(d.alias || []).map(x => x.toLowerCase());
+    [d.principal].concat(d.alias || []).forEach((e, i) => {
+      if(!ya.has(e.toLowerCase())){
+        const et = /icloud|me\.com|mac\.com/i.test(e) ? 'iCloud' : /gmail/i.test(e) ? (i === 0 ? 'Gmail' : 'Consulta') : e.split('@')[1].split('.')[0];
+        cs.push({ correo: e, etiqueta: et, color: COLORES[cs.length % COLORES.length], firma: firmaDefecto(), envia: true, auto: false, autoTexto: '' });
+      }
+    });
+    cs.forEach(c => { c.envia = enviables.indexOf(c.correo.toLowerCase()) >= 0; });
+    // si el servidor ya tenía firmas (otro teléfono), las traemos
+    if(d.cfg && d.cfg.cuentas) d.cfg.cuentas.forEach(sc => { const lc = cs.find(c => c.correo.toLowerCase() === String(sc.correo).toLowerCase()); if(lc){ Object.assign(lc, sc, { envia: lc.envia }); } else if(!lc) cs.push(Object.assign({}, sc, { envia: enviables.indexOf(String(sc.correo).toLowerCase()) >= 0 })); });
+    if(d.cfg && d.cfg.nombre) C().nombre = d.cfg.nombre;
+    guardarC(); pintarCuentas(); pintarEstado(); pintarChips();
+    if(!lanzar) toast((d.alias || []).length ? 'Direcciones para enviar: ' + (d.alias.length + 1) : 'Solo tu Gmail por ahora (falta el paso 2B)');
+  }catch(e){ if(lanzar) throw e; toast(e.message); }
+}
+function firmaDefecto(){ return (C().nombre || 'Dr. Julio Barrantes') + '\nMédico — Clínica Seniors'; }
+function agregarCuenta(){
+  const e = prompt('Correo que también te llega aquí (por ejemplo tu iCloud o el de la consulta):'); if(!e || !/@/.test(e)) return;
+  const cs = C().cuentas; if(cs.find(c => c.correo.toLowerCase() === e.trim().toLowerCase())) return;
+  cs.push({ correo: e.trim(), etiqueta: /icloud|me\.com|mac\.com/i.test(e) ? 'iCloud' : 'Consulta', color: COLORES[cs.length % COLORES.length], firma: firmaDefecto(), envia: false, auto: false, autoTexto: '' });
+  guardarC(); pintarCuentas(); pintarChips();
+}
+function pintarCuentas(){
+  const cs = C().cuentas;
+  document.getElementById('ajCuentas').innerHTML = cs.length ? cs.map((c, i) => `
+    <div class="cuenta">
+      <div class="fila"><span class="tag" style="background:${c.color}">${esc(c.etiqueta)}</span><b style="flex:1;font-size:13.5px;word-break:break-all">${esc(c.correo)}</b>${c.correo !== C().principal ? `<button class="ib ghost" style="padding:3px 8px;font-size:12px" onclick="quitarCuenta(${i})">Quitar</button>` : ''}</div>
+      <div class="sub">${c.envia ? '✅ Recibe y responde desde esta dirección' : '📥 Solo recibe (responde desde tu Gmail principal)'}</div>
+      <label>Nombre corto</label><input data-i="${i}" data-k="etiqueta" value="${esc(c.etiqueta)}">
+      <label>Color</label><div class="colores">${COLORES.map(col => `<span style="background:${col}" class="${col === c.color ? 'on' : ''}" onclick="ponerColor(${i},'${col}')"></span>`).join('')}</div>
+      <label>Firma</label><textarea data-i="${i}" data-k="firma" style="min-height:80px">${esc(c.firma || '')}</textarea>
+      <label class="ck"><input type="checkbox" data-i="${i}" data-k="auto" ${c.auto ? 'checked' : ''}> 🤖 Contestar solo los correos que lleguen aquí</label>
+      <textarea data-i="${i}" data-k="autoTexto" style="min-height:90px" placeholder="Ej.: Gracias por escribir al Dr. Julio Barrantes. Recibí su mensaje y le respondo en cuanto termine consulta. Para citas puede escribir al WhatsApp …">${esc(c.autoTexto || '')}</textarea>
+    </div>`).join('') : '<div class="sub" style="margin:8px 0">Primero hacé el Paso 1; tus direcciones aparecen solas.</div>';
+}
+function ponerColor(i, col){ leerCuentas(); C().cuentas[i].color = col; guardarC(); pintarCuentas(); pintarChips(); }
+function quitarCuenta(i){ leerCuentas(); C().cuentas.splice(i, 1); guardarC(); pintarCuentas(); pintarChips(); }
+function leerCuentas(){
+  document.querySelectorAll('#ajCuentas [data-i]').forEach(el => {
+    const c = C().cuentas[+el.dataset.i]; if(!c) return;
+    c[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value;
+  });
+}
+async function guardarAjustes(silencio){
+  leerCuentas();
+  const c = C();
+  c.nombre = document.getElementById('ajNombre').value.trim();
+  c.avisos = document.getElementById('ajAvisos').checked;
+  c.discreto = document.getElementById('ajDiscreto').checked;
+  c.horario = { modo: document.getElementById('ajModo').value, ini: +document.getElementById('ajHIni').value || 8, fin: +document.getElementById('ajHFin').value || 17, sab: document.getElementById('ajSab').checked };
+  guardarC(); pintarChips(); pintarLista();
+  if(!conectado()){ if(silencio !== true) toast('Guardado ✓ (falta conectar Google)'); return; }
+  try{
+    await api('config', { cfg: { nombre: c.nombre, avisos: c.avisos, discreto: c.discreto, horario: c.horario,
+      cuentas: c.cuentas.map(x => ({ correo: x.correo, etiqueta: x.etiqueta, color: x.color, firma: x.firma, auto: !!x.auto, autoTexto: x.autoTexto || '' })) } });
+    if(silencio !== true) toast('Guardado ✓ Google ya tiene tus cambios');
+    else pintarEstado('✅ ¡Conectado! Ya podés leer tus correos. Seguí con los pasos 2 a 5.', 'ok');
+  }catch(e){ pintarEstado('❌ ' + esc(e.message), 'mal'); }
+}
+async function probarAviso(){
+  try{ await guardarAjustes(true); await api('probar'); toast('Aviso enviado. Debería sonar el teléfono 🔔'); }
+  catch(e){ toast(e.message); }
+}
+
+/* ============ arranque ============ */
+pintarChips(); pintarLista();
+if(conectado()){
+  cargar(false);
+  const h = location.hash.match(/hilo=([\w-]+)/); if(h) abrirHilo(h[1]);
+}
+setInterval(() => { if(!document.hidden && conectado() && !document.querySelector('.vista:not(.hidden)')) cargar(false); }, 60000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden && conectado()) cargar(false); });
+window.addEventListener('hashchange', () => { const h = location.hash.match(/hilo=([\w-]+)/); if(h && conectado()) abrirHilo(h[1]); });
+</script>
+
+<script type="text/plain" id="gasCode">
+/* Correo unificado — Consultorio Dr. Julio Barrantes
+   Pegá todo este código en script.google.com (proyecto NUEVO, en el Gmail donde querés recibir todo)
+   y seguí los pasos de la app. No cambies nada de aquí abajo. */
+var CLAVE = '__CLAVE__';
+var TEMA = '__TEMA__';
+var APP = '__APP__';
+var ZONA = 'America/Managua';
+
+/* 1) Ejecutá esta función UNA vez (botón ▶ Ejecutar) y tocá "Permitir". */
+function instalar() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'revisar') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('revisar').timeBased().everyMinutes(1).create();
+  P().deleteProperty('vistos');
+  revisar();
+  avisar('Correo conectado ✓', 'Desde ahora te aviso aquí cada correo nuevo.', APP);
+  Logger.log('Listo. Cuenta: ' + yo() + '. Direcciones para enviar: ' + ([yo()].concat(GmailApp.getAliases()).join(', ')));
+}
+
+/* ---------- ayudas ---------- */
+function P() { return PropertiesService.getScriptProperties(); }
+function cfg() { try { return JSON.parse(P().getProperty('cfg') || '{}'); } catch (e) { return {}; } }
+function yo() { return Session.getEffectiveUser().getEmail(); }
+function low(s) { return String(s || '').toLowerCase(); }
+function misCorreos() { return [yo()].concat(GmailApp.getAliases()).map(low); }
+function correoDe(s) { var m = String(s || '').match(/<([^>]+)>/); return low(m ? m[1] : s).trim(); }
+function esMio(from, mios) { return mios.indexOf(correoDe(from)) >= 0; }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function html(t) { return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#222">' + esc(t).replace(/\r?\n/g, '<br>') + '</div>'; }
+function extracto(m) { return String(m.getPlainBody() || '').replace(/\s+/g, ' ').trim().slice(0, 180); }
+function cuentaDe(m, c) {
+  var dest = low(m.getTo() + ',' + m.getCc()), cs = c.cuentas || [], i;
+  for (i = 0; i < cs.length; i++) if (cs[i].correo && low(cs[i].correo) !== low(yo()) && dest.indexOf(low(cs[i].correo)) >= 0) return cs[i];
+  for (i = 0; i < cs.length; i++) if (low(cs[i].correo) === low(yo())) return cs[i];
+  return { correo: yo(), etiqueta: 'Gmail' };
+}
+function opciones(d) {
+  var c = cfg(), op = { htmlBody: html(d.texto || '') }, desde = low(d.desde);
+  var nombre = d.nombre || c.nombre; if (nombre) op.name = nombre;
+  if (desde && desde !== low(yo()) && GmailApp.getAliases().map(low).indexOf(desde) >= 0) op.from = d.desde;
+  if (d.cc) op.cc = d.cc;
+  if (d.adjuntos && d.adjuntos.length) op.attachments = d.adjuntos.map(function (a) { return Utilities.newBlob(Utilities.base64Decode(a.b64), a.tipo, a.nombre); });
+  return op;
+}
+function ultimoAjeno(ms, mios) {
+  for (var j = ms.length - 1; j >= 0; j--) if (!esMio(ms[j].getFrom(), mios)) return ms[j];
+  return ms[ms.length - 1];
+}
+
+/* ---------- lo que pide la app ---------- */
+var ACC = {
+  estado: function () {
+    return { principal: yo(), alias: GmailApp.getAliases(), noLeidos: GmailApp.getInboxUnreadCount(), cfg: cfg(), revisado: +P().getProperty('revisado') || 0 };
+  },
+  config: function (d) { P().setProperty('cfg', JSON.stringify(d.cfg || {})); return {}; },
+  bandeja: function (d) {
+    var c = cfg(), mios = misCorreos(), max = Math.min(+d.max || 30, 50);
+    var ts = GmailApp.search(d.q || 'in:inbox', +d.inicio || 0, max), todos = ts.length ? GmailApp.getMessagesForThreads(ts) : [];
+    var lista = ts.map(function (t, i) {
+      var ms = todos[i], ult = ms[ms.length - 1];
+      return {
+        id: t.getId(), asunto: t.getFirstMessageSubject() || '(sin asunto)', de: ult.getFrom(), deMi: esMio(ult.getFrom(), mios),
+        fecha: t.getLastMessageDate().getTime(), n: ms.length, noLeido: t.isUnread(), destacado: t.hasStarredMessages(),
+        extracto: extracto(ult), cuenta: cuentaDe(ultimoAjeno(ms, mios), c).correo,
+        adj: ult.getAttachments({ includeInlineImages: false }).length > 0
+      };
+    });
+    return { lista: lista, noLeidos: GmailApp.getInboxUnreadCount(), mas: ts.length === max };
+  },
+  hilo: function (d) {
+    var t = GmailApp.getThreadById(d.id); if (!t) throw new Error('No encontré ese correo.');
+    var c = cfg(), mios = misCorreos(), ms = t.getMessages();
+    if (t.isUnread()) t.markRead();
+    if (ms.length > 15) ms = ms.slice(-15);
+    return {
+      id: t.getId(), asunto: t.getFirstMessageSubject(), destacado: t.hasStarredMessages(), cuenta: cuentaDe(ultimoAjeno(ms, mios), c).correo,
+      mensajes: ms.map(function (m) {
+        var b = m.getBody() || '';
+        return { id: m.getId(), de: m.getFrom(), para: m.getTo(), cc: m.getCc(), fecha: m.getDate().getTime(), deMi: esMio(m.getFrom(), mios),
+          html: b.length > 300000 ? b.slice(0, 300000) : b,
+          adjuntos: m.getAttachments({ includeInlineImages: false }).map(function (a) { return { nombre: a.getName(), tam: a.getSize(), tipo: a.getContentType() }; }) };
+      })
+    };
+  },
+  adjunto: function (d) {
+    var a = GmailApp.getMessageById(d.mid).getAttachments({ includeInlineImages: false })[+d.i];
+    return { nombre: a.getName(), tipo: a.getContentType(), b64: Utilities.base64Encode(a.getBytes()) };
+  },
+  responder: function (d) {
+    var t = GmailApp.getThreadById(d.id), mios = misCorreos(), ms = t.getMessages(), m = ultimoAjeno(ms, mios), op = opciones(d);
+    if (d.citar) op.htmlBody += '<br><div class="gmail_quote">El ' + Utilities.formatDate(m.getDate(), ZONA, 'dd/MM/yyyy HH:mm') + ', ' + esc(m.getFrom()) +
+      ' escribió:<blockquote style="margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex">' + m.getBody() + '</blockquote></div>';
+    if (d.todos) m.replyAll(d.texto || '', op); else m.reply(d.texto || '', op);
+    t.markRead();
+    if (d.archivar) t.moveToArchive();
+    return {};
+  },
+  enviar: function (d) { GmailApp.sendEmail(d.para, d.asunto || '', d.texto || '', opciones(d)); return {}; },
+  reenviar: function (d) {
+    var m = GmailApp.getMessageById(d.mid), op = opciones(d);
+    op.htmlBody += '<br><br>---------- Mensaje reenviado ----------<br>De: ' + esc(m.getFrom()) + '<br>Fecha: ' + Utilities.formatDate(m.getDate(), ZONA, 'dd/MM/yyyy HH:mm') +
+      '<br>Asunto: ' + esc(m.getSubject()) + '<br>Para: ' + esc(m.getTo()) + '<br><br>' + m.getBody();
+    op.attachments = (op.attachments || []).concat(m.getAttachments({ includeInlineImages: false }));
+    GmailApp.sendEmail(d.para, d.asunto || ('Fwd: ' + m.getSubject()), d.texto || '', op);
+    return {};
+  },
+  mover: function (d) {
+    var t = GmailApp.getThreadById(d.id), ms = t.getMessages();
+    if (d.que === 'archivar') t.moveToArchive();
+    else if (d.que === 'eliminar') t.moveToTrash();
+    else if (d.que === 'leido') t.markRead();
+    else if (d.que === 'noleido') t.markUnread();
+    else if (d.que === 'destacar') ms[ms.length - 1].star();
+    else if (d.que === 'nodestacar') ms.forEach(function (m) { if (m.isStarred()) m.unstar(); });
+    else if (d.que === 'bandeja') t.moveToInbox();
+    return {};
+  },
+  probar: function () { avisar('Prueba ✓', 'Así te van a llegar los avisos de correos nuevos.', APP); return {}; }
+};
+function salida(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function atender(d) {
+  if (!d || d.clave !== CLAVE) return salida({ ok: false, error: 'clave' });
+  var f = ACC[d.accion]; if (!f) return salida({ ok: false, error: 'No sé hacer: ' + d.accion });
+  try { var r = f(d) || {}; r.ok = true; return salida(r); }
+  catch (err) { return salida({ ok: false, error: String(err && err.message || err) }); }
+}
+function doPost(e) { var d = {}; try { d = JSON.parse(e.postData.contents); } catch (x) {} return atender(d); }
+function doGet(e) { return atender(e && e.parameter); }
+
+/* ---------- cada minuto (lo llama Google solo) ---------- */
+function revisar() {
+  var c = cfg(), mios = misCorreos(), raw = P().getProperty('vistos'), primera = !raw;
+  var vistos = raw ? JSON.parse(raw) : [], nuevos = [];
+  var ts = GmailApp.search('in:inbox is:unread newer_than:2d', 0, 20), todos = ts.length ? GmailApp.getMessagesForThreads(ts) : [];
+  todos.forEach(function (ms, i) {
+    ms.forEach(function (m) {
+      var id = m.getId(); if (vistos.indexOf(id) >= 0) return;
+      vistos.push(id);
+      if (!primera && m.isUnread() && !esMio(m.getFrom(), mios)) nuevos.push({ m: m, t: ts[i] });
+    });
+  });
+  if (vistos.length > 300) vistos = vistos.slice(-300);
+  P().setProperty('vistos', JSON.stringify(vistos));
+  P().setProperty('revisado', String(Date.now()));
+  nuevos.forEach(function (x, k) {
+    var cu = cuentaDe(x.m, c);
+    if (c.avisos !== false && k < 8) {
+      try {
+        var nom = String(x.m.getFrom()).replace(/<[^>]*>/, '').replace(/"/g, '').trim() || correoDe(x.m.getFrom());
+        if (c.discreto) avisar('Correo nuevo', 'Tenés un correo nuevo' + (cu.etiqueta ? ' en ' + cu.etiqueta : '') + '.', APP + '#hilo=' + x.t.getId());
+        else avisar((cu.etiqueta ? cu.etiqueta + ' · ' : '') + nom, (x.m.getSubject() || '(sin asunto)') + '\n' + extracto(x.m).slice(0, 120), APP + '#hilo=' + x.t.getId());
+      } catch (e) { Logger.log('Aviso: ' + e); }
+    }
+    try { autoResponder(x.m, cu, c); } catch (e) { Logger.log('Auto: ' + e); }
+  });
+  if (nuevos.length > 8 && c.avisos !== false) avisar('Correo', 'y ' + (nuevos.length - 8) + ' correos nuevos más', APP);
+  if (Math.random() < 0.01) limpiar();
+}
+function avisar(titulo, texto, click) {
+  if (!TEMA) return;
+  UrlFetchApp.fetch('https://ntfy.sh/', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    payload: JSON.stringify({ topic: TEMA, title: titulo, message: texto || ' ', click: click || APP, tags: ['incoming_envelope'], priority: 4 }) });
+}
+function enHorario(c) {
+  var h = c.horario || {}, ahora = new Date();
+  var dia = +Utilities.formatDate(ahora, ZONA, 'u'), hora = +Utilities.formatDate(ahora, ZONA, 'H');
+  var laboral = dia <= 5 || (dia === 6 && h.sab);
+  return laboral && hora >= (+h.ini || 8) && hora < (+h.fin || 17);
+}
+function autoResponder(m, cu, c) {
+  if (!cu || !cu.auto || !String(cu.autoTexto || '').trim()) return;
+  if ((c.horario || {}).modo !== 'siempre' && enHorario(c)) return;
+  var de = correoDe(m.getFrom());
+  if (!de || /no-?reply|mailer-daemon|postmaster|notifica|newsletter|bounce|info@|news@/i.test(de)) return;
+  if (m.getHeader('List-Unsubscribe') || m.getHeader('List-Id') || /bulk|list|junk/i.test(m.getHeader('Precedence')) || /auto-/i.test(m.getHeader('Auto-Submitted'))) return;
+  var k = 'ar_' + de, prev = +P().getProperty(k) || 0;
+  if (Date.now() - prev < 86400000) return;
+  var texto = String(cu.autoTexto).trim() + (cu.firma ? '\n\n' + cu.firma : '');
+  m.reply(texto, opciones({ texto: texto, desde: cu.correo }));
+  P().setProperty(k, String(Date.now()));
+}
+function limpiar() {
+  var all = P().getProperties(), lim = Date.now() - 3 * 86400000;
+  Object.keys(all).forEach(function (k) { if (k.indexOf('ar_') === 0 && +all[k] < lim) P().deleteProperty(k); });
+}
+</script>
+</body></html>
