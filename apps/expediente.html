@@ -91,6 +91,13 @@
     margin:20px 0 10px;padding-bottom:5px;border-bottom:1px solid var(--line);
   }
   .section-title:first-child{margin-top:0;}
+  .sub-title{font-family:'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;color:var(--teal-deep);margin:16px 0 6px;padding-left:8px;border-left:3px solid var(--teal);}
+  .ef-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:13px;color:var(--teal-deep);}
+  .ef-area{border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-top:8px;background:#fff;}
+  .ef-top{display:flex;justify-content:space-between;align-items:center;gap:6px;}
+  .ef-top b{font-family:'Helvetica Neue',Arial,sans-serif;font-size:12.5px;color:var(--navy);}
+  .ef-top button{font-size:11px;padding:3px 9px;border-radius:12px;border:1px solid var(--teal);background:#fff;color:var(--teal-deep);cursor:pointer;font-weight:600;}
+  .ef-area textarea{min-height:42px;margin-top:5px;margin-bottom:0;}
 
   label{display:block;font-size:11.5px;font-weight:600;color:var(--navy);margin:0 0 5px;text-transform:uppercase;letter-spacing:.03em;}
   input,select,textarea{
@@ -437,13 +444,19 @@
           </div>
           <div class="vs-note">El IMC orienta pero no distingue músculo de grasa ni edema. Complementá con hábito corporal y perímetro de cintura en <b>Copiloto → Estado general</b>.</div>
         </div>
-        <label>Examen físico (hallazgos)</label>
-        <div class="vs-hint">Sin recorrido rígido por aparatos: anotá solo lo relevante y lo no evaluable. Armalo rápido desde <b>Copiloto → Examen físico</b> (buscador + “Todo normal”).</div>
-        <textarea id="e_examen" placeholder="Ej: buen estado general, hidratado; abdomen blando no doloroso; murmullo vesicular conservado…" style="min-height:90px"></textarea>
+        <div class="ef-head"><span>Examen físico por aparatos y sistemas</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="efTodoNormal()">✔ Llenar lo vacío como normal</button></div>
+        <div class="vs-hint">Cada área tiene su espacio. Tocá <b>“Normal”</b> para poner el texto normal y luego cambiá solo lo alterado. Las áreas que dejés vacías no salen en la nota.</div>
+        <div id="efAreas"></div>
+        <textarea id="e_examen" style="display:none"></textarea>
       </div>
       <div id="telemedNota" class="alert alert-info hidden"><b>Atención a distancia / Telemedicina.</b> Examen físico omitido y documentado según la modalidad WhatsApp.</div>
 
-      <div class="section-title">Impresión diagnóstica</div>
+      <div class="section-title">Análisis</div>
+      <label>Análisis (resultados de laboratorio y exámenes, interpretación clínica, evolución)</label>
+      <textarea id="e_analisis" placeholder="Ej: HbA1c 10.6 %, triglicéridos 291, HDL 34.1 → DM2 descontrolada con dislipidemia aterogénica…" style="min-height:80px"></textarea>
+
+      <div class="sub-title">Impresión diagnóstica</div>
       <label>Diagnóstico(s)</label>
       <div class="cie-wrap">
         <input id="cie_search_dx" class="cie-search" placeholder="🔍 Buscar diagnóstico CIE-10 (nombre o código)…" autocomplete="off"
@@ -452,16 +465,17 @@
       </div>
       <textarea id="e_dx" placeholder="Los diagnósticos elegidos aparecen aquí (podés editar libremente)" oninput="checkAlertsDeb()"></textarea>
 
-      <div class="section-title">Plan de manejo</div>
-      <label>Indicaciones y recomendaciones</label>
+      <div class="section-title">Plan</div>
+      <div class="sub-title">1 · Plan terapéutico e indicaciones</div>
+      <label>Indicaciones (dieta, actividad, medidas generales, tratamiento)</label>
       <textarea id="e_plan"></textarea>
 
-      <div class="section-title">Prescripción</div>
+      <div class="sub-title">2 · Medicamentos (prescripción)</div>
       <div id="medList"></div>
       <button class="btn btn-secondary btn-sm" onclick="addMed()">+ Agregar medicamento</button>
       <div id="alertBox"></div>
 
-      <div class="section-title">Órdenes de laboratorio / exámenes</div>
+      <div class="sub-title">3 · Plan diagnóstico — exámenes a enviar</div>
       <div class="lab-presets" id="e_lab_presets">
         <button type="button" class="lab-preset" onclick="labPreset('diabetico')">Perfil diabético</button>
         <button type="button" class="lab-preset" onclick="labPreset('chequeo')">Chequeo general</button>
@@ -485,7 +499,10 @@
       <div class="lab-presets"><button type="button" class="lab-preset" onclick="labLugar('Clínica EcoDiagnóstica (imagenología)')">EcoDiagnóstica</button><button type="button" class="lab-preset" onclick="labLugar('Centro de Diagnóstico por Imágenes Linda Vista')">Imágenes Linda Vista</button><button type="button" class="lab-preset" onclick="labLugar('Radioimagen YM')">Radioimagen YM</button><button type="button" class="lab-preset" onclick="labLugar('Ultradiagnóstico')">Ultradiagnóstico</button><button type="button" class="lab-preset" onclick="labLugar('Imagenología Hospital Vivian Pellas')">Vivian Pellas (Imagen)</button><button type="button" class="lab-preset" onclick="labLugar('Imagenología Hospital Bautista')">Bautista (Imagen)</button><button type="button" class="lab-preset" onclick="labLugar('Imagenología Hospital Militar')">Militar (Imagen)</button></div>
       <input id="e_lab_lugar" class="cop-inp" style="width:100%;margin-top:6px" placeholder="Lugar indicado (podés escribirlo o editarlo)" oninput="labSync()">
 
-      <div class="section-title">Próxima cita (opcional)</div>
+      <div class="sub-title">4 · Plan educacional / consejería</div>
+      <textarea id="e_educ" placeholder="Ej: se explica enfermedad, signos de alarma, técnica de insulina, adherencia, dieta…"></textarea>
+
+      <div class="sub-title">5 · Seguimiento — próxima cita (opcional)</div>
       <div class="row2">
         <div><label>Fecha</label><input id="e_cita_fecha" type="date"></div>
         <div><label>Hora</label><input id="e_cita_hora" type="time"></div>
@@ -941,6 +958,47 @@ function timelineHTML(p){
   return h+'</div>';
 }
 /* ================= ENCUENTRO / CONSULTA ================= */
+/* ===== Examen físico por áreas (orden de expediente clínico, Norma 004) ===== */
+const EF_AREAS=[
+ {k:'gen',n:'Aspecto general',nl:'Consciente, orientado en tiempo, espacio y persona, hidratado, afebril, en buen estado general, colaborador'},
+ {k:'piel',n:'Piel y faneras',nl:'Piel normocoloreada, hidratada, sin lesiones; llenado capilar < 2 s; faneras sin alteraciones'},
+ {k:'cab',n:'Cabeza',nl:'Normocéfalo, sin lesiones ni masas, cabello de buena implantación'},
+ {k:'ojos',n:'Ojos',nl:'Pupilas isocóricas normorreactivas a la luz, conjuntivas normocoloreadas, escleras anictéricas'},
+ {k:'orl',n:'Oídos, nariz y boca',nl:'Conductos auditivos permeables, membranas timpánicas íntegras; fosas nasales permeables; mucosa oral húmeda, orofaringe sin eritema ni exudados'},
+ {k:'cue',n:'Cuello',nl:'Cilíndrico, móvil, sin adenopatías, tiroides no palpable, sin ingurgitación yugular'},
+ {k:'tor',n:'Tórax y pulmones',nl:'Tórax simétrico, expansibilidad conservada; murmullo vesicular presente bilateral, sin ruidos agregados'},
+ {k:'cv',n:'Cardiovascular',nl:'Ruidos cardíacos rítmicos, de buen tono e intensidad, sin soplos; pulsos periféricos presentes y simétricos'},
+ {k:'mam',n:'Mamas',nl:'Simétricas, sin masas palpables, sin secreción por pezón, sin adenopatías axilares'},
+ {k:'abd',n:'Abdomen',nl:'Plano, blando, depresible, no doloroso a la palpación, sin masas ni visceromegalias, ruidos hidroaéreos presentes'},
+ {k:'gu',n:'Genitourinario',nl:'Puño percusión renal negativa bilateral; genitales externos sin alteraciones aparentes'},
+ {k:'ext',n:'Extremidades / osteomuscular',nl:'Simétricas, eutróficas, sin edema, movilidad conservada, pulsos distales presentes'},
+ {k:'neu',n:'Neurológico',nl:'Glasgow 15/15, sin déficit motor ni sensitivo, reflejos osteotendinosos conservados, sin signos meníngeos'},
+ {k:'otr',n:'Otros hallazgos',nl:''}
+];
+function efRender(){
+  const box=document.getElementById('efAreas'); if(!box||box.dataset.ok) return; box.dataset.ok='1';
+  box.innerHTML=EF_AREAS.map(a=>`<div class="ef-area"><div class="ef-top"><b>${a.n}</b>${a.nl?`<button type="button" onclick="efNormal('${a.k}')">Normal</button>`:''}</div>
+    <textarea id="ef_${a.k}" oninput="efCompose()" placeholder="${a.nl?'Tocá “Normal” o escribí los hallazgos…':'Cualquier otro hallazgo…'}"></textarea></div>`).join('');
+}
+function efNormal(k){ const a=EF_AREAS.find(x=>x.k===k); const el=document.getElementById('ef_'+k); if(a&&el){ el.value=a.nl; efCompose(); } }
+function efTodoNormal(){ EF_AREAS.forEach(a=>{ const el=document.getElementById('ef_'+a.k); if(el&&a.nl&&!el.value.trim()) el.value=a.nl; }); efCompose(); toast('Áreas vacías llenadas como normales — cambiá lo alterado'); }
+function efRead(){ const o={}; EF_AREAS.forEach(a=>{ const el=document.getElementById('ef_'+a.k); const v=el?el.value.trim():''; if(v) o[a.k]=v; }); return o; }
+function efCompose(){ const o=efRead(); const t=EF_AREAS.filter(a=>o[a.k]).map(a=>a.n+': '+o[a.k]).join('\n'); const h=document.getElementById('e_examen'); if(h) h.value=t; return t; }
+function efClear(){ efRender(); EF_AREAS.forEach(a=>{ const el=document.getElementById('ef_'+a.k); if(el) el.value=''; }); efCompose(); }
+function efSet(e){ efClear(); if(e.ef && Object.keys(e.ef).length){ EF_AREAS.forEach(a=>{ const el=document.getElementById('ef_'+a.k); if(el) el.value=e.ef[a.k]||''; }); } else if(e.examen){ document.getElementById('ef_otr').value=e.examen; } efCompose(); }
+function efRuta(grupo,item){
+  const t=item.toLowerCase();
+  const m={'General':'gen','Cardiovascular':'cv','Respiratorio':'tor','Abdomen':'abd','Genitourinario':'gu','Extremidades / osteomuscular':'ext','Neurológico':'neu','Piel':'piel'};
+  if(grupo==='Cabeza y cuello'){
+    if(/conjuntiv|escler|pupil|ojo/.test(t)) return 'ef_ojos';
+    if(/faring|oído|oido|nariz|boca|amígdal|amigdal/.test(t)) return 'ef_orl';
+    if(/normocéfal|cabeza|craneo|cráneo/.test(t)) return 'ef_cab';
+    return 'ef_cue';
+  }
+  return 'ef_'+(m[grupo]||'otr');
+}
+document.addEventListener('DOMContentLoaded', efRender);
+
 let medRows = [];
 let editingEncId = null;   // id de la consulta que se está editando (null = consulta nueva)
 function setModoEdicion(e){
@@ -955,7 +1013,8 @@ function editarEncuentro(id){
   const p=getPatient(currentPatientId); if(!p) return;
   const e=(p.encuentros||[]).find(x=>x.id===id); if(!e){ toast('No encontré esa consulta'); return; }
   nuevoEncuentro();
-  ['mc','hea','pa','fc','fr','temp','peso','talla','imc','examen','dx','plan'].forEach(k=>{ const el=document.getElementById('e_'+k); if(el) el.value=e[k]||''; });
+  ['mc','hea','pa','fc','fr','temp','peso','talla','imc','analisis','educ','dx','plan'].forEach(k=>{ const el=document.getElementById('e_'+k); if(el) el.value=e[k]||''; });
+  efSet(e);
   medRows=(e.meds||[]).map(m=>Object.assign({},m)); renderMeds();
   // Restaurar exámenes de laboratorio
   const otros=[];
@@ -979,7 +1038,8 @@ function nuevoEncuentro(){
   document.getElementById('encSub').textContent = esApertura
     ? 'MC, HEA, examen físico, impresión diagnóstica y plan.'
     : 'Formato SOAP ágil enfocado en la evolución.';
-  ['e_mc','e_hea','e_pa','e_fc','e_fr','e_temp','e_peso','e_talla','e_imc','e_examen','e_dx','e_plan','e_lab'].forEach(id=>document.getElementById(id).value='');
+  ['e_mc','e_hea','e_pa','e_fc','e_fr','e_temp','e_peso','e_talla','e_imc','e_examen','e_analisis','e_educ','e_dx','e_plan','e_lab'].forEach(id=>document.getElementById(id).value='');
+  efClear();
   medRows=[]; renderMeds();
   labClearExams();
   if(typeof copReset==='function') copReset();
@@ -1288,7 +1348,10 @@ function readEncounter(){
     peso:document.getElementById('e_peso').value.trim(),
     talla:document.getElementById('e_talla').value.trim(),
     imc:document.getElementById('e_imc').value.trim(),
-    examen:document.getElementById('e_examen').value.trim(),
+    examen:efCompose(),
+    ef:efRead(),
+    analisis:document.getElementById('e_analisis').value.trim(),
+    educ:document.getElementById('e_educ').value.trim(),
     dx:document.getElementById('e_dx').value.trim(),
     plan:document.getElementById('e_plan').value.trim(),
     meds:medRows.filter(m=>m.nombre.trim()),
@@ -1345,12 +1408,15 @@ function notaTexto(p,e){
   if(e.via!=='WhatsApp'){
     const sv=[e.pa&&'PA '+e.pa,e.fc&&'FC '+e.fc,e.fr&&'FR '+e.fr,e.temp&&'T° '+e.temp,e.imc&&'IMC '+e.imc].filter(Boolean).join(' · ');
     if(sv) t+=`Signos vitales: ${sv}\n`;
-    if(e.examen) t+=`Examen físico: ${e.examen}\n`;
+    if(e.examen) t+=`Examen físico:\n${e.examen}\n`;
   } else { t+=`Atención a distancia / Telemedicina (examen físico no realizado).\n`; }
+  if(e.analisis) t+=`\nAnálisis: ${e.analisis}\n`;
   if(e.dx) t+=`\nImpresión diagnóstica: ${e.dx}\n`;
-  if(e.plan) t+=`Plan: ${e.plan}\n`;
-  if(e.meds&&e.meds.length){ t+=`Prescripción:\n`; e.meds.forEach(m=>t+=`  • ${m.nombre} ${m.dosis} — ${m.indicacion}\n`); }
-  if(e.lab) t+=`Laboratorio/exámenes: ${e.lab}\n`;
+  if(e.plan||(e.meds&&e.meds.length)||e.lab||e.educ) t+=`\nPLAN\n`;
+  if(e.plan) t+=`Terapéutico/indicaciones: ${e.plan}\n`;
+  if(e.meds&&e.meds.length){ t+=`Medicamentos:\n`; e.meds.forEach(m=>t+=`  • ${m.nombre} ${m.dosis} — ${m.indicacion}\n`); }
+  if(e.lab) t+=`Diagnóstico (exámenes): ${e.lab}\n`;
+  if(e.educ) t+=`Educacional: ${e.educ}\n`;
   return t;
 }
 
@@ -1796,10 +1862,12 @@ function pdfNota(){
   } else {
     bloque('EXAMEN FÍSICO', 'Atención a distancia / Telemedicina. Examen físico no realizado.');
   }
+  bloque('ANÁLISIS', e.analisis);
   bloque('IMPRESIÓN DIAGNÓSTICA', e.dx);
-  bloque('PLAN DE MANEJO', e.plan);
-  if(e.meds&&e.meds.length){ bloque('PRESCRIPCIÓN', e.meds.map(m=>`• ${m.nombre} ${m.dosis} — ${m.indicacion}`).join('\n')); }
-  bloque('LABORATORIO / EXÁMENES', e.lab);
+  bloque('PLAN TERAPÉUTICO E INDICACIONES', e.plan);
+  if(e.meds&&e.meds.length){ bloque('PLAN — MEDICAMENTOS', e.meds.map(m=>`• ${m.nombre} ${m.dosis} — ${m.indicacion}`).join('\n')); }
+  bloque('PLAN DIAGNÓSTICO — EXÁMENES', e.lab);
+  bloque('PLAN EDUCACIONAL', e.educ);
   pdfFirma(doc); pdfFooter(doc);
   doc.save(`Nota_${p.expediente}_${todayISO()}.pdf`);
   toast('Nota generada');
@@ -2148,7 +2216,7 @@ let COP_ACTIVE={};
 
 function copCurrentAge(){ try{ const p=getPatient(currentPatientId); const a=parseFloat(p&&p.edad); return isNaN(a)?null:a; }catch(e){ return null; } }
 function copCurrentSex(){ try{ const p=getPatient(currentPatientId); return ((p&&p.sexo)||'').toLowerCase(); }catch(e){ return ''; } }
-function copAppend(id, text){ const el=document.getElementById(id); if(!el) return; const cur=el.value.trim(); el.value=cur?cur+((id==='e_hea'||id==='e_dx')?'\n':'; ')+text:text; el.dispatchEvent(new Event('input')); }
+function copAppend(id, text){ if(id==='e_examen') id='ef_gen'; const el=document.getElementById(id); if(!el) return; let cur=el.value.trim(); if(id.startsWith('ef_')){ const ar=EF_AREAS.find(x=>'ef_'+x.k===id); if(ar&&ar.nl&&cur===ar.nl) cur=''; } el.value=cur?cur+((id==='e_hea'||id==='e_dx')?'\n':'; ')+text:text; el.dispatchEvent(new Event('input')); }
 function copEsc(s){ return (s||'').replace(/'/g,"&#39;").replace(/"/g,'&quot;'); }
 function copNorm(s){ return (s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
 
@@ -2172,8 +2240,8 @@ function copMount(){
       <div id="cop_ef" class="cop-pane hidden">
         <div class="cop-note">Buscá el hallazgo o tocá los normales para armar rápido. Lo que toques se agrega al examen. Marcá "no evaluable" lo que no puedas revisar.</div>
         <input class="cie-search" id="cop_ef_search" placeholder="🔍 Buscar hallazgo o región (ej. abdomen, murphy, soplo)…" oninput="copRenderEF(this.value)">
-        <div style="margin:6px 0"><button type="button" class="cop-mini" onclick="copAppend('e_examen','Examen físico general sin alteraciones')">+ Todo normal</button>
-        <button type="button" class="cop-mini" onclick="copAppend('e_examen','No evaluable en esta modalidad')">+ No evaluable</button></div>
+        <div style="margin:6px 0"><button type="button" class="cop-mini" onclick="efTodoNormal()">+ Todo normal</button>
+        <button type="button" class="cop-mini" onclick="copAppend('ef_otr','No evaluable en esta modalidad')">+ No evaluable</button></div>
         <div id="cop_ef_list"></div>
       </div>
       <div id="cop_eg" class="cop-pane hidden">
@@ -2269,7 +2337,7 @@ function copRenderRank(){
   html+='<div class="cop-tip">Orientación por lo que marcaste, no un veredicto. Confirmá con clínica, laboratorio e imagen.</div>';
   rank.innerHTML=html;
 }
-function copRenderEF(q){ const box=document.getElementById('cop_ef_list'); const query=copNorm(q).trim(); let html=''; COP_EXAM.forEach(g=>{ const its=g.items.filter(i=>!query||copNorm(i).includes(query)||copNorm(g.r).includes(query)); if(!its.length) return; html+=`<div class="cop-block"><div class="cop-bt">${g.r}</div>`+its.map(i=>`<button type="button" class="cop-q" onclick="copAppend('e_examen','${copEsc(i)}')">＋ ${i}</button>`).join('')+`</div>`; }); box.innerHTML=html||'<span class="cop-empty2">Sin coincidencias — escribí el hallazgo a mano en el examen.</span>'; }
+function copRenderEF(q){ const box=document.getElementById('cop_ef_list'); const query=copNorm(q).trim(); let html=''; COP_EXAM.forEach(g=>{ const its=g.items.filter(i=>!query||copNorm(i).includes(query)||copNorm(g.r).includes(query)); if(!its.length) return; html+=`<div class="cop-block"><div class="cop-bt">${g.r}</div>`+its.map(i=>`<button type="button" class="cop-q" onclick="copAppend('${efRuta(g.r,i)}','${copEsc(i)}')">＋ ${i}</button>`).join('')+`</div>`; }); box.innerHTML=html||'<span class="cop-empty2">Sin coincidencias — escribí el hallazgo a mano en el examen.</span>'; }
 function copCintura(){ const v=parseFloat(document.getElementById('cop_cintura').value); const badge=document.getElementById('cop_cintura_int'); if(isNaN(v)){ badge.textContent=''; badge.className='cop-badge'; return; } const isF=copCurrentSex().startsWith('f'); const alto=isF?88:102, aum=isF?80:94; let txt,cls; if(v>=alto){txt='Riesgo alto';cls='cop-badge b-red';} else if(v>=aum){txt='Riesgo aumentado';cls='cop-badge b-amber';} else {txt='En rango';cls='cop-badge b-green';} badge.textContent=txt+' ('+(isF?'♀':'♂')+')'; badge.className=cls; }
 function copVitRef(){ const box=document.getElementById('cop_vitref'); if(!box) return; const a=copCurrentAge(); if(a===null){ box.innerHTML='<b>Rangos de referencia:</b> registrá la edad del paciente para ver los valores por edad. Los signos vitales son opcionales según el motivo — no hace falta tomarlos todos siempre.'; return; } let r; if(a<1)r='FC 100–160 · FR 30–60'; else if(a<3)r='FC 90–150 · FR 24–40'; else if(a<6)r='FC 80–140 · FR 22–34'; else if(a<12)r='FC 70–120 · FR 18–30'; else if(a<18)r='FC 60–100 · FR 12–20'; else if(a<65)r='FC 60–100 · FR 12–20 · PA <120/80 óptima · T° 36–37.5'; else r='FC 60–100 · FR 12–20 · vigilar hipotensión ortostática, polifarmacia y presentación atípica'; box.innerHTML=`<b>Referencia (${a} años):</b> ${r}. <span class="cop-note-in">Tomá solo los que aporten al motivo; no todos son obligatorios.</span>`; }
 function copReset(){ COP_CURRENT=null; COP_ACTIVE={}; const s=document.getElementById('cop_mc_search'); if(s){s.value='';copRenderMC('');} const d=document.getElementById('cop_mc_detail'); if(d)d.innerHTML=''; const efs=document.getElementById('cop_ef_search'); if(efs){efs.value='';copRenderEF('');} copRenderDxTab(); const ci=document.getElementById('cop_cintura'); if(ci){ci.value='';copCintura();} copVitRef(); }
