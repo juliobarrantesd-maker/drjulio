@@ -52,7 +52,7 @@
     var home=document.getElementById('home'); if(home) home.style.display='none';
     var all=document.querySelectorAll('.appframe'); for(var i=0;i<all.length;i++) all[i].style.display='none';
     var fr=frames[file];
-    if(!fr){ fr=document.createElement('iframe'); fr.className='appframe'; fr.src=file; document.getElementById('frames').appendChild(fr); frames[file]=fr; }
+    if(!fr){ fr=document.createElement('iframe'); fr.className='appframe'; fr.src=file+(/actualizado=/.test(location.search)?'?v='+Date.now():''); document.getElementById('frames').appendChild(fr); frames[file]=fr; }
     fr.style.display='block';
     var tabs=document.querySelectorAll('#tabs .tab'); for(var j=0;j<tabs.length;j++) tabs[j].classList.remove('active');
     if(btn) btn.classList.add('active');
