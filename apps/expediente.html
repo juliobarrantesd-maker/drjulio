@@ -148,6 +148,10 @@
   .cita-ok{font-size:11.5px;color:#1a7f4b;font-weight:600;margin-bottom:4px}
   .cita-btns .btn{margin:4px 4px 0 0}
   .btn-wa{background:#25d366;color:#fff}
+  .auto-pasos{padding-left:20px;margin:6px 0 12px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:13.5px;line-height:1.55}
+  .auto-pasos li{margin-bottom:9px}
+  .auto-acc{background:var(--cream-2);border-radius:7px;padding:6px 9px;margin:5px 0;font-size:13px}
+  .auto-acc.sub2{margin-left:16px;border-left:3px solid var(--teal-light)}
   .cita-banner{display:block;width:100%;text-align:left;background:#e8f6ee;border:1.5px solid #25d366;color:#145a33;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;cursor:pointer}
   .empty{text-align:center;color:var(--muted);padding:36px 16px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:13.5px;}
 
@@ -528,6 +532,43 @@
       </div>
     </div>
     <div id="citasLista"></div>
+    <div class="card">
+      <h2>🤖 Recordatorios automáticos</h2>
+      <div class="sub">Gratis. Google manda los <b>correos</b> y tu iPhone manda los <b>SMS</b>, solos, el día antes de la cita. Solo se copia a tu Google: nombre, teléfono, correo, fecha y hora de la cita.</div>
+      <div id="autoEstado"></div>
+
+      <div class="section-title">Paso 1 · Google (correos) — una sola vez, más fácil en la computadora</div>
+      <ol class="auto-pasos">
+        <li><button class="btn btn-primary btn-sm" onclick="copiarCodigoGoogle()">📋 Copiar código</button></li>
+        <li>Abrí <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener"><b>script.google.com</b></a>. Se abre un proyecto nuevo. <b>Importante:</b> fijate arriba a la derecha en la foto que esté la cuenta <b>del consultorio (Dr. Julio Barrantes Duarte)</b>: los correos a los pacientes van a salir de <b>esa</b> cuenta. Si sale otra, tocá la foto y cambiá de cuenta.</li>
+        <li>Borrá lo que aparece escrito, <b>pegá</b> el código y tocá 💾 <b>Guardar</b>.</li>
+        <li>Arriba, al lado de ▶ <b>Ejecutar</b>, elegí <b>instalar</b> y tocá ▶ <b>Ejecutar</b>. Google pide permiso: <b>Revisar permisos</b> → tu cuenta → <b>Configuración avanzada</b> → <b>Ir a … (no seguro)</b> → <b>Permitir</b>. <small class="muted">(Dice "no seguro" porque el programa es tuyo y Google no lo revisó; es normal.)</small></li>
+        <li>Tocá <b>Implementar</b> → <b>Nueva implementación</b> → ⚙️ → <b>Aplicación web</b>. "Ejecutar como": <b>Yo</b>. "Quién tiene acceso": <b>Cualquier usuario</b>. Tocá <b>Implementar</b> y copiá la <b>URL de la aplicación web</b> (termina en <b>/exec</b>).</li>
+        <li>Pegala aquí:
+          <input id="auto_url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:6px">
+          <button class="btn btn-primary btn-sm" onclick="conectarGoogle()">Conectar</button>
+          <button class="btn btn-ghost btn-sm hidden" id="autoOff" onclick="desconectarGoogle()">Apagar</button>
+        </li>
+      </ol>
+
+      <div class="section-title">Paso 2 · iPhone (SMS) — una sola vez</div>
+      <ol class="auto-pasos">
+        <li><button class="btn btn-primary btn-sm" onclick="copiarEnlaceAtajo()">📋 Copiar enlace para el Atajo</button></li>
+        <li>Abrí la app <b>Atajos</b> → abajo <b>Automatización</b> → <b>+</b> → <b>Hora del día</b>. Elegí la hora (ej. 8:00 a.m.), <b>Diariamente</b>, y marcá <b>Ejecutar inmediatamente</b>. Tocá <b>Siguiente</b> → <b>Nuevo atajo en blanco</b>.</li>
+        <li>Agregá estas acciones, en este orden (buscalas con la lupa):
+          <div class="auto-acc">1. <b>Obtener contenido de URL</b> → tocá "URL" y pegá el enlace copiado.</div>
+          <div class="auto-acc">2. <b>Obtener valor del diccionario</b> → que diga: Obtener <b>Valor</b> de <b>citas</b> en <i>Contenido de URL</i>.</div>
+          <div class="auto-acc">3. <b>Repetir con cada</b> → elemento de <i>Valor del diccionario</i>.</div>
+          <div class="auto-acc sub2">4. Dentro del repetir: <b>Obtener valor del diccionario</b> → <b>Valor</b> de <b>msg</b> en <i>Elemento repetido</i>.</div>
+          <div class="auto-acc sub2">5. Dentro del repetir: <b>Obtener valor del diccionario</b> → <b>Valor</b> de <b>tel</b> en <i>Elemento repetido</i>.</div>
+          <div class="auto-acc sub2">6. Dentro del repetir: <b>Enviar mensaje</b> → en el mensaje elegí la variable del paso 4 (<i>msg</i>) y en destinatario la del paso 5 (<i>tel</i>). Tocá la flechita y apagá <b>Mostrar al ejecutar</b>.</div>
+        </li>
+        <li>Tocá <b>OK</b>. Listo: todos los días a esa hora manda solo los SMS de los que tienen cita mañana.</li>
+      </ol>
+      <button class="btn btn-secondary btn-sm" onclick="probarSMS()">🔎 Probar: ver qué SMS saldrían mañana</button>
+      <button class="btn btn-ghost btn-sm" onclick="autoSync(true)">🔄 Sincronizar ahora</button>
+    </div>
+
     <div class="card">
       <h2>Mensaje del recordatorio</h2>
       <div class="sub">Podés cambiar el texto. Se reemplazan solos: <b>{nombre}</b>, <b>{cuando}</b>, <b>{dia}</b>, <b>{fecha}</b>, <b>{hora}</b>, <b>{motivo}</b>.</div>
@@ -2403,7 +2444,8 @@ function agendarPara(pid){
 /* ---- lista ---- */
 function citaItemHTML(x,vencida){
   const p=x.p,c=x.c;
-  const rec=c.recordado?`<div class="cita-ok">✓ Recordatorio enviado por ${esc(c.recordado.split(' ')[0])}</div>`:'';
+  const _ra=String(c.recordado||'');
+  const rec=_ra.startsWith('auto:')?`<div class="cita-ok">🤖 Recordatorio automático enviado (${esc(_ra.slice(5).replace(/ \S+$/,''))})</div>`:_ra?`<div class="cita-ok">✓ Recordatorio enviado por ${esc(_ra.split(' ')[0])}</div>`:(autoActivo()&&x.c.fecha>=hoyLocal()?`<div class="cita-meta" style="margin-top:-2px">🤖 Se le avisa solo el día antes</div>`:'');
   return `<div class="cita-item${vencida?' vencida':''}">
     <div class="cita-top"><span class="cita-nom" onclick="abrirDetalle('${p.id}')">${esc(p.nombre)}</span><span class="cita-hora">${c.hora?esc(horaBonita(c.hora)):'sin hora'}</span></div>
     <div class="cita-meta">${esc(diaSemana(c.fecha))} ${esc(fmtDate(c.fecha))}${c.motivo?' · '+esc(c.motivo):''}${p.telefono?' · 📞 '+esc(p.telefono):' · ⚠ sin teléfono'}</div>
@@ -2438,7 +2480,7 @@ function renderCitasBanner(){
   if(!pend.length){ el.innerHTML=''; return; }
   const nh=pend.filter(x=>x.c.fecha===hoy).length, nm=pend.length-nh;
   const partes=[]; if(nh) partes.push(nh+' hoy'); if(nm) partes.push(nm+' mañana');
-  el.innerHTML=`<button class="cita-banner" onclick="showView('citas');renderCitas()">📅 Citas: ${partes.join(' y ')}${sinRec?` · <u>${sinRec} sin recordatorio</u> ›`:' · recordatorios enviados ✓'}</button>`;
+  el.innerHTML=`<button class="cita-banner" onclick="showView('citas');renderCitas()">📅 Citas: ${partes.join(' y ')}${sinRec?(autoActivo()?' · 🤖 avisos automáticos activos ›':` · <u>${sinRec} sin recordatorio</u> ›`):' · recordatorios enviados ✓'}</button>`;
 }
 
 /* ---- plantilla ---- */
@@ -2459,6 +2501,247 @@ function restaurarPlantilla(){ lsSet(CITA_PLANTILLA_KEY,CITA_PLANTILLA_DEF); car
   showView=function(v){ _sv(v); if(v==='citas') renderCitas(); if(v==='pacientes') renderCitasBanner(); };
   renderCitasBanner();
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ renderCitasBanner(); renderCitas(); } });
+})();
+
+</script>
+<script type="text/plain" id="gasCode">
+/* Recordatorios automáticos — Consultorio Dr. Julio Barrantes
+   Pegá todo este código en script.google.com (proyecto nuevo) y seguí los pasos de la app. */
+var CLAVE = '__CLAVE__';
+var ZONA = 'America/Managua';
+var REMITENTE = 'Consultorio Dr. Julio Barrantes';
+var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var PLANTILLA_DEF = 'Hola {nombre}, le saluda el consultorio del Dr. Julio Barrantes. Le recordamos su cita {cuando}, a las {hora}, en el consultorio. Si no puede asistir, por favor avísenos. ¡Gracias!';
+
+/* 1) Ejecutá esta función UNA vez (botón ▶ Ejecutar) y tocá "Permitir". */
+function instalar() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('enviarCorreos').timeBased().atHour(7).everyDays(1).inTimezone(ZONA).create();
+  Logger.log('Listo. Correos de recordatorio: todos los días a las 7 a.m. Quedan ' + MailApp.getRemainingDailyQuota() + ' correos disponibles hoy.');
+}
+
+/* ---------- datos ---------- */
+function P() { return PropertiesService.getScriptProperties(); }
+function leerTodo() {
+  var all = P().getProperties(), citas = [], env = {}, cfg = {};
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf('c_') === 0) citas.push(JSON.parse(all[k]));
+    else if (k.indexOf('e_') === 0) env[k.slice(2)] = JSON.parse(all[k]);
+    else if (k === 'cfg') cfg = JSON.parse(all[k]);
+  });
+  return { citas: citas, env: env, cfg: cfg };
+}
+function marcar(id, via) {
+  var k = 'e_' + id, cur = P().getProperty(k), o = cur ? JSON.parse(cur) : {};
+  o[via] = new Date().toISOString();
+  P().setProperty(k, JSON.stringify(o));
+}
+function fechaEn(dias) { return Utilities.formatDate(new Date(Date.now() + dias * 86400000), ZONA, 'yyyy-MM-dd'); }
+function citasDeManana() {
+  var d = leerTodo(), man = fechaEn(1);
+  return { lista: d.citas.filter(function (c) { return c.fecha === man; }), env: d.env, cfg: d.cfg };
+}
+
+/* ---------- mensaje ---------- */
+function hora12(h) {
+  if (!h) return '(hora por confirmar)';
+  var p = h.split(':'), H = +p[0], M = +p[1];
+  return (((H + 11) % 12) + 1) + ':' + ('0' + M).slice(-2) + ' ' + (H >= 12 ? 'p. m.' : 'a. m.');
+}
+function mensaje(c, cfg) {
+  var f = new Date(c.fecha + 'T12:00:00Z'), dia = DIAS[f.getUTCDay()];
+  var fecha = f.getUTCDate() + ' de ' + MESES[f.getUTCMonth()];
+  var hoy = fechaEn(0), man = fechaEn(1);
+  var pre = c.fecha === hoy ? 'hoy ' : c.fecha === man ? 'mañana ' : 'el ';
+  var nombre = String(c.nombre || '').trim().split(/\s+/)[0] || '';
+  return String((cfg && cfg.plantilla) || PLANTILLA_DEF)
+    .replace(/\{nombre\}/g, nombre)
+    .replace(/\{cuando\}/g, pre + dia + ' ' + fecha)
+    .replace(/\{dia\}/g, c.fecha === man ? 'mañana' : dia)
+    .replace(/\{fecha\}/g, fecha)
+    .replace(/\{hora\}/g, hora12(c.hora))
+    .replace(/\{motivo\}/g, c.motivo || 'control');
+}
+
+/* ---------- correo diario (lo llama Google solo, a las 7 a.m.) ---------- */
+function enviarCorreos() {
+  var d = citasDeManana(), n = 0;
+  d.lista.forEach(function (c) {
+    if (!c.correo || (d.env[c.id] && d.env[c.id].Correo)) return;
+    try {
+      MailApp.sendEmail({ to: c.correo, subject: 'Recordatorio de cita — ' + REMITENTE, body: mensaje(c, d.cfg), name: REMITENTE });
+      marcar(c.id, 'Correo'); n++;
+    } catch (err) { Logger.log('No se pudo enviar a ' + c.correo + ': ' + err); }
+  });
+  Logger.log('Correos enviados: ' + n);
+  return n;
+}
+
+/* ---------- conexión con la app y con el Atajo ---------- */
+function salida(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function enviadosDe(env) {
+  var o = {}; Object.keys(env).forEach(function (id) { o[id] = Object.keys(env[id]).join(' y '); }); return o;
+}
+
+/* La app manda aquí las citas pendientes cada vez que cambian. */
+function doPost(e) {
+  var d;
+  try { d = JSON.parse(e.postData.contents); } catch (x) { return salida({ ok: false, error: 'formato' }); }
+  if (!d || d.clave !== CLAVE) return salida({ ok: false, error: 'clave' });
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var antes = leerTodo(), nuevo = {}, ids = {};
+    nuevo.cfg = JSON.stringify({ plantilla: d.plantilla || PLANTILLA_DEF });
+    (d.citas || []).forEach(function (c) {
+      if (!c || !c.id || !c.fecha) return;
+      ids[c.id] = 1;
+      nuevo['c_' + c.id] = JSON.stringify({ id: c.id, nombre: c.nombre || '', tel: String(c.tel || '').replace(/\D/g, ''),
+        correo: c.correo || '', fecha: c.fecha, hora: c.hora || '', motivo: c.motivo || '' });
+    });
+    Object.keys(antes.env).forEach(function (id) { if (ids[id]) nuevo['e_' + id] = JSON.stringify(antes.env[id]); });
+    P().setProperties(nuevo, true);
+    var env = {}; Object.keys(antes.env).forEach(function (id) { if (ids[id]) env[id] = antes.env[id]; });
+    return salida({ ok: true, guardadas: Object.keys(ids).length, enviados: enviadosDe(env) });
+  } finally { lock.releaseLock(); }
+}
+
+/* El Atajo del iPhone pide aquí los SMS de mañana (accion=sms). La app usa accion=estado. */
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.clave !== CLAVE) return salida({ ok: false, error: 'clave' });
+  if (p.accion === 'sms') {
+    var d = citasDeManana(), out = [];
+    d.lista.forEach(function (c) {
+      if (!c.tel || (d.env[c.id] && d.env[c.id].SMS)) return;
+      out.push({ tel: '+' + c.tel, msg: mensaje(c, d.cfg), nombre: c.nombre });
+      if (p.prueba !== '1') marcar(c.id, 'SMS');
+    });
+    return salida({ ok: true, total: out.length, citas: out });
+  }
+  var t = leerTodo();
+  return salida({ ok: true, guardadas: t.citas.length, enviados: enviadosDe(t.env) });
+}
+
+</script>
+<script>
+/* ================= RECORDATORIOS AUTOMÁTICOS (Google + Atajo) ================= */
+let autoUltimo = null, autoError = '';
+function autoCfg(){
+  DB.auto = DB.auto || {};
+  if(!DB.auto.clave){
+    const a = new Uint8Array(18); (window.crypto||window.msCrypto).getRandomValues(a);
+    DB.auto.clave = Array.from(a, b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+  }
+  return DB.auto;
+}
+function autoActivo(){ return !!(DB.auto && DB.auto.url); }
+function codigoGoogle(){ return document.getElementById('gasCode').textContent.replace('__CLAVE__', autoCfg().clave).trim(); }
+function enlaceAtajo(){ return autoActivo() ? DB.auto.url + '?clave=' + encodeURIComponent(autoCfg().clave) + '&accion=sms' : ''; }
+async function copiarTexto(t, okMsg){
+  try{ await navigator.clipboard.writeText(t); toast(okMsg); }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try{ document.execCommand('copy'); toast(okMsg); }catch(e2){ prompt('Copiá este texto:', t); }
+    ta.remove();
+  }
+}
+function copiarCodigoGoogle(){ autoCfg(); _saveDBorig(DB); copiarTexto(codigoGoogle(), 'Código copiado ✓ Ahora pegalo en Google'); }
+function copiarEnlaceAtajo(){
+  if(!autoActivo()){ alert('Primero hacé el Paso 1 (conectar Google).'); return; }
+  copiarTexto(enlaceAtajo(), 'Enlace copiado ✓ Pegalo en el Atajo');
+}
+
+function citasParaGoogle(){
+  const hoy = hoyLocal();
+  return citasPendientes().filter(x => x.c.fecha >= hoy).map(x => ({
+    id: x.c.id, nombre: x.p.nombre || '', tel: telWhatsApp(x.p.telefono), correo: x.p.correo || '',
+    fecha: x.c.fecha, hora: x.c.hora || '', motivo: x.c.motivo || ''
+  }));
+}
+async function autoSync(manual){
+  if(!autoActivo()){ if(manual) alert('Pegá primero el enlace de Google.'); return false; }
+  if(!navigator.onLine){ autoError = 'Sin internet: se enviará cuando haya conexión.'; renderAuto(); return false; }
+  const body = JSON.stringify({ clave: autoCfg().clave, plantilla: lsGet(CITA_PLANTILLA_KEY, CITA_PLANTILLA_DEF), citas: citasParaGoogle() });
+  try{
+    const r = await fetch(DB.auto.url, { method: 'POST', body: body, redirect: 'follow' });
+    const d = await r.json();
+    if(!d.ok){
+      autoError = d.error === 'clave'
+        ? 'Google no reconoce la clave. Copiá el código otra vez (Paso 1), reemplazalo en Google y volvé a "Implementar".'
+        : 'Google respondió un error. Revisá el Paso 1.';
+      renderAuto(); return false;
+    }
+    autoError = ''; autoUltimo = { hora: new Date(), n: d.guardadas };
+    aplicarEnviados(d.enviados || {});
+    renderAuto();
+    if(manual) toast('Conectado ✓ ' + d.guardadas + ' cita(s) en Google');
+    return true;
+  }catch(e){
+    autoError = 'No se pudo conectar con Google. Revisá que el enlace termine en /exec y que en "Quién tiene acceso" diga "Cualquier usuario".';
+    renderAuto(); return false;
+  }
+}
+function aplicarEnviados(env){
+  let cambio = false;
+  citasPendientes().forEach(x => {
+    const via = env[x.c.id];
+    if(via && !String(x.c.recordado || '').startsWith('auto:')){
+      x.c.recordado = 'auto:' + via + ' ' + new Date().toISOString(); x.c.mod = new Date().toISOString(); cambio = true;
+    }
+  });
+  if(cambio){ _saveDBorig(DB); renderCitas(); renderCitasBanner(); }
+}
+let _asy; function autoSyncDebounced(){ clearTimeout(_asy); _asy = setTimeout(() => autoSync(false), 1500); }
+
+function conectarGoogle(){
+  let u = (document.getElementById('auto_url').value || '').trim();
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){ alert('Ese no parece el enlace de Google.\n\nTiene que empezar con https://script.google.com/ y terminar en /exec'); return; }
+  u = u.replace(/\/dev(\?.*)?$/, '/exec').replace(/\?.*$/, '');
+  autoCfg().url = u; _saveDBorig(DB);
+  autoSync(true);
+}
+function desconectarGoogle(){
+  if(!confirm('¿Apagar los recordatorios automáticos? (Las citas que ya estén en Google pueden recibir el mensaje igual hasta que borres el proyecto en Google.)')) return;
+  autoCfg().url = ''; _saveDBorig(DB); autoUltimo = null; autoError = ''; renderAuto(); renderCitasBanner();
+}
+async function probarSMS(){
+  if(!autoActivo()){ alert('Primero conectá Google (Paso 1).'); return; }
+  try{
+    const r = await fetch(DB.auto.url + '?clave=' + encodeURIComponent(autoCfg().clave) + '&accion=sms&prueba=1');
+    const d = await r.json();
+    if(!d.ok){ alert('Google no reconoce la clave. Repetí el Paso 1.'); return; }
+    if(!d.citas.length){ alert('Prueba OK ✓\n\nPara mañana no hay SMS pendientes (o ya se mandaron).'); return; }
+    alert('Prueba OK ✓  Mañana el Atajo mandaría ' + d.citas.length + ' SMS:\n\n' + d.citas.map(c => '• ' + c.nombre + ' (' + c.tel + ')').join('\n') + '\n\nEjemplo:\n' + d.citas[0].msg);
+  }catch(e){ alert('No se pudo conectar con Google.'); }
+}
+
+function renderAuto(){
+  const el = document.getElementById('autoEstado'); if(!el) return;
+  const url = document.getElementById('auto_url');
+  if(url && document.activeElement !== url) url.value = (DB.auto && DB.auto.url) || '';
+  let h;
+  if(!autoActivo()) h = '<div class="alert alert-info" style="font-size:13px">Todavía no está activado. Seguí los 2 pasos de abajo (se hacen <b>una sola vez</b>).</div>';
+  else if(autoError) h = '<div class="alert" style="background:#fff3f0;border:1px solid #e0b4a8;font-size:13px;border-radius:8px;padding:10px 12px">⚠ ' + esc(autoError) + '</div>';
+  else h = '<div class="alert" style="background:#e8f6ee;border:1px solid #25d366;color:#145a33;font-size:13px;border-radius:8px;padding:10px 12px">✅ <b>Activado.</b> Correos todos los días a las 7 a.m.; SMS a la hora de tu Atajo. Los pacientes con cita <b>mañana</b> reciben el aviso solos.'
+      + (autoUltimo ? '<br><small>Última conexión: ' + autoUltimo.hora.toLocaleTimeString('es-NI', { hour: '2-digit', minute: '2-digit' }) + ' · ' + autoUltimo.n + ' cita(s) en Google</small>' : '') + '</div>';
+  el.innerHTML = h;
+  const btnOff = document.getElementById('autoOff'); if(btnOff) btnOff.classList.toggle('hidden', !autoActivo());
+}
+
+/* enganches */
+const _saveDBorig = saveDB;
+saveDB = function(db){ _saveDBorig(db); if(autoActivo()) autoSyncDebounced(); };
+const _mergeOrig = mergeDB;
+mergeDB = function(inc){ if(inc && inc.auto && inc.auto.clave && !(DB.auto && DB.auto.url)) DB.auto = inc.auto; return _mergeOrig(inc); };
+(function(){
+  autoCfg();
+  renderAuto();
+  if(autoActivo()) setTimeout(() => autoSync(false), 1200);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden && autoActivo()) autoSync(false); });
+  window.addEventListener('online', () => { if(autoActivo()) autoSync(false); });
+  const tpl = document.getElementById('cita_plantilla'); if(tpl) tpl.addEventListener('change', () => { if(autoActivo()) autoSyncDebounced(); });
 })();
 
 </script>
