@@ -492,7 +492,7 @@
       </div>
       <div class="muted" style="font-size:12px;margin:-4px 0 6px">Si la llenás, al guardar la consulta queda agendada en <b>Citas</b> para mandarle el recordatorio.</div>
       <div class="actions">
-        <button class="btn btn-primary" onclick="guardarEncuentro()">Guardar consulta</button>
+        <button class="btn btn-primary" id="btnGuardarEnc" onclick="guardarEncuentro()">Guardar consulta</button>
         <button class="btn btn-secondary" onclick="generarDocs()">Generar documentos ›</button>
       </div>
     </div>
@@ -934,12 +934,44 @@ function timelineHTML(p){
         <div class="vw">${esc(e.via)}</div>
         ${e.mc?`<div class="txt"><b>MC:</b> ${esc(e.mc)}</div>`:''}
         ${e.plan?`<div class="txt"><b>Plan:</b> ${esc(e.plan)}</div>`:''}
+        ${e.editado?`<div class="vw" style="color:var(--muted)">Editada ${fmtDateTime(e.editado)}</div>`:''}
+        <div style="margin-top:8px"><button class="btn btn-secondary btn-sm" onclick="editarEncuentro('${e.id}')">✏️ Abrir / editar esta consulta</button></div>
       </div></div>`;
   });
   return h+'</div>';
 }
 /* ================= ENCUENTRO / CONSULTA ================= */
 let medRows = [];
+let editingEncId = null;   // id de la consulta que se está editando (null = consulta nueva)
+function setModoEdicion(e){
+  editingEncId = e ? e.id : null;
+  const b=document.getElementById('btnGuardarEnc'); if(b) b.textContent = e ? 'Guardar cambios' : 'Guardar consulta';
+  if(e){
+    document.getElementById('encTitle').textContent='Editar consulta del '+fmtDateTime(e.fecha);
+    document.getElementById('encSub').textContent=e.tipo+' · Cambiá lo que necesités y tocá “Guardar cambios”.';
+  }
+}
+function editarEncuentro(id){
+  const p=getPatient(currentPatientId); if(!p) return;
+  const e=(p.encuentros||[]).find(x=>x.id===id); if(!e){ toast('No encontré esa consulta'); return; }
+  nuevoEncuentro();
+  ['mc','hea','pa','fc','fr','temp','peso','talla','imc','examen','dx','plan'].forEach(k=>{ const el=document.getElementById('e_'+k); if(el) el.value=e[k]||''; });
+  medRows=(e.meds||[]).map(m=>Object.assign({},m)); renderMeds();
+  // Restaurar exámenes de laboratorio
+  const otros=[];
+  (e.lab||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(l=>{
+    if(l.startsWith('Recomendado realizar en: ')){ const lg=document.getElementById('e_lab_lugar'); if(lg) lg.value=l.slice(25); return; }
+    const cb=document.getElementById('elab-'+labSlug(l));
+    if(cb) cb.checked=true; else otros.push(l);
+  });
+  const o=document.getElementById('e_lab_otros'); if(o) o.value=otros.join('\n');
+  labSync();
+  if(e.pa||e.fc||e.fr||e.temp||e.peso||e.talla){ const vb=document.getElementById('vsBox'); if(vb) vb.classList.remove('hidden'); const vt=document.getElementById('vsToggle'); if(vt) vt.textContent='– Ocultar'; }
+  setVia(e.via||'Clínica');
+  setModoEdicion(e);
+  checkAlerts();
+  window.scrollTo(0,0);
+}
 function nuevoEncuentro(){
   const p=getPatient(currentPatientId); if(!p){ toast('Seleccioná un paciente'); return; }
   const esApertura = !p.encuentros || p.encuentros.length===0;
@@ -957,6 +989,7 @@ function nuevoEncuentro(){
   document.getElementById('docsPreview').innerHTML='';
   setVia('Clínica');
   document.getElementById('encuentroResumen').innerHTML=resumenHTML(p);
+  setModoEdicion(null);
   showView('encuentro');
 }
 function salirNuevo(){ if(editingPatientId){ abrirDetalle(editingPatientId); } else { showView('pacientes'); } }
@@ -1264,10 +1297,19 @@ function readEncounter(){
 }
 function guardarEncuentro(){
   const p=getPatient(currentPatientId); if(!p) return;
-  const e=readEncounter();
+  let e=readEncounter();
   if(!e.dx && !e.mc){ toast('Escribí al menos motivo o diagnóstico'); return; }
   p.encuentros = p.encuentros||[];
-  p.encuentros.push(e);
+  const _orig = editingEncId ? p.encuentros.find(x=>x.id===editingEncId) : null;
+  let _editMsg='';
+  if(_orig){
+    const keep={id:_orig.id, fecha:_orig.fecha, tipo:_orig.tipo};
+    Object.assign(_orig, e, keep, {editado:new Date().toISOString()});
+    e=_orig; _editMsg=' (cambios)';
+  } else {
+    p.encuentros.push(e);
+  }
+  setModoEdicion(e);   // si vuelve a guardar o genera documentos, actualiza esta misma consulta (no duplica)
   p.modificado=new Date().toISOString();
   const _cf=document.getElementById('e_cita_fecha'), _ch=document.getElementById('e_cita_hora');
   let _citaMsg='';
@@ -1280,7 +1322,7 @@ function guardarEncuentro(){
     _cf.value=''; _ch.value='';
   }
   saveDB(DB);
-  toast('Consulta guardada'+_citaMsg);
+  toast('Consulta guardada'+_editMsg+_citaMsg);
   generatedDocs={patient:p,enc:e};
   return e;
 }
@@ -1538,7 +1580,10 @@ function mergeDB(incoming){
     const cur=byId[ip.id];
     if(!cur){ DB.patients.push(ip); byId[ip.id]=ip; np++; ne+=(ip.encuentros||[]).length; return; }
     const encIds=new Set((cur.encuentros||[]).map(e=>e.id));
-    (ip.encuentros||[]).forEach(e=>{ if(!encIds.has(e.id)){ cur.encuentros=cur.encuentros||[]; cur.encuentros.push(e); ne++; } });
+    (ip.encuentros||[]).forEach(e=>{
+      if(!encIds.has(e.id)){ cur.encuentros=cur.encuentros||[]; cur.encuentros.push(e); ne++; }
+      else { const ce=cur.encuentros.find(x=>x.id===e.id); if(ce && (e.editado||'')>(ce.editado||'')) Object.assign(ce,e); }
+    });
     const _cm={}; (cur.citas||[]).forEach(c=>_cm[c.id]=c);
     (ip.citas||[]).forEach(c=>{ if(!_cm[c.id] || (c.mod||'')>(_cm[c.id].mod||'')) _cm[c.id]=c; });
     if((ip.modificado||'') > (cur.modificado||'')){
