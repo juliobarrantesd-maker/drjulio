@@ -191,6 +191,7 @@ details.panel summary{cursor:pointer;font-weight:700;font-size:16px}
   <input id="q" type="search" placeholder="Buscar…" aria-label="Buscar en la biblioteca" autocomplete="off">
 </header>
 <main id="main"></main>
+<div id="updMM" style="margin-top:-60px;padding-bottom:calc(var(--nav-h) + var(--mini-h) + 8px)"></div>
 
 <div id="mini" class="hide">
   <div class="mprog"><i id="mprog"></i></div>
@@ -1144,5 +1145,6 @@ async function wipeLib(){
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
+<script src="../shared/actualizar.js" data-cache="mi-multimedia-" data-en="#updMM"></script>
 </body>
 </html>

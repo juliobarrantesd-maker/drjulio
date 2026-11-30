@@ -890,7 +890,8 @@ function popupDoc(){
   +'document.addEventListener("click",function(){if(!document.fullscreenElement){document.documentElement.requestFullscreen().catch(function(){})}else if(window.opener){window.opener.postMessage({k:"key",key:"ArrowRight"},"*")}});document.addEventListener("contextmenu",function(e){e.preventDefault();if(document.fullscreenElement&&window.opener)window.opener.postMessage({k:"key",key:"ArrowLeft"},"*")});'
   +'window.addEventListener("resize",function(){window.opener&&window.opener.postMessage({k:"ready"},"*")});'
   +'document.addEventListener("keydown",function(e){if(e.key==="f"||e.key==="F"){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(function(){});return}if(["ArrowDown","ArrowUp","PageDown","PageUp"," ","Home","End"].indexOf(e.key)>=0)e.preventDefault();if(window.opener)window.opener.postMessage({k:"key",key:e.key},"*")});'
-  +'var wasFs=false;document.addEventListener("fullscreenchange",function(){if(document.fullscreenElement)wasFs=true;else if(wasFs&&window.opener)window.opener.postMessage({k:"key",key:"Escape"},"*")});'
+  +'var wasFs=false;document.addEventListener("fullscreenchange",function(){if(document.fullscreenElement){wasFs=true;window.opener&&window.opener.postMessage({k:"fs-ok"},"*")}else if(wasFs&&window.opener)window.opener.postMessage({k:"fs-lost"},"*")});'
+  +'window.addEventListener("message",function(e){if(e.data&&e.data.k==="fs"&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(function(){})});'
   +'if(window.opener)window.opener.postMessage({k:"ready"},"*");'
   +'<\/script></body></html>';
 }
@@ -1031,14 +1032,20 @@ window.addEventListener('message',e=>{
       dispLast=Object.assign({},d,{bgCss:dispBg});paint($('#fsSt'),$('#fsBx'),dispLast);
     }
     else if(d.k==='panel-sync')importLive(d.st);
+    else if(d.k==='picking')panelPickAt=Date.now();
+    else if(d.k==='fs-again')dispRefs();
     else if(d.k==='panel-bye'){importLive(d.st);endDisp();renderOut()}
     return;
   }
   if(!win||e.source!==win)return;
   if(d.k==='ready'){sentKey=null;renderOut()}
+  else if(d.k==='fs-lost'){if(pickingNow()){fsLost=true;note=FS_LOST_NOTE;renderOut()}else hotkey('Escape')}
+  else if(d.k==='fs-ok'){if(fsLost){fsLost=false;note='';renderOut()}}
   else if(d.k==='key')hotkey(d.key);
   else if(d.k==='panel-state'&&PANEL){importLive(d.st);panelReady=true;sentKey=null;setTab(tab);renderOut()}
   else if(d.k==='panel-close'&&PANEL)stopProjection();
+  else if(d.k==='fs-lost'&&PANEL){fsLost=true;note=FS_LOST_NOTE;renderOut()}
+  else if(d.k==='fs-ok'&&PANEL){if(fsLost){fsLost=false;note='';renderOut()}}
 });
 function toggleFs(open){
   const el=$('#fsLocal');
@@ -1078,6 +1085,9 @@ $('#fsWait').onclick=()=>$('#bClear').click();
 $('#fsExit').onclick=()=>toggleFs(false);
 document.addEventListener('fullscreenchange',()=>{
   if(document.fullscreenElement)return;
+  if(dispMode&&(pickingNow()||Date.now()-panelPickAt<4000)&&panelWin&&!panelWin.closed){   // fue por elegir una imagen: NO se quita la proyección
+    fsLost=true;try{panelWin.postMessage({k:'fs-lost'},'*')}catch(e){}return;
+  }
   if(dispMode){                                          // salieron de pantalla completa en el proyector (Esc ahí): se cierra todo ordenado
     if(panelWin&&!panelWin.closed&&panelLinked){try{panelWin.postMessage({k:'panel-close'},'*')}catch(e){}setTimeout(()=>{if(dispMode)endDisp()},800)}
     else endDisp();
@@ -1086,6 +1096,31 @@ document.addEventListener('fullscreenchange',()=>{
   if(!$('#fsLocal').hidden){$('#fsLocal').hidden=true;$('#fsLocal').classList.remove('onext');fsDismissed=true;renderOut()}
 });
 window.addEventListener('resize',()=>{if(dispMode&&dispLast)paint($('#fsSt'),$('#fsBx'),dispLast)});
+/* Al elegir una imagen/archivo, el navegador saca de pantalla completa la ventana del proyector.
+   Eso ya NO quita la proyección: se sigue mostrando y vuelve sola a pantalla completa con tu siguiente clic. */
+let pickAt=0,panelPickAt=0,fsLost=false;
+const FS_LOST_NOTE='La pantalla del proyector salió de pantalla completa al elegir el archivo, pero <b>sigue proyectando</b>. Tocá cualquier parte de esta app y vuelve sola a pantalla completa.';
+const PICK_BTNS='#iAdd,#fAdd,#fWait,#pAdd,#pImgAdd,input[type=file]';
+function pickingNow(){return pickAt&&Date.now()-pickAt<4000}
+document.addEventListener('click',e=>{
+  if(!e.target.closest||!e.target.closest('input[type=file]'))return;
+  pickAt=Date.now();pickOpen=true;
+  if(PANEL&&win&&!win.closed){try{win.postMessage({k:'picking'},'*')}catch(x){}}
+},true);
+let pickOpen=false;
+setInterval(()=>{if(pickOpen)pickAt=Date.now()},500);   // mientras la ventana de elegir archivo está abierta
+window.addEventListener('focus',()=>{if(pickOpen){pickOpen=false;pickAt=Date.now()}});
+function dispRefs(){                                     // volver a pantalla completa en el proyector (modo un clic)
+  if(!dispMode||document.fullscreenElement)return;
+  const sc=pickScreens();if(!sc)return;
+  try{$('#fsLocal').requestFullscreen({screen:sc.proj,navigationUI:'hide'}).then(()=>{fsLost=false;try{panelWin&&panelWin.postMessage({k:'fs-ok'},'*')}catch(e){}},()=>{})}catch(e){}
+}
+document.addEventListener('click',e=>{
+  if(!fsLost||(e.target.closest&&e.target.closest(PICK_BTNS)))return;
+  const t=PANEL?win:(dispMode?null:win);if(!t||t.closed)return;
+  try{t.postMessage({k:PANEL?'fs-again':'fs'},{targetOrigin:location.origin,delegate:'fullscreen'})}
+  catch(x){try{t.postMessage({k:PANEL?'fs-again':'fs'},'*')}catch(y){}}
+},true);
 if(PANEL){
   window.addEventListener('pagehide',()=>{try{if(win&&!win.closed)win.postMessage({k:'panel-bye',st:exportLive()},'*')}catch(e){}});
 }
@@ -2035,5 +2070,6 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){try{r.update()}catch(e){}}).catch(function(){})});
 }
 </script>
+<script src="../shared/actualizar.js" data-cache="proyector-culto-"></script>
 </body>
 </html>

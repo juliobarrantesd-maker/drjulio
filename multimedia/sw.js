@@ -1,5 +1,5 @@
 // Mi Multimedia — funciona sin conexión. Solo borra su propio caché.
-const V='mi-multimedia-v2';
+const V='mi-multimedia-v3';
 const BASE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./organizador.py'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(BASE)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.indexOf('mi-multimedia-')===0&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

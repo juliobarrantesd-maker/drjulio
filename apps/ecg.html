@@ -445,33 +445,8 @@ if('serviceWorker' in navigator){ window.addEventListener('load',function(){navi
 </script>
 <script>
 
-/* ===== Botón: forzar actualización (borra caché offline y recarga) ===== */
-async function forzarActualizar(){
-  if(!confirm('Se va a descargar la versión más reciente de la app.\n\nTus pacientes y datos guardados NO se borran. ¿Continuar?')) return;
-  try{
-    if('serviceWorker' in navigator){
-      const rs = await navigator.serviceWorker.getRegistrations();
-      for(const r of rs){ await r.unregister(); }
-    }
-    if(window.caches){
-      const ks = await caches.keys();
-      for(const k of ks){ await caches.delete(k); }
-    }
-  }catch(e){}
-  location.replace(location.pathname + '?actualizado=' + Date.now());
-}
-(function(){
-  try{
-    var b=document.createElement('button');
-    b.textContent='🔄 Actualizar app';
-    b.setAttribute('type','button');
-    b.onclick=forzarActualizar;
-    b.style.cssText='position:fixed;right:10px;bottom:10px;z-index:9999;background:#0f4c4c;color:#fff;border:none;border-radius:20px;padding:9px 14px;font-size:12px;font-weight:700;font-family:-apple-system,Helvetica,Arial,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25);opacity:.92;cursor:pointer;';
-    if(document.body) document.body.appendChild(b);
-    else document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(b);});
-  }catch(e){}
-})();
 
 
 </script>
+<script src="../shared/actualizar.js" data-cache="drjulio-"></script>
 </body></html>
