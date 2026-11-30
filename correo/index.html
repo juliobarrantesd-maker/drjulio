@@ -2,8 +2,13 @@
 <html lang="es"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-<title>Correo — Dr. Julio Barrantes</title>
+<title>Mi Correo</title>
 <meta name="theme-color" content="#0f4c4c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mi Correo">
 <style>
   :root{
     --verde:#0f4c4c; --verde2:#0f7a6f; --crema:#faf6ef; --tarjeta:#fff; --texto:#2b2a26; --muted:#7a7364;
@@ -14,7 +19,7 @@
   body{padding-bottom:40px;}
   a{color:var(--verde2);}
   .hidden{display:none !important;}
-  header{position:sticky;top:0;z-index:5;background:var(--crema);padding:calc(46px + env(safe-area-inset-top)) 14px 6px;border-bottom:1px solid var(--borde);}
+  header{position:sticky;top:0;z-index:5;background:var(--crema);padding:calc(10px + env(safe-area-inset-top)) 14px 6px;border-bottom:1px solid var(--borde);}
   .fila{display:flex;align-items:center;gap:8px;}
   h1{margin:0;font-size:21px;color:var(--verde);font-weight:800;flex:1;}
   h1 small{font-size:13px;color:#fff;background:var(--rojo);border-radius:10px;padding:1px 7px;vertical-align:middle;margin-left:4px;}
@@ -49,7 +54,7 @@
   .vacio{text-align:center;padding:40px 20px;color:var(--muted);line-height:1.6;}
   .mas{display:block;margin:14px auto;}
   .vista{position:fixed;left:0;right:0;top:0;bottom:0;background:var(--crema);z-index:30;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:90px;}
-  .barra{position:sticky;top:0;z-index:2;background:var(--crema);display:flex;align-items:center;gap:6px;padding:calc(46px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--borde);}
+  .barra{position:sticky;top:0;z-index:2;background:var(--crema);display:flex;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--borde);}
   .barra .tt{flex:1;font-weight:800;color:var(--verde);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .msg{background:#fff;border:1px solid var(--borde);border-radius:12px;margin:10px 12px;overflow:hidden;}
   .msg .cab{padding:10px 12px;border-bottom:1px solid #f1ece2;font-size:13px;line-height:1.45;cursor:pointer;}
@@ -84,7 +89,7 @@
 
 <header>
   <div class="fila">
-    <h1>✉️ Correo <small id="cnt" class="hidden"></small></h1>
+    <h1>✉️ Mi Correo <small id="cnt" class="hidden"></small></h1>
     <button class="ib ghost" onclick="cargar(true)" title="Actualizar">🔄</button>
     <button class="ib ghost" onclick="abrirAjustes()" title="Ajustes">⚙️</button>
     <button class="ib" onclick="redactar()">✏️ Nuevo</button>
@@ -158,10 +163,9 @@
       <div class="sub">WhatsApp no deja que ninguna app (ni esta, ni yo) lea tus chats: solo Meta tiene esa llave. Lo que <b>sí</b> sirve, y es gratis, es <b>WhatsApp Business</b> (la app verde con la "B"). Pasás tu mismo número sin perder los chats y queda así:</div>
       <ol class="pasos">
         <li>Instalá <b>WhatsApp Business</b> desde el App Store y entrá con tu número. Te ofrece pasar tus chats: aceptá.</li>
-        <li><b>Configuración → Herramientas para la empresa → Mensaje de ausencia</b>: activalo, elegí <b>"Fuera del horario comercial"</b> y escribí algo como: <i>"Gracias por escribir al Dr. Julio Barrantes. En este momento no estoy en consulta; le respondo apenas pueda. Para emergencias llame al 911."</i></li>
-        <li><b>Mensaje de bienvenida</b>: se manda solo la primera vez que alguien te escribe (o tras 14 días sin hablar). Ponele horario y ubicación de la clínica.</li>
-        <li><b>Respuestas rápidas</b>: guardá tus respuestas de siempre con un atajo, por ejemplo <code>/ubicacion</code>, <code>/cita</code>, <code>/resultados</code>. En cualquier chat escribís <code>/</code> y elegís.</li>
-        <li><b>Perfil de empresa</b>: horario, dirección y correo de la consulta. Los pacientes lo ven antes de escribirte.</li>
+        <li><b>Configuración → Herramientas para la empresa → Mensaje de ausencia</b>: activalo y escribí algo como: <i>"Hola, ahorita no puedo contestar. Te escribo apenas pueda."</i></li>
+        <li><b>Mensaje de bienvenida</b>: se manda solo la primera vez que alguien te escribe (o tras 14 días sin hablar).</li>
+        <li><b>Respuestas rápidas</b>: guardá tus respuestas de siempre con un atajo, por ejemplo <code>/ocupado</code>, <code>/llamo</code>, <code>/gracias</code>. En cualquier chat escribís <code>/</code> y elegís.</li>
       </ol>
       <div class="sub">Las plantillas de arriba sirven también para copiarlas como respuestas rápidas.</div>
     </div>
@@ -193,12 +197,12 @@
 
     <div class="card">
       <h2>Paso 2 · Traer iCloud (y otros correos)</h2>
-      <div class="sub">Así te llegan acá los correos de iCloud y podés contestar <b>desde</b> tu dirección de iCloud. Lo mismo sirve para el correo de la consulta u otro Gmail.</div>
+      <div class="sub">Así te llegan acá los correos de iCloud y podés contestar <b>desde</b> tu dirección de iCloud. Lo mismo sirve si tenés otro Gmail.</div>
       <div class="section-title" style="font-weight:800;margin-top:10px;color:var(--verde)">A) Recibir</div>
       <ol class="pasos">
         <li>En la computadora entrá a <a href="https://www.icloud.com/mail" target="_blank" rel="noopener">icloud.com/mail</a> → ⚙️ <b>Configuración</b> → <b>Reenvío</b> (o <i>Reglas</i>).</li>
         <li>Activá <b>"Reenviar mi correo electrónico a"</b> y poné tu Gmail (el del Paso 1). Marcá <b>"Eliminar mensajes después de reenviar"</b> si no querés tenerlos repetidos.</li>
-        <li><b>Otro Gmail</b> (por ejemplo el de la consulta): en ese Gmail → ⚙️ <b>Ver toda la configuración</b> → <b>Reenvío y correo POP/IMAP</b> → <b>Añadir una dirección de reenvío</b> → tu Gmail principal. Gmail manda un código de confirmación: te aparece aquí mismo en la bandeja.</li>
+        <li><b>Otro Gmail</b>: en ese Gmail → ⚙️ <b>Ver toda la configuración</b> → <b>Reenvío y correo POP/IMAP</b> → <b>Añadir una dirección de reenvío</b> → tu Gmail principal. Gmail manda un código de confirmación: te aparece aquí mismo en la bandeja.</li>
       </ol>
       <div class="section-title" style="font-weight:800;color:var(--verde)">B) Responder como iCloud</div>
       <ol class="pasos">
@@ -214,7 +218,7 @@
       <h2>Paso 3 · Tus cuentas y firmas</h2>
       <div class="sub">Cada dirección con su nombre, color y firma. Al contestar, la app elige sola la dirección a la que te escribieron.</div>
       <label>Tu nombre (como lo ven los pacientes)</label>
-      <input id="ajNombre" placeholder="Dr. Julio Barrantes">
+      <input id="ajNombre" placeholder="Julio Barrantes">
       <div id="ajCuentas"></div>
       <button class="ib ghost" onclick="agregarCuenta()">+ Agregar dirección</button>
       <div class="sub" style="margin-top:6px">Las que solo <b>recibís</b> (sin el paso 2B) se contestan desde tu Gmail principal.</div>
@@ -270,18 +274,16 @@
 const CFG_KEY = 'drjulio_correo_cfg', CACHE_KEY = 'drjulio_correo_cache';
 const COLORES = ['#0f7a6f','#2f6fd6','#8e44ad','#d35400','#c0392b','#2c3e50','#b8860b'];
 const PL_MAIL_DEF = [
-  { n:'Gracias', t:'Hola {nombre}:\n\nGracias por escribir. Recibí su mensaje y le respondo con más detalle a la brevedad.' },
-  { n:'Agendar cita', t:'Hola {nombre}:\n\nCon gusto le atiendo. Por favor indíqueme qué día y hora le queda mejor para agendar su cita en la Clínica Seniors.' },
-  { n:'Cita confirmada', t:'Hola {nombre}:\n\nSu cita queda confirmada. Le esperamos en la Clínica Seniors. Si necesita cambiarla, por favor avíseme con anticipación.' },
-  { n:'Resultados', t:'Hola {nombre}:\n\nYa revisé sus resultados. Le adjunto la interpretación y las indicaciones. Cualquier duda, con gusto la conversamos en consulta.' },
-  { n:'Receta adjunta', t:'Hola {nombre}:\n\nLe adjunto su receta. Siga las indicaciones tal como están escritas y no suspenda el tratamiento sin consultarme.' }
+  { n:'Gracias', t:'Hola {nombre}:\n\nGracias por escribir. Recibí tu mensaje y te respondo con calma apenas pueda.' },
+  { n:'De acuerdo', t:'Hola {nombre}:\n\nDe acuerdo, quedamos así. Gracias.' },
+  { n:'Te llamo', t:'Hola {nombre}:\n\nMejor te llamo para explicarte. ¿A qué hora te queda bien?' },
+  { n:'Recibido', t:'Hola {nombre}:\n\nRecibido, muchas gracias.' }
 ];
 const PL_WA_DEF = [
-  { n:'Confirmar cita', t:'Hola {nombre}, le saluda el Dr. Julio Barrantes. Le confirmo su cita en la Clínica Seniors. ¿Me confirma su asistencia, por favor?' },
-  { n:'Ubicación', t:'Le comparto la ubicación de la Clínica Seniors: https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Seniors' },
-  { n:'Resultados listos', t:'Hola {nombre}, ya tengo sus resultados. Le espero en consulta para explicárselos, o si prefiere se los envío por correo.' },
-  { n:'Revise su correo', t:'Hola {nombre}, le acabo de enviar la información a su correo electrónico. Por favor revise también la carpeta de spam.' },
-  { n:'Ocupado', t:'Hola, estoy en consulta en este momento. Le respondo apenas termine. Gracias por su paciencia.' }
+  { n:'Ocupado', t:'Hola {nombre}, ahorita estoy ocupado. Te escribo apenas pueda.' },
+  { n:'Te llamo', t:'Hola {nombre}, te llamo en un rato.' },
+  { n:'Revisá tu correo', t:'Hola {nombre}, te acabo de mandar la información a tu correo. Revisá también la carpeta de spam.' },
+  { n:'Gracias', t:'¡Muchas gracias, {nombre}! Que estés muy bien.' }
 ];
 function azar(n){ const a = new Uint8Array(n), abc = 'abcdefghijkmnpqrstuvwxyz23456789'; crypto.getRandomValues(a); return Array.from(a, x => abc[x % abc.length]).join(''); }
 function lsGet(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
@@ -295,7 +297,7 @@ function C(){
   if(!_cfg.cuentas) _cfg.cuentas = [];
   if(!_cfg.plMail) _cfg.plMail = PL_MAIL_DEF;
   if(!_cfg.plWA) _cfg.plWA = PL_WA_DEF;
-  if(_cfg.nombre == null) _cfg.nombre = 'Dr. Julio Barrantes';
+  if(_cfg.nombre == null) _cfg.nombre = 'Julio Barrantes';
   if(!_cfg.horario) _cfg.horario = { modo:'fuera', ini:8, fin:17, sab:false };
   if(_cfg.avisos == null) _cfg.avisos = true;
   guardarC(); return _cfg;
@@ -365,9 +367,8 @@ function pintarLista(){
   const el = document.getElementById('lista');
   const cnt = document.getElementById('cnt');
   if(noLeidos > 0){ cnt.textContent = noLeidos; cnt.classList.remove('hidden'); } else cnt.classList.add('hidden');
-  try{ parent.postMessage({ tipo:'correo-noleidos', n: noLeidos }, '*'); }catch(e){}
   if(!conectado()){
-    el.innerHTML = `<div class="vacio">📬<br><b>Todos tus correos en un solo lugar</b><br>Gmail, iCloud y el correo de la consulta, con avisos y respuestas automáticas.<br><br><button class="ib" onclick="abrirAjustes()">Empezar a configurar</button></div>`;
+    el.innerHTML = `<div class="vacio">📬<br><b>Todos tus correos en un solo lugar</b><br>Gmail e iCloud juntos, con avisos y respuestas automáticas.<br><br><button class="ib" onclick="abrirAjustes()">Empezar a configurar</button></div>`;
     return;
   }
   let lista = bandeja;
@@ -633,8 +634,7 @@ function pintarEstado(msg, tipo){
   else el.innerHTML = '<div class="estado ok">✅ Conectado.</div>';
 }
 function codigoGoogle(){
-  let app = location.href; try{ if(window.parent !== window) app = parent.location.href; }catch(e){}
-  app = app.replace(/[#?].*$/, '');
+  const app = location.href.replace(/[#?].*$/, '');
   return document.getElementById('gasCode').textContent.trim()
     .replace('__CLAVE__', C().clave).replace('__TEMA__', C().tema).replace('__APP__', app) + '\n';
 }
@@ -673,7 +673,7 @@ async function refrescarCuentas(lanzar){
     const enviables = [d.principal].concat(d.alias || []).map(x => x.toLowerCase());
     [d.principal].concat(d.alias || []).forEach((e, i) => {
       if(!ya.has(e.toLowerCase())){
-        const et = /icloud|me\.com|mac\.com/i.test(e) ? 'iCloud' : /gmail/i.test(e) ? (i === 0 ? 'Gmail' : 'Consulta') : e.split('@')[1].split('.')[0];
+        const et = /icloud|me\.com|mac\.com/i.test(e) ? 'iCloud' : /gmail/i.test(e) ? (i === 0 ? 'Gmail' : 'Gmail ' + (i + 1)) : e.split('@')[1].split('.')[0];
         cs.push({ correo: e, etiqueta: et, color: COLORES[cs.length % COLORES.length], firma: firmaDefecto(), envia: true, auto: false, autoTexto: '' });
       }
     });
@@ -685,11 +685,11 @@ async function refrescarCuentas(lanzar){
     if(!lanzar) toast((d.alias || []).length ? 'Direcciones para enviar: ' + (d.alias.length + 1) : 'Solo tu Gmail por ahora (falta el paso 2B)');
   }catch(e){ if(lanzar) throw e; toast(e.message); }
 }
-function firmaDefecto(){ return (C().nombre || 'Dr. Julio Barrantes') + '\nMédico — Clínica Seniors'; }
+function firmaDefecto(){ return C().nombre || 'Julio Barrantes'; }
 function agregarCuenta(){
-  const e = prompt('Correo que también te llega aquí (por ejemplo tu iCloud o el de la consulta):'); if(!e || !/@/.test(e)) return;
+  const e = prompt('Correo que también te llega aquí (por ejemplo tu iCloud):'); if(!e || !/@/.test(e)) return;
   const cs = C().cuentas; if(cs.find(c => c.correo.toLowerCase() === e.trim().toLowerCase())) return;
-  cs.push({ correo: e.trim(), etiqueta: /icloud|me\.com|mac\.com/i.test(e) ? 'iCloud' : 'Consulta', color: COLORES[cs.length % COLORES.length], firma: firmaDefecto(), envia: false, auto: false, autoTexto: '' });
+  cs.push({ correo: e.trim(), etiqueta: /icloud|me\.com|mac\.com/i.test(e) ? 'iCloud' : 'Otro', color: COLORES[cs.length % COLORES.length], firma: firmaDefecto(), envia: false, auto: false, autoTexto: '' });
   guardarC(); pintarCuentas(); pintarChips();
 }
 function pintarCuentas(){
@@ -702,7 +702,7 @@ function pintarCuentas(){
       <label>Color</label><div class="colores">${COLORES.map(col => `<span style="background:${col}" class="${col === c.color ? 'on' : ''}" onclick="ponerColor(${i},'${col}')"></span>`).join('')}</div>
       <label>Firma</label><textarea data-i="${i}" data-k="firma" style="min-height:80px">${esc(c.firma || '')}</textarea>
       <label class="ck"><input type="checkbox" data-i="${i}" data-k="auto" ${c.auto ? 'checked' : ''}> 🤖 Contestar solo los correos que lleguen aquí</label>
-      <textarea data-i="${i}" data-k="autoTexto" style="min-height:90px" placeholder="Ej.: Gracias por escribir al Dr. Julio Barrantes. Recibí su mensaje y le respondo en cuanto termine consulta. Para citas puede escribir al WhatsApp …">${esc(c.autoTexto || '')}</textarea>
+      <textarea data-i="${i}" data-k="autoTexto" style="min-height:90px" placeholder="Ej.: Hola, recibí tu correo. Te contesto apenas pueda.">${esc(c.autoTexto || '')}</textarea>
     </div>`).join('') : '<div class="sub" style="margin:8px 0">Primero hacé el Paso 1; tus direcciones aparecen solas.</div>';
 }
 function ponerColor(i, col){ leerCuentas(); C().cuentas[i].color = col; guardarC(); pintarCuentas(); pintarChips(); }
@@ -746,7 +746,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.match(/hil
 </script>
 
 <script type="text/plain" id="gasCode">
-/* Correo unificado — Consultorio Dr. Julio Barrantes
+/* Mi Correo — Gmail + iCloud (personal)
    Pegá todo este código en script.google.com (proyecto NUEVO, en el Gmail donde querés recibir todo)
    y seguí los pasos de la app. No cambies nada de aquí abajo. */
 var CLAVE = '__CLAVE__';
@@ -931,5 +931,6 @@ function limpiar() {
   Object.keys(all).forEach(function (k) { if (k.indexOf('ar_') === 0 && +all[k] < lim) P().deleteProperty(k); });
 }
 </script>
-<script src="../shared/actualizar.js" data-cache="drjulio-"></script>
+<script src="../shared/actualizar.js" data-cache="mi-correo-"></script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body></html>
