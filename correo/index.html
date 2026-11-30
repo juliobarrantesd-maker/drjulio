@@ -253,16 +253,24 @@
 
     <div class="card">
       <h2>Paso 4 · Avisos en el iPhone 🔔</h2>
-      <div class="sub">Google revisa tu correo <b>cada minuto</b> y te manda un aviso al teléfono, aunque la app esté cerrada. Para eso se usa una app gratis de <b>avisos</b> que se llama <b>ntfy</b> (es solo una campanita para el teléfono; no tiene nada que ver con Netlify ni con GitHub, y no pide cuenta).</div>
+      <div class="sub">Google revisa tu correo <b>cada minuto</b> y te avisa en el teléfono, aunque la app esté cerrada. El aviso llega a <b>Mi Correo</b>, no hace falta otra app.</div>
       <ol class="pasos">
-        <li>Instalá <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener"><b>ntfy</b></a> del App Store y permití notificaciones.</li>
-        <li>Tocá <b>+</b> y en "Topic" pegá tu canal privado: <code id="ajTema"></code> <button class="ib ghost" style="padding:4px 9px;font-size:12px" onclick="copiar(C().tema,'Canal copiado ✓')">📋</button> → <b>Subscribe</b>.</li>
-        <li><button class="ib ghost" onclick="probarAviso()">🔔 Mandar aviso de prueba</button></li>
-        <li>Cuando llegue un aviso, dejá el dedo apretado sobre él y te salen los botones <b>📖 Leer · 📥 Archivar · 🗑 Eliminar</b>.</li>
+        <li>Abrí <b>Mi Correo desde la pantalla de inicio</b> del iPhone (el ícono del sobre). Desde el navegador el iPhone no deja.</li>
+        <li>Tocá <button class="ib" onclick="activarAvisos()">🔔 Activar avisos</button> y después <b>Allow</b>.</li>
+        <li>Te llega un aviso de prueba. ¡Listo!</li>
       </ol>
+      <div id="ajPushEstado" class="sub"></div>
       <label class="ck"><input type="checkbox" id="ajAvisos" checked> Avisarme de cada correo nuevo</label>
-      <label class="ck"><input type="checkbox" id="ajDiscreto"> Aviso discreto (solo "Correo nuevo", sin remitente ni asunto)</label>
-      <div class="sub">🔒 El canal es largo y al azar para que nadie lo adivine. Si usás el modo normal, el remitente y el asunto pasan por el servidor de ntfy; con el modo discreto no pasa nada del correo.</div>
+      <label class="ck"><input type="checkbox" id="ajDiscreto"> Aviso discreto (solo "Correo nuevo", sin decir quién ni de qué)</label>
+      <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Otra opción: avisos con la app ntfy (con botones Archivar / Eliminar)</summary>
+        <ol class="pasos">
+          <li>Instalá <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener"><b>ntfy</b></a> del App Store y permití notificaciones.</li>
+          <li>Tocá <b>+</b> y en "Topic" pegá tu canal privado: <code id="ajTema"></code> <button class="ib ghost" style="padding:4px 9px;font-size:12px" onclick="copiar(C().tema,'Canal copiado ✓')">📋</button> → <b>Subscribe</b>.</li>
+          <li>Marcá: <label class="ck" style="display:inline-flex;margin:0"><input type="checkbox" id="ajNtfy"> Avisar también por ntfy</label></li>
+        </ol>
+        <div class="sub">🔒 Con ntfy, el remitente y el asunto pasan por el servidor de ntfy (con el aviso discreto no).</div>
+      </details>
+      <div style="margin-top:8px"><button class="ib ghost" onclick="probarAviso()">🔔 Mandar aviso de prueba</button></div>
     </div>
 
     <div class="card">
@@ -317,7 +325,13 @@ function C(){
   if(_cfg.avisos == null) _cfg.avisos = true;
   guardarC(); return _cfg;
 }
-function guardarC(){ lsSet(CFG_KEY, _cfg); }
+function guardarC(){ lsSet(CFG_KEY, _cfg); guardarLlaveSW(); }
+/* la llave también se guarda donde el "motor" de avisos la pueda leer, para mostrar quién te escribió */
+function guardarLlaveSW(){
+  try{ if(!window.caches || !_cfg || !_cfg.url) return;
+    caches.open('correo-llave').then(c => c.put('llave', new Response(JSON.stringify({ url: _cfg.url, clave: _cfg.clave, discreto: !!_cfg.discreto })))).catch(() => {});
+  }catch(e){}
+}
 function conectado(){ return !!C().url; }
 
 /* ============ utilidades ============ */
@@ -409,7 +423,8 @@ function pintarLista(){
         <div class="l1"><div class="de">${esc(quien)}${m.n>1?` <span class="muted" style="font-weight:400">(${m.n})</span>`:''}</div><div class="hr">${(m.adjs && m.adjs.length) || m.adj ? '📎 ' : ''}${m.destacado?'⭐ ':''}${hora(m.fecha)}</div></div>
         <div class="as">${cu && C().cuentas.length > 1 ? `<span class="tag" style="background:${col}">${esc(cu.etiqueta)}</span>` : ''}${esc(m.asunto)}</div>
         <div class="ex">${esc(m.extracto)}</div>
-        ${m.adjs && m.adjs.length ? `<div class="adjs" style="padding:6px 0 0;border:0" onclick="event.stopPropagation()">${m.adjs.map((n, j) => `<button class="adj" onclick="bajarAdjunto('${m.mid}',${j},this)">📎 ${esc(n)}</button>`).join('')}</div>` : ''}
+        ${m.adjs && m.adjs.length ? `<div class="adjs" style="padding:6px 0 0;border:0" onclick="event.stopPropagation()">${m.adjs.map((n, j) => `<button class="adj" onclick="bajarAdjunto('${m.mid}',${j},this)">📎 ${esc(n)}</button>`).join('')}</div>`
+          : m.adj ? `<div class="adjs" style="padding:6px 0 0;border:0" onclick="event.stopPropagation()"><button class="adj" onclick="abrirHilo('${m.id}')">📎 Ver adjuntos</button></div>` : ''}
         <div class="rapidos" onclick="event.stopPropagation()">
           <button onclick="abrirHilo('${m.id}')">📖 Leer</button>
           ${filtro === 'archivados' ? `<button onclick="moverId('${m.id}','bandeja')">📤 A la bandeja</button>` : filtro === 'enviados' ? '' : `<button onclick="moverId('${m.id}','archivar')">📥 Archivar</button>`}
@@ -682,6 +697,7 @@ function abrirAjustes(){
   document.getElementById('ajTema').textContent = c.tema;
   document.getElementById('ajAvisos').checked = c.avisos !== false;
   document.getElementById('ajDiscreto').checked = !!c.discreto;
+  document.getElementById('ajNtfy').checked = !!c.ntfy; pintarPushEstado();
   pintarCuentas(); pintarEstado(); pintarQR();
   abrirVista('vAj');
 }
@@ -825,14 +841,61 @@ async function guardarAjustes(silencio){
   c.nombre = document.getElementById('ajNombre').value.trim();
   c.avisos = document.getElementById('ajAvisos').checked;
   c.discreto = document.getElementById('ajDiscreto').checked;
+  c.ntfy = document.getElementById('ajNtfy').checked;
   guardarC(); pintarChips(); pintarLista();
   if(!conectado()){ if(silencio !== true) toast('Guardado ✓ (falta conectar Google)'); return; }
   try{
-    await api('config', { cfg: { url: c.url, nombre: c.nombre, avisos: c.avisos, discreto: c.discreto, 
+    await api('config', { cfg: { url: c.url, nombre: c.nombre, avisos: c.avisos, discreto: c.discreto, ntfy: !!c.ntfy, 
       cuentas: c.cuentas.map(x => ({ correo: x.correo, etiqueta: x.etiqueta, color: x.color })) } });
     if(silencio !== true) toast('Guardado ✓ Google ya tiene tus cambios');
     else { pintarEstado('✅ ¡Conectado! Ya podés leer tus correos. Seguí con los pasos 2, 3 y 4.', 'ok'); pintarQR(); }
   }catch(e){ pintarEstado('❌ ' + esc(e.message), 'mal'); }
+}
+function b64uBytes(s){ s = s.replace(/-/g, '+').replace(/_/g, '/'); while(s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+function esAppInstalada(){ return !!navigator.standalone || matchMedia('(display-mode: standalone)').matches; }
+async function pintarPushEstado(){
+  const el = document.getElementById('ajPushEstado'); if(!el) return;
+  let t = '';
+  try{
+    const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
+    const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+    if(sub && window.Notification && Notification.permission === 'granted') t = '<div class="estado ok">✅ Los avisos están activados en este teléfono.</div>';
+    else if(/iPhone|iPad/.test(navigator.userAgent) && !esAppInstalada()) t = '<div class="estado info">👉 Para activar los avisos, abrí Mi Correo desde la <b>pantalla de inicio</b> (no desde el navegador).</div>';
+  }catch(e){}
+  el.innerHTML = t;
+}
+async function activarAvisos(){
+  if(!conectado()){ alert('Primero conectá tu correo (Paso 1 o 📷 Escanear).'); return; }
+  if(!('serviceWorker' in navigator) || !('PushManager' in window) || !window.Notification){
+    alert(/iPhone|iPad/.test(navigator.userAgent)
+      ? 'El iPhone solo deja recibir avisos si abrís Mi Correo desde la PANTALLA DE INICIO (el ícono del sobre), no desde el navegador.\n\nSi todavía no la tenés ahí: en el navegador tocá compartir ⬆️ → Add to Home Screen → Add.'
+      : 'Este navegador no permite avisos. Probá desde el iPhone con Mi Correo en la pantalla de inicio.');
+    return;
+  }
+  try{
+    const permiso = await Notification.requestPermission();
+    if(permiso !== 'granted'){ alert('No diste permiso para los avisos.\n\nPara darlo: Settings del iPhone → Notifications → Mi Correo → Allow Notifications.'); return; }
+    let reg = await navigator.serviceWorker.getRegistration();
+    if(!reg) reg = await navigator.serviceWorker.register('sw.js');
+    reg = await navigator.serviceWorker.ready;
+    const c = C();
+    if(!c.vapid){
+      const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']);
+      const j = await crypto.subtle.exportKey('jwk', k.privateKey);
+      c.vapid = { d: j.d, x: j.x, y: j.y }; guardarC();
+    }
+    const pub = new Uint8Array(65); pub[0] = 4; pub.set(b64uBytes(c.vapid.x), 1); pub.set(b64uBytes(c.vapid.y), 33);
+    let sub = await reg.pushManager.getSubscription();
+    if(sub){ const k = sub.options && sub.options.applicationServerKey; if(k && new Uint8Array(k).join() !== pub.join()){ await sub.unsubscribe(); sub = null; } }
+    if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pub });
+    await guardarAjustes(true);
+    const r = await api('suscribir', { sub: { e: sub.endpoint, d: c.vapid.d, x: c.vapid.x, y: c.vapid.y } });
+    if(r.prueba && r.prueba !== 201) toast('Activado, pero el aviso de prueba falló (' + r.prueba + ').');
+    else toast('🔔 Avisos activados. Te mandé uno de prueba.');
+    pintarPushEstado();
+  }catch(e){
+    alert(/accion|No sé hacer/.test(e.message) ? 'Falta actualizar el código en Google (te explico en el chat cómo hacerlo).' : 'No se pudo activar: ' + e.message);
+  }
 }
 async function probarAviso(){
   try{ await guardarAjustes(true); await api('probar'); toast('Aviso enviado. Debería sonar el teléfono 🔔'); }
@@ -848,7 +911,7 @@ async function probarAviso(){
     if(d.u && d.k){ C().url = d.u; C().clave = d.k; if(d.t) C().tema = d.t; guardarC(); setTimeout(() => { toast('📱 ¡Conectado! Tus correos están llegando…'); refrescarCuentas(true).catch(() => {}); }, 300); }
   }catch(e){}
 })();
-pintarChips(); pintarLista();
+pintarChips(); pintarLista(); guardarLlaveSW();
 if(conectado()){
   cargar(false);
   const h = location.hash.match(/hilo=([\w-]+)/); if(h) abrirHilo(h[1]);
@@ -975,7 +1038,13 @@ var ACC = {
     else if (d.que === 'bandeja') t.moveToInbox();
     return {};
   },
-  probar: function () { avisar('Prueba ✓', 'Así te van a llegar los avisos de correos nuevos.', APP); return {}; }
+  probar: function () { var r = empujar(); avisar('Prueba ✓', 'Así te van a llegar los avisos de correos nuevos.', APP, null, true); return { prueba: r }; },
+  suscribir: function (d) {
+    var s = d.sub || {}; if (!/^https:\/\//.test(s.e || '') || !s.d) throw new Error('suscripción');
+    var subs = JSON.parse(P().getProperty('subs') || '[]').filter(function (x) { return x.e !== s.e; });
+    subs.push({ e: s.e, d: s.d, x: s.x, y: s.y }); P().setProperty('subs', JSON.stringify(subs.slice(-6)));
+    return { prueba: empujar() };
+  }
 };
 function salida(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function ficha(id, que) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(id + ':' + que, CLAVE)).slice(0, 24); }
@@ -1018,9 +1087,63 @@ function revisar() {
     }
   });
   if (nuevos.length > 8 && c.avisos !== false) avisar('Correo', 'y ' + (nuevos.length - 8) + ' correos nuevos más', APP);
+  if (nuevos.length && c.avisos !== false) { try { empujar(); } catch (e) { Logger.log('Push: ' + e); } }
 }
-function avisar(titulo, texto, click, hiloId) {
-  if (!TEMA) return;
+/* aviso dentro de Mi Correo (pantalla de inicio del iPhone) */
+function empujar() {
+  var subs = JSON.parse(P().getProperty('subs') || '[]'), quedan = [], ultimo = 0;
+  subs.forEach(function (s) {
+    var aud = s.e.match(/^https:\/\/[^\/]+/)[0], pub = EC.b64u([4].concat(EC.deb64u(s.x), EC.deb64u(s.y)));
+    var r = UrlFetchApp.fetch(s.e, { method: 'post', muteHttpExceptions: true, payload: '',
+      headers: { TTL: '86400', Urgency: 'high', Authorization: 'vapid t=' + EC.jwt(aud, s.d) + ', k=' + pub } });
+    ultimo = r.getResponseCode();
+    if (ultimo !== 404 && ultimo !== 410) quedan.push(s); else Logger.log('Suscripción vencida, la quito.');
+    if (ultimo >= 400) Logger.log('Push ' + ultimo + ': ' + r.getContentText().slice(0, 200));
+  });
+  if (quedan.length !== subs.length) P().setProperty('subs', JSON.stringify(quedan));
+  return ultimo;
+}
+/* ---------- firma ES256 (para avisos web push) ---------- */
+var EC = (function () {
+  var P = BigInt('0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff');
+  var N = BigInt('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551');
+  var A = P - BigInt(3), Z = BigInt(0), U = BigInt(1), T = BigInt(2);
+  var G = [BigInt('0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'), BigInt('0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5')];
+  function md(a, m) { var r = a % m; return r < Z ? r + m : r; }
+  function inv(a, m) { var lm = U, hm = Z, lo = md(a, m), hi = m; while (lo > U) { var q = hi / lo, nm = hm - lm * q, nw = hi - lo * q; hm = lm; hi = lo; lm = nm; lo = nw; } return md(lm, m); }
+  function add(p1, p2) {
+    if (!p1) return p2; if (!p2) return p1;
+    var l;
+    if (p1[0] === p2[0]) { if (md(p1[1] + p2[1], P) === Z) return null; l = md((BigInt(3) * p1[0] * p1[0] + A) * inv(T * p1[1], P), P); }
+    else l = md((p2[1] - p1[1]) * inv(p2[0] - p1[0], P), P);
+    var x = md(l * l - p1[0] - p2[0], P); return [x, md(l * (p1[0] - x) - p1[1], P)];
+  }
+  function mul(k, pt) { var r = null, q = pt; while (k > Z) { if (k & U) r = add(r, q); q = add(q, q); k >>= U; } return r; }
+  function hex(bytes) { return bytes.map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(''); }
+  function num(bytes) { return BigInt('0x' + (hex(bytes) || '0')); }
+  function bytes32(v) { var h = v.toString(16); while (h.length < 64) h = '0' + h; var out = []; for (var i = 0; i < 64; i += 2) out.push(parseInt(h.substr(i, 2), 16)); return out; }
+  function b64u(bytes) { return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, ''); }
+  function deb64u(s) { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Utilities.base64Decode(s); }
+  function firmar(texto, dB64) {
+    var d = num(deb64u(dB64)), z = num(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, texto, Utilities.Charset.UTF_8));
+    for (var intento = 0; intento < 20; intento++) {
+      var k = md(num(Utilities.computeHmacSha256Signature(texto + Utilities.getUuid() + intento, dB64)), N); if (k === Z) continue;
+      var r = md(mul(k, G)[0], N); if (r === Z) continue;
+      var s = md(inv(k, N) * (z + r * d), N); if (s === Z) continue;
+      return b64u(bytes32(r).concat(bytes32(s)));
+    }
+    throw new Error('firma');
+  }
+  function jwt(aud, dB64) {
+    var h = b64u(Utilities.newBlob(JSON.stringify({ typ: 'JWT', alg: 'ES256' })).getBytes());
+    var c = b64u(Utilities.newBlob(JSON.stringify({ aud: aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://juliobarrantesd-maker.github.io' })).getBytes());
+    return h + '.' + c + '.' + firmar(h + '.' + c, dB64);
+  }
+  return { jwt: jwt, b64u: b64u, deb64u: deb64u };
+})();
+
+function avisar(titulo, texto, click, hiloId, prueba) {
+  if (!TEMA || !(cfg().ntfy || prueba && cfg().ntfy)) return;
   var msg = { topic: TEMA, title: titulo, message: texto || ' ', click: click || APP, tags: ['incoming_envelope'], priority: 4 };
   var url = cfg().url;
   if (hiloId) {
