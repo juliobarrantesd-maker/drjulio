@@ -79,7 +79,11 @@
   .colores span{width:24px;height:24px;border-radius:50%;cursor:pointer;border:3px solid transparent;}
   .colores span.on{border-color:#2b2a26;}
   #toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2b2a26;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:100;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center;}
-  #toast.on{opacity:.95;}
+  #toast.on{opacity:.95;pointer-events:auto;}
+  #toast button{background:none;border:none;color:#7fe0c9;font-weight:800;font-size:14px;margin-left:10px;font-family:inherit;padding:0;}
+  .rapidos{display:flex;gap:6px;margin-top:7px;}
+  .rapidos button{flex:1;border:1px solid var(--borde);background:#fff;color:var(--verde);border-radius:9px;padding:6px 4px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;}
+  .rapidos button.del{color:var(--rojo);}
   .cargando{text-align:center;padding:18px;color:var(--muted);font-size:13.5px;}
   code{background:#f3efe6;border-radius:5px;padding:1px 5px;font-size:12.5px;word-break:break-all;}
   small{font-size:12px;}
@@ -107,7 +111,7 @@
     <button class="ib" onclick="responder(false)">↩︎ Responder</button>
     <button class="ib ghost" onclick="responder(true)">↩︎ Todos</button>
     <button class="ib ghost" onclick="reenviar()">↪︎ Reenviar</button>
-    <button class="ib ghost" onclick="mover('archivar')">📥 Archivar</button>
+    <button class="ib ghost" id="hArch" onclick="mover('archivar')">📥 Archivar</button>
     <button class="ib ghost" onclick="mover('noleido')">● No leído</button>
     <button class="ib ghost" onclick="mover('eliminar')">🗑</button>
   </div>
@@ -228,6 +232,7 @@
         <li>Instalá <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener"><b>ntfy</b></a> del App Store y permití notificaciones.</li>
         <li>Tocá <b>+</b> y en "Topic" pegá tu canal privado: <code id="ajTema"></code> <button class="ib ghost" style="padding:4px 9px;font-size:12px" onclick="copiar(C().tema,'Canal copiado ✓')">📋</button> → <b>Subscribe</b>.</li>
         <li><button class="ib ghost" onclick="probarAviso()">🔔 Mandar aviso de prueba</button></li>
+        <li>Cuando llegue un aviso, dejá el dedo apretado sobre él y te salen los botones <b>📖 Leer · 📥 Archivar · 🗑 Eliminar</b>.</li>
       </ol>
       <label class="ck"><input type="checkbox" id="ajAvisos" checked> Avisarme de cada correo nuevo</label>
       <label class="ck"><input type="checkbox" id="ajDiscreto"> Aviso discreto (solo "Correo nuevo", sin remitente ni asunto)</label>
@@ -302,7 +307,7 @@ function hora(ms){
   return d.toLocaleDateString('es', { day:'numeric', month:'short', year: d.getFullYear() === hoy.getFullYear() ? undefined : '2-digit' });
 }
 function fechaLarga(ms){ return new Date(ms).toLocaleString('es', { weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit' }); }
-function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 2600); }
+function toast(t, deshacer){ const el = document.getElementById('toast'); el.textContent = t; if(deshacer){ const b = document.createElement('button'); b.textContent = 'Deshacer'; b.onclick = () => { el.classList.remove('on'); deshacer(); }; el.appendChild(b); } el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), deshacer ? 6000 : 2600); }
 async function copiar(t, msg){
   try{ await navigator.clipboard.writeText(t); toast(msg || 'Copiado ✓'); }
   catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); toast(msg || 'Copiado ✓'); }catch(x){ prompt('Copiá esto:', t); } ta.remove(); }
@@ -335,6 +340,7 @@ function pintarChips(){
         + `<button class="chip ${filtro==='noleidos'?'on':''}" onclick="ponerFiltro('noleidos')">No leídos</button>`;
   cs.forEach(c => { h += `<button class="chip ${filtro===c.correo?'on':''}" onclick="ponerFiltro('${esc(c.correo)}')"><span class="pt" style="background:${c.color}"></span>${esc(c.etiqueta || c.correo)}</button>`; });
   h += `<button class="chip ${filtro==='destacados'?'on':''}" onclick="ponerFiltro('destacados')">⭐</button>`;
+  h += `<button class="chip ${filtro==='archivados'?'on':''}" onclick="ponerFiltro('archivados')">📥 Archivados</button>`;
   h += `<button class="chip ${filtro==='enviados'?'on':''}" onclick="ponerFiltro('enviados')">Enviados</button>`;
   h += `<button class="chip" onclick="abrirVista('vWA');pintarPlantillas('wa')">💬 WhatsApp</button>`;
   document.getElementById('chips').innerHTML = h;
@@ -342,7 +348,7 @@ function pintarChips(){
 function ponerFiltro(f){ filtro = f; pintarChips(); cargar(true); }
 function consulta(){
   const q = (document.getElementById('q').value || '').trim();
-  let base = filtro === 'enviados' ? 'in:sent' : filtro === 'destacados' ? 'is:starred' : q ? 'in:anywhere -in:trash -in:spam' : 'in:inbox';
+  let base = filtro === 'archivados' ? '-in:inbox -in:sent -in:drafts -in:trash -in:spam -in:chats' : filtro === 'enviados' ? 'in:sent' : filtro === 'destacados' ? 'is:starred' : q ? 'in:anywhere -in:trash -in:spam' : 'in:inbox';
   if(filtro === 'noleidos') base += ' is:unread';
   if(filtro.indexOf('@') > 0) base += ` (to:${filtro} OR cc:${filtro} OR deliveredto:${filtro})`;
   return q ? base + ' ' + q : base;
@@ -366,6 +372,11 @@ function pintarLista(){
         <div class="l1"><div class="de">${esc(quien)}${m.n>1?` <span class="muted" style="font-weight:400">(${m.n})</span>`:''}</div><div class="hr">${m.adj?'📎 ':''}${m.destacado?'⭐ ':''}${hora(m.fecha)}</div></div>
         <div class="as">${cu && C().cuentas.length > 1 ? `<span class="tag" style="background:${col}">${esc(cu.etiqueta)}</span>` : ''}${esc(m.asunto)}</div>
         <div class="ex">${esc(m.extracto)}</div>
+        <div class="rapidos" onclick="event.stopPropagation()">
+          <button onclick="abrirHilo('${m.id}')">📖 Leer</button>
+          ${filtro === 'archivados' ? `<button onclick="moverId('${m.id}','bandeja')">📤 A la bandeja</button>` : filtro === 'enviados' ? '' : `<button onclick="moverId('${m.id}','archivar')">📥 Archivar</button>`}
+          <button class="del" onclick="moverId('${m.id}','eliminar')">🗑 Eliminar</button>
+        </div>
       </div></div>`;
   }).join('') + (hayMas ? `<button class="ib ghost mas" onclick="cargarMas()">Ver más</button>` : '') + (cargandoB ? '<div class="cargando">Actualizando…</div>' : '');
 }
@@ -405,6 +416,7 @@ function pintarHilo(){
   const d = hiloActual, ms = d.mensajes;
   document.getElementById('hTit').textContent = d.asunto || '(sin asunto)';
   document.getElementById('hEstrella').textContent = d.destacado ? '⭐' : '☆';
+  document.getElementById('hArch').textContent = filtro === 'archivados' ? '📤 A la bandeja' : '📥 Archivar';
   const cu = cuenta(d.cuenta);
   let h = cu ? `<div class="wrap" style="padding-bottom:0"><span class="tag" style="background:${cu.color}">${esc(cu.etiqueta)}</span><span class="sub">llegó a ${esc(cu.correo)}</span></div>` : '';
   h += ms.map((m, i) => `
@@ -443,10 +455,26 @@ async function bajarAdjunto(mid, i, btn){
   }catch(e){ toast(e.message); }
   btn.innerHTML = txt;
 }
+const DESHACER = { archivar:'bandeja', eliminar:'bandeja', bandeja:'archivar' };
+const MSG = { archivar:'Archivado ✓', eliminar:'Eliminado ✓', bandeja:'Devuelto a la bandeja ✓', noleido:'Marcado como no leído' };
+async function moverId(id, que){
+  const i = bandeja.findIndex(x => x.id === id), m = bandeja[i];
+  if(m){ bandeja.splice(i, 1); if(m.noLeido && que !== 'bandeja') noLeidos = Math.max(0, noLeidos - 1); }
+  if(hiloActual && hiloActual.id === id) cerrarVista('vHilo');
+  pintarLista();
+  try{
+    await api('mover', { id, que });
+    toast(MSG[que] || 'Listo ✓', async () => {
+      try{ await api('mover', { id, que: DESHACER[que] }); if(m){ bandeja.splice(Math.min(i, bandeja.length), 0, m); if(m.noLeido && que !== 'bandeja') noLeidos++; pintarLista(); } toast('Listo, lo devolví ✓'); }
+      catch(e){ toast(e.message); }
+    });
+  }catch(e){ if(m){ bandeja.splice(i, 0, m); pintarLista(); } toast(e.message); }
+}
 async function mover(que){
   if(!hiloActual) return;
   if(que === 'destacar' && hiloActual.destacado) que = 'nodestacar';
-  if(que === 'eliminar' && !confirm('¿Mandar esta conversación a la papelera?')) return;
+  if(que === 'archivar' && filtro === 'archivados') que = 'bandeja';
+  if(que === 'archivar' || que === 'eliminar' || que === 'bandeja'){ moverId(hiloActual.id, que); return; }
   const id = hiloActual.id;
   try{
     await api('mover', { id, que });
@@ -689,7 +717,7 @@ async function guardarAjustes(silencio){
   guardarC(); pintarChips(); pintarLista();
   if(!conectado()){ if(silencio !== true) toast('Guardado ✓ (falta conectar Google)'); return; }
   try{
-    await api('config', { cfg: { nombre: c.nombre, avisos: c.avisos, discreto: c.discreto, 
+    await api('config', { cfg: { url: c.url, nombre: c.nombre, avisos: c.avisos, discreto: c.discreto, 
       cuentas: c.cuentas.map(x => ({ correo: x.correo, etiqueta: x.etiqueta, color: x.color })) } });
     if(silencio !== true) toast('Guardado ✓ Google ya tiene tus cambios');
     else pintarEstado('✅ ¡Conectado! Ya podés leer tus correos. Seguí con los pasos 2, 3 y 4.', 'ok');
@@ -831,7 +859,12 @@ var ACC = {
   probar: function () { avisar('Prueba ✓', 'Así te van a llegar los avisos de correos nuevos.', APP); return {}; }
 };
 function salida(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function ficha(id, que) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(id + ':' + que, CLAVE)).slice(0, 24); }
 function atender(d) {
+  if (d && d.accion === 'rapido') {  /* botón del aviso: solo sirve para ESE correo */
+    if (['archivar', 'eliminar'].indexOf(d.que) < 0 || d.ficha !== ficha(d.id, d.que)) return salida({ ok: false, error: 'ficha' });
+    ACC.mover({ id: d.id, que: d.que }); return salida({ ok: true });
+  }
   if (!d || d.clave !== CLAVE) return salida({ ok: false, error: 'clave' });
   var f = ACC[d.accion]; if (!f) return salida({ ok: false, error: 'No sé hacer: ' + d.accion });
   try { var r = f(d) || {}; r.ok = true; return salida(r); }
@@ -860,17 +893,25 @@ function revisar() {
     if (c.avisos !== false && k < 8) {
       try {
         var nom = String(x.m.getFrom()).replace(/<[^>]*>/, '').replace(/"/g, '').trim() || correoDe(x.m.getFrom());
-        if (c.discreto) avisar('Correo nuevo', 'Tenés un correo nuevo' + (cu.etiqueta ? ' en ' + cu.etiqueta : '') + '.', APP + '#hilo=' + x.t.getId());
-        else avisar((cu.etiqueta ? cu.etiqueta + ' · ' : '') + nom, (x.m.getSubject() || '(sin asunto)') + '\n' + extracto(x.m).slice(0, 120), APP + '#hilo=' + x.t.getId());
+        if (c.discreto) avisar('Correo nuevo', 'Tenés un correo nuevo' + (cu.etiqueta ? ' en ' + cu.etiqueta : '') + '.', APP + '#hilo=' + x.t.getId(), x.t.getId());
+        else avisar((cu.etiqueta ? cu.etiqueta + ' · ' : '') + nom, (x.m.getSubject() || '(sin asunto)') + '\n' + extracto(x.m).slice(0, 120), APP + '#hilo=' + x.t.getId(), x.t.getId());
       } catch (e) { Logger.log('Aviso: ' + e); }
     }
   });
   if (nuevos.length > 8 && c.avisos !== false) avisar('Correo', 'y ' + (nuevos.length - 8) + ' correos nuevos más', APP);
 }
-function avisar(titulo, texto, click) {
+function avisar(titulo, texto, click, hiloId) {
   if (!TEMA) return;
-  UrlFetchApp.fetch('https://ntfy.sh/', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    payload: JSON.stringify({ topic: TEMA, title: titulo, message: texto || ' ', click: click || APP, tags: ['incoming_envelope'], priority: 4 }) });
+  var msg = { topic: TEMA, title: titulo, message: texto || ' ', click: click || APP, tags: ['incoming_envelope'], priority: 4 };
+  var url = cfg().url;
+  if (hiloId) {
+    msg.actions = [{ action: 'view', label: '📖 Leer', url: click || APP, clear: true }];
+    if (url) ['archivar', 'eliminar'].forEach(function (que) {
+      msg.actions.push({ action: 'http', label: que === 'archivar' ? '📥 Archivar' : '🗑 Eliminar', url: url, method: 'POST', clear: true,
+        headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ accion: 'rapido', id: hiloId, que: que, ficha: ficha(hiloId, que) }) });
+    });
+  }
+  UrlFetchApp.fetch('https://ntfy.sh/', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify(msg) });
 }
 </script>
 <script src="../shared/actualizar.js" data-cache="mi-correo-"></script>
