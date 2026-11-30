@@ -196,6 +196,13 @@
       <div class="sub"><b>¿Cambiaste de teléfono?</b> Pegá el mismo enlace y la clave: <button class="ib ghost" style="padding:4px 9px;font-size:12px" onclick="pegarClave()">Pegar clave</button> · <button class="ib ghost" style="padding:4px 9px;font-size:12px" onclick="verClave()">Ver mi clave</button><br>🔒 La clave es como la contraseña de tu correo: no la compartas.</div>
     </div>
 
+    <div class="card hidden" id="ajQRCard">
+      <h2>📱 Pasar a mi iPhone</h2>
+      <div class="sub">Abrí la <b>Camera</b> del iPhone, apuntá a este cuadrito y tocá el enlace amarillo que aparece. Mi Correo se abre en el iPhone <b>ya conectado</b>, sin escribir nada.</div>
+      <div id="ajQR" style="background:#fff;padding:12px;width:fit-content;margin:10px auto;border-radius:10px"></div>
+      <div class="sub">🔒 Este cuadrito es la llave de tu correo: no le saques foto ni lo compartas.</div>
+    </div>
+
     <div class="card">
       <h2>Paso 2 · Traer iCloud (y otros correos)</h2>
       <div class="sub">Así te llegan acá los correos de iCloud y podés contestar <b>desde</b> tu dirección de iCloud. Lo mismo sirve si tenés otro Gmail.</div>
@@ -382,7 +389,7 @@ function pintarLista(){
 }
 async function cargar(manual){
   if(!conectado()){ pintarLista(); return; }
-  cargandoB = true; if(manual) pintarLista();
+  cargandoB = true; if(manual || !bandeja.length) pintarLista();
   try{
     const d = await api('bandeja', { q: consulta(), max: 30 });
     const nuevos = vistosIds ? d.lista.filter(m => m.noLeido && !m.deMi && !vistosIds.has(m.id)) : [];
@@ -621,10 +628,21 @@ function abrirAjustes(){
   document.getElementById('ajTema').textContent = c.tema;
   document.getElementById('ajAvisos').checked = c.avisos !== false;
   document.getElementById('ajDiscreto').checked = !!c.discreto;
-  pintarCuentas(); pintarEstado();
+  pintarCuentas(); pintarEstado(); pintarQR();
   abrirVista('vAj');
 }
 let estadoGoogle = null;
+function enlaceConectar(){
+  const c = C(), datos = btoa(unescape(encodeURIComponent(JSON.stringify({ u: c.url, k: c.clave, t: c.tema }))));
+  return location.href.replace(/[#?].*$/, '') + '#conectar=' + datos;
+}
+function pintarQR(){
+  const card = document.getElementById('ajQRCard'), box = document.getElementById('ajQR');
+  if(!conectado() || /iPhone|iPad|Android/i.test(navigator.userAgent)){ card.classList.add('hidden'); return; }
+  card.classList.remove('hidden'); box.innerHTML = '';
+  if(window.QRCode) new QRCode(box, { text: enlaceConectar(), width: 220, height: 220, correctLevel: QRCode.CorrectLevel.L });
+  else box.textContent = 'No se pudo dibujar el cuadrito (revisá el internet).';
+}
 function pintarEstado(msg, tipo){
   const el = document.getElementById('ajEstado');
   if(msg){ el.innerHTML = `<div class="estado ${tipo || 'info'}">${msg}</div>`; return; }
@@ -720,7 +738,7 @@ async function guardarAjustes(silencio){
     await api('config', { cfg: { url: c.url, nombre: c.nombre, avisos: c.avisos, discreto: c.discreto, 
       cuentas: c.cuentas.map(x => ({ correo: x.correo, etiqueta: x.etiqueta, color: x.color })) } });
     if(silencio !== true) toast('Guardado ✓ Google ya tiene tus cambios');
-    else pintarEstado('✅ ¡Conectado! Ya podés leer tus correos. Seguí con los pasos 2, 3 y 4.', 'ok');
+    else { pintarEstado('✅ ¡Conectado! Ya podés leer tus correos. Seguí con los pasos 2, 3 y 4.', 'ok'); pintarQR(); }
   }catch(e){ pintarEstado('❌ ' + esc(e.message), 'mal'); }
 }
 async function probarAviso(){
@@ -729,6 +747,14 @@ async function probarAviso(){
 }
 
 /* ============ arranque ============ */
+(function(){
+  const m = location.hash.match(/conectar=([A-Za-z0-9+/=]+)/); if(!m) return;
+  history.replaceState(null, '', location.pathname);
+  try{
+    const d = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    if(d.u && d.k){ C().url = d.u; C().clave = d.k; if(d.t) C().tema = d.t; guardarC(); setTimeout(() => { toast('📱 ¡Conectado! Tus correos están llegando…'); refrescarCuentas(true).catch(() => {}); }, 300); }
+  }catch(e){}
+})();
 pintarChips(); pintarLista();
 if(conectado()){
   cargar(false);
@@ -914,6 +940,7 @@ function avisar(titulo, texto, click, hiloId) {
   UrlFetchApp.fetch('https://ntfy.sh/', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify(msg) });
 }
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../shared/actualizar.js" data-cache="mi-correo-"></script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body></html>
