@@ -117,6 +117,13 @@
   </div>
 </div>
 
+<!-- ===== Vista: escanear ===== -->
+<div class="vista hidden" id="vScan" style="z-index:45;background:#000">
+  <div class="barra"><button class="ib ghost" onclick="pararEscaneo()">✕ Cerrar</button><div class="tt">Apuntá al cuadrito</div></div>
+  <video id="scVid" playsinline muted style="width:100%;max-height:70vh;object-fit:cover;display:block"></video>
+  <div style="color:#fff;text-align:center;padding:14px;font-size:15px;line-height:1.5">Apuntá la cámara al <b>cuadrito negro y blanco</b> que sale en la computadora<br>(⚙️ → 📱 Pasar a mi iPhone).</div>
+</div>
+
 <!-- ===== Vista: ver adjunto ===== -->
 <div class="vista hidden" id="vAdj" style="z-index:40;padding-bottom:20px">
   <div class="barra"><button class="ib ghost" onclick="cerrarAdjunto()">‹ Volver</button><div class="tt" id="aTit"></div></div>
@@ -208,7 +215,7 @@
 
     <div class="card hidden" id="ajQRCard">
       <h2>📱 Pasar a mi iPhone</h2>
-      <div class="sub">Abrí la <b>Camera</b> del iPhone, apuntá a este cuadrito y tocá el enlace amarillo que aparece. Mi Correo se abre en el iPhone <b>ya conectado</b>, sin escribir nada.</div>
+      <div class="sub">En el iPhone abrí <b>Mi Correo</b> (el ícono del sobre en la pantalla de inicio), tocá <b>📷 Escanear el cuadrito de la computadora</b> y apuntá aquí. Queda conectada sola, sin escribir nada.</div>
       <div id="ajQR" style="background:#fff;padding:12px;width:fit-content;margin:10px auto;border-radius:10px"></div>
       <div class="sub">🔒 Este cuadrito es la llave de tu correo: no le saques foto ni lo compartas.</div>
       <div class="sub" style="margin-top:6px"><b>Para tenerla como app en el iPhone:</b> en el navegador del iPhone tocá <b>📋 Copiar llave</b>, después <b>compartir ⬆️ → Add to Home Screen → Add</b>, abrí la app desde la pantalla de inicio y tocá <b>📋 Pegar llave</b>.</div>
@@ -378,16 +385,19 @@ function pintarLista(){
   if(noLeidos > 0){ cnt.textContent = noLeidos; cnt.classList.remove('hidden'); } else cnt.classList.add('hidden');
   if(!conectado()){
     el.innerHTML = `<div class="vacio">📬<br><b>Todos tus correos en un solo lugar</b><br>Gmail e iCloud juntos, con avisos al teléfono.<br><br>
-      <button class="ib" onclick="pegarLlave()" style="padding:12px 18px;font-size:15px">📋 Pegar llave</button><br><small>Si ya la conectaste en tu navegador</small><br><br>
+      <button class="ib" onclick="escanear()" style="padding:13px 18px;font-size:16px">📷 Escanear el cuadrito de la computadora</button><br>
+      <small>En la computadora: Mi Correo → ⚙️ → 📱 Pasar a mi iPhone</small><br><br>
+      <button class="ib ghost" onclick="pegarLlave()">📋 Pegar llave</button>
       <button class="ib ghost" onclick="abrirAjustes()">Configurar desde cero</button></div>`;
     return;
   }
-  const enNavegadorIPhone = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches;
+  const enNavegadorIPhone = (/iPhone|iPad|Android/.test(navigator.userAgent) || navigator.maxTouchPoints > 1) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && !lsGet('drjulio_correo_sinaviso', false);
   const avisoInstalar = enNavegadorIPhone ? `<div class="card" style="margin:10px 12px;background:#eef6f4">
     <b>📲 ¿La querés como app en el iPhone?</b>
     <ol class="pasos" style="margin:6px 0 0"><li>Tocá <button class="ib" style="padding:5px 10px;font-size:13px" onclick="copiarLlave()">📋 Copiar llave</button></li>
     <li>En tu navegador tocá el botón de <b>compartir</b> (cuadrito con flecha ⬆️, a veces dentro de <b>•••</b>) → <b>Add to Home Screen</b> → <b>Add</b>.</li>
-    <li>Abrí <b>Mi Correo</b> desde la pantalla de inicio y tocá <b>📋 Pegar llave</b>.</li></ol></div>` : '';
+    <li>Abrí <b>Mi Correo</b> desde la pantalla de inicio y tocá <b>📋 Pegar llave</b>.</li></ol>
+    <div class="sub">O más fácil: abrí la app del inicio y tocá <b>📷 Escanear</b> frente al cuadrito de la computadora. · <a href="#" onclick="lsSet('drjulio_correo_sinaviso', true); pintarLista(); return false;">No mostrar más</a></div></div>` : '';
   let lista = bandeja;
   if(!lista.length){ el.innerHTML = avisoInstalar + (cargandoB ? '<div class="cargando">Cargando correos…</div>' : '<div class="vacio">🎉 No hay correos aquí.</div>'); return; }
   el.innerHTML = avisoInstalar + lista.map((m, i) => {
@@ -721,17 +731,42 @@ function desconectar(){
   document.getElementById('ajOff').classList.add('hidden'); pintarEstado(); pintarLista();
 }
 function copiarLlave(){ copiar(enlaceConectar(), 'Llave copiada ✓ Ahora abrí la app del inicio y tocá «Pegar llave»'); }
+function usarLlave(t){
+  const m = String(t || '').match(/conectar=([A-Za-z0-9+/=]+)/); if(!m) return false;
+  try{
+    const d = JSON.parse(decodeURIComponent(escape(atob(m[1])))); if(!d.u || !d.k) return false;
+    C().url = d.u; C().clave = d.k; if(d.t) C().tema = d.t; guardarC();
+    toast('¡Conectado! ✓ Cargando tus correos…'); pintarLista(); cargar(true); refrescarCuentas(true).catch(() => {});
+    return true;
+  }catch(e){ return false; }
+}
+let scStream = null;
+async function escanear(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ alert('Este teléfono no deja usar la cámara aquí. Usá «📋 Pegar llave».'); return; }
+  if(!window.jsQR){ alert('Falta internet para usar la cámara. Probá otra vez.'); return; }
+  try{ scStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); }
+  catch(e){ alert('No me diste permiso para la cámara.\n\nSi te preguntó, tocá «Allow». Si no, andá a Settings del iPhone y permití la cámara.'); return; }
+  abrirVista('vScan');
+  const v = document.getElementById('scVid'); v.srcObject = scStream; await v.play().catch(() => {});
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+  (function mirar(){
+    if(!scStream) return;
+    if(v.videoWidth){
+      const w = 480, h = Math.round(v.videoHeight * w / v.videoWidth); cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h);
+      const r = jsQR(cx.getImageData(0, 0, w, h).data, w, h);
+      if(r && r.data){
+        if(usarLlave(r.data)){ try{ navigator.vibrate && navigator.vibrate(80); }catch(e){} pararEscaneo(); return; }
+      }
+    }
+    requestAnimationFrame(mirar);
+  })();
+}
+function pararEscaneo(){ if(scStream){ scStream.getTracks().forEach(t => t.stop()); scStream = null; } cerrarVista('vScan'); }
 async function pegarLlave(){
   let t = '';
   try{ t = await navigator.clipboard.readText(); }catch(e){}
   if(!/conectar=/.test(t)) t = prompt('Pegá aquí la llave (dejá el dedo apretado en la cajita → Paste):') || '';
-  const m = t.match(/conectar=([A-Za-z0-9+/=]+)/);
-  if(!m){ if(t) alert('Eso no es la llave. Primero abrí Mi Correo en tu navegador (ya conectada) y tocá «📋 Copiar llave».'); return; }
-  try{
-    const d = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
-    C().url = d.u; C().clave = d.k; if(d.t) C().tema = d.t; guardarC();
-    toast('¡Conectado! ✓ Cargando tus correos…'); pintarLista(); cargar(true); refrescarCuentas(true).catch(() => {});
-  }catch(e){ alert('La llave no se pudo leer. Copiala otra vez.'); }
+  if(!usarLlave(t) && t) alert('Eso no es la llave. Usá mejor «📷 Escanear el cuadrito de la computadora».');
 }
 function pegarClave(){
   const k = prompt('Pegá la clave (está en la línea 3 del código en Google: var CLAVE = \'…\'). Solo lo que está entre comillas:');
@@ -999,6 +1034,7 @@ function avisar(titulo, texto, click, hiloId) {
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="../shared/actualizar.js" data-cache="mi-correo-"></script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body></html>
