@@ -295,6 +295,8 @@
 
 <script>
 /* ============ configuración local ============ */
+const VERSION_GOOGLE = 3;
+let googleViejo = false;
 const CFG_KEY = 'drjulio_correo_cfg', CACHE_KEY = 'drjulio_correo_cache';
 const COLORES = ['#0f7a6f','#2f6fd6','#8e44ad','#d35400','#c0392b','#2c3e50','#b8860b'];
 const PL_MAIL_DEF = [
@@ -412,9 +414,10 @@ function pintarLista(){
     <li>En tu navegador tocá el botón de <b>compartir</b> (cuadrito con flecha ⬆️, a veces dentro de <b>•••</b>) → <b>Add to Home Screen</b> → <b>Add</b>.</li>
     <li>Abrí <b>Mi Correo</b> desde la pantalla de inicio y tocá <b>📋 Pegar llave</b>.</li></ol>
     <div class="sub">O más fácil: abrí la app del inicio y tocá <b>📷 Escanear</b> frente al cuadrito de la computadora. · <a href="#" onclick="lsSet('drjulio_correo_sinaviso', true); pintarLista(); return false;">No mostrar más</a></div></div>` : '';
+  const avisoGoogle = googleViejo ? `<div class="estado mal" style="margin:10px 12px">⚠️ <b>Falta actualizar el código en Google</b> (por eso no salen bien los adjuntos ni los avisos). En la computadora: ⚙️ → 📋 Copiar código → pegarlo en script.google.com → 💾 → Implementar → Gestionar implementaciones → ✏️ → Nueva versión → Implementar.</div>` : '';
   let lista = bandeja;
-  if(!lista.length){ el.innerHTML = avisoInstalar + (cargandoB ? '<div class="cargando">Cargando correos…</div>' : '<div class="vacio">🎉 No hay correos aquí.</div>'); return; }
-  el.innerHTML = avisoInstalar + lista.map((m, i) => {
+  if(!lista.length){ el.innerHTML = avisoGoogle + avisoInstalar + (cargandoB ? '<div class="cargando">Cargando correos…</div>' : '<div class="vacio">🎉 No hay correos aquí.</div>'); return; }
+  el.innerHTML = avisoGoogle + avisoInstalar + lista.map((m, i) => {
     const cu = cuenta(m.cuenta), col = cu ? cu.color : '#7a7364';
     const quien = m.deMi && filtro !== 'enviados' ? 'Yo' + (m.n > 1 ? ' …' : '') : nombreDe(m.de);
     return `<div class="item ${m.noLeido?'nl':''}" onclick="abrirHilo('${m.id}')">
@@ -440,7 +443,7 @@ async function cargar(manual){
     const d = await api('bandeja', { q: consulta(), max: 30 });
     const nuevos = vistosIds ? d.lista.filter(m => m.noLeido && !m.deMi && !vistosIds.has(m.id)) : [];
     vistosIds = new Set(d.lista.map(m => m.id));
-    bandeja = d.lista; hayMas = d.mas; noLeidos = d.noLeidos;
+    bandeja = d.lista; hayMas = d.mas; noLeidos = d.noLeidos; googleViejo = (d.version || 0) < VERSION_GOOGLE;
     if(filtro === 'todos' && !document.getElementById('q').value) lsSet(CACHE_KEY, bandeja);
     if(nuevos.length && !manual){ toast('📬 ' + (nuevos.length === 1 ? 'Correo nuevo de ' + nombreDe(nuevos[0].de) : nuevos.length + ' correos nuevos')); try{ navigator.vibrate && navigator.vibrate(120); }catch(e){} }
   }catch(e){ if(manual) toast(e.message); }
@@ -929,6 +932,7 @@ var CLAVE = '__CLAVE__';
 var TEMA = '__TEMA__';
 var APP = '__APP__';
 var ZONA = 'America/Managua';
+var VERSION = 3;
 
 /* 1) Ejecutá esta función UNA vez (botón ▶ Ejecutar) y tocá "Permitir". */
 function instalar() {
@@ -965,6 +969,12 @@ function opciones(d) {
   if (d.adjuntos && d.adjuntos.length) op.attachments = d.adjuntos.map(function (a) { return Utilities.newBlob(Utilities.base64Decode(a.b64), a.tipo, a.nombre); });
   return op;
 }
+/* todos los archivos, también los que el remitente marca "en línea" (PDF de bancos, planillas…); solo se ocultan logos chiquitos */
+function adjuntosDe(m) {
+  return m.getAttachments({ includeInlineImages: true, includeAttachments: true }).filter(function (a) {
+    return !(/^image\//.test(a.getContentType()) && a.getSize() < 15000);
+  });
+}
 function ultimoAjeno(ms, mios) {
   for (var j = ms.length - 1; j >= 0; j--) if (!esMio(ms[j].getFrom(), mios)) return ms[j];
   return ms[ms.length - 1];
@@ -985,10 +995,10 @@ var ACC = {
         id: t.getId(), asunto: t.getFirstMessageSubject() || '(sin asunto)', de: ult.getFrom(), deMi: esMio(ult.getFrom(), mios),
         fecha: t.getLastMessageDate().getTime(), n: ms.length, noLeido: t.isUnread(), destacado: t.hasStarredMessages(),
         extracto: extracto(ult), cuenta: cuentaDe(ultimoAjeno(ms, mios), c).correo,
-        mid: ult.getId(), adjs: ult.getAttachments({ includeInlineImages: false }).map(function (a) { return a.getName(); }).slice(0, 4)
+        mid: ult.getId(), adjs: adjuntosDe(ult).map(function (a) { return a.getName(); }).slice(0, 4)
       };
     });
-    return { lista: lista, noLeidos: GmailApp.getInboxUnreadCount(), mas: ts.length === max };
+    return { lista: lista, noLeidos: GmailApp.getInboxUnreadCount(), mas: ts.length === max, version: VERSION };
   },
   hilo: function (d) {
     var t = GmailApp.getThreadById(d.id); if (!t) throw new Error('No encontré ese correo.');
@@ -1001,12 +1011,12 @@ var ACC = {
         var b = m.getBody() || '';
         return { id: m.getId(), de: m.getFrom(), para: m.getTo(), cc: m.getCc(), fecha: m.getDate().getTime(), deMi: esMio(m.getFrom(), mios),
           html: b.length > 300000 ? b.slice(0, 300000) : b,
-          adjuntos: m.getAttachments({ includeInlineImages: false }).map(function (a) { return { nombre: a.getName(), tam: a.getSize(), tipo: a.getContentType() }; }) };
+          adjuntos: adjuntosDe(m).map(function (a) { return { nombre: a.getName(), tam: a.getSize(), tipo: a.getContentType() }; }) };
       })
     };
   },
   adjunto: function (d) {
-    var a = GmailApp.getMessageById(d.mid).getAttachments({ includeInlineImages: false })[+d.i];
+    var a = adjuntosDe(GmailApp.getMessageById(d.mid))[+d.i];
     return { nombre: a.getName(), tipo: a.getContentType(), b64: Utilities.base64Encode(a.getBytes()) };
   },
   responder: function (d) {
@@ -1023,7 +1033,7 @@ var ACC = {
     var m = GmailApp.getMessageById(d.mid), op = opciones(d);
     op.htmlBody += '<br><br>---------- Mensaje reenviado ----------<br>De: ' + esc(m.getFrom()) + '<br>Fecha: ' + Utilities.formatDate(m.getDate(), ZONA, 'dd/MM/yyyy HH:mm') +
       '<br>Asunto: ' + esc(m.getSubject()) + '<br>Para: ' + esc(m.getTo()) + '<br><br>' + m.getBody();
-    op.attachments = (op.attachments || []).concat(m.getAttachments({ includeInlineImages: false }));
+    op.attachments = (op.attachments || []).concat(adjuntosDe(m));
     GmailApp.sendEmail(d.para, d.asunto || ('Fwd: ' + m.getSubject()), d.texto || '', op);
     return {};
   },
