@@ -66,7 +66,6 @@
   .acciones{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#fff;border-top:1px solid var(--borde);display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));overflow-x:auto;}
   .acciones button{flex:1 0 auto;}
   .plantillas{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;}
-  .firma{white-space:pre-wrap;font-size:13px;color:var(--muted);background:#fbf9f4;border:1px dashed var(--borde);border-radius:10px;padding:8px 10px;margin-top:8px;}
   .ck{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0;}
   .ck input{width:auto;}
   ol.pasos{padding-left:20px;margin:8px 0;line-height:1.55;font-size:14px;}
@@ -119,7 +118,7 @@
   <div class="barra"><button class="ib ghost" onclick="cerrarVista('vRed')">✕</button><div class="tt" id="rTit">Nuevo correo</div><button class="ib" id="rEnviar" onclick="enviar()">Enviar ➤</button></div>
   <div class="wrap">
     <label>Desde</label>
-    <select id="rDesde" onchange="pintarFirma()"></select>
+    <select id="rDesde"></select>
     <div id="rParaBox">
       <label>Para</label>
       <input id="rPara" type="email" multiple placeholder="correo@ejemplo.com" autocomplete="email" autocapitalize="off">
@@ -130,8 +129,6 @@
     <label>Mensaje</label>
     <div class="plantillas" id="rPlant"></div>
     <textarea id="rTexto" placeholder="Escribí tu mensaje…"></textarea>
-    <label class="ck"><input type="checkbox" id="rConFirma" checked onchange="pintarFirma()"> Agregar mi firma</label>
-    <div class="firma" id="rFirma"></div>
     <label class="ck" id="rCitarBox"><input type="checkbox" id="rCitar" checked> Incluir el mensaje anterior debajo</label>
     <label class="ck" id="rArchBox"><input type="checkbox" id="rArchivar"> Archivar la conversación al enviar</label>
     <label>Adjuntos <small class="muted">(fotos, PDF… hasta 15 MB en total)</small></label>
@@ -180,7 +177,7 @@
 
     <div class="card">
       <h2>Paso 1 · Conectar Gmail <small class="muted">(una sola vez, más fácil en la computadora)</small></h2>
-      <div class="sub">Todo tu correo llega a <b>una</b> cuenta de Gmail y esta app lo muestra. Google hace el trabajo gratis las 24 horas: avisa correos nuevos y contesta solo si vos querés. Nada pasa por otros servidores.</div>
+      <div class="sub">Todo tu correo llega a <b>una</b> cuenta de Gmail y esta app lo muestra. Google hace el trabajo gratis las 24 horas y te avisa cada correo nuevo. Nada pasa por otros servidores.</div>
       <ol class="pasos">
         <li><button class="ib" onclick="copiarCodigo()">📋 Copiar código</button></li>
         <li>Abrí <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener"><b>script.google.com</b></a> (proyecto <b>nuevo</b>, no el de Citas). Fijate arriba a la derecha que esté la cuenta de Gmail donde querés <b>recibir todo</b>.</li>
@@ -215,9 +212,9 @@
     </div>
 
     <div class="card">
-      <h2>Paso 3 · Tus cuentas y firmas</h2>
-      <div class="sub">Cada dirección con su nombre, color y firma. Al contestar, la app elige sola la dirección a la que te escribieron.</div>
-      <label>Tu nombre (como lo ven los pacientes)</label>
+      <h2>Paso 3 · Tus correos</h2>
+      <div class="sub">Cada correo con su nombre y color. Al contestar, la app usa sola el correo al que te escribieron.</div>
+      <label>Tu nombre (como aparece cuando enviás un correo)</label>
       <input id="ajNombre" placeholder="Julio Barrantes">
       <div id="ajCuentas"></div>
       <button class="ib ghost" onclick="agregarCuenta()">+ Agregar dirección</button>
@@ -235,18 +232,6 @@
       <label class="ck"><input type="checkbox" id="ajAvisos" checked> Avisarme de cada correo nuevo</label>
       <label class="ck"><input type="checkbox" id="ajDiscreto"> Aviso discreto (solo "Correo nuevo", sin remitente ni asunto)</label>
       <div class="sub">🔒 El canal es largo y al azar para que nadie lo adivine. Si usás el modo normal, el remitente y el asunto pasan por el servidor de ntfy; con el modo discreto no pasa nada del correo.</div>
-    </div>
-
-    <div class="card">
-      <h2>Paso 5 · Respuesta automática 🤖</h2>
-      <div class="sub">Actívala en cada cuenta (Paso 3). Contesta <b>una sola vez al día</b> a cada persona, y nunca a boletines, publicidad ni correos automáticos.</div>
-      <label>Cuándo contestar solo</label>
-      <select id="ajModo"><option value="fuera">Solo fuera de mi horario</option><option value="siempre">Siempre</option></select>
-      <div class="fila">
-        <div style="flex:1"><label>Horario desde</label><input id="ajHIni" type="number" min="0" max="23" value="8"></div>
-        <div style="flex:1"><label>hasta</label><input id="ajHFin" type="number" min="1" max="24" value="17"></div>
-      </div>
-      <label class="ck"><input type="checkbox" id="ajSab"> Trabajo los sábados</label>
     </div>
 
     <div class="card">
@@ -297,8 +282,7 @@ function C(){
   if(!_cfg.cuentas) _cfg.cuentas = [];
   if(!_cfg.plMail) _cfg.plMail = PL_MAIL_DEF;
   if(!_cfg.plWA) _cfg.plWA = PL_WA_DEF;
-  if(_cfg.nombre == null) _cfg.nombre = 'Julio Barrantes';
-  if(!_cfg.horario) _cfg.horario = { modo:'fuera', ini:8, fin:17, sab:false };
+  if(_cfg.nombre == null || /^Dr\.?\s/i.test(_cfg.nombre)) _cfg.nombre = 'Julio Barrantes';
   if(_cfg.avisos == null) _cfg.avisos = true;
   guardarC(); return _cfg;
 }
@@ -368,7 +352,7 @@ function pintarLista(){
   const cnt = document.getElementById('cnt');
   if(noLeidos > 0){ cnt.textContent = noLeidos; cnt.classList.remove('hidden'); } else cnt.classList.add('hidden');
   if(!conectado()){
-    el.innerHTML = `<div class="vacio">📬<br><b>Todos tus correos en un solo lugar</b><br>Gmail e iCloud juntos, con avisos y respuestas automáticas.<br><br><button class="ib" onclick="abrirAjustes()">Empezar a configurar</button></div>`;
+    el.innerHTML = `<div class="vacio">📬<br><b>Todos tus correos en un solo lugar</b><br>Gmail e iCloud juntos, con avisos al teléfono.<br><br><button class="ib" onclick="abrirAjustes()">Empezar a configurar</button></div>`;
     return;
   }
   let lista = bandeja;
@@ -485,13 +469,6 @@ function opcionesDesde(pref){
   const p = pref && lista.find(c => c.correo.toLowerCase() === String(pref).toLowerCase());
   sel.value = p ? p.correo : lista[0].correo;
 }
-function firmaDe(correo){ const cu = cuenta(correo); return cu ? (cu.firma || '') : ''; }
-function pintarFirma(){
-  const f = firmaDe(document.getElementById('rDesde').value), on = document.getElementById('rConFirma').checked;
-  const el = document.getElementById('rFirma');
-  el.textContent = f || 'Todavía no tenés firma para esta dirección. Ponela en ⚙️ → Paso 3.';
-  el.style.opacity = on ? 1 : .4;
-}
 function pintarPlantillas(cual){
   const pl = cual === 'wa' ? C().plWA : C().plMail;
   const box = document.getElementById(cual === 'wa' ? 'waPlant' : 'rPlant');
@@ -511,7 +488,6 @@ function prepararRed(tipo, titulo){
   document.getElementById('rTit').textContent = titulo;
   document.getElementById('rTexto').value = '';
   document.getElementById('rAdj').value = ''; pintarAdj();
-  document.getElementById('rConFirma').checked = true;
   document.getElementById('rArchivar').checked = false;
   document.getElementById('rCitar').checked = true;
   document.getElementById('rParaBox').classList.toggle('hidden', tipo === 'responder');
@@ -524,7 +500,7 @@ function redactar(){
   if(!conectado()){ abrirAjustes(); return; }
   prepararRed('nuevo', 'Nuevo correo');
   document.getElementById('rPara').value = ''; document.getElementById('rAsunto').value = '';
-  opcionesDesde(filtro.indexOf('@') > 0 ? filtro : null); pintarFirma();
+  opcionesDesde(filtro.indexOf('@') > 0 ? filtro : null);
   abrirVista('vRed'); setTimeout(() => document.getElementById('rPara').focus(), 200);
 }
 function responder(todos){
@@ -533,7 +509,7 @@ function responder(todos){
   modoRed.todos = todos; modoRed.id = hiloActual.id;
   const ent = hiloActual.mensajes.slice().reverse().find(m => !m.deMi) || hiloActual.mensajes[hiloActual.mensajes.length - 1];
   document.getElementById('rRespA').innerHTML = `Para: <b>${esc(nombreDe(ent.de))}</b> &lt;${esc(correoDe(ent.de))}&gt;${todos && ent.cc ? '<br>y a todos en copia' : ''}<br>Asunto: ${esc(/^re:/i.test(hiloActual.asunto) ? hiloActual.asunto : 'Re: ' + hiloActual.asunto)}`;
-  opcionesDesde(hiloActual.cuenta); pintarFirma();
+  opcionesDesde(hiloActual.cuenta);
   document.getElementById('rArchivar').checked = !!C().archivarAlResponder;
   abrirVista('vRed'); setTimeout(() => document.getElementById('rTexto').focus(), 200);
 }
@@ -544,7 +520,7 @@ function reenviar(){
   modoRed.mid = m.id;
   document.getElementById('rPara').value = '';
   document.getElementById('rAsunto').value = /^(fwd?|rv):/i.test(hiloActual.asunto) ? hiloActual.asunto : 'Fwd: ' + hiloActual.asunto;
-  opcionesDesde(hiloActual.cuenta); pintarFirma();
+  opcionesDesde(hiloActual.cuenta);
   abrirVista('vRed'); setTimeout(() => document.getElementById('rPara').focus(), 200);
 }
 function pintarAdj(){
@@ -556,8 +532,7 @@ async function enviar(){
   const texto0 = document.getElementById('rTexto').value.replace(/\s+$/, '');
   if(!texto0.trim() && !confirm('El mensaje está vacío. ¿Enviar igual?')) return;
   const desde = document.getElementById('rDesde').value;
-  const firma = document.getElementById('rConFirma').checked ? firmaDe(desde) : '';
-  const texto = texto0 + (firma ? '\n\n' + firma : '');
+  const texto = texto0;
   const fs = Array.from(document.getElementById('rAdj').files || []);
   if(fs.reduce((s, f) => s + f.size, 0) > 15 * 1048576){ alert('Los adjuntos pasan de 15 MB. Mandalos en dos correos.'); return; }
   const datos = { desde, texto, nombre: (cuenta(desde) || {}).remitente || C().nombre };
@@ -618,10 +593,6 @@ function abrirAjustes(){
   document.getElementById('ajTema').textContent = c.tema;
   document.getElementById('ajAvisos').checked = c.avisos !== false;
   document.getElementById('ajDiscreto').checked = !!c.discreto;
-  document.getElementById('ajModo').value = c.horario.modo;
-  document.getElementById('ajHIni').value = c.horario.ini;
-  document.getElementById('ajHFin').value = c.horario.fin;
-  document.getElementById('ajSab').checked = !!c.horario.sab;
   pintarCuentas(); pintarEstado();
   abrirVista('vAj');
 }
@@ -674,22 +645,21 @@ async function refrescarCuentas(lanzar){
     [d.principal].concat(d.alias || []).forEach((e, i) => {
       if(!ya.has(e.toLowerCase())){
         const et = /icloud|me\.com|mac\.com/i.test(e) ? 'iCloud' : /gmail/i.test(e) ? (i === 0 ? 'Gmail' : 'Gmail ' + (i + 1)) : e.split('@')[1].split('.')[0];
-        cs.push({ correo: e, etiqueta: et, color: COLORES[cs.length % COLORES.length], firma: firmaDefecto(), envia: true, auto: false, autoTexto: '' });
+        cs.push({ correo: e, etiqueta: et, color: COLORES[cs.length % COLORES.length], envia: true });
       }
     });
     cs.forEach(c => { c.envia = enviables.indexOf(c.correo.toLowerCase()) >= 0; });
-    // si el servidor ya tenía firmas (otro teléfono), las traemos
+    // si el servidor ya tenía tus correos (otro teléfono), los traemos
     if(d.cfg && d.cfg.cuentas) d.cfg.cuentas.forEach(sc => { const lc = cs.find(c => c.correo.toLowerCase() === String(sc.correo).toLowerCase()); if(lc){ Object.assign(lc, sc, { envia: lc.envia }); } else if(!lc) cs.push(Object.assign({}, sc, { envia: enviables.indexOf(String(sc.correo).toLowerCase()) >= 0 })); });
     if(d.cfg && d.cfg.nombre) C().nombre = d.cfg.nombre;
     guardarC(); pintarCuentas(); pintarEstado(); pintarChips();
     if(!lanzar) toast((d.alias || []).length ? 'Direcciones para enviar: ' + (d.alias.length + 1) : 'Solo tu Gmail por ahora (falta el paso 2B)');
   }catch(e){ if(lanzar) throw e; toast(e.message); }
 }
-function firmaDefecto(){ return C().nombre || 'Julio Barrantes'; }
 function agregarCuenta(){
   const e = prompt('Correo que también te llega aquí (por ejemplo tu iCloud):'); if(!e || !/@/.test(e)) return;
   const cs = C().cuentas; if(cs.find(c => c.correo.toLowerCase() === e.trim().toLowerCase())) return;
-  cs.push({ correo: e.trim(), etiqueta: /icloud|me\.com|mac\.com/i.test(e) ? 'iCloud' : 'Otro', color: COLORES[cs.length % COLORES.length], firma: firmaDefecto(), envia: false, auto: false, autoTexto: '' });
+  cs.push({ correo: e.trim(), etiqueta: /icloud|me\.com|mac\.com/i.test(e) ? 'iCloud' : 'Otro', color: COLORES[cs.length % COLORES.length], envia: false });
   guardarC(); pintarCuentas(); pintarChips();
 }
 function pintarCuentas(){
@@ -700,9 +670,6 @@ function pintarCuentas(){
       <div class="sub">${c.envia ? '✅ Recibe y responde desde esta dirección' : '📥 Solo recibe (responde desde tu Gmail principal)'}</div>
       <label>Nombre corto</label><input data-i="${i}" data-k="etiqueta" value="${esc(c.etiqueta)}">
       <label>Color</label><div class="colores">${COLORES.map(col => `<span style="background:${col}" class="${col === c.color ? 'on' : ''}" onclick="ponerColor(${i},'${col}')"></span>`).join('')}</div>
-      <label>Firma</label><textarea data-i="${i}" data-k="firma" style="min-height:80px">${esc(c.firma || '')}</textarea>
-      <label class="ck"><input type="checkbox" data-i="${i}" data-k="auto" ${c.auto ? 'checked' : ''}> 🤖 Contestar solo los correos que lleguen aquí</label>
-      <textarea data-i="${i}" data-k="autoTexto" style="min-height:90px" placeholder="Ej.: Hola, recibí tu correo. Te contesto apenas pueda.">${esc(c.autoTexto || '')}</textarea>
     </div>`).join('') : '<div class="sub" style="margin:8px 0">Primero hacé el Paso 1; tus direcciones aparecen solas.</div>';
 }
 function ponerColor(i, col){ leerCuentas(); C().cuentas[i].color = col; guardarC(); pintarCuentas(); pintarChips(); }
@@ -719,14 +686,13 @@ async function guardarAjustes(silencio){
   c.nombre = document.getElementById('ajNombre').value.trim();
   c.avisos = document.getElementById('ajAvisos').checked;
   c.discreto = document.getElementById('ajDiscreto').checked;
-  c.horario = { modo: document.getElementById('ajModo').value, ini: +document.getElementById('ajHIni').value || 8, fin: +document.getElementById('ajHFin').value || 17, sab: document.getElementById('ajSab').checked };
   guardarC(); pintarChips(); pintarLista();
   if(!conectado()){ if(silencio !== true) toast('Guardado ✓ (falta conectar Google)'); return; }
   try{
-    await api('config', { cfg: { nombre: c.nombre, avisos: c.avisos, discreto: c.discreto, horario: c.horario,
-      cuentas: c.cuentas.map(x => ({ correo: x.correo, etiqueta: x.etiqueta, color: x.color, firma: x.firma, auto: !!x.auto, autoTexto: x.autoTexto || '' })) } });
+    await api('config', { cfg: { nombre: c.nombre, avisos: c.avisos, discreto: c.discreto, 
+      cuentas: c.cuentas.map(x => ({ correo: x.correo, etiqueta: x.etiqueta, color: x.color })) } });
     if(silencio !== true) toast('Guardado ✓ Google ya tiene tus cambios');
-    else pintarEstado('✅ ¡Conectado! Ya podés leer tus correos. Seguí con los pasos 2 a 5.', 'ok');
+    else pintarEstado('✅ ¡Conectado! Ya podés leer tus correos. Seguí con los pasos 2, 3 y 4.', 'ok');
   }catch(e){ pintarEstado('❌ ' + esc(e.message), 'mal'); }
 }
 async function probarAviso(){
@@ -898,37 +864,13 @@ function revisar() {
         else avisar((cu.etiqueta ? cu.etiqueta + ' · ' : '') + nom, (x.m.getSubject() || '(sin asunto)') + '\n' + extracto(x.m).slice(0, 120), APP + '#hilo=' + x.t.getId());
       } catch (e) { Logger.log('Aviso: ' + e); }
     }
-    try { autoResponder(x.m, cu, c); } catch (e) { Logger.log('Auto: ' + e); }
   });
   if (nuevos.length > 8 && c.avisos !== false) avisar('Correo', 'y ' + (nuevos.length - 8) + ' correos nuevos más', APP);
-  if (Math.random() < 0.01) limpiar();
 }
 function avisar(titulo, texto, click) {
   if (!TEMA) return;
   UrlFetchApp.fetch('https://ntfy.sh/', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     payload: JSON.stringify({ topic: TEMA, title: titulo, message: texto || ' ', click: click || APP, tags: ['incoming_envelope'], priority: 4 }) });
-}
-function enHorario(c) {
-  var h = c.horario || {}, ahora = new Date();
-  var dia = +Utilities.formatDate(ahora, ZONA, 'u'), hora = +Utilities.formatDate(ahora, ZONA, 'H');
-  var laboral = dia <= 5 || (dia === 6 && h.sab);
-  return laboral && hora >= (+h.ini || 8) && hora < (+h.fin || 17);
-}
-function autoResponder(m, cu, c) {
-  if (!cu || !cu.auto || !String(cu.autoTexto || '').trim()) return;
-  if ((c.horario || {}).modo !== 'siempre' && enHorario(c)) return;
-  var de = correoDe(m.getFrom());
-  if (!de || /no-?reply|mailer-daemon|postmaster|notifica|newsletter|bounce|info@|news@/i.test(de)) return;
-  if (m.getHeader('List-Unsubscribe') || m.getHeader('List-Id') || /bulk|list|junk/i.test(m.getHeader('Precedence')) || /auto-/i.test(m.getHeader('Auto-Submitted'))) return;
-  var k = 'ar_' + de, prev = +P().getProperty(k) || 0;
-  if (Date.now() - prev < 86400000) return;
-  var texto = String(cu.autoTexto).trim() + (cu.firma ? '\n\n' + cu.firma : '');
-  m.reply(texto, opciones({ texto: texto, desde: cu.correo }));
-  P().setProperty(k, String(Date.now()));
-}
-function limpiar() {
-  var all = P().getProperties(), lim = Date.now() - 3 * 86400000;
-  Object.keys(all).forEach(function (k) { if (k.indexOf('ar_') === 0 && +all[k] < lim) P().deleteProperty(k); });
 }
 </script>
 <script src="../shared/actualizar.js" data-cache="mi-correo-"></script>
