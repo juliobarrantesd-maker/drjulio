@@ -117,6 +117,16 @@
   </div>
 </div>
 
+<!-- ===== Vista: ver adjunto ===== -->
+<div class="vista hidden" id="vAdj" style="z-index:40;padding-bottom:20px">
+  <div class="barra"><button class="ib ghost" onclick="cerrarAdjunto()">‹ Volver</button><div class="tt" id="aTit"></div></div>
+  <div class="fila" style="padding:10px 12px;flex-wrap:wrap">
+    <button class="ib" onclick="compartirAdjunto()">📤 Guardar o compartir</button>
+    <button class="ib ghost" onclick="descargarAdjunto()">⬇️ Descargar</button>
+  </div>
+  <div id="aCont" style="padding:0 12px"></div>
+</div>
+
 <!-- ===== Vista: redactar / responder ===== -->
 <div class="vista hidden" id="vRed">
   <div class="barra"><button class="ib ghost" onclick="cerrarVista('vRed')">✕</button><div class="tt" id="rTit">Nuevo correo</div><button class="ib" id="rEnviar" onclick="enviar()">Enviar ➤</button></div>
@@ -201,6 +211,8 @@
       <div class="sub">Abrí la <b>Camera</b> del iPhone, apuntá a este cuadrito y tocá el enlace amarillo que aparece. Mi Correo se abre en el iPhone <b>ya conectado</b>, sin escribir nada.</div>
       <div id="ajQR" style="background:#fff;padding:12px;width:fit-content;margin:10px auto;border-radius:10px"></div>
       <div class="sub">🔒 Este cuadrito es la llave de tu correo: no le saques foto ni lo compartas.</div>
+      <div class="sub" style="margin-top:6px"><b>Para tenerla como app en el iPhone:</b> en el navegador del iPhone tocá <b>📋 Copiar llave</b>, después <b>compartir ⬆️ → Add to Home Screen → Add</b>, abrí la app desde la pantalla de inicio y tocá <b>📋 Pegar llave</b>.</div>
+      <div style="text-align:center;margin-top:8px"><button class="ib ghost" onclick="copiarLlave()">📋 Copiar llave</button></div>
     </div>
 
     <div class="card">
@@ -365,20 +377,29 @@ function pintarLista(){
   const cnt = document.getElementById('cnt');
   if(noLeidos > 0){ cnt.textContent = noLeidos; cnt.classList.remove('hidden'); } else cnt.classList.add('hidden');
   if(!conectado()){
-    el.innerHTML = `<div class="vacio">📬<br><b>Todos tus correos en un solo lugar</b><br>Gmail e iCloud juntos, con avisos al teléfono.<br><br><button class="ib" onclick="abrirAjustes()">Empezar a configurar</button></div>`;
+    el.innerHTML = `<div class="vacio">📬<br><b>Todos tus correos en un solo lugar</b><br>Gmail e iCloud juntos, con avisos al teléfono.<br><br>
+      <button class="ib" onclick="pegarLlave()" style="padding:12px 18px;font-size:15px">📋 Pegar llave</button><br><small>Si ya la conectaste en tu navegador</small><br><br>
+      <button class="ib ghost" onclick="abrirAjustes()">Configurar desde cero</button></div>`;
     return;
   }
+  const enNavegadorIPhone = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches;
+  const avisoInstalar = enNavegadorIPhone ? `<div class="card" style="margin:10px 12px;background:#eef6f4">
+    <b>📲 ¿La querés como app en el iPhone?</b>
+    <ol class="pasos" style="margin:6px 0 0"><li>Tocá <button class="ib" style="padding:5px 10px;font-size:13px" onclick="copiarLlave()">📋 Copiar llave</button></li>
+    <li>En tu navegador tocá el botón de <b>compartir</b> (cuadrito con flecha ⬆️, a veces dentro de <b>•••</b>) → <b>Add to Home Screen</b> → <b>Add</b>.</li>
+    <li>Abrí <b>Mi Correo</b> desde la pantalla de inicio y tocá <b>📋 Pegar llave</b>.</li></ol></div>` : '';
   let lista = bandeja;
-  if(!lista.length){ el.innerHTML = cargandoB ? '<div class="cargando">Cargando correos…</div>' : '<div class="vacio">🎉 No hay correos aquí.</div>'; return; }
-  el.innerHTML = lista.map((m, i) => {
+  if(!lista.length){ el.innerHTML = avisoInstalar + (cargandoB ? '<div class="cargando">Cargando correos…</div>' : '<div class="vacio">🎉 No hay correos aquí.</div>'); return; }
+  el.innerHTML = avisoInstalar + lista.map((m, i) => {
     const cu = cuenta(m.cuenta), col = cu ? cu.color : '#7a7364';
     const quien = m.deMi && filtro !== 'enviados' ? 'Yo' + (m.n > 1 ? ' …' : '') : nombreDe(m.de);
     return `<div class="item ${m.noLeido?'nl':''}" onclick="abrirHilo('${m.id}')">
       <div class="av" style="background:${col}">${esc((nombreDe(m.de)[0] || '?').toUpperCase())}</div>
       <div class="cuerpo">
-        <div class="l1"><div class="de">${esc(quien)}${m.n>1?` <span class="muted" style="font-weight:400">(${m.n})</span>`:''}</div><div class="hr">${m.adj?'📎 ':''}${m.destacado?'⭐ ':''}${hora(m.fecha)}</div></div>
+        <div class="l1"><div class="de">${esc(quien)}${m.n>1?` <span class="muted" style="font-weight:400">(${m.n})</span>`:''}</div><div class="hr">${(m.adjs && m.adjs.length) || m.adj ? '📎 ' : ''}${m.destacado?'⭐ ':''}${hora(m.fecha)}</div></div>
         <div class="as">${cu && C().cuentas.length > 1 ? `<span class="tag" style="background:${col}">${esc(cu.etiqueta)}</span>` : ''}${esc(m.asunto)}</div>
         <div class="ex">${esc(m.extracto)}</div>
+        ${m.adjs && m.adjs.length ? `<div class="adjs" style="padding:6px 0 0;border:0" onclick="event.stopPropagation()">${m.adjs.map((n, j) => `<button class="adj" onclick="bajarAdjunto('${m.mid}',${j},this)">📎 ${esc(n)}</button>`).join('')}</div>` : ''}
         <div class="rapidos" onclick="event.stopPropagation()">
           <button onclick="abrirHilo('${m.id}')">📖 Leer</button>
           ${filtro === 'archivados' ? `<button onclick="moverId('${m.id}','bandeja')">📤 A la bandeja</button>` : filtro === 'enviados' ? '' : `<button onclick="moverId('${m.id}','archivar')">📥 Archivar</button>`}
@@ -451,16 +472,39 @@ function ajustar(i){
   setTimeout(() => { try{ const doc = f.contentDocument; if(doc) f.style.height = (Math.min(doc.documentElement.scrollHeight, 20000) + 4) + 'px'; }catch(e){} }, 700);
 }
 function tam(b){ return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+let adjActual = null;
 async function bajarAdjunto(mid, i, btn){
-  const txt = btn.innerHTML; btn.innerHTML = '⏳ Bajando…';
+  const txt = btn.innerHTML; btn.innerHTML = '⏳ Abriendo…';
   try{
     const d = await api('adjunto', { mid, i });
     const bin = atob(d.b64), arr = new Uint8Array(bin.length); for(let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
-    const url = URL.createObjectURL(new Blob([arr], { type: d.tipo || 'application/octet-stream' }));
-    const a = document.createElement('a'); a.href = url; a.download = d.nombre; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    const tipo = d.tipo || 'application/octet-stream', blob = new Blob([arr], { type: tipo });
+    if(adjActual) URL.revokeObjectURL(adjActual.url);
+    adjActual = { nombre: d.nombre, tipo, blob, url: URL.createObjectURL(blob) };
+    document.getElementById('aTit').textContent = d.nombre;
+    const cont = document.getElementById('aCont');
+    if(/^image\//.test(tipo)) cont.innerHTML = `<img src="${adjActual.url}" style="max-width:100%;border-radius:10px;background:#fff">`;
+    else if(tipo === 'application/pdf') cont.innerHTML = `<iframe src="${adjActual.url}" style="width:100%;height:75vh;border:1px solid var(--borde);border-radius:10px;background:#fff"></iframe><div class="sub" style="margin-top:6px">¿No se ve bien? Tocá <b>📤 Guardar o compartir</b> y elegí abrirlo.</div>`;
+    else if(/^(text\/|application\/json)/.test(tipo)) cont.innerHTML = `<pre style="white-space:pre-wrap;background:#fff;border:1px solid var(--borde);border-radius:10px;padding:10px;font-size:13px">${esc(await blob.text())}</pre>`;
+    else if(/^audio\//.test(tipo)) cont.innerHTML = `<audio controls src="${adjActual.url}" style="width:100%"></audio>`;
+    else if(/^video\//.test(tipo)) cont.innerHTML = `<video controls playsinline src="${adjActual.url}" style="width:100%;border-radius:10px"></video>`;
+    else cont.innerHTML = `<div class="vacio">📎 <b>${esc(d.nombre)}</b><br>${tam(blob.size)}<br><br>Este tipo de archivo no se puede ver aquí.<br>Tocá <b>📤 Guardar o compartir</b> para abrirlo con otra app (Word, Excel…).</div>`;
+    abrirVista('vAdj');
   }catch(e){ toast(e.message); }
   btn.innerHTML = txt;
+}
+function cerrarAdjunto(){ cerrarVista('vAdj'); document.getElementById('aCont').innerHTML = ''; }
+async function compartirAdjunto(){
+  if(!adjActual) return;
+  const f = new File([adjActual.blob], adjActual.nombre, { type: adjActual.tipo });
+  try{
+    if(navigator.canShare && navigator.canShare({ files: [f] })){ await navigator.share({ files: [f], title: adjActual.nombre }); return; }
+  }catch(e){ if(e && e.name === 'AbortError') return; }
+  descargarAdjunto();
+}
+function descargarAdjunto(){
+  if(!adjActual) return;
+  const a = document.createElement('a'); a.href = adjActual.url; a.download = adjActual.nombre; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove();
 }
 const DESHACER = { archivar:'bandeja', eliminar:'bandeja', bandeja:'archivar' };
 const MSG = { archivar:'Archivado ✓', eliminar:'Eliminado ✓', bandeja:'Devuelto a la bandeja ✓', noleido:'Marcado como no leído' };
@@ -638,8 +682,9 @@ function enlaceConectar(){
 }
 function pintarQR(){
   const card = document.getElementById('ajQRCard'), box = document.getElementById('ajQR');
-  if(!conectado() || /iPhone|iPad|Android/i.test(navigator.userAgent)){ card.classList.add('hidden'); return; }
+  if(!conectado()){ card.classList.add('hidden'); return; }
   card.classList.remove('hidden'); box.innerHTML = '';
+  if(/iPhone|iPad|Android/i.test(navigator.userAgent)){ box.innerHTML = '<button class="ib" onclick="copiarLlave()">📋 Copiar llave</button>'; return; }
   if(window.QRCode) new QRCode(box, { text: enlaceConectar(), width: 220, height: 220, correctLevel: QRCode.CorrectLevel.L });
   else box.textContent = 'No se pudo dibujar el cuadrito (revisá el internet).';
 }
@@ -674,6 +719,19 @@ function desconectar(){
   if(!confirm('¿Desconectar esta app de tu Gmail? (Tu correo no se borra.)')) return;
   delete C().url; guardarC(); bandeja = []; lsSet(CACHE_KEY, []); estadoGoogle = null;
   document.getElementById('ajOff').classList.add('hidden'); pintarEstado(); pintarLista();
+}
+function copiarLlave(){ copiar(enlaceConectar(), 'Llave copiada ✓ Ahora abrí la app del inicio y tocá «Pegar llave»'); }
+async function pegarLlave(){
+  let t = '';
+  try{ t = await navigator.clipboard.readText(); }catch(e){}
+  if(!/conectar=/.test(t)) t = prompt('Pegá aquí la llave (dejá el dedo apretado en la cajita → Paste):') || '';
+  const m = t.match(/conectar=([A-Za-z0-9+/=]+)/);
+  if(!m){ if(t) alert('Eso no es la llave. Primero abrí Mi Correo en tu navegador (ya conectada) y tocá «📋 Copiar llave».'); return; }
+  try{
+    const d = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    C().url = d.u; C().clave = d.k; if(d.t) C().tema = d.t; guardarC();
+    toast('¡Conectado! ✓ Cargando tus correos…'); pintarLista(); cargar(true); refrescarCuentas(true).catch(() => {});
+  }catch(e){ alert('La llave no se pudo leer. Copiala otra vez.'); }
 }
 function pegarClave(){
   const k = prompt('Pegá la clave (está en la línea 3 del código en Google: var CLAVE = \'…\'). Solo lo que está entre comillas:');
@@ -829,7 +887,7 @@ var ACC = {
         id: t.getId(), asunto: t.getFirstMessageSubject() || '(sin asunto)', de: ult.getFrom(), deMi: esMio(ult.getFrom(), mios),
         fecha: t.getLastMessageDate().getTime(), n: ms.length, noLeido: t.isUnread(), destacado: t.hasStarredMessages(),
         extracto: extracto(ult), cuenta: cuentaDe(ultimoAjeno(ms, mios), c).correo,
-        adj: ult.getAttachments({ includeInlineImages: false }).length > 0
+        mid: ult.getId(), adjs: ult.getAttachments({ includeInlineImages: false }).map(function (a) { return a.getName(); }).slice(0, 4)
       };
     });
     return { lista: lista, noLeidos: GmailApp.getInboxUnreadCount(), mas: ts.length === max };
