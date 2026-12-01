@@ -158,37 +158,6 @@
   </div>
 </div>
 
-<!-- ===== Vista: WhatsApp ===== -->
-<div class="vista hidden" id="vWA">
-  <div class="barra"><button class="ib ghost" onclick="cerrarVista('vWA')">‹ Volver</button><div class="tt">💬 WhatsApp rápido</div></div>
-  <div class="wrap">
-    <div class="card">
-      <h2>Mandar un mensaje sin escribirlo</h2>
-      <div class="sub">Elegí una plantilla, poné el número y se abre WhatsApp con el texto ya escrito. Solo tocás enviar.</div>
-      <label>Número (con código de país)</label>
-      <input id="waNum" type="tel" inputmode="tel" placeholder="505 8888 8888">
-      <label>Mensaje</label>
-      <div class="plantillas" id="waPlant"></div>
-      <textarea id="waTexto" style="min-height:110px" placeholder="Escribí o elegí una plantilla…"></textarea>
-      <div class="fila" style="margin-top:10px;flex-wrap:wrap">
-        <button class="ib" onclick="abrirWA()">Abrir en WhatsApp</button>
-        <button class="ib ghost" onclick="copiar(document.getElementById('waTexto').value,'Texto copiado ✓')">📋 Copiar</button>
-        <button class="ib ghost" onclick="editarPlantillas('wa')">✎ Plantillas</button>
-      </div>
-    </div>
-    <div class="card">
-      <h2>🤖 Que WhatsApp conteste solo</h2>
-      <div class="sub">WhatsApp no deja que ninguna app (ni esta, ni yo) lea tus chats: solo Meta tiene esa llave. Lo que <b>sí</b> sirve, y es gratis, es <b>WhatsApp Business</b> (la app verde con la "B"). Pasás tu mismo número sin perder los chats y queda así:</div>
-      <ol class="pasos">
-        <li>Instalá <b>WhatsApp Business</b> desde el App Store y entrá con tu número. Te ofrece pasar tus chats: aceptá.</li>
-        <li><b>Configuración → Herramientas para la empresa → Mensaje de ausencia</b>: activalo y escribí algo como: <i>"Hola, ahorita no puedo contestar. Te escribo apenas pueda."</i></li>
-        <li><b>Mensaje de bienvenida</b>: se manda solo la primera vez que alguien te escribe (o tras 14 días sin hablar).</li>
-        <li><b>Respuestas rápidas</b>: guardá tus respuestas de siempre con un atajo, por ejemplo <code>/ocupado</code>, <code>/llamo</code>, <code>/gracias</code>. En cualquier chat escribís <code>/</code> y elegís.</li>
-      </ol>
-      <div class="sub">Las plantillas de arriba sirven también para copiarlas como respuestas rápidas.</div>
-    </div>
-  </div>
-</div>
 
 <!-- ===== Vista: ajustes ===== -->
 <div class="vista hidden" id="vAj">
@@ -223,36 +192,14 @@
     </div>
 
     <div class="card">
-      <h2>Paso 2 · Traer iCloud (y otros correos)</h2>
-      <div class="sub">Así te llegan acá los correos de iCloud y podés contestar <b>desde</b> tu dirección de iCloud. Lo mismo sirve si tenés otro Gmail.</div>
-      <div class="section-title" style="font-weight:800;margin-top:10px;color:var(--verde)">A) Recibir</div>
-      <ol class="pasos">
-        <li>En la computadora entrá a <a href="https://www.icloud.com/mail" target="_blank" rel="noopener">icloud.com/mail</a> → ⚙️ <b>Configuración</b> → <b>Reenvío</b> (o <i>Reglas</i>).</li>
-        <li>Activá <b>"Reenviar mi correo electrónico a"</b> y poné tu Gmail (el del Paso 1). Marcá <b>"Eliminar mensajes después de reenviar"</b> si no querés tenerlos repetidos.</li>
-        <li><b>Otro Gmail</b>: en ese Gmail → ⚙️ <b>Ver toda la configuración</b> → <b>Reenvío y correo POP/IMAP</b> → <b>Añadir una dirección de reenvío</b> → tu Gmail principal. Gmail manda un código de confirmación: te aparece aquí mismo en la bandeja.</li>
-      </ol>
-      <div class="section-title" style="font-weight:800;color:var(--verde)">B) Responder como iCloud</div>
-      <ol class="pasos">
-        <li>Sacá una <b>contraseña de app</b>: <a href="https://account.apple.com" target="_blank" rel="noopener">account.apple.com</a> → <b>Inicio de sesión y seguridad</b> → <b>Contraseñas específicas de apps</b> → <b>+</b> → nombre "Gmail". Copiala.</li>
-        <li>En tu Gmail principal (computadora) → ⚙️ <b>Ver toda la configuración</b> → <b>Cuentas</b> → <b>"Enviar como" → Añadir otra dirección</b>. Poné tu nombre y tu correo de iCloud, <b>desmarcá</b> "Tratar como alias" y tocá Siguiente.</li>
-        <li>Servidor SMTP: <code>smtp.mail.me.com</code> · Puerto <code>587</code> · Usuario: tu correo de iCloud completo · Contraseña: la de app del paso 1 · <b>TLS</b>. Te llega un código: aparece en esta bandeja, copialo y confirmá.</li>
-        <li>Para otro Gmail es igual pero el servidor es <code>smtp.gmail.com</code> (y la contraseña de app se saca en <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>).</li>
-        <li>Volvé aquí y tocá <button class="ib ghost" style="padding:4px 9px;font-size:12px" onclick="refrescarCuentas()">🔄 Buscar mis direcciones</button></li>
-      </ol>
-    </div>
-
-    <div class="card">
-      <h2>Paso 3 · Tus correos</h2>
-      <div class="sub">Cada correo con su nombre y color. Al contestar, la app usa sola el correo al que te escribieron.</div>
-      <label>Tu nombre (como aparece cuando enviás un correo)</label>
+      <h2>Tu nombre</h2>
+      <label>Como aparece cuando enviás un correo</label>
       <input id="ajNombre" placeholder="Julio Barrantes">
-      <div id="ajCuentas"></div>
-      <button class="ib ghost" onclick="agregarCuenta()">+ Agregar dirección</button>
-      <div class="sub" style="margin-top:6px">Las que solo <b>recibís</b> (sin el paso 2B) se contestan desde tu Gmail principal.</div>
+      <div id="ajCuentas" class="hidden"></div>
     </div>
 
     <div class="card">
-      <h2>Paso 4 · Avisos en el iPhone 🔔</h2>
+      <h2>Paso 2 · Avisos en el iPhone 🔔</h2>
       <div class="sub">Google revisa tu correo <b>cada minuto</b> y te avisa en el teléfono, aunque la app esté cerrada. El aviso llega a <b>Mi Correo</b>, no hace falta otra app.</div>
       <ol class="pasos">
         <li>Abrí <b>Mi Correo desde la pantalla de inicio</b> del iPhone (el ícono del sobre). Desde el navegador el iPhone no deja.</li>
@@ -305,12 +252,6 @@ const PL_MAIL_DEF = [
   { n:'Te llamo', t:'Hola {nombre}:\n\nMejor te llamo para explicarte. ¿A qué hora te queda bien?' },
   { n:'Recibido', t:'Hola {nombre}:\n\nRecibido, muchas gracias.' }
 ];
-const PL_WA_DEF = [
-  { n:'Ocupado', t:'Hola {nombre}, ahorita estoy ocupado. Te escribo apenas pueda.' },
-  { n:'Te llamo', t:'Hola {nombre}, te llamo en un rato.' },
-  { n:'Revisá tu correo', t:'Hola {nombre}, te acabo de mandar la información a tu correo. Revisá también la carpeta de spam.' },
-  { n:'Gracias', t:'¡Muchas gracias, {nombre}! Que estés muy bien.' }
-];
 function azar(n){ const a = new Uint8Array(n), abc = 'abcdefghijkmnpqrstuvwxyz23456789'; crypto.getRandomValues(a); return Array.from(a, x => abc[x % abc.length]).join(''); }
 function lsGet(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -322,7 +263,6 @@ function C(){
   if(!_cfg.tema) _cfg.tema = 'drjulio-' + azar(20);
   if(!_cfg.cuentas) _cfg.cuentas = [];
   if(!_cfg.plMail) _cfg.plMail = PL_MAIL_DEF;
-  if(!_cfg.plWA) _cfg.plWA = PL_WA_DEF;
   if(_cfg.nombre == null || /^Dr\.?\s/i.test(_cfg.nombre)) _cfg.nombre = 'Julio Barrantes';
   if(_cfg.avisos == null) _cfg.avisos = true;
   guardarC(); return _cfg;
@@ -380,11 +320,10 @@ function pintarChips(){
   const cs = C().cuentas;
   let h = `<button class="chip ${filtro==='todos'?'on':''}" onclick="ponerFiltro('todos')">Todos</button>`
         + `<button class="chip ${filtro==='noleidos'?'on':''}" onclick="ponerFiltro('noleidos')">No leídos</button>`;
-  cs.forEach(c => { h += `<button class="chip ${filtro===c.correo?'on':''}" onclick="ponerFiltro('${esc(c.correo)}')"><span class="pt" style="background:${c.color}"></span>${esc(c.etiqueta || c.correo)}</button>`; });
+  if(cs.length > 1) cs.forEach(c => { h += `<button class="chip ${filtro===c.correo?'on':''}" onclick="ponerFiltro('${esc(c.correo)}')"><span class="pt" style="background:${c.color}"></span>${esc(c.etiqueta || c.correo)}</button>`; });
   h += `<button class="chip ${filtro==='destacados'?'on':''}" onclick="ponerFiltro('destacados')">⭐</button>`;
   h += `<button class="chip ${filtro==='archivados'?'on':''}" onclick="ponerFiltro('archivados')">📥 Archivados</button>`;
   h += `<button class="chip ${filtro==='enviados'?'on':''}" onclick="ponerFiltro('enviados')">Enviados</button>`;
-  h += `<button class="chip" onclick="abrirVista('vWA');pintarPlantillas('wa')">💬 WhatsApp</button>`;
   document.getElementById('chips').innerHTML = h;
 }
 function ponerFiltro(f){ filtro = f; pintarChips(); cargar(true); }
@@ -400,7 +339,7 @@ function pintarLista(){
   const cnt = document.getElementById('cnt');
   if(noLeidos > 0){ cnt.textContent = noLeidos; cnt.classList.remove('hidden'); } else cnt.classList.add('hidden');
   if(!conectado()){
-    el.innerHTML = `<div class="vacio">📬<br><b>Todos tus correos en un solo lugar</b><br>Gmail e iCloud juntos, con avisos al teléfono.<br><br>
+    el.innerHTML = `<div class="vacio">📬<br><b>Todos tus correos en un solo lugar</b><br>Tu Gmail con avisos al teléfono.<br><br>
       <button class="ib" onclick="escanear()" style="padding:13px 18px;font-size:16px">📷 Escanear el cuadrito de la computadora</button><br>
       <small>En la computadora: Mi Correo → ⚙️ → 📱 Pasar a mi iPhone</small><br><br>
       <button class="ib ghost" onclick="pegarLlave()">📋 Pegar llave</button>
@@ -577,16 +516,16 @@ function opcionesDesde(pref){
   sel.value = p ? p.correo : lista[0].correo;
 }
 function pintarPlantillas(cual){
-  const pl = cual === 'wa' ? C().plWA : C().plMail;
-  const box = document.getElementById(cual === 'wa' ? 'waPlant' : 'rPlant');
+  const pl = C().plMail;
+  const box = document.getElementById('rPlant');
   box.innerHTML = pl.map((p, i) => `<button class="chip" onclick="usarPlantilla('${cual}',${i})">${esc(p.n)}</button>`).join('');
 }
 function usarPlantilla(cual, i){
-  const p = (cual === 'wa' ? C().plWA : C().plMail)[i]; if(!p) return;
+  const p = C().plMail[i]; if(!p) return;
   let nombre = '';
   if(cual === 'mail' && modoRed && modoRed.tipo === 'responder' && hiloActual){ const ent = hiloActual.mensajes.slice().reverse().find(m => !m.deMi); nombre = ent ? primerNombre(ent.de) : ''; }
   const t = p.t.replace(/\{nombre\}/g, nombre).replace(/Hola ,/g, 'Hola,').replace(/Hola :/g, 'Hola:');
-  const ta = document.getElementById(cual === 'wa' ? 'waTexto' : 'rTexto');
+  const ta = document.getElementById('rTexto');
   ta.value = ta.value.trim() ? ta.value.replace(/\s*$/, '') + '\n\n' + t : t;
   ta.focus();
 }
@@ -665,21 +604,13 @@ async function enviar(){
   btn.disabled = false; btn.textContent = 'Enviar ➤';
 }
 
-/* ============ WhatsApp ============ */
-function abrirWA(){
-  let n = (document.getElementById('waNum').value || '').replace(/\D/g, '');
-  if(n.length === 8) n = '505' + n;
-  const t = document.getElementById('waTexto').value.replace(/\{nombre\}/g, '').replace(/Hola ,/g, 'Hola,');
-  lsSet('drjulio_wa_ultimo', document.getElementById('waNum').value);
-  window.open('https://wa.me/' + n + (t ? '?text=' + encodeURIComponent(t) : ''), '_blank');
-}
 
 /* ============ plantillas ============ */
 let plCual = 'mail';
 function editarPlantillas(cual){
   plCual = cual;
-  document.getElementById('plTit').textContent = cual === 'wa' ? 'Plantillas de WhatsApp' : 'Plantillas de correo';
-  const pl = cual === 'wa' ? C().plWA : C().plMail;
+  document.getElementById('plTit').textContent = 'Plantillas de correo';
+  const pl = C().plMail;
   document.getElementById('plLista').innerHTML = pl.map(p => plBloque(p.n + '\n' + p.t)).join('');
   abrirVista('vPl');
 }
@@ -687,7 +618,7 @@ function plBloque(v){ return `<div class="cuenta"><textarea class="plt" style="m
 function plAgregar(){ document.getElementById('plLista').insertAdjacentHTML('beforeend', plBloque('Nombre del botón\nTexto de la plantilla…')); }
 function guardarPlantillas(){
   const pl = Array.from(document.querySelectorAll('#plLista .plt')).map(t => { const ls = t.value.split('\n'); return { n: ls[0].trim(), t: ls.slice(1).join('\n').trim() }; }).filter(p => p.n && p.t);
-  if(plCual === 'wa') C().plWA = pl; else C().plMail = pl;
+  C().plMail = pl;
   guardarC(); cerrarVista('vPl'); pintarPlantillas(plCual); toast('Plantillas guardadas ✓');
 }
 
@@ -815,7 +746,7 @@ async function refrescarCuentas(lanzar){
   }catch(e){ if(lanzar) throw e; toast(e.message); }
 }
 function agregarCuenta(){
-  const e = prompt('Correo que también te llega aquí (por ejemplo tu iCloud):'); if(!e || !/@/.test(e)) return;
+  const e = prompt('Otro correo que también te llega aquí:'); if(!e || !/@/.test(e)) return;
   const cs = C().cuentas; if(cs.find(c => c.correo.toLowerCase() === e.trim().toLowerCase())) return;
   cs.push({ correo: e.trim(), etiqueta: /icloud|me\.com|mac\.com/i.test(e) ? 'iCloud' : 'Otro', color: COLORES[cs.length % COLORES.length], envia: false });
   guardarC(); pintarCuentas(); pintarChips();
@@ -851,7 +782,7 @@ async function guardarAjustes(silencio){
     await api('config', { cfg: { url: c.url, nombre: c.nombre, avisos: c.avisos, discreto: c.discreto, ntfy: !!c.ntfy, 
       cuentas: c.cuentas.map(x => ({ correo: x.correo, etiqueta: x.etiqueta, color: x.color })) } });
     if(silencio !== true) toast('Guardado ✓ Google ya tiene tus cambios');
-    else { pintarEstado('✅ ¡Conectado! Ya podés leer tus correos. Seguí con los pasos 2, 3 y 4.', 'ok'); pintarQR(); }
+    else { pintarEstado('✅ ¡Conectado! Ya podés leer tus correos. Ahora activá los avisos (Paso 2).', 'ok'); pintarQR(); }
   }catch(e){ pintarEstado('❌ ' + esc(e.message), 'mal'); }
 }
 function b64uBytes(s){ s = s.replace(/-/g, '+').replace(/_/g, '/'); while(s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
@@ -925,7 +856,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.match(/hil
 </script>
 
 <script type="text/plain" id="gasCode">
-/* Mi Correo — Gmail + iCloud (personal)
+/* Mi Correo — Gmail (personal)
    Pegá todo este código en script.google.com (proyecto NUEVO, en el Gmail donde querés recibir todo)
    y seguí los pasos de la app. No cambies nada de aquí abajo. */
 var CLAVE = '__CLAVE__';
