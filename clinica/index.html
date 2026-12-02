@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Expediente Clínico — Clínica Seniors</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0f4c4c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Clínica Seniors">
+<style>
+:root{--pri:#0f4c4c;--pri2:#176b6b;--fondo:#faf6f0;--borde:#e3ddd2;--texto:#1f2a2a;--suave:#6b7676;--rojo:#b3261e;--verde:#1e7b45;--ambar:#9a6700}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--fondo);color:var(--texto);font-size:15px;-webkit-text-size-adjust:100%}
+header{background:var(--pri);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px}
+header .t{flex:1;min-width:0}
+header .t b{display:block;font-size:16px}
+header .t small{opacity:.85;font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer}
+nav{display:flex;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid var(--borde);overflow-x:auto;position:sticky;top:56px;z-index:19}
+nav button{border:1px solid var(--borde);background:#fff;border-radius:20px;padding:7px 13px;font-size:13.5px;white-space:nowrap;cursor:pointer;color:var(--texto)}
+nav button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+main{max-width:860px;margin:0 auto;padding:12px 12px 80px}
+.card{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 6px;font-size:17px;color:var(--pri)}
+.card h3{margin:14px 0 6px;font-size:14.5px;color:var(--pri2)}
+.sub{color:var(--suave);font-size:13px;margin-bottom:10px}
+label{display:block;font-size:12.5px;color:var(--suave);margin:8px 0 3px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid #cfc8bb;border-radius:9px;background:#fff;color:var(--texto)}
+textarea{min-height:64px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+@media(max-width:520px){.row3{grid-template-columns:1fr 1fr}}
+.btn{display:inline-block;border:0;border-radius:10px;padding:11px 16px;font-size:15px;cursor:pointer;margin:8px 6px 0 0;text-align:center}
+.btn-p{background:var(--pri);color:#fff}
+.btn-s{background:#e9f1f1;color:var(--pri)}
+.btn-r{background:#fbe9e7;color:var(--rojo)}
+.btn-sm{padding:7px 11px;font-size:13px}
+.full{width:100%;margin-right:0}
+.muted{color:var(--suave)}
+.alert{border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}
+.a-info{background:#e9f1f1;color:#123d3d}
+.a-warn{background:#fff4d6;color:#5c4400}
+.a-err{background:#fbe9e7;color:#7a1a14}
+.a-ok{background:#e4f4ea;color:#145a31}
+.item{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid #f0ebe2;cursor:pointer}
+.item:last-child{border-bottom:0}
+.item .av{width:38px;height:38px;border-radius:50%;background:#e9f1f1;color:var(--pri);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.item .i{flex:1;min-width:0}
+.item .i b{display:block}
+.item .i small{color:var(--suave)}
+.chip{display:inline-block;font-size:11.5px;background:#f1ece3;border-radius:10px;padding:2px 8px;margin:2px 4px 0 0;color:#4d4a44}
+.chip.doc{background:#e9f1f1;color:var(--pri)}
+.medicos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.medico{border:2px solid var(--borde);border-radius:14px;padding:14px;cursor:pointer;background:#fff}
+.medico.on{border-color:var(--pri);background:#f3f9f9}
+.medico b{display:block;font-size:15.5px}
+.medico small{color:var(--suave)}
+.pin{letter-spacing:8px;text-align:center;font-size:24px}
+.cons{border:1px solid var(--borde);border-radius:12px;padding:10px 12px;margin:8px 0}
+.cons .cab{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--suave)}
+.cons .cab b{color:var(--texto);font-size:14.5px}
+.kv{font-size:13.5px;margin:4px 0;white-space:pre-wrap}
+.kv span{color:var(--suave)}
+details{border:1px solid var(--borde);border-radius:10px;padding:6px 10px;margin:10px 0}
+details summary{cursor:pointer;font-weight:600;color:var(--pri2);padding:4px 0}
+.cie-wrap{position:relative}
+.cie-list{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid var(--borde);border-radius:10px;max-height:260px;overflow:auto;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.cie-list.show{display:block}
+.cie-item{padding:8px 10px;border-bottom:1px solid #f3efe8;cursor:pointer;font-size:14px}
+.cie-item .cod{font-weight:700;color:var(--pri);margin-right:6px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2a2a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90%}
+.toast.show{opacity:1}
+.estado{font-size:12px;padding:4px 10px;text-align:center}
+.estado.ok{background:#e4f4ea;color:#145a31}
+.estado.pend{background:#fff4d6;color:#5c4400}
+.estado.off{background:#f1ece3;color:#4d4a44}
+ol.pasos{padding-left:20px;font-size:14px}
+ol.pasos li{margin:6px 0}
+pre.codigo{max-height:140px;overflow:auto;background:#f6f3ee;border-radius:8px;padding:8px;font-size:11px}
+.hidden{display:none!important}
+#print{display:none}
+@media print{
+  body{background:#fff}
+  header,nav,main,.toast,#estadoBar,.no-print,#actualizarApp{display:none!important}
+  #print{display:block;font-size:12px;color:#000}
+  #print h1{font-size:17px;margin:0}
+  #print h2{font-size:13.5px;margin:12px 0 4px;border-bottom:1px solid #999;padding-bottom:2px}
+  #print .pc{border:1px solid #bbb;border-radius:6px;padding:8px;margin:8px 0;page-break-inside:avoid}
+  #print .firma{margin-top:30px;text-align:center}
+  #print .firma div{border-top:1px solid #000;width:240px;margin:0 auto;padding-top:3px}
+  #print table{border-collapse:collapse;width:100%}
+  #print td{padding:2px 6px;vertical-align:top}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="t"><b>Clínica Seniors</b><small id="hdrSub">Expediente clínico</small></div>
+  <button id="btnSalir" class="hidden" onclick="salir()">🔒 Salir</button>
+</header>
+<nav id="nav" class="hidden">
+  <button data-v="pacientes" onclick="ir('pacientes')">👥 Pacientes</button>
+  <button data-v="nuevo" onclick="nuevoPaciente()">➕ Nuevo paciente</button>
+  <button data-v="medicos" id="navMedicos" onclick="ir('medicos')">🩺 Médicos</button>
+  <button data-v="ajustes" onclick="ir('ajustes')">⚙️ Ajustes</button>
+</nav>
+<div id="estadoBar" class="estado hidden"></div>
+
+<main>
+
+<!-- ===== PRIMERA VEZ ===== -->
+<section id="v-inicio" class="hidden">
+  <div class="card">
+    <h2>Bienvenido al expediente de la clínica</h2>
+    <div class="sub">Primero creamos al <b>médico administrador</b> (el que agrega a los demás doctores). Cada doctor entra con su nombre y su propia clave.</div>
+    <label>Nombre como sale en el expediente</label>
+    <input id="i_nombre" value="Dr. Julio Barrantes">
+    <div class="row2">
+      <div><label>Especialidad</label><input id="i_esp" value="Diabetología"></div>
+      <div><label>Código MINSA (opcional)</label><input id="i_cod"></div>
+    </div>
+    <div class="row2">
+      <div><label>Clave (4 a 6 números)</label><input id="i_pin" class="pin" type="password" inputmode="numeric" maxlength="6"></div>
+      <div><label>Repetir clave</label><input id="i_pin2" class="pin" type="password" inputmode="numeric" maxlength="6"></div>
+    </div>
+    <button class="btn btn-p full" onclick="crearAdmin()">Crear y entrar</button>
+  </div>
+  <div class="card">
+    <h2>¿La clínica ya está conectada?</h2>
+    <div class="sub">Si otro doctor ya instaló la app y te mandó el <b>código de conexión</b>, pegalo aquí.</div>
+    <textarea id="i_codigo" placeholder="Pegá aquí el código de conexión de la clínica"></textarea>
+    <button class="btn btn-s full" onclick="conectarConCodigo(document.getElementById('i_codigo').value)">Conectar</button>
+  </div>
+</section>
+
+<!-- ===== ENTRAR ===== -->
+<section id="v-login" class="hidden">
+  <div class="card">
+    <h2>¿Quién va a consultar?</h2>
+    <div class="sub">Tocá tu nombre y escribí tu clave.</div>
+    <div class="medicos" id="listaLogin"></div>
+    <div id="loginPinBox" class="hidden">
+      <label id="loginQuien"></label>
+      <input id="loginPin" class="pin" type="password" inputmode="numeric" maxlength="6" onkeydown="if(event.key==='Enter')entrar()">
+      <button class="btn btn-p full" onclick="entrar()">Entrar</button>
+    </div>
+    <div id="loginMsg"></div>
+  </div>
+  <div class="muted" style="font-size:12px;text-align:center" id="loginModo"></div>
+</section>
+
+<!-- ===== PACIENTES ===== -->
+<section id="v-pacientes" class="hidden">
+  <div class="card">
+    <input id="buscar" placeholder="🔎 Buscar por nombre, cédula o número de expediente" oninput="listarPacientes()">
+    <div id="filtroMedicoBox" class="hidden">
+      <label>Ver pacientes de</label>
+      <select id="filtroMedico" onchange="listarPacientes()"></select>
+    </div>
+  </div>
+  <div class="card"><div id="listaPac"></div></div>
+</section>
+
+<!-- ===== DATOS DEL PACIENTE (nuevo / editar) ===== -->
+<section id="v-nuevo" class="hidden">
+  <div class="card">
+    <h2 id="pTitulo">Apertura de expediente</h2>
+    <div class="sub" id="pSub">Datos generales del paciente.</div>
+    <label>Nombre completo *</label><input id="p_nombre">
+    <div class="row2">
+      <div><label>Cédula</label><input id="p_cedula" autocapitalize="characters"></div>
+      <div><label>Fecha de nacimiento</label><input id="p_nac" type="date"></div>
+    </div>
+    <div class="row2">
+      <div><label>Sexo</label><select id="p_sexo"><option value="">—</option><option>Femenino</option><option>Masculino</option></select></div>
+      <div><label>Teléfono / WhatsApp</label><input id="p_tel" inputmode="tel"></div>
+    </div>
+    <label>Dirección</label><input id="p_dir">
+    <div class="row2">
+      <div><label>Ocupación</label><input id="p_ocup"></div>
+      <div><label>Estado civil</label><input id="p_civil"></div>
+    </div>
+    <div class="row2">
+      <div><label>Contacto de emergencia / cuidador</label><input id="p_contacto"></div>
+      <div><label>Teléfono del contacto</label><input id="p_contactoTel" inputmode="tel"></div>
+    </div>
+    <h3>Antecedentes</h3>
+    <label>Alergias</label><input id="p_alergias" placeholder="Ninguna conocida">
+    <label>Personales patológicos (diabetes, hipertensión, etc.)</label><textarea id="p_app"></textarea>
+    <label>Medicamentos que toma</label><textarea id="p_meds"></textarea>
+    <label>Quirúrgicos / hospitalizaciones</label><textarea id="p_quir"></textarea>
+    <label>Familiares</label><textarea id="p_af"></textarea>
+    <label>No patológicos (tabaco, alcohol, actividad física, alimentación)</label><textarea id="p_apnp"></textarea>
+    <label>Gineco-obstétricos (si aplica)</label><textarea id="p_go"></textarea>
+    <div id="p_compartirBox">
+      <h3>Compartir con otro médico de la clínica</h3>
+      <div class="sub">Si otro doctor también atiende a este paciente, marcalo para que pueda ver y agregar consultas.</div>
+      <div id="p_compartir"></div>
+    </div>
+    <button class="btn btn-p" onclick="guardarPaciente()">💾 Guardar</button>
+    <button class="btn btn-s" onclick="cancelarPaciente()">Cancelar</button>
+  </div>
+</section>
+
+<!-- ===== FICHA DEL PACIENTE ===== -->
+<section id="v-ficha" class="hidden">
+  <div class="card" id="fichaDatos"></div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <h2 style="margin:0">Consultas</h2>
+      <button class="btn btn-p btn-sm" style="margin:0" onclick="nuevaConsulta()">➕ Nueva consulta</button>
+    </div>
+    <div id="fichaConsultas"></div>
+  </div>
+</section>
+
+<!-- ===== CONSULTA ===== -->
+<section id="v-consulta" class="hidden">
+  <div class="card">
+    <h2 id="cTitulo">Consulta</h2>
+    <div class="sub" id="cSub"></div>
+    <div class="row2">
+      <div><label>Fecha</label><input id="c_fecha" type="date"></div>
+      <div><label>Tipo</label><select id="c_tipo"><option>Primera vez</option><option>Subsecuente</option><option>Emergencia</option><option>Control</option></select></div>
+    </div>
+    <label>Motivo de consulta</label><textarea id="c_motivo"></textarea>
+    <label>Historia de la enfermedad actual</label><textarea id="c_hea" style="min-height:90px"></textarea>
+    <h3>Signos vitales</h3>
+    <div class="row3">
+      <div><label>Presión arterial</label><input id="c_pa" placeholder="120/80"></div>
+      <div><label>Frec. cardiaca</label><input id="c_fc" inputmode="decimal"></div>
+      <div><label>Frec. respiratoria</label><input id="c_fr" inputmode="decimal"></div>
+      <div><label>Temperatura °C</label><input id="c_t" inputmode="decimal"></div>
+      <div><label>Saturación O₂ %</label><input id="c_sat" inputmode="decimal"></div>
+      <div><label>Glucosa capilar mg/dL</label><input id="c_gluc" inputmode="decimal"></div>
+      <div><label>Peso kg</label><input id="c_peso" inputmode="decimal" oninput="calcIMC()"></div>
+      <div><label>Talla cm</label><input id="c_talla" inputmode="decimal" oninput="calcIMC()"></div>
+      <div><label>IMC</label><input id="c_imc" readonly></div>
+    </div>
+    <label>Examen físico</label><textarea id="c_ef" style="min-height:90px"></textarea>
+
+    <details id="detMet">
+      <summary>Control metabólico / diabetes (opcional)</summary>
+      <div class="row3">
+        <div><label>HbA1c %</label><input id="m_hba1c" inputmode="decimal"></div>
+        <div><label>Glucosa ayunas</label><input id="m_gaj" inputmode="decimal"></div>
+        <div><label>Colesterol total</label><input id="m_col" inputmode="decimal"></div>
+        <div><label>LDL</label><input id="m_ldl" inputmode="decimal"></div>
+        <div><label>Triglicéridos</label><input id="m_tg" inputmode="decimal"></div>
+        <div><label>Creatinina</label><input id="m_cr" inputmode="decimal"></div>
+        <div><label>TFG</label><input id="m_tfg" inputmode="decimal"></div>
+        <div><label>Microalbuminuria</label><input id="m_malb"></div>
+        <div><label>Circ. abdominal cm</label><input id="m_cintura" inputmode="decimal"></div>
+      </div>
+      <label>Revisión de pies / complicaciones</label><textarea id="m_pies"></textarea>
+    </details>
+
+    <details id="detGer">
+      <summary>Valoración geriátrica (opcional)</summary>
+      <div class="row3">
+        <div><label>Barthel (0-100)</label><input id="g_barthel" inputmode="numeric"></div>
+        <div><label>Katz</label><input id="g_katz"></div>
+        <div><label>Lawton (0-8)</label><input id="g_lawton" inputmode="numeric"></div>
+        <div><label>Pfeiffer / MMSE</label><input id="g_cog"></div>
+        <div><label>Yesavage (depresión)</label><input id="g_gds"></div>
+        <div><label>MNA (nutrición)</label><input id="g_mna"></div>
+      </div>
+      <label>Caídas, marcha y equilibrio</label><textarea id="g_caidas"></textarea>
+      <label>Polifarmacia / revisión de medicamentos</label><textarea id="g_polif"></textarea>
+      <label>Situación social / cuidador</label><textarea id="g_social"></textarea>
+    </details>
+
+    <h3>Diagnóstico</h3>
+    <div class="cie-wrap">
+      <input id="cie_buscar" placeholder="🔎 Buscar diagnóstico CIE-10 (ej. diabetes, E11)" oninput="cieFiltrar(this.value)" autocomplete="off">
+      <div class="cie-list" id="cie_lista"></div>
+    </div>
+    <textarea id="c_dx" style="margin-top:6px"></textarea>
+    <label>Plan / tratamiento / indicaciones</label><textarea id="c_plan" style="min-height:90px"></textarea>
+    <label>Exámenes indicados</label><textarea id="c_exam"></textarea>
+    <label>Próxima cita</label><input id="c_prox" type="date">
+    <button class="btn btn-p" onclick="guardarConsulta()">💾 Guardar consulta</button>
+    <button class="btn btn-s" onclick="abrirFicha(ACT.pac)">Cancelar</button>
+  </div>
+</section>
+
+<!-- ===== MÉDICOS (administrador) ===== -->
+<section id="v-medicos" class="hidden">
+  <div class="card">
+    <h2>Médicos de la clínica</h2>
+    <div class="sub">Cada doctor entra con su nombre y su clave, y ve <b>solo sus pacientes</b> (y los que otro doctor le comparta). El administrador ve todos.</div>
+    <div id="listaMedicos"></div>
+  </div>
+  <div class="card" id="cardMedicoForm">
+    <h2 id="mTitulo">Agregar médico</h2>
+    <label>Nombre como sale en el expediente</label><input id="m_nombre" placeholder="Dra. …">
+    <div class="row2">
+      <div><label>Especialidad</label><input id="m_esp" placeholder="Medicina Interna y Geriatría"></div>
+      <div><label>Código MINSA (opcional)</label><input id="m_cod"></div>
+    </div>
+    <div class="row2">
+      <div><label id="m_pinLbl">Clave (4 a 6 números)</label><input id="m_pin" class="pin" type="password" inputmode="numeric" maxlength="6"></div>
+      <div><label>¿Es administrador?</label><select id="m_admin"><option value="0">No</option><option value="1">Sí (puede ver todo y agregar médicos)</option></select></div>
+    </div>
+    <button class="btn btn-p" onclick="guardarMedico()">💾 Guardar médico</button>
+    <button class="btn btn-s hidden" id="m_cancelar" onclick="limpiarMedico()">Cancelar</button>
+  </div>
+</section>
+
+<!-- ===== AJUSTES ===== -->
+<section id="v-ajustes" class="hidden">
+  <div class="card">
+    <h2>Mi clave</h2>
+    <div class="row2">
+      <div><label>Clave nueva</label><input id="a_pin" class="pin" type="password" inputmode="numeric" maxlength="6"></div>
+      <div><label>Repetir</label><input id="a_pin2" class="pin" type="password" inputmode="numeric" maxlength="6"></div>
+    </div>
+    <button class="btn btn-p btn-sm" onclick="cambiarMiClave()">Cambiar mi clave</button>
+  </div>
+
+  <div class="card" id="cardGoogle">
+    <h2>Guardar en Google (para usar en varios aparatos)</h2>
+    <div id="googleEstado"></div>
+    <div id="googlePasos"></div>
+  </div>
+
+  <div class="card" id="cardRespaldo">
+    <h2>Copia de seguridad</h2>
+    <div class="sub">Baja un archivo con todo lo que ves en la app. Guardalo en Google Drive o iCloud.</div>
+    <button class="btn btn-s btn-sm" onclick="exportar()">💾 Bajar copia</button>
+    <label class="btn btn-s btn-sm" id="btnImportar" style="cursor:pointer">📥 Traer copia
+      <input type="file" accept=".json,application/json" onchange="importar(event)" style="display:none">
+    </label>
+  </div>
+</section>
+
+</main>
+
+<div id="print"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CIE10 = [["O03.9","Aborto espontáneo"],["K61.0","Absceso anal"],["L02.9","Absceso cutáneo"],["N75.1","Absceso de glándula de Bartolino"],["L70.9","Acné"],["Z73.0","Agotamiento (burnout)"],["T78.4","Alergia no especificada"],["L64.9","Alopecia androgénica"],["L63.9","Alopecia areata"],["H53.9","Alteración visual no especificada"],["R44.0","Alucinaciones auditivas"],["A06.9","Amebiasis no especificada"],["O20.0","Amenaza de aborto"],["N91.2","Amenorrea no especificada"],["J03.9","Amigdalitis aguda"],["J35.0","Amigdalitis crónica"],["D64.9","Anemia no especificada"],["D53.9","Anemia nutricional no especificada"],["D50.9","Anemia por deficiencia de hierro"],["D51.9","Anemia por deficiencia de vitamina B12"],["I20.9","Angina de pecho"],["R63.0","Anorexia (pérdida de apetito)"],["B76.9","Anquilostomiasis"],["K35.8","Apendicitis aguda"],["K37","Apendicitis no especificada"],["G47.3","Apnea del sueño"],["I49.9","Arritmia cardíaca no especificada"],["M13.9","Artritis no especificada"],["M06.9","Artritis reumatoide"],["M05.9","Artritis reumatoide seropositiva"],["B77.9","Ascariasis"],["J45.9","Asma no especificada"],["J45.0","Asma predominantemente alérgica"],["Z30.9","Atención anticonceptiva"],["Z48.0","Atención de heridas quirúrgicas"],["Z39.1","Atención y examen de madre en lactancia"],["R63.5","Aumento anormal de peso"],["F84.0","Autismo"],["H01.0","Blefaritis"],["I44.7","Bloqueo de rama"],["E04.9","Bocio no tóxico"],["R00.1","Bradicardia no especificada"],["J47","Bronquiectasia"],["J21.9","Bronquiolitis aguda"],["J20.9","Bronquitis aguda"],["J42","Bronquitis crónica"],["J40","Bronquitis no especificada"],["R25.2","Calambre y espasmo"],["K80.2","Cálculo de vesícula biliar (colelitiasis)"],["N20.0","Cálculo del riñón"],["N20.1","Cálculo del uréter"],["L84","Callos y callosidades"],["B37.9","Candidiasis"],["M75.0","Capsulitis adhesiva del hombro"],["I11.9","Cardiopatía hipertensiva"],["I25.9","Cardiopatía isquémica crónica"],["H25.9","Catarata senil"],["R51","Cefalea"],["G44.2","Cefalea tensional"],["L03.9","Celulitis"],["M54.2","Cervicalgia"],["N72","Cervicitis"],["T78.2","Choque anafiláctico"],["R03.0","Cifra elevada de PA sin dx de HTA"],["K74.6","Cirrosis hepática"],["N30.9","Cistitis"],["K81.9","Colecistitis"],["N23","Cólico renal no especificado"],["K51.9","Colitis ulcerosa"],["H10.9","Conjuntivitis"],["H10.1","Conjuntivitis atópica aguda"],["Z71.3","Consejería dietética"],["Z71.9","Consulta para asesoramiento"],["Z00.1","Control de salud del niño"],["R56.8","Convulsiones no especificadas"],["U07.1","COVID-19 confirmado"],["U07.2","COVID-19 no confirmado"],["M16.9","Coxartrosis (artrosis de cadera)"],["R53.8","Debilidad (astenia)"],["E55.9","Deficiencia de vitamina D"],["E53.8","Deficiencia de vitaminas B"],["E63.9","Deficiencia nutricional no especificada"],["H35.3","Degeneración macular"],["A90","Dengue clásico"],["A91","Dengue hemorrágico"],["A97.9","Dengue no especificado"],["F10.2","Dependencia del alcohol"],["F17.2","Dependencia del tabaco"],["E86","Depleción de volumen (deshidratación)"],["L23.9","Dermatitis alérgica de contacto"],["L20.9","Dermatitis atópica"],["L30.9","Dermatitis no especificada"],["L21.9","Dermatitis seborreica"],["B35.9","Dermatofitosis (tiña)"],["J90","Derrame pleural"],["E43","Desnutrición proteico-calórica grave"],["E44.0","Desnutrición proteico-calórica moderada"],["R41.0","Desorientación no especificada"],["J34.2","Desviación del tabique nasal"],["O24.4","Diabetes gestacional"],["E14.9","Diabetes mellitus no especificada"],["E10.9","Diabetes mellitus tipo 1"],["E11.9","Diabetes mellitus tipo 2 sin complicaciones"],["E11.6","Diabetes tipo 2 con complicaciones"],["E11.5","Diabetes tipo 2 con complicaciones circulatorias"],["E11.4","Diabetes tipo 2 con complicaciones neurológicas"],["R19.7","Diarrea no especificada"],["A09","Diarrea y gastroenteritis de presunto origen infeccioso"],["N48.4","Disfunción eréctil de origen orgánico"],["N94.6","Dismenorrea no especificada"],["R06.0","Disnea"],["K30","Dispepsia funcional"],["M62.6","Distensión muscular"],["R30.0","Disuria"],["R10.4","Dolor abdominal no especificado"],["M25.5","Dolor articular"],["R07.0","Dolor de garganta"],["M79.6","Dolor en miembro"],["R52.9","Dolor no especificado"],["H57.1","Dolor ocular"],["R07.4","Dolor torácico no especificado"],["M54.9","Dorsalgia no especificada"],["M53.9","Dorsopatía no especificada"],["R60.9","Edema no especificado"],["T63.4","Efecto de veneno de artrópodo"],["Z32.1","Embarazo confirmado"],["Z02.7","Emisión de certificado médico"],["Z76.0","Emisión de receta repetida"],["N80.9","Endometriosis"],["K90.0","Enfermedad celíaca"],["G30.9","Enfermedad de Alzheimer"],["B57.9","Enfermedad de Chagas"],["K50.9","Enfermedad de Crohn"],["K11.9","Enfermedad de glándula salival"],["J38.3","Enfermedad de las cuerdas vocales"],["A69.2","Enfermedad de Lyme"],["H81.0","Enfermedad de Ménière"],["G20","Enfermedad de Parkinson"],["K63.9","Enfermedad del intestino no especificada"],["K57.9","Enfermedad diverticular del intestino"],["N73.9","Enfermedad inflamatoria pélvica"],["B08.4","Enfermedad mano-pie-boca"],["K21.9","Enfermedad por reflujo gastroesofágico"],["B24","Enfermedad por VIH"],["N18.9","Enfermedad renal crónica"],["I73.9","Enfermedad vascular periférica"],["J43.9","Enfisema"],["M77.1","Epicondilitis lateral"],["M77.0","Epicondilitis medial"],["G40.9","Epilepsia"],["F32.9","Episodio depresivo"],["J44.1","EPOC con exacerbación aguda"],["J44.9","EPOC no especificada"],["N18.3","ERC estadio 3"],["A46","Erisipela"],["R21","Erupción cutánea (rash)"],["L27.0","Erupción por medicamentos"],["B86","Escabiosis (sarna)"],["A38","Escarlatina"],["S83.6","Esguince de rodilla"],["S93.4","Esguince de tobillo"],["F20.9","Esquizofrenia"],["Z33","Estado de embarazo (incidental)"],["Z98.8","Estado posquirúrgico"],["N95.1","Estados menopáusicos"],["M48.0","Estenosis del canal medular"],["K12.1","Estomatitis"],["K59.0","Estreñimiento"],["Z01.7","Examen de laboratorio"],["Z13.9","Examen de pesquisa especial"],["Z09.9","Examen de seguimiento postratamiento"],["Z00.0","Examen médico general"],["Z04.9","Examen por razones administrativas"],["O47.9","Falso trabajo de parto"],["J02.9","Faringitis aguda"],["M72.2","Fascitis plantar"],["I48","Fibrilación y aleteo auricular"],["M79.7","Fibromialgia"],["R50.9","Fiebre no especificada"],["A01.0","Fiebre tifoidea"],["K60.2","Fisura anal"],["I80.9","Flebitis y tromboflebitis"],["N89.8","Flujo vaginal (leucorrea)"],["M67.4","Ganglión"],["K29.5","Gastritis crónica"],["K29.7","Gastritis no especificada"],["A09.9","Gastroenteritis no especificada"],["K52.9","Gastroenteritis y colitis no infecciosa"],["H40.9","Glaucoma"],["M17.9","Gonartrosis (artrosis de rodilla)"],["M10.9","Gota"],["R82.7","Hallazgos microbiológicos anormales en orina"],["R31","Hematuria"],["K92.2","Hemorragia gastrointestinal"],["N93.9","Hemorragia uterina anormal"],["K64.9","Hemorroides"],["I84.9","Hemorroides (localización no especificada)"],["B18.1","Hepatitis viral B crónica"],["B18.2","Hepatitis viral C crónica"],["B18.9","Hepatitis viral crónica"],["S61.9","Herida de la muñeca y mano"],["T14.1","Herida de región no especificada"],["K44.9","Hernia diafragmática"],["K40.9","Hernia inguinal"],["K42.9","Hernia umbilical"],["B02.9","Herpes zóster"],["N43.3","Hidrocele"],["N13.3","Hidronefrosis"],["K76.0","Hígado graso no clasificado"],["E78.0","Hipercolesterolemia pura"],["O21.9","Hiperémesis gravídica"],["R73.9","Hiperglucemia no especificada"],["E87.5","Hiperkalemia"],["E78.5","Hiperlipidemia"],["H52.0","Hipermetropía"],["N40","Hiperplasia prostática"],["E22.1","Hiperprolactinemia"],["I10","Hipertensión esencial (primaria)"],["O13","Hipertensión gestacional"],["I27.2","Hipertensión pulmonar"],["I15.9","Hipertensión secundaria"],["E05.9","Hipertiroidismo (tirotoxicosis)"],["E05.0","Hipertiroidismo con bocio difuso"],["E78.1","Hipertrigliceridemia pura"],["E79.0","Hiperuricemia sin gota"],["H90.3","Hipoacusia neurosensorial"],["E16.2","Hipoglucemia no especificada"],["E87.6","Hipokalemia"],["E23.0","Hipopituitarismo"],["I95.9","Hipotensión"],["E03.9","Hipotiroidismo"],["P59.9","Ictericia neonatal"],["L01.0","Impétigo"],["I21.9","Infarto agudo de miocardio"],["I63.9","Infarto cerebral (ACV isquémico)"],["J06.9","Infección aguda de vías respiratorias superiores"],["O23.9","Infección de vías urinarias en embarazo"],["N39.0","Infección de vías urinarias, sitio no especificado"],["A54.9","Infección gonocócica"],["A04.9","Infección intestinal bacteriana"],["A08.4","Infección intestinal viral"],["L08.9","Infección local de piel"],["B00.9","Infección por herpes simple"],["B95.6","Infección por Staphylococcus aureus"],["B34.9","Infección viral no especificada"],["N97.9","Infertilidad femenina"],["J11.1","Influenza con manifestaciones respiratorias"],["G47.0","Insomnio"],["F51.0","Insomnio no orgánico"],["E27.1","Insuficiencia adrenocortical primaria"],["I50.9","Insuficiencia cardíaca"],["I34.0","Insuficiencia mitral"],["I87.2","Insuficiencia venosa crónica"],["A05.9","Intoxicación alimentaria bacteriana"],["H20.9","Iridociclitis (uveítis)"],["G45.9","Isquemia cerebral transitoria (AIT)"],["E40","Kwashiorkor"],["J04.0","Laringitis aguda"],["B55.9","Leishmaniasis"],["A27.9","Leptospirosis"],["I88.9","Linfadenitis inespecífica"],["D17.9","Lipoma"],["M54.5","Lumbago (dolor lumbar bajo)"],["M54.4","Lumbago con ciática"],["M32.9","Lupus eritematoso sistémico"],["R53","Malestar y fatiga"],["R42","Mareo y vértigo"],["N64.4","Mastodinia (dolor mamario)"],["N60.1","Mastopatía fibroquística"],["G03.9","Meningitis no especificada"],["N92.0","Menstruación excesiva/frecuente"],["G57.6","Metatarsalgia (lesión plantar)"],["M79.1","Mialgia"],["B49","Micosis no especificada"],["G43.9","Migraña"],["G43.0","Migraña sin aura"],["H52.1","Miopía"],["W57","Mordedura/picadura de insecto no venenoso"],["R11.0","Náusea"],["R11","Náusea y vómito"],["Z23","Necesidad de inmunización"],["J15.9","Neumonía bacteriana"],["J18.9","Neumonía no especificada"],["J93.9","Neumotórax"],["M79.2","Neuralgia y neuritis"],["F48.0","Neurastenia"],["Q82.5","Nevo no neoplásico"],["E66.9","Obesidad"],["E66.0","Obesidad por exceso de calorías"],["Z03.9","Observación por sospecha de enfermedad"],["H04.1","Ojo seco (síndrome)"],["H00.0","Orzuelo"],["M81.9","Osteoporosis"],["H92.0","Otalgia (dolor de oído)"],["H60.9","Otitis externa"],["H66.9","Otitis media"],["Z00.8","Otros exámenes generales"],["R68.8","Otros síntomas generales especificados"],["B54","Paludismo (malaria) no especificado"],["G51.0","Parálisis de Bell"],["B82.9","Parasitosis intestinal no especificada"],["B26.9","Parotiditis (paperas)"],["R63.4","Pérdida anormal de peso"],["M21.4","Pie plano"],["N10","Pielonefritis aguda"],["R12","Pirosis (acidez)"],["R09.1","Pleuresía"],["M15.9","Poliartrosis (osteoartritis)"],["M35.3","Polimialgia reumática"],["G62.9","Polineuropatía"],["J33.9","Pólipo nasal"],["O14.9","Preeclampsia"],["H52.4","Presbicia"],["P92.9","Problema de alimentación del neonato"],["Z63.0","Problema en relación con cónyuge/pareja"],["Z56.9","Problema relacionado con el empleo"],["Z72.0","Problema relacionado con el tabaco"],["N81.9","Prolapso genital femenino"],["N41.9","Prostatitis"],["R80","Proteinuria aislada"],["L29.9","Prurito"],["F29","Psicosis no especificada"],["L40.9","Psoriasis"],["H11.0","Pterigión"],["H16.9","Queratitis"],["L57.0","Queratosis actínica"],["L82","Queratosis seborreica"],["N83.2","Quiste de ovario"],["N28.1","Quiste renal adquirido"],["L72.1","Quiste sebáceo"],["P07.3","Recién nacido pretérmino"],["R62.8","Retraso del desarrollo"],["R62.0","Retraso en hitos del desarrollo"],["J30.9","Rinitis alérgica"],["J31.0","Rinitis crónica"],["J00","Rinofaringitis aguda (resfriado común)"],["L71.9","Rosácea"],["N70.9","Salpingitis y ooforitis"],["B05.9","Sarampión"],["Z39.2","Seguimiento posparto"],["Z51.1","Sesión de quimioterapia"],["A51.9","Sífilis precoz"],["K58.0","SII con diarrea"],["R55","Síncope y colapso"],["K58.9","Síndrome de intestino irritable"],["E28.2","Síndrome de ovario poliquístico"],["G56.0","Síndrome del túnel carpiano"],["N05.9","Síndrome nefrítico"],["N04.9","Síndrome nefrótico"],["M65.9","Sinovitis y tenosinovitis"],["R45.8","Síntomas emocionales"],["J01.9","Sinusitis aguda"],["Z34.9","Supervisión de embarazo normal"],["H61.2","Tapón de cerumen"],["R00.0","Taquicardia no especificada"],["I47.1","Taquicardia supraventricular"],["A75.9","Tifus"],["H93.1","Tinnitus (acúfeno)"],["E06.3","Tiroiditis autoinmune (Hashimoto)"],["R05","Tos"],["B58.9","Toxoplasmosis"],["F31.9","Trastorno afectivo bipolar"],["M25.9","Trastorno articular no especificado"],["L90.9","Trastorno atrófico de la piel"],["F43.2","Trastorno de adaptación"],["F41.9","Trastorno de ansiedad"],["F41.1","Trastorno de ansiedad generalizada"],["M51.9","Trastorno de disco intervertebral"],["F43.1","Trastorno de estrés postraumático"],["F50.9","Trastorno de la conducta alimentaria"],["L98.9","Trastorno de la piel no especificado"],["D72.9","Trastorno de leucocitos"],["F41.0","Trastorno de pánico"],["F60.9","Trastorno de personalidad"],["L81.9","Trastorno de pigmentación"],["M70.9","Trastorno de tejidos blandos por uso excesivo"],["H43.9","Trastorno del cuerpo vítreo (miodesopsias)"],["G47.9","Trastorno del sueño"],["F33.9","Trastorno depresivo recurrente"],["L73.9","Trastorno folicular"],["F90.9","Trastorno hipercinético (TDAH)"],["M23.9","Trastorno interno de la rodilla"],["E88.9","Trastorno metabólico"],["J98.9","Trastorno respiratorio no especificado"],["F45.9","Trastorno somatomorfo"],["T14.9","Traumatismo no especificado"],["T14.0","Traumatismo superficial"],["S00.9","Traumatismo superficial de cabeza"],["A59.9","Tricomoniasis"],["D69.6","Trombocitopenia no especificada"],["A15.9","Tuberculosis respiratoria confirmada"],["K25.9","Úlcera gástrica"],["K27.9","Úlcera péptica"],["L60.0","Uña encarnada"],["L50.9","Urticaria"],["N76.0","Vaginitis aguda"],["N77.1","Vaginitis por candidiasis"],["N76.1","Vaginitis subaguda"],["I05.9","Valvulopatía mitral reumática"],["B01.9","Varicela sin complicaciones"],["I83.9","Várices de miembros inferiores"],["A63.0","Verrugas anogenitales (VPH)"],["B07","Verrugas víricas"],["H81.1","Vértigo posicional benigno"]];
+</script>
+<script>
+/* ================== CONFIGURACIÓN ================== */
+const CLINICA = {
+  nombre:'Clínica Seniors',
+  lema:'Un nuevo concepto en salud',
+  dir:'Tica Bus ½ c. al norte, Managua, Nicaragua',
+  tel:'Tel. (505) 2222-3467 · WhatsApp (505) 7742-1553'
+};
+const MINUTOS_BLOQUEO = 10;   // se cierra sola la sesión si nadie la usa
+const K_CFG = 'clin_cfg', K_LOCAL = 'clin_local', K_GMED = 'clin_g_medicos';
+
+let CFG = leerJSON(K_CFG) || {};      // {url, clave} si está conectada a Google
+let DB = null;                         // datos en memoria de la sesión
+let YO = null;                         // médico que entró
+let ACT = {pac:null, cons:null, editPac:null, editMed:null};
+let elegidoLogin = null;
+
+/* ================== UTILIDADES ================== */
+function $(id){ return document.getElementById(id); }
+function leerJSON(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+function guardarJSON(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ alert('No se pudo guardar en este aparato (memoria llena).'); return false; } }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function hoyISO(){ const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
+function fechaBonita(iso){ if(!iso) return ''; const [y,m,d]=iso.split('-'); return d+'/'+m+'/'+y; }
+function edad(nac){ if(!nac) return ''; const n=new Date(nac+'T12:00'); const h=new Date(); let e=h.getFullYear()-n.getFullYear(); if(h.getMonth()<n.getMonth()||(h.getMonth()===n.getMonth()&&h.getDate()<n.getDate())) e--; return e>=0? e+' años':''; }
+function norm(s){ return (s||'').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+function iniciales(n){ return (n||'?').replace(/^(dr|dra)\.?\s+/i,'').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase(); }
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),2600); }
+async function hashPin(id,pin){
+  const data=new TextEncoder().encode(id+':'+pin+':clinica-seniors');
+  const b=await crypto.subtle.digest('SHA-256',data);
+  return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function pinValido(p){ return /^\d{4,6}$/.test(p); }
+function modoGoogle(){ return !!(CFG.url && CFG.clave); }
+
+/* ================== VISTAS ================== */
+const VISTAS=['inicio','login','pacientes','nuevo','ficha','consulta','medicos','ajustes'];
+function mostrar(v){
+  VISTAS.forEach(x=>$('v-'+x).classList.toggle('hidden', x!==v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  window.scrollTo(0,0);
+}
+function ir(v){
+  if(!YO) return mostrar(modoGoogle()||medicosLocales().length? 'login':'inicio');
+  if(v==='pacientes'){ prepararFiltro(); listarPacientes(); }
+  if(v==='medicos'){ if(!YO.admin) return; pintarMedicos(); limpiarMedico(); }
+  if(v==='ajustes'){ pintarAjustes(); }
+  mostrar(v);
+}
+
+/* ================== ALMACENAMIENTO ==================
+   Modo local: todo en este aparato (clin_local).
+   Modo Google: la hoja de cálculo de la clínica es la fuente; aquí queda una copia de lo que
+   le toca ver a cada médico (clin_g_<id>), para trabajar aunque se vaya el internet. */
+function dbVacia(){ return {medicos:{}, pacientes:{}, consultas:{}, meta:{seq:0}, pend:{}, since:0}; }
+function medicosLocales(){ const d=leerJSON(K_LOCAL); return d? Object.values(d.medicos||{}) : []; }
+function claveDB(){ return modoGoogle()? 'clin_g_'+YO.id : K_LOCAL; }
+function cargarDB(){
+  if(modoGoogle()){
+    DB = Object.assign(dbVacia(), leerJSON('clin_g_'+YO.id)||{});
+    (leerJSON(K_GMED)||[]).forEach(m=>{ DB.medicos[m.id]=Object.assign({}, DB.medicos[m.id]||{}, m); });
+  } else {
+    DB = Object.assign(dbVacia(), leerJSON(K_LOCAL)||{});
+  }
+}
+function guardarDB(){
+  if(!DB) return;
+  guardarJSON(claveDB(), DB);
+  pintarEstado();
+}
+function marcar(tipo, reg){
+  reg.upd = Date.now();
+  DB[tipo==='medico'?'medicos':tipo==='paciente'?'pacientes':'consultas'][reg.id]=reg;
+  if(modoGoogle()) DB.pend[tipo+':'+reg.id]=reg.upd;
+  guardarDB();
+  if(modoGoogle()) sincronizarPronto();
+}
+
+/* ================== GOOGLE (Apps Script) ================== */
+async function llamar(datos){
+  const r = await fetch(CFG.url, {method:'POST', body:JSON.stringify(Object.assign({clave:CFG.clave}, datos)), redirect:'follow'});
+  const t = await r.text();
+  try{ return JSON.parse(t); }catch(e){ throw new Error('Google no respondió bien'); }
+}
+let syncTimer=null, sincronizando=false;
+function sincronizarPronto(){ clearTimeout(syncTimer); syncTimer=setTimeout(sincronizar, 1500); }
+async function sincronizar(){
+  if(!modoGoogle()||!YO||sincronizando) return;
+  sincronizando=true; pintarEstado('…');
+  try{
+    const enviados = Object.assign({}, DB.pend);
+    const cambios = Object.keys(enviados).map(k=>{
+      const [tipo,id]=[k.slice(0,k.indexOf(':')), k.slice(k.indexOf(':')+1)];
+      const col = tipo==='medico'?'medicos':tipo==='paciente'?'pacientes':'consultas';
+      return DB[col][id]? {tipo, reg:DB[col][id]} : null;
+    }).filter(Boolean);
+    const r = await llamar({accion:'sync', medico:YO.id, pin:YO.pinHash, since:DB.since||0, cambios});
+    if(!r.ok){
+      if(r.error==='pin'){ alert('Tu clave cambió o tu usuario fue desactivado. Volvé a entrar.'); salir(); return; }
+      throw new Error(r.error||'error');
+    }
+    Object.keys(enviados).forEach(k=>{ if(DB.pend[k]===enviados[k]) delete DB.pend[k]; });
+    (r.regs||[]).forEach(({tipo,reg})=>{
+      const col = tipo==='medico'?'medicos':tipo==='paciente'?'pacientes':'consultas';
+      const loc = DB[col][reg.id];
+      if(loc && DB.pend[tipo+':'+reg.id] && (loc.upd||0)>(reg.upd||0)) return;
+      DB[col][reg.id]=reg;
+    });
+    if(r.medicos){ guardarJSON(K_GMED, r.medicos); r.medicos.forEach(m=>{ DB.medicos[m.id]=Object.assign({}, DB.medicos[m.id]||{}, m); }); }
+    const yo = DB.medicos[YO.id]; if(yo){ YO=Object.assign(YO, yo, {pinHash:YO.pinHash}); }
+    DB.since = r.ahora||DB.since;
+    DB.ultimaSync = Date.now();
+    guardarDB();
+    refrescarVistaActual();
+  }catch(e){
+    DB.errorSync = String(e.message||e);
+  }finally{
+    sincronizando=false; pintarEstado();
+    if(Object.keys(DB.pend||{}).length) { clearTimeout(syncTimer); syncTimer=setTimeout(sincronizar, 30000); }
+  }
+}
+function pintarEstado(txt){
+  const el=$('estadoBar');
+  if(!YO){ el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  if(!modoGoogle()){ el.className='estado off'; el.textContent='📱 Guardado solo en este aparato'; return; }
+  const p=Object.keys(DB.pend||{}).length;
+  if(txt){ el.className='estado pend'; el.textContent='🔄 Guardando en Google…'; return; }
+  if(p){ el.className='estado pend'; el.textContent='⏳ '+p+' cambio(s) esperando internet para subir a Google'; return; }
+  el.className='estado ok'; el.textContent='☁️ Todo guardado en Google'+(DB.ultimaSync? ' · '+new Date(DB.ultimaSync).toLocaleTimeString('es-NI',{hour:'2-digit',minute:'2-digit'}):'');
+}
+function refrescarVistaActual(){
+  const v=VISTAS.find(x=>!$('v-'+x).classList.contains('hidden'));
+  if(v==='pacientes') listarPacientes();
+  if(v==='ficha' && ACT.pac) pintarFicha();
+  if(v==='medicos') pintarMedicos();
+}
+window.addEventListener('online', ()=>sincronizar());
+setInterval(()=>{ if(YO && modoGoogle() && document.visibilityState==='visible') sincronizar(); }, 120000);
+
+/* ================== PRIMERA VEZ / ENTRAR ================== */
+async function crearAdmin(){
+  const nombre=$('i_nombre').value.trim(), pin=$('i_pin').value.trim();
+  if(!nombre) return alert('Escribí el nombre.');
+  if(!pinValido(pin)) return alert('La clave tiene que ser de 4 a 6 números.');
+  if(pin!==$('i_pin2').value.trim()) return alert('Las dos claves no son iguales.');
+  const id=uid();
+  const m={id, nombre, especialidad:$('i_esp').value.trim(), codigo:$('i_cod').value.trim(), admin:true, activo:true, pinHash:await hashPin(id,pin), upd:Date.now()};
+  const d=dbVacia(); d.medicos[id]=m; guardarJSON(K_LOCAL,d);
+  YO=Object.assign({},m); cargarDB(); empezarSesion();
+}
+async function pintarLogin(){
+  $('loginPinBox').classList.add('hidden'); $('loginMsg').innerHTML=''; elegidoLogin=null;
+  let meds;
+  if(modoGoogle()){
+    meds = leerJSON(K_GMED)||[];
+    $('loginModo').textContent='☁️ Conectada a Google de la clínica';
+    try{ const r=await llamar({accion:'medicos'}); if(r.ok){ meds=r.medicos; guardarJSON(K_GMED, meds); } else if(r.error==='clave'){ $('loginMsg').innerHTML='<div class="alert a-err">El código de conexión ya no sirve. Pedile al administrador uno nuevo (⚙️ Ajustes).</div>'; } }catch(e){}
+  } else {
+    meds = medicosLocales();
+    $('loginModo').textContent='📱 Guardado solo en este aparato';
+  }
+  meds = meds.filter(m=>m.activo!==false).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  $('listaLogin').innerHTML = meds.map(m=>`<div class="medico" data-id="${esc(m.id)}" onclick="elegirLogin('${esc(m.id)}')"><b>${esc(m.nombre)}</b><small>${esc(m.especialidad||'')}</small></div>`).join('') || '<div class="muted">No hay médicos todavía.</div>';
+  pintarLogin.meds = meds;
+}
+function elegirLogin(id){
+  elegidoLogin = pintarLogin.meds.find(m=>m.id===id);
+  document.querySelectorAll('#listaLogin .medico').forEach(el=>el.classList.toggle('on', el.dataset.id===id));
+  $('loginQuien').textContent='Clave de '+elegidoLogin.nombre;
+  $('loginPinBox').classList.remove('hidden'); $('loginMsg').innerHTML='';
+  $('loginPin').value=''; $('loginPin').focus();
+}
+async function entrar(){
+  if(!elegidoLogin) return;
+  const pin=$('loginPin').value.trim();
+  if(!pin) return;
+  const h=await hashPin(elegidoLogin.id, pin);
+  const msg=t=>$('loginMsg').innerHTML='<div class="alert a-err">'+t+'</div>';
+  if(!modoGoogle()){
+    const m=medicosLocales().find(x=>x.id===elegidoLogin.id);
+    if(!m || m.pinHash!==h) return msg('Clave equivocada.');
+    YO=Object.assign({},m); cargarDB(); return empezarSesion();
+  }
+  // Google: se revisa la clave en Google; si no hay internet, con la última clave que funcionó aquí
+  try{
+    const r=await llamar({accion:'sync', medico:elegidoLogin.id, pin:h, since:0, cambios:[]});
+    if(!r.ok){ return msg(r.error==='pin'?'Clave equivocada.':'Google dijo: '+esc(r.error)); }
+    YO=Object.assign({}, elegidoLogin, {pinHash:h}); cargarDB();
+    localStorage.setItem('clin_g_pin_'+YO.id, h);
+    empezarSesion(); sincronizar();
+  }catch(e){
+    if(localStorage.getItem('clin_g_pin_'+elegidoLogin.id)===h){
+      YO=Object.assign({}, elegidoLogin, {pinHash:h}); cargarDB(); empezarSesion(); toast('Sin internet: trabajás aquí y se sube después');
+    } else msg('Sin internet. La primera vez en este aparato hace falta internet.');
+  }
+}
+function empezarSesion(){
+  $('loginPin').value='';
+  $('btnSalir').classList.remove('hidden'); $('nav').classList.remove('hidden');
+  $('navMedicos').classList.toggle('hidden', !YO.admin);
+  $('hdrSub').textContent = YO.nombre + (YO.especialidad? ' · '+YO.especialidad:'');
+  pintarEstado(); actividad(); ir('pacientes');
+}
+function salir(){
+  if(DB) guardarDB();
+  YO=null; DB=null; ACT={pac:null,cons:null,editPac:null,editMed:null};
+  $('btnSalir').classList.add('hidden'); $('nav').classList.add('hidden'); $('estadoBar').classList.add('hidden');
+  $('hdrSub').textContent='Expediente clínico'; $('print').innerHTML='';
+  document.querySelectorAll('main input:not([type=file]), main textarea').forEach(el=>{ if(!el.closest('#v-inicio')) el.value=''; });
+  arrancar();
+}
+// Se cierra sola si nadie la toca
+let ultimaAct=Date.now();
+function actividad(){ ultimaAct=Date.now(); }
+['click','keydown','touchstart','scroll'].forEach(e=>document.addEventListener(e, actividad, {passive:true}));
+setInterval(()=>{ if(YO && Date.now()-ultimaAct > MINUTOS_BLOQUEO*60000){ salir(); toast('Se cerró la sesión por seguridad'); } }, 20000);
+
+/* ================== PACIENTES ================== */
+function puedoVer(p){ return YO.admin || p.medicoId===YO.id || (p.compartidos||[]).includes(YO.id); }
+function nombreMedico(id){ const m=DB.medicos[id]; return m? m.nombre : '—'; }
+function prepararFiltro(){
+  const box=$('filtroMedicoBox'), sel=$('filtroMedico');
+  if(!YO.admin){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  const v=sel.value||'todos';
+  sel.innerHTML='<option value="todos">Todos los médicos</option>'+Object.values(DB.medicos).map(m=>`<option value="${esc(m.id)}">${esc(m.nombre)}</option>`).join('');
+  sel.value = [...sel.options].some(o=>o.value===v)? v : 'todos';
+}
+function listarPacientes(){
+  const q=norm($('buscar').value.trim());
+  const f=YO.admin? $('filtroMedico').value||'todos' : 'todos';
+  let lista=Object.values(DB.pacientes).filter(p=>!p.borrado && puedoVer(p));
+  if(f!=='todos') lista=lista.filter(p=>p.medicoId===f || (p.compartidos||[]).includes(f));
+  if(q) lista=lista.filter(p=>norm(p.nombre).includes(q) || norm(p.cedula).includes(q) || norm(p.exp).includes(q));
+  const ult={}; Object.values(DB.consultas).forEach(c=>{ if(!c.borrado && (!ult[c.pacienteId]||c.fecha>ult[c.pacienteId])) ult[c.pacienteId]=c.fecha; });
+  lista.sort((a,b)=>(ult[b.id]||b.creado||'').localeCompare(ult[a.id]||a.creado||''));
+  $('listaPac').innerHTML = lista.length? lista.slice(0,300).map(p=>`
+    <div class="item" onclick="abrirFicha('${p.id}')">
+      <div class="av">${esc(iniciales(p.nombre))}</div>
+      <div class="i"><b>${esc(p.nombre)}</b>
+        <small>Exp. ${esc(p.exp||'(se asigna al subir)')}${p.nac?' · '+edad(p.nac):''}${ult[p.id]?' · última consulta '+fechaBonita(ult[p.id]):''}</small><br>
+        ${p.medicoId!==YO.id?'<span class="chip doc">'+esc(nombreMedico(p.medicoId))+'</span>':''}${(p.compartidos||[]).length?'<span class="chip">compartido</span>':''}
+      </div>
+    </div>`).join('') : `<div class="muted">${q?'No encontré ese paciente.':'Todavía no hay pacientes. Tocá «➕ Nuevo paciente».'}</div>`;
+}
+const CAMPOS_P=['nombre','cedula','nac','sexo','tel','dir','ocup','civil','contacto','contactoTel','alergias','app','meds','quir','af','apnp','go'];
+function nuevoPaciente(){ ACT.editPac=null; llenarPaciente({}); $('pTitulo').textContent='Apertura de expediente'; $('pSub').textContent='Médico tratante: '+YO.nombre; mostrar('nuevo'); }
+function editarPaciente(){ const p=DB.pacientes[ACT.pac]; ACT.editPac=p.id; llenarPaciente(p); $('pTitulo').textContent='Editar datos · Exp. '+(p.exp||''); $('pSub').textContent='Médico tratante: '+nombreMedico(p.medicoId); mostrar('nuevo'); }
+function llenarPaciente(p){
+  CAMPOS_P.forEach(c=>$('p_'+c).value=p[c]||'');
+  const dueno = p.medicoId||YO.id;
+  const puedeCompartir = YO.admin || dueno===YO.id;
+  $('p_compartirBox').classList.toggle('hidden', !puedeCompartir || Object.keys(DB.medicos).length<2);
+  $('p_compartir').innerHTML = Object.values(DB.medicos).filter(m=>m.id!==dueno && m.activo!==false).map(m=>
+    `<label style="display:flex;gap:8px;align-items:center;color:var(--texto);font-size:14.5px"><input type="checkbox" style="width:auto" value="${esc(m.id)}" ${(p.compartidos||[]).includes(m.id)?'checked':''}> ${esc(m.nombre)} <span class="muted">(${esc(m.especialidad||'')})</span></label>`).join('');
+}
+function guardarPaciente(){
+  const nombre=$('p_nombre').value.trim();
+  if(!nombre) return alert('Falta el nombre del paciente.');
+  const ant = ACT.editPac? DB.pacientes[ACT.editPac] : null;
+  const p = Object.assign({}, ant||{id:uid(), medicoId:YO.id, creado:hoyISO()});
+  CAMPOS_P.forEach(c=>p[c]=$('p_'+c).value.trim());
+  if(!$('p_compartirBox').classList.contains('hidden')) p.compartidos=[...document.querySelectorAll('#p_compartir input:checked')].map(x=>x.value);
+  if(!ant && !modoGoogle()){ DB.meta.seq=(DB.meta.seq||0)+1; p.exp='CS-'+String(DB.meta.seq).padStart(4,'0'); }
+  // aviso de cédula repetida
+  if(!ant && p.cedula){ const dup=Object.values(DB.pacientes).find(x=>!x.borrado && norm(x.cedula)===norm(p.cedula)); if(dup && !confirm('Ya existe un paciente con esa cédula: '+dup.nombre+'. ¿Crear otro de todas formas?')) return; }
+  marcar('paciente', p);
+  toast('Paciente guardado');
+  abrirFicha(p.id);
+}
+function cancelarPaciente(){ ACT.editPac? abrirFicha(ACT.editPac) : ir('pacientes'); }
+function borrarPaciente(){
+  const p=DB.pacientes[ACT.pac];
+  if(!confirm('¿Quitar el expediente de '+p.nombre+'? (Queda guardado en Google como borrado, por seguridad)')) return;
+  marcar('paciente', Object.assign({}, p, {borrado:true})); ir('pacientes');
+}
+
+/* ================== FICHA ================== */
+function abrirFicha(id){ ACT.pac=id; pintarFicha(); mostrar('ficha'); }
+function kv(t,v){ return v? `<div class="kv"><span>${t}:</span> ${esc(v)}</div>` : ''; }
+function pintarFicha(){
+  const p=DB.pacientes[ACT.pac]; if(!p) return ir('pacientes');
+  const comp=(p.compartidos||[]).map(nombreMedico).join(', ');
+  $('fichaDatos').innerHTML = `
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <div><h2 style="margin:0">${esc(p.nombre)}</h2>
+      <div class="sub" style="margin:2px 0 6px">Exp. ${esc(p.exp||'(se asigna al subir)')}${p.nac?' · '+edad(p.nac)+' ('+fechaBonita(p.nac)+')':''}${p.sexo?' · '+esc(p.sexo):''}</div></div>
+      <button class="btn btn-s btn-sm" style="margin:0" onclick="ir('pacientes')">← Lista</button>
+    </div>
+    <span class="chip doc">Tratante: ${esc(nombreMedico(p.medicoId))}</span>${comp?'<span class="chip">Compartido con: '+esc(comp)+'</span>':''}
+    ${p.alergias?'<div class="alert a-err" style="margin:8px 0"><b>Alergias:</b> '+esc(p.alergias)+'</div>':''}
+    ${kv('Cédula',p.cedula)}${kv('Teléfono',p.tel)}${kv('Dirección',p.dir)}${kv('Ocupación',p.ocup)}${kv('Estado civil',p.civil)}
+    ${kv('Contacto / cuidador',[p.contacto,p.contactoTel].filter(Boolean).join(' · '))}
+    <details><summary>Antecedentes</summary>
+      ${kv('Personales patológicos',p.app)}${kv('Medicamentos',p.meds)}${kv('Quirúrgicos',p.quir)}${kv('Familiares',p.af)}${kv('No patológicos',p.apnp)}${kv('Gineco-obstétricos',p.go)}
+      ${!(p.app||p.meds||p.quir||p.af||p.apnp||p.go)?'<div class="muted">Sin antecedentes anotados.</div>':''}
+    </details>
+    <button class="btn btn-s btn-sm" onclick="editarPaciente()">✏️ Editar datos</button>
+    <button class="btn btn-s btn-sm" onclick="imprimirExpediente()">🖨️ Imprimir expediente</button>
+    ${YO.admin||p.medicoId===YO.id?'<button class="btn btn-r btn-sm" onclick="borrarPaciente()">Quitar</button>':''}`;
+  const cons=Object.values(DB.consultas).filter(c=>c.pacienteId===p.id && !c.borrado).sort((a,b)=>(b.fecha+b.creado).localeCompare(a.fecha+a.creado));
+  $('fichaConsultas').innerHTML = cons.length? cons.map(c=>{
+    const sv=[c.pa&&'PA '+c.pa, c.fc&&'FC '+c.fc, c.fr&&'FR '+c.fr, c.t&&'T '+c.t+'°', c.sat&&'Sat '+c.sat+'%', c.gluc&&'Gluc '+c.gluc, c.peso&&c.peso+' kg', c.imc&&'IMC '+c.imc].filter(Boolean).join(' · ');
+    const mio = YO.admin || c.medicoId===YO.id;
+    return `<div class="cons">
+      <div class="cab"><b>${fechaBonita(c.fecha)} · ${esc(c.tipo||'')}</b><span>${esc(nombreMedico(c.medicoId))}</span></div>
+      ${kv('Motivo',c.motivo)}${sv?'<div class="kv"><span>Signos:</span> '+esc(sv)+'</div>':''}${kv('Diagnóstico',c.dx)}${kv('Plan',c.plan)}${kv('Próxima cita',fechaBonita(c.prox))}
+      <button class="btn btn-s btn-sm" onclick="verConsulta('${c.id}')">Ver completa</button>
+      <button class="btn btn-s btn-sm" onclick="imprimirConsulta('${c.id}')">🖨️</button>
+      ${mio?`<button class="btn btn-s btn-sm" onclick="editarConsulta('${c.id}')">✏️ Editar</button>`:''}
+    </div>`; }).join('') : '<div class="muted" style="margin-top:8px">Todavía no hay consultas.</div>';
+}
+
+/* ================== CONSULTAS ================== */
+const CAMPOS_C=['fecha','tipo','motivo','hea','pa','fc','fr','t','sat','gluc','peso','talla','imc','ef','dx','plan','exam','prox'];
+const CAMPOS_M=['hba1c','gaj','col','ldl','tg','cr','tfg','malb','cintura','pies'];
+const CAMPOS_G=['barthel','katz','lawton','cog','gds','mna','caidas','polif','social'];
+function nuevaConsulta(){
+  ACT.cons=null; const p=DB.pacientes[ACT.pac];
+  const hay=Object.values(DB.consultas).some(c=>c.pacienteId===p.id && !c.borrado);
+  llenarConsulta({fecha:hoyISO(), tipo: hay?'Subsecuente':'Primera vez'});
+  // talla de la consulta anterior
+  const prev=Object.values(DB.consultas).filter(c=>c.pacienteId===p.id && !c.borrado && c.talla).sort((a,b)=>b.fecha.localeCompare(a.fecha))[0];
+  if(prev) $('c_talla').value=prev.talla;
+  $('cTitulo').textContent='Nueva consulta'; $('cSub').textContent=p.nombre+' · '+(p.nac?edad(p.nac):'')+' · '+YO.nombre;
+  const esp=norm(YO.especialidad);
+  $('detMet').open = /diabet|endocr/.test(esp);
+  $('detGer').open = /geriatr/.test(esp);
+  mostrar('consulta');
+}
+function editarConsulta(id){
+  const c=DB.consultas[id]; ACT.cons=id; llenarConsulta(c);
+  $('cTitulo').textContent='Editar consulta'; $('cSub').textContent=DB.pacientes[c.pacienteId].nombre+' · '+nombreMedico(c.medicoId);
+  $('detMet').open = CAMPOS_M.some(k=>c.met&&c.met[k]); $('detGer').open = CAMPOS_G.some(k=>c.ger&&c.ger[k]);
+  mostrar('consulta');
+}
+function llenarConsulta(c){
+  CAMPOS_C.forEach(k=>$('c_'+k).value=c[k]||'');
+  CAMPOS_M.forEach(k=>$('m_'+k).value=(c.met&&c.met[k])||'');
+  CAMPOS_G.forEach(k=>$('g_'+k).value=(c.ger&&c.ger[k])||'');
+  $('c_tipo').value=c.tipo||'Primera vez';
+}
+function calcIMC(){ const p=parseFloat($('c_peso').value.replace(',','.')), t=parseFloat($('c_talla').value.replace(',','.'))/100; $('c_imc').value = (p>0&&t>0)? (p/(t*t)).toFixed(1) : ''; }
+function guardarConsulta(){
+  if(!$('c_fecha').value) return alert('Falta la fecha.');
+  const ant = ACT.cons? DB.consultas[ACT.cons] : null;
+  const c = Object.assign({}, ant||{id:uid(), pacienteId:ACT.pac, medicoId:YO.id, creado:new Date().toISOString()});
+  CAMPOS_C.forEach(k=>c[k]=$('c_'+k).value.trim());
+  c.met={}; CAMPOS_M.forEach(k=>{ const v=$('m_'+k).value.trim(); if(v) c.met[k]=v; });
+  c.ger={}; CAMPOS_G.forEach(k=>{ const v=$('g_'+k).value.trim(); if(v) c.ger[k]=v; });
+  if(ant){ c.editado=new Date().toISOString(); c.editadoPor=YO.id; }
+  marcar('consulta', c);
+  toast('Consulta guardada');
+  abrirFicha(ACT.pac);
+}
+function verConsulta(id){ imprimirConsulta(id, true); }
+
+/* ---- buscador CIE-10 ---- */
+function cieFiltrar(q){
+  const l=$('cie_lista'); const s=norm(q).trim();
+  if(s.length<2){ l.classList.remove('show'); return; }
+  const r=CIE10.filter(([c,n])=>norm(n).includes(s)||norm(c).includes(s)).slice(0,40);
+  l.innerHTML = r.length? r.map(([c,n])=>`<div class="cie-item" onclick="ciePick('${c}')"><span class="cod">${c}</span>${esc(n)}</div>`).join('') : '<div class="cie-item muted">Sin coincidencias; escribilo a mano abajo.</div>';
+  l.classList.add('show');
+}
+function ciePick(cod){
+  const n=(CIE10.find(x=>x[0]===cod)||[cod,''])[1];
+  const ta=$('c_dx'); ta.value = (ta.value.trim()? ta.value.trim()+'\n':'') + n+' ('+cod+')';
+  $('cie_lista').classList.remove('show'); $('cie_buscar').value='';
+}
+document.addEventListener('click', e=>{ if(!e.target.closest('.cie-wrap')) $('cie_lista').classList.remove('show'); });
+
+/* ================== IMPRIMIR ================== */
+function encabezado(){
+  return `<table><tr><td style="width:70%"><h1>${esc(CLINICA.nombre)}</h1><div>${esc(CLINICA.lema)}</div><div>${esc(CLINICA.dir)}</div><div>${esc(CLINICA.tel)}</div></td>
+  <td style="text-align:right">Impreso: ${fechaBonita(hoyISO())}<br>por ${esc(YO.nombre)}</td></tr></table>`;
+}
+function datosPacienteHTML(p, completo){
+  let h=`<h2>Datos del paciente</h2><table>
+  <tr><td><b>Nombre:</b> ${esc(p.nombre)}</td><td><b>Expediente:</b> ${esc(p.exp||'')}</td></tr>
+  <tr><td><b>Cédula:</b> ${esc(p.cedula)}</td><td><b>Edad:</b> ${edad(p.nac)} ${p.nac?'('+fechaBonita(p.nac)+')':''} · ${esc(p.sexo)}</td></tr>
+  <tr><td><b>Teléfono:</b> ${esc(p.tel)}</td><td><b>Médico tratante:</b> ${esc(nombreMedico(p.medicoId))}</td></tr>
+  ${completo?`<tr><td colspan="2"><b>Dirección:</b> ${esc(p.dir)} &nbsp; <b>Ocupación:</b> ${esc(p.ocup)} &nbsp; <b>Contacto:</b> ${esc([p.contacto,p.contactoTel].filter(Boolean).join(' '))}</td></tr>`:''}
+  <tr><td colspan="2"><b>Alergias:</b> ${esc(p.alergias||'No refiere')}</td></tr></table>`;
+  if(completo){
+    h+=`<h2>Antecedentes</h2>`+[['Personales patológicos',p.app],['Medicamentos',p.meds],['Quirúrgicos',p.quir],['Familiares',p.af],['No patológicos',p.apnp],['Gineco-obstétricos',p.go]]
+      .filter(x=>x[1]).map(x=>`<div><b>${x[0]}:</b> ${esc(x[1]).replace(/\n/g,'<br>')}</div>`).join('');
+  }
+  return h;
+}
+function consultaHTML(c){
+  const m=DB.medicos[c.medicoId]||{};
+  const l=(t,v)=>v?`<div><b>${t}:</b> ${esc(v).replace(/\n/g,'<br>')}</div>`:'';
+  const sv=[c.pa&&'PA '+c.pa+' mmHg', c.fc&&'FC '+c.fc+' lpm', c.fr&&'FR '+c.fr+' rpm', c.t&&'T '+c.t+' °C', c.sat&&'SatO₂ '+c.sat+'%', c.gluc&&'Glucosa capilar '+c.gluc+' mg/dL', c.peso&&'Peso '+c.peso+' kg', c.talla&&'Talla '+c.talla+' cm', c.imc&&'IMC '+c.imc].filter(Boolean).join(' · ');
+  const met=c.met||{}, ger=c.ger||{};
+  const metTxt=[met.hba1c&&'HbA1c '+met.hba1c+'%', met.gaj&&'Glucosa ayunas '+met.gaj, met.col&&'Col. total '+met.col, met.ldl&&'LDL '+met.ldl, met.tg&&'TG '+met.tg, met.cr&&'Creatinina '+met.cr, met.tfg&&'TFG '+met.tfg, met.malb&&'Microalbuminuria '+met.malb, met.cintura&&'Cintura '+met.cintura+' cm'].filter(Boolean).join(' · ');
+  const gerTxt=[ger.barthel&&'Barthel '+ger.barthel, ger.katz&&'Katz '+ger.katz, ger.lawton&&'Lawton '+ger.lawton, ger.cog&&'Cognitivo '+ger.cog, ger.gds&&'Yesavage '+ger.gds, ger.mna&&'MNA '+ger.mna].filter(Boolean).join(' · ');
+  return `<div class="pc"><div><b>${fechaBonita(c.fecha)} — ${esc(c.tipo||'Consulta')}</b> · ${esc(m.nombre||'')}${m.especialidad?' ('+esc(m.especialidad)+')':''}</div>
+    ${l('Motivo de consulta',c.motivo)}${l('Historia de la enfermedad actual',c.hea)}${sv?'<div><b>Signos vitales:</b> '+esc(sv)+'</div>':''}${l('Examen físico',c.ef)}
+    ${metTxt?'<div><b>Control metabólico:</b> '+esc(metTxt)+'</div>':''}${l('Pies / complicaciones',met.pies)}
+    ${gerTxt?'<div><b>Valoración geriátrica:</b> '+esc(gerTxt)+'</div>':''}${l('Caídas / marcha',ger.caidas)}${l('Polifarmacia',ger.polif)}${l('Situación social',ger.social)}
+    ${l('Diagnóstico',c.dx)}${l('Plan / tratamiento',c.plan)}${l('Exámenes indicados',c.exam)}${c.prox?'<div><b>Próxima cita:</b> '+fechaBonita(c.prox)+'</div>':''}
+    ${c.editado?'<div style="font-size:10px;color:#555">Editada el '+new Date(c.editado).toLocaleString('es-NI')+' por '+esc(nombreMedico(c.editadoPor))+'</div>':''}
+  </div>`;
+}
+function firma(m){ return `<div class="firma"><div>${esc(m.nombre||'')}<br>${esc(m.especialidad||'')}${m.codigo?' · Cód. MINSA '+esc(m.codigo):''}</div></div>`; }
+function imprimirConsulta(id, soloVer){
+  const c=DB.consultas[id], p=DB.pacientes[c.pacienteId];
+  const html = encabezado()+datosPacienteHTML(p,false)+'<h2>Nota de consulta</h2>'+consultaHTML(c)+firma(DB.medicos[c.medicoId]||{});
+  if(soloVer){ verEnPantalla(html); return; }
+  $('print').innerHTML=html; window.print();
+}
+function imprimirExpediente(){
+  const p=DB.pacientes[ACT.pac];
+  const cons=Object.values(DB.consultas).filter(c=>c.pacienteId===p.id && !c.borrado).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  $('print').innerHTML = encabezado()+datosPacienteHTML(p,true)+'<h2>Consultas ('+cons.length+')</h2>'+cons.map(consultaHTML).join('')+firma(YO);
+  window.print();
+}
+function verEnPantalla(html){
+  $('fichaDatos').scrollIntoView();
+  const w=document.createElement('div'); w.className='card'; w.id='verConsultaCard';
+  w.innerHTML='<div id="verCont" style="font-size:14px">'+html.replace(/<h1>/,'<h1 style="font-size:17px;margin:0;color:var(--pri)">')+'</div><button class="btn btn-s btn-sm" onclick="this.parentNode.remove()">Cerrar</button>';
+  const prev=$('verConsultaCard'); if(prev) prev.remove();
+  $('v-ficha').insertBefore(w, $('v-ficha').children[1]);
+}
+
+/* ================== MÉDICOS (administrador) ================== */
+function pintarMedicos(){
+  $('listaMedicos').innerHTML = Object.values(DB.medicos).sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(m=>{
+    const n=Object.values(DB.pacientes).filter(p=>!p.borrado&&p.medicoId===m.id).length;
+    return `<div class="item" onclick="editarMedico('${m.id}')"><div class="av">${esc(iniciales(m.nombre))}</div>
+      <div class="i"><b>${esc(m.nombre)}${m.activo===false?' <span class="chip">desactivado</span>':''}</b><small>${esc(m.especialidad||'')}${m.admin?' · administrador':''} · ${n} paciente(s)</small></div><span class="muted">✏️</span></div>`; }).join('');
+}
+function limpiarMedico(){ ACT.editMed=null; ['nombre','esp','cod','pin'].forEach(k=>$('m_'+k).value=''); $('m_admin').value='0'; $('mTitulo').textContent='Agregar médico'; $('m_pinLbl').textContent='Clave (4 a 6 números)'; $('m_cancelar').classList.add('hidden'); quitarBotonActivo(); }
+function quitarBotonActivo(){ const b=$('m_activoBtn'); if(b) b.remove(); }
+function editarMedico(id){
+  const m=DB.medicos[id]; ACT.editMed=id;
+  $('m_nombre').value=m.nombre||''; $('m_esp').value=m.especialidad||''; $('m_cod').value=m.codigo||''; $('m_pin').value=''; $('m_admin').value=m.admin?'1':'0';
+  $('mTitulo').textContent='Editar: '+m.nombre; $('m_pinLbl').textContent='Clave nueva (dejala vacía para no cambiarla)'; $('m_cancelar').classList.remove('hidden');
+  quitarBotonActivo();
+  if(id!==YO.id){ const b=document.createElement('button'); b.id='m_activoBtn'; b.className='btn btn-r'; b.textContent= m.activo===false?'Volver a activar':'Desactivar (ya no puede entrar)'; b.onclick=()=>{ marcar('medico', Object.assign({}, m, {activo: m.activo===false})); guardarLocalMedicos(); pintarMedicos(); limpiarMedico(); }; $('cardMedicoForm').appendChild(b); }
+  $('cardMedicoForm').scrollIntoView({behavior:'smooth'});
+}
+async function guardarMedico(){
+  const nombre=$('m_nombre').value.trim(), pin=$('m_pin').value.trim();
+  if(!nombre) return alert('Falta el nombre.');
+  const ant=ACT.editMed? DB.medicos[ACT.editMed] : null;
+  if(!ant && !pinValido(pin)) return alert('Poné una clave de 4 a 6 números para ese médico. Después él o ella la puede cambiar.');
+  if(pin && !pinValido(pin)) return alert('La clave tiene que ser de 4 a 6 números.');
+  const m=Object.assign({}, ant||{id:uid(), activo:true});
+  m.nombre=nombre; m.especialidad=$('m_esp').value.trim(); m.codigo=$('m_cod').value.trim();
+  m.admin = $('m_admin').value==='1' || (ant && ant.id===YO.id); // el administrador no se puede quitar a sí mismo
+  if(pin){ m.pinHash=await hashPin(m.id,pin); } else if(ant){ delete m.pinHash; if(!modoGoogle()) m.pinHash=ant.pinHash; }
+  marcar('medico', m); guardarLocalMedicos();
+  toast(ant?'Médico actualizado':'Médico agregado: ya puede entrar con su clave');
+  pintarMedicos(); limpiarMedico();
+}
+function guardarLocalMedicos(){ /* en modo local los médicos van dentro de clin_local; ya se guardó */ }
+async function cambiarMiClave(){
+  const a=$('a_pin').value.trim();
+  if(!pinValido(a)) return alert('La clave tiene que ser de 4 a 6 números.');
+  if(a!==$('a_pin2').value.trim()) return alert('Las dos claves no son iguales.');
+  const h=await hashPin(YO.id,a);
+  const m=Object.assign({}, DB.medicos[YO.id]||YO, {pinHash:h});
+  if(modoGoogle()){
+    // se cambia primero en Google con la clave vieja
+    m.upd=Date.now();
+    try{ const r=await llamar({accion:'sync', medico:YO.id, pin:YO.pinHash, since:DB.since||0, cambios:[{tipo:'medico',reg:m}]}); if(!r.ok) throw new Error(r.error); }
+    catch(e){ return alert('Para cambiar la clave hace falta internet.'); }
+    YO.pinHash=h; localStorage.setItem('clin_g_pin_'+YO.id,h); DB.medicos[YO.id]=Object.assign({},m); delete DB.medicos[YO.id].pinHash; guardarDB();
+  } else { marcar('medico', m); YO.pinHash=h; }
+  $('a_pin').value=$('a_pin2').value=''; toast('Clave cambiada');
+}
+
+/* ================== AJUSTES: GOOGLE ================== */
+function codigoConexion(){ return btoa(unescape(encodeURIComponent(JSON.stringify({u:CFG.url,k:CFG.clave})))); }
+function enlaceConexion(){ return location.origin+location.pathname+'#conectar='+codigoConexion(); }
+function pintarAjustes(){
+  $('cardRespaldo').classList.toggle('hidden', !YO.admin);
+  $('btnImportar').classList.toggle('hidden', modoGoogle());
+  if(modoGoogle()){
+    $('googleEstado').innerHTML='<div class="alert a-ok">☁️ La clínica está conectada a Google. Todo lo que se escribe se guarda en la hoja «Expedientes Clínica Seniors» de la cuenta de Google de la clínica.</div>';
+    $('googlePasos').innerHTML = YO.admin? `
+      <h3>Usar la app en otro aparato (otro doctor, la recepción, tu iPhone)</h3>
+      <div class="sub">Mandá este enlace por WhatsApp <b>solo a los doctores de la clínica</b>. Lo abren una vez y ya queda conectado; después cada uno entra con su clave.</div>
+      <button class="btn btn-p btn-sm" onclick="copiar(enlaceConexion(),'Enlace copiado')">📋 Copiar enlace de conexión</button>
+      <button class="btn btn-s btn-sm" onclick="window.open('https://wa.me/?text='+encodeURIComponent('Expediente Clínica Seniors: abrí este enlace para conectar la app → '+enlaceConexion()))">📲 Mandar por WhatsApp</button>
+      <h3>Actualizar el código en Google</h3>
+      <div class="sub">Solo si te lo pido: copiá el código y pegalo en el proyecto de Google (reemplazando todo), luego Implementar → Gestionar implementaciones → ✏️ → Nueva versión.</div>
+      <button class="btn btn-s btn-sm" onclick="copiar(codigoGoogle(CFG.clave),'Código copiado')">📋 Copiar código de Google</button>
+      <button class="btn btn-r btn-sm" onclick="desconectar()">Desconectar este aparato</button>` :
+      `<button class="btn btn-r btn-sm" onclick="desconectar()">Desconectar este aparato</button>`;
+    return;
+  }
+  $('googleEstado').innerHTML='<div class="alert a-warn">📱 Ahora los expedientes están <b>solo en este aparato</b>. Si se borra el navegador, se pierden. Para usarla en varias computadoras y teléfonos, y que cada doctor vea solo lo suyo, conectala a Google (gratis).</div>';
+  if(!YO.admin){ $('googlePasos').innerHTML='<div class="sub">Pedile al administrador que la conecte.</div>'; return; }
+  if(!CFG.claveNueva){ CFG.claveNueva = Array.from(crypto.getRandomValues(new Uint8Array(18))).map(b=>b.toString(16).padStart(2,'0')).join(''); guardarJSON(K_CFG,CFG); }
+  $('googlePasos').innerHTML = `
+    <div class="sub">Se hace <b>una sola vez</b>, en la computadora, con la cuenta de Google (Gmail) <b>de la clínica</b>. No cuesta nada.</div>
+    <ol class="pasos">
+      <li>Tocá este botón para copiar el código: <br><button class="btn btn-p btn-sm" onclick="copiar(codigoGoogle(CFG.claveNueva),'Código copiado')">📋 Copiar código</button></li>
+      <li>Abrí <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener"><b>script.google.com</b></a> (proyecto nuevo). Fijate arriba a la derecha que sea la cuenta <b>de la clínica</b>.</li>
+      <li>Borrá lo que aparece escrito y <b>pegá</b> el código. Tocá 💾 (Guardar).</li>
+      <li>Arriba a la derecha: botón azul <b>Implementar → Nueva implementación</b>. En ⚙️ elegí <b>Aplicación web</b>. «Ejecutar como»: <b>Yo</b>. «Quién tiene acceso»: <b>Cualquier usuario</b>. Tocá <b>Implementar</b>.</li>
+      <li>Google te pide permiso: <b>Autorizar acceso</b> → elegí la cuenta → si sale «Google no verificó esta app», tocá <b>Configuración avanzada → Ir a … (no seguro)</b> → <b>Permitir</b>. (Es tu propio código, es seguro.)</li>
+      <li>Copiá la <b>URL de la aplicación web</b> (termina en <b>/exec</b>) y pegala aquí:
+        <input id="g_url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:6px">
+        <button class="btn btn-p btn-sm" onclick="conectarGoogle()">Conectar y subir los expedientes</button></li>
+    </ol>
+    <pre class="codigo">${esc(codigoGoogle(CFG.claveNueva).slice(0,600))}…</pre>`;
+}
+function copiar(t,msg){
+  (navigator.clipboard? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>toast(msg)).catch(()=>{ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); toast(msg); });
+}
+async function conectarGoogle(){
+  const u=$('g_url').value.trim();
+  if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)) return alert('Ese no parece el enlace correcto. Tiene que empezar con https://script.google.com/ y terminar en /exec');
+  const viejo={url:CFG.url, clave:CFG.clave};
+  CFG.url=u; CFG.clave=CFG.claveNueva;
+  try{
+    const r=await llamar({accion:'medicos'});
+    if(!r.ok){ throw new Error(r.error==='clave'?'El código pegado en Google no es el de este aparato. Copiá el código otra vez y pegalo de nuevo.':r.error); }
+    if(r.vacio){
+      const loc=leerJSON(K_LOCAL)||dbVacia();
+      const r2=await llamar({accion:'iniciar', medico:Object.values(loc.medicos), paciente:Object.values(loc.pacientes), consulta:Object.values(loc.consultas)});
+      if(!r2.ok) throw new Error(r2.error);
+    } else if(!confirm('Esa hoja de Google ya tiene médicos guardados. Este aparato se va a conectar a ella y lo que hay aquí NO se sube. ¿Seguir?')) throw new Error('cancelado');
+    delete CFG.claveNueva; guardarJSON(K_CFG,CFG);
+    localStorage.setItem('clin_local_respaldo', localStorage.getItem(K_LOCAL)||'');
+    alert('¡Listo! La clínica quedó conectada a Google.\n\nAhora cada doctor vuelve a entrar con su clave.');
+    YO=null; DB=null; salir();
+  }catch(e){
+    CFG.url=viejo.url; CFG.clave=viejo.clave; guardarJSON(K_CFG,CFG);
+    if(String(e.message)!=='cancelado') alert('No se pudo conectar: '+(e.message||e)+'\n\nRevisá que en «Quién tiene acceso» esté «Cualquier usuario».');
+  }
+}
+function conectarConCodigo(txt){
+  try{
+    let s=String(txt||'').trim(); const i=s.indexOf('#conectar='); if(i>=0) s=s.slice(i+10);
+    const o=JSON.parse(decodeURIComponent(escape(atob(s))));
+    if(!o.u||!o.k) throw 0;
+    CFG={url:o.u, clave:o.k}; guardarJSON(K_CFG,CFG);
+    toast('Conectada a la clínica'); arrancar();
+  }catch(e){ alert('Ese código no sirve. Pedile al administrador que te mande el enlace otra vez.'); }
+}
+function desconectar(){
+  if(Object.keys(DB.pend||{}).length && !confirm('Hay cambios que todavía no subieron a Google y se van a perder. ¿Desconectar igual?')) return;
+  if(!confirm('Este aparato deja de estar conectado a la clínica (en Google no se borra nada). ¿Seguir?')) return;
+  Object.keys(localStorage).filter(k=>k.startsWith('clin_g_')).forEach(k=>localStorage.removeItem(k));
+  localStorage.removeItem(K_GMED); CFG={}; guardarJSON(K_CFG,CFG); YO=null; DB=null; salir();
+}
+
+/* ================== RESPALDO ================== */
+function exportar(){
+  const d={app:'clinica-seniors', fecha:new Date().toISOString(), medicos:Object.values(DB.medicos).map(m=>{const x=Object.assign({},m); return x;}), pacientes:Object.values(DB.pacientes), consultas:Object.values(DB.consultas)};
+  const b=new Blob([JSON.stringify(d)],{type:'application/json'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(b); a.download='expedientes-clinica-seniors-'+hoyISO()+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function importar(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  f.text().then(t=>{
+    const d=JSON.parse(t); if(d.app!=='clinica-seniors') throw 0;
+    let n=0;
+    ['medicos','pacientes','consultas'].forEach(col=>(d[col]||[]).forEach(r=>{ const l=DB[col][r.id]; if(!l||(r.upd||0)>(l.upd||0)){ DB[col][r.id]=r; n++; } }));
+    const mx=Object.values(DB.pacientes).map(p=>parseInt(String(p.exp||'').replace(/\D/g,''))||0).reduce((a,b)=>Math.max(a,b),0); DB.meta.seq=Math.max(DB.meta.seq||0,mx);
+    guardarDB(); toast(n+' registros traídos'); ir('pacientes');
+  }).catch(()=>alert('Ese archivo no es una copia de esta app.'));
+  ev.target.value='';
+}
+
+/* ================== CÓDIGO PARA GOOGLE (Apps Script) ================== */
+function codigoGoogle(clave){ return `/* Expediente Clínica Seniors — servidor gratuito en Google.
+   Pegá todo esto en script.google.com (proyecto nuevo, con la cuenta de Google de la clínica). */
+var CLAVE = '${clave}';
+var HOJAS = {medico: 'Medicos', paciente: 'Pacientes', consulta: 'Consultas'};
+
+function libro() {
+  var p = PropertiesService.getScriptProperties();
+  var id = p.getProperty('LIBRO');
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }
+  var ss = SpreadsheetApp.create('Expedientes Clínica Seniors (no borrar)');
+  p.setProperty('LIBRO', ss.getId());
+  return ss;
+}
+var _hojas = {};
+function hoja(t) {
+  if (_hojas[t]) return _hojas[t];
+  var ss = libro(), h = ss.getSheetByName(HOJAS[t]);
+  if (!h) { h = ss.insertSheet(HOJAS[t]); h.appendRow(['id', 'medico', 'actualizado', 'datos']); h.setFrozenRows(1); }
+  return (_hojas[t] = h);
+}
+function leer(t) {
+  var h = hoja(t), n = h.getLastRow(), out = {lista: [], mapa: {}, fila: {}, srv: {}};
+  if (n < 2) return out;
+  var v = h.getRange(2, 1, n - 1, 4).getValues();
+  for (var i = 0; i < v.length; i++) {
+    try {
+      var d = JSON.parse(v[i][3]); var id = String(v[i][0]);
+      out.lista.push(d); out.mapa[id] = d; out.fila[id] = i + 2; out.srv[id] = Number(v[i][2]) || 0;
+    } catch (e) {}
+  }
+  return out;
+}
+function escribir(t, tabla, d, ahora) {
+  var json = JSON.stringify(d);
+  if (json.length > 49000) throw new Error('registro muy largo');
+  var fila = [d.id, d.medicoId || '', ahora, json], h = hoja(t);
+  if (tabla.fila[d.id]) h.getRange(tabla.fila[d.id], 1, 1, 4).setValues([fila]);
+  else { h.appendRow(fila); tabla.fila[d.id] = h.getLastRow(); }
+  tabla.mapa[d.id] = d; tabla.srv[d.id] = ahora;
+}
+function publico(m) {
+  return {id: m.id, nombre: m.nombre, especialidad: m.especialidad || '', codigo: m.codigo || '', admin: !!m.admin, activo: m.activo !== false, upd: m.upd || 0};
+}
+function salida(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function doGet() { return salida({ok: true, app: 'clinica-seniors', v: 1}); }
+function doPost(e) {
+  var d = {}; try { d = JSON.parse(e.postData.contents); } catch (x) {}
+  var lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try { return salida(atender(d)); }
+  catch (err) { return salida({ok: false, error: String(err)}); }
+  finally { lock.releaseLock(); }
+}
+function siguienteExp(pac) {
+  var mx = 0;
+  pac.lista.forEach(function (p) { var n = parseInt(String(p.exp || '').replace(/\\D/g, ''), 10) || 0; if (n > mx) mx = n; });
+  return 'CS-' + ('000' + (mx + 1)).slice(-4);
+}
+function atender(d) {
+  if (d.clave !== CLAVE) return {ok: false, error: 'clave'};
+  var med = leer('medico');
+  if (d.accion === 'medicos') return {ok: true, vacio: med.lista.length === 0, medicos: med.lista.map(publico)};
+
+  if (d.accion === 'iniciar') {
+    if (med.lista.length) return {ok: false, error: 'ya_iniciado'};
+    var ahora0 = Date.now();
+    ['medico', 'paciente', 'consulta'].forEach(function (t) {
+      var tabla = leer(t); (d[t] || []).forEach(function (x) { if (x && x.id) escribir(t, tabla, x, ahora0); });
+    });
+    return {ok: true};
+  }
+
+  if (d.accion === 'sync') {
+    var yo = med.mapa[d.medico];
+    if (!yo || yo.activo === false || yo.pinHash !== d.pin) return {ok: false, error: 'pin'};
+    var ahora = Date.now(), pac = leer('paciente'), con = leer('consulta');
+    var T = {medico: med, paciente: pac, consulta: con};
+    var ve = function (p) { return !!p && (yo.admin || p.medicoId === yo.id || (p.compartidos || []).indexOf(yo.id) >= 0); };
+
+    (d.cambios || []).forEach(function (c) {
+      var t = c.tipo, x = c.reg; if (!T[t] || !x || !x.id) return;
+      var ant = T[t].mapa[x.id];
+      if (ant && (ant.upd || 0) > (x.upd || 0)) return;             // lo de Google es más nuevo
+      if (t === 'medico') {
+        if (!yo.admin && x.id !== yo.id) return;                       // solo el administrador maneja médicos
+        if (ant && !x.pinHash) x.pinHash = ant.pinHash;
+        if (!ant && !x.pinHash) return;
+        if (!yo.admin) { x.admin = ant.admin; x.activo = ant.activo; }
+        if (x.id === yo.id && yo.admin) x.admin = true;
+      } else if (t === 'paciente') {
+        if (ant) {
+          if (!ve(ant)) return;
+          x.exp = ant.exp || x.exp;
+          if (!yo.admin && ant.medicoId !== yo.id) { x.medicoId = ant.medicoId; x.compartidos = ant.compartidos; }
+        } else {
+          if (!yo.admin) x.medicoId = yo.id;
+          if (!x.exp) x.exp = siguienteExp(pac);
+        }
+      } else if (t === 'consulta') {
+        if (!ve(pac.mapa[x.pacienteId])) return;
+        if (ant) { if (!yo.admin && ant.medicoId !== yo.id) return; x.medicoId = ant.medicoId; }
+        else if (!yo.admin) x.medicoId = yo.id;
+      }
+      escribir(t, T[t], x, ahora);
+      if (t === 'medico' && x.id === yo.id) yo = x;
+    });
+
+    var since = Number(d.since) || 0, regs = [], nuevos = {};
+    pac.lista.forEach(function (p) {
+      if (ve(p) && pac.srv[p.id] > since) { regs.push({tipo: 'paciente', reg: p}); nuevos[p.id] = 1; }
+    });
+    con.lista.forEach(function (c) {
+      var p = pac.mapa[c.pacienteId];
+      if (ve(p) && (con.srv[c.id] > since || nuevos[c.pacienteId])) regs.push({tipo: 'consulta', reg: c});
+    });
+    return {ok: true, ahora: ahora, regs: regs, medicos: med.lista.map(publico)};
+  }
+  return {ok: false, error: 'accion'};
+}
+`; }
+
+/* ================== ARRANQUE ================== */
+function arrancar(){
+  const m=location.hash.match(/#conectar=([^&]+)/);
+  if(m){ history.replaceState(null,'',location.pathname); return conectarConCodigo(m[1]); }
+  if(modoGoogle() || medicosLocales().length){ pintarLogin(); mostrar('login'); }
+  else mostrar('inicio');
+}
+arrancar();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script src="../shared/actualizar.js" data-cache="clinica-"></script>
+</body>
+</html>
