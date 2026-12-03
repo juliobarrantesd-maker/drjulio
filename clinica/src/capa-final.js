@@ -25,7 +25,14 @@ function firmaMed(){
 }
 
 /* ---------- pantalla de entrada ---------- */
-function lgPanel(cual){ ['lgEntrar','lgInicio','lgConectar'].forEach(x=>$id(x).classList.toggle('hidden', x!==cual)); }
+function lgPanel(cual){ lgMsg(''); ['lgEntrar','lgInicio','lgConectar','lgOlvido','lgNuevo'].forEach(x=>$id(x).classList.toggle('hidden', x!==cual)); }
+function correoDe(m){ return String((m&&m.correo)||'').trim().toLowerCase(); }
+function correoValido(c){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c); }
+function correoLibre(c, menosId){ return !medicosLista().some(m=>m.id!==menosId && correoDe(m)===c); }
+function buscarMedico(texto){
+  const t=String(texto||'').trim().toLowerCase(), u=norm(t).replace(/\s+/g,'');
+  return medicosLista().find(m=>(t.indexOf('@')>0 ? correoDe(m)===t : usuarioDe(m)===u));
+}
 function lgMsg(t, ok){ $id('loginMsg').innerHTML = t? '<div class="alert '+(ok?'alert-info':'alert-warn')+'" style="margin-top:10px;font-size:13px">'+t+'</div>' : ''; }
 async function arrancar(){
   $id('loginScreen').classList.remove('hidden'); document.body.classList.add('sin-sesion');
@@ -55,20 +62,22 @@ async function refrescarMedicosLogin(){
   }catch(e){}
 }
 async function entrar(){
-  const u=norm($id('loginUsuario').value.trim()).replace(/\s+/g,''), pin=$id('loginPin').value;
-  if(!u || !pin) return lgMsg('Escribí tu usuario y tu contraseña.');
-  let elegido=medicosLista().find(m=>usuarioDe(m)===u && m.activo!==false);
-  if(!elegido && modoGoogle()){ await refrescarMedicosLogin(); elegido=medicosLista().find(m=>usuarioDe(m)===u && m.activo!==false); }
-  if(!elegido) return lgMsg('Usuario o contraseña equivocados.');
+  const u=$id('loginUsuario').value.trim(), pin=$id('loginPin').value;
+  if(!u || !pin) return lgMsg('Escribí tu correo y tu contraseña.');
+  if(modoGoogle()) await refrescarMedicosLogin();
+  let elegido=buscarMedico(u);
+  if(elegido && elegido.pendiente) return lgMsg('Tu acceso todavía no está aprobado. El administrador de la clínica lo tiene que aprobar en <b>Médicos</b>.');
+  if(elegido && elegido.activo===false) elegido=null;
+  if(!elegido) return lgMsg('Correo o contraseña equivocados.');
   const h=await hashPin(elegido.id, pin);
   if(!modoGoogle()){
-    if(elegido.pinHash!==h) return lgMsg('Usuario o contraseña equivocados.');
+    if(elegido.pinHash!==h) return lgMsg('Correo o contraseña equivocados.');
     YO=Object.assign({}, elegido); return empezarSesion();
   }
   lgMsg('Revisando…', true);
   try{
     const r=await llamar({accion:'sync', medico:elegido.id, pin:h, since:FULL.since[elegido.id]||0, medVer:FULL.medVer, cambios:[], actividad:[], medicos:[]});
-    if(!r.ok) return lgMsg(r.error==='pin'? 'Usuario o contraseña equivocados.' : r.error==='clave'? 'El enlace de la clínica ya no sirve. Pedile al administrador el enlace nuevo.' : 'Google dijo: '+esc(r.error));
+    if(!r.ok) return lgMsg(r.error==='pin'? 'Correo o contraseña equivocados.' : r.error==='clave'? 'El enlace de la clínica ya no sirve. Pedile al administrador el enlace nuevo.' : 'Google dijo: '+esc(r.error));
     YO=Object.assign({}, FULL.medicos[elegido.id]||elegido, {pinHash:h}); FULL.hashes[YO.id]=h;
     aplicarServidor(r);
     empezarSesion();
@@ -82,6 +91,7 @@ function empezarSesion(silencioso){
   $id('loginScreen').classList.add('hidden'); document.body.classList.remove('sin-sesion');
   guardarSesion();
   if(!silencioso) registrar('Entró a la app');
+  if(!silencioso) setTimeout(avisosAlEntrar, 600);
   actualizarMED(); pintarCabecera();
   ['navMedicos','navActividad','autoCard','filtroMedBox'].forEach(id=>{ const el=$id(id); if(el) el.classList.toggle('hidden', !YO.admin); });
   recargarVista();
@@ -92,6 +102,12 @@ function empezarSesion(silencioso){
   ultimaAct=Date.now();
   if(modoGoogle()) sincronizar();
   if(autoActivo()) setTimeout(()=>autoSync(false), 1500);
+}
+function avisosAlEntrar(){
+  if(!YO) return;
+  if(!correoDe(YO)){ alert('Poné tu correo en Respaldo → Mi perfil.\n\nCon tu correo entrás a la app y, si se te olvida la contraseña, te llega un código para cambiarla.'); return; }
+  const pend=medicosLista().filter(m=>m.pendiente).length;
+  if(YO.admin && pend) toast(pend+' doctor(es) esperando que lo aprobés en Médicos');
 }
 function pintarCabecera(){
   $id('hdrSub').textContent = YO? YO.nombre+(YO.especialidad?' · '+YO.especialidad:'') : 'Clínica Seniors';
@@ -114,14 +130,74 @@ setInterval(()=>{ if(YO && Date.now()-ultimaAct > MINUTOS_BLOQUEO*60000){ toast(
 async function crearAdmin(){
   const nombre=$id('i_nombre').value.trim(), pin=$id('i_pin').value.trim();
   const usuario=norm($id('i_usuario').value.trim()).replace(/\s+/g,'');
+  const correo=$id('i_correo').value.trim().toLowerCase();
   if(!nombre) return alert('Escribí el nombre.');
+  if(!correoValido(correo)) return alert('Escribí tu correo (con ese correo entrás y recuperás la contraseña).');
   if(!usuario) return alert('Escribí un usuario.');
   if(!pinValido(pin)) return alert('La contraseña tiene que tener al menos 4 letras o números.');
   if(pin!==$id('i_pin2').value.trim()) return alert('Las dos contraseñas no son iguales.');
   const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const m={id, nombre, usuario, especialidad:$id('i_esp').value.trim(), codigo:$id('i_cod').value.trim(), tel:'', correo:'', admin:true, activo:true, pinHash:await hashPin(id,pin)};
+  const m={id, nombre, usuario, especialidad:$id('i_esp').value.trim(), codigo:$id('i_cod').value.trim(), tel:'', correo, admin:true, activo:true, pinHash:await hashPin(id,pin)};
   FULL.medicos[id]=m; guardarFull();
   YO=Object.assign({}, m); empezarSesion();
+}
+
+/* ---------- olvidé mi contraseña (código al correo) ---------- */
+function olvideInicio(){
+  lgPanel('lgOlvido'); $id('ol_paso2').classList.add('hidden'); $id('ol_correo').value=$id('loginUsuario').value.indexOf('@')>0? $id('loginUsuario').value.trim() : '';
+  $id('ol_local').classList.toggle('hidden', modoGoogle()); $id('ol_paso1').classList.toggle('hidden', !modoGoogle());
+}
+async function olvideCodigo(){
+  const c=$id('ol_correo').value.trim().toLowerCase();
+  if(!correoValido(c)) return lgMsg('Escribí tu correo.');
+  lgMsg('Mandando el código…', true);
+  try{
+    const r=await llamar({accion:'codigo', correo:c});
+    if(!r.ok) return lgMsg(r.error==='nocorreo'? 'Ese correo no está registrado en la clínica. Pedile al administrador que lo ponga en Médicos.' : 'No se pudo mandar el código: '+esc(r.error));
+    $id('ol_paso2').classList.remove('hidden');
+    lgMsg('Te mandamos un código de 6 números a <b>'+esc(c)+'</b>. Revisá tu correo (también en Spam).', true);
+  }catch(e){ lgMsg('Sin internet. Probá otra vez cuando tengás conexión.'); }
+}
+async function olvideCambiar(){
+  const c=$id('ol_correo').value.trim().toLowerCase(), cod=$id('ol_codigo').value.trim(), a=$id('ol_pin').value.trim();
+  if(!/^\d{6}$/.test(cod)) return lgMsg('Escribí el código de 6 números que te llegó al correo.');
+  if(!pinValido(a)) return lgMsg('La contraseña nueva tiene que tener al menos 4 letras o números.');
+  if(a!==$id('ol_pin2').value.trim()) return lgMsg('Las dos contraseñas no son iguales.');
+  await refrescarMedicosLogin();
+  const m=buscarMedico(c); if(!m) return lgMsg('Ese correo no está registrado en la clínica.');
+  try{
+    const r=await llamar({accion:'nuevaClave', correo:c, codigo:cod, pin:await hashPin(m.id,a)});
+    if(!r.ok) return lgMsg(r.error==='codigo'? 'El código no es correcto o ya venció (dura 30 minutos). Pedí otro.' : 'No se pudo: '+esc(r.error));
+    ['ol_codigo','ol_pin','ol_pin2'].forEach(x=>$id(x).value='');
+    lgPanel('lgEntrar'); $id('loginUsuario').value=c;
+    lgMsg('Listo ✓ Ya podés entrar con tu contraseña nueva.', true);
+  }catch(e){ lgMsg('Sin internet. Probá otra vez cuando tengás conexión.'); }
+}
+
+/* ---------- doctor nuevo: pide su acceso y el administrador lo aprueba ---------- */
+async function pedirAcceso(){
+  const v=k=>$id('n_'+k).value.trim();
+  const nombre=v('nombre'), correo=v('correo').toLowerCase(), pin=v('pin');
+  if(!nombre) return lgMsg('Escribí tu nombre como sale en el expediente.');
+  if(!correoValido(correo)) return lgMsg('Escribí tu correo. Con ese correo vas a entrar.');
+  if(!pinValido(pin)) return lgMsg('La contraseña tiene que tener al menos 4 letras o números.');
+  if(pin!==v('pin2')) return lgMsg('Las dos contraseñas no son iguales.');
+  if(modoGoogle()) await refrescarMedicosLogin();
+  if(!correoLibre(correo)) return lgMsg('Ese correo ya está registrado. Si no te acordás de la contraseña, tocá "¿Olvidaste tu contraseña?".');
+  const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  let usuario=norm(correo.split('@')[0]).replace(/[^a-z0-9]/g,'')||'doctor'; let n=2; const base=usuario; while(!usuarioLibre(usuario)) usuario=base+(n++);
+  const m={id, nombre, usuario, correo, especialidad:v('esp'), codigo:v('cod'), tel:v('tel'), admin:false, activo:false, pendiente:true, pinHash:await hashPin(id,pin)};
+  if(modoGoogle()){
+    try{
+      const r=await llamar({accion:'solicitud', medico:m});
+      if(!r.ok) return lgMsg(r.error==='correo'? 'Ese correo ya está registrado.' : 'No se pudo: '+esc(r.error));
+    }catch(e){ return lgMsg('Sin internet. Probá otra vez cuando tengás conexión.'); }
+  } else {
+    FULL.medicos[id]=m; guardarFull();
+  }
+  ['nombre','esp','cod','tel','correo','pin','pin2'].forEach(k=>$id('n_'+k).value='');
+  lgPanel('lgEntrar'); $id('loginUsuario').value=correo;
+  lgMsg('Listo ✓ Tu solicitud llegó. Cuando el administrador de la clínica te apruebe, entrás con tu correo y tu contraseña.', true);
 }
 
 /* ---------- enlace para conectar otro aparato ---------- */
@@ -142,8 +218,8 @@ function pintarMedicos(){
   const meds=medicosLista().sort((a,b)=>(b.admin?1:0)-(a.admin?1:0) || a.nombre.localeCompare(b.nombre));
   $id('listaMedicos').innerHTML = meds.map(m=>`<div class="med-item ${m.activo===false?'apagado':''}" onclick="editarMedico('${m.id}')">
       <div class="avatar">${esc(initials(String(m.nombre).replace(/^(dr|dra)\.?\s+/i,'')))}</div>
-      <div class="pinfo"><div class="pname">${esc(m.nombre)} ${m.admin?'<span class="tag-admin">Administrador</span>':''} ${m.activo===false?'<span class="tag-off">Desactivado</span>':''}</div>
-      <div class="pmeta">${esc(m.especialidad||'')}${m.codigo?' · Cód. MINSA '+esc(m.codigo):''} · usuario: <b>${esc(usuarioDe(m))}</b></div></div>
+      <div class="pinfo"><div class="pname">${esc(m.nombre)} ${m.admin?'<span class="tag-admin">Administrador</span>':''} ${m.pendiente?'<span class="tag-off">Esperando aprobación — tocá para aprobar</span>':m.activo===false?'<span class="tag-off">Desactivado</span>':''}</div>
+      <div class="pmeta">${esc(m.especialidad||'')}${m.codigo?' · Cód. MINSA '+esc(m.codigo):''} · entra con: <b>${esc(correoDe(m)||usuarioDe(m))}</b></div></div>
       <div class="pexp">✏️</div></div>`).join('') || '<div class="muted">Todavía no hay médicos.</div>';
 }
 function limpiarMedico(){
@@ -157,31 +233,39 @@ function editarMedico(id){
   $id('m_tel').value=m.tel||''; $id('m_correo').value=m.correo||''; $id('m_pin').value=''; $id('m_admin').value=m.admin?'1':'0';
   $id('mTitulo').textContent='Cambiar datos de '+m.nombre; $id('m_pinLbl').textContent='Contraseña nueva (dejar vacío para no cambiarla)';
   $id('m_cancelar').classList.remove('hidden');
-  const b=$id('m_activo'); b.classList.toggle('hidden', id===YO.id); b.textContent = m.activo===false? '✅ Volver a activar' : '⛔ Desactivar (ya no puede entrar)';
+  const b=$id('m_activo'); b.classList.toggle('hidden', id===YO.id); b.textContent = m.pendiente? '✅ Aprobar su acceso' : m.activo===false? '✅ Volver a activar' : '⛔ Desactivar (ya no puede entrar)';
   $id('cardMedicoForm').scrollIntoView({behavior:'smooth'});
 }
 async function guardarMedico(){
   const nombre=$id('m_nombre').value.trim(), pin=$id('m_pin').value.trim();
-  const usuario=norm($id('m_usuario').value.trim()).replace(/\s+/g,'');
+  const correo=$id('m_correo').value.trim().toLowerCase();
+  let usuario=norm($id('m_usuario').value.trim()).replace(/\s+/g,'');
   if(!nombre) return alert('Escribí el nombre del médico.');
-  if(!usuario) return alert('Escribí el usuario con el que va a entrar (ej. melba).');
+  if(!correoValido(correo)) return alert('Escribí el correo del médico. Con ese correo entra a la app y recupera su contraseña.');
+  if(!correoLibre(correo, editMed)) return alert('Ese correo ya lo tiene otro médico.');
+  if(!usuario){ usuario=norm(correo.split('@')[0]).replace(/[^a-z0-9]/g,'')||'doctor'; let n=2, base=usuario; while(!usuarioLibre(usuario, editMed)) usuario=base+(n++); }
   if(!usuarioLibre(usuario, editMed)) return alert('Ese usuario ya lo tiene otro médico. Escribí otro.');
   if(!editMed && !pinValido(pin)) return alert('La contraseña tiene que tener al menos 4 letras o números.');
   if(pin && !pinValido(pin)) return alert('La contraseña tiene que tener al menos 4 letras o números.');
   const id=editMed || ('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const ant=FULL.medicos[id]||{};
-  const m=Object.assign({}, ant, {id, nombre, usuario, especialidad:$id('m_esp').value.trim(), codigo:$id('m_cod').value.trim(), tel:$id('m_tel').value.trim(), correo:$id('m_correo').value.trim(), admin:$id('m_admin').value==='1', activo:ant.activo!==false});
+  const m=Object.assign({}, ant, {id, nombre, usuario, especialidad:$id('m_esp').value.trim(), codigo:$id('m_cod').value.trim(), tel:$id('m_tel').value.trim(), correo, admin:$id('m_admin').value==='1', activo:ant.activo!==false});
   if(id===YO.id) m.admin=true;   // el administrador no se puede quitar a sí mismo
   if(pin) m.pinHash=await hashPin(id,pin);
   FULL.medicos[id]=m; FULL.medPend[id]=Date.now();
   if(id===YO.id){ YO=Object.assign({}, m, {pinHash:YO.pinHash}); if(pin && !modoGoogle()){ YO.pinHash=m.pinHash; guardarSesion(); } actualizarMED(); pintarCabecera(); }
   registrar(editMed?'Cambió los datos del médico':'Agregó al médico', nombre);
   guardarFull(); if(modoGoogle()) sincronizar();
-  toast(editMed?'Médico actualizado':'Médico agregado ✓ Ya puede entrar con su usuario y contraseña');
+  toast(editMed?'Médico actualizado':'Médico agregado ✓ Ya puede entrar con su correo y contraseña');
   limpiarMedico(); pintarMedicos();
 }
 function activarMedico(){
   const m=FULL.medicos[editMed]; if(!m) return;
+  if(m.pendiente){
+    m.pendiente=false; m.activo=true; FULL.medPend[m.id]=Date.now();
+    registrar('Aprobó el acceso del médico', m.nombre); guardarFull(); if(modoGoogle()) sincronizar();
+    toast('Aprobado ✓ '+m.nombre+' ya puede entrar con su correo'); limpiarMedico(); pintarMedicos(); return;
+  }
   const apagar=m.activo!==false;
   if(apagar && !confirm('¿Desactivar a '+m.nombre+'? Ya no va a poder entrar. Sus pacientes no se borran (vos los seguís viendo).')) return;
   m.activo=!apagar; FULL.medPend[m.id]=Date.now();
@@ -208,7 +292,12 @@ function guardarPerfil(extra){
   guardarSesion(); actualizarMED(); guardarFull(); if(modoGoogle()) sincronizar();
   pintarPerfil();
 }
-function guardarMisDatos(){ guardarPerfil(); toast('Tus datos se guardaron ✓'); }
+function guardarMisDatos(){
+  const c=$id('pf_correo').value.trim().toLowerCase();
+  if(!correoValido(c)) return alert('Escribí bien tu correo (ej. nombre@gmail.com).');
+  if(!correoLibre(c, YO.id)) return alert('Ese correo ya lo tiene otro médico.');
+  $id('pf_correo').value=c; guardarPerfil(); toast('Tus datos se guardaron ✓');
+}
 async function cambiarMiClave(){
   const a=$id('pf_pin').value.trim(), b=$id('pf_pin2').value.trim();
   if(!pinValido(a)) return alert('La contraseña tiene que tener al menos 4 letras o números.');
