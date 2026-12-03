@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh api repos/juliobarrantesd-maker/drjulio/pulls -X POST *)",
+      "Bash(gh api -X PUT repos/juliobarrantesd-maker/drjulio/pulls/*/merge *)"
+    ]
+  }
+}
