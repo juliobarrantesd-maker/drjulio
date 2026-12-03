@@ -89,14 +89,53 @@ LOGIN = '''<body class="sin-sesion">
     <h2>Expediente clínico</h2>
     <div id="lgEntrar" class="hidden">
       <form onsubmit="event.preventDefault();entrar()">
-        <label>Usuario</label>
-        <input id="loginUsuario" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <label>Correo (o usuario)</label>
+        <input id="loginUsuario" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="tucorreo@gmail.com">
         <label>Contraseña</label>
         <input id="loginPin" type="password" autocomplete="current-password">
         <button class="btn btn-primary" type="submit" style="width:100%;margin-top:14px">Entrar</button>
       </form>
       <div class="muted" style="font-size:12px;margin-top:12px;text-align:center" id="loginModo"></div>
+      <button class="lg-link" type="button" onclick="olvideInicio()">¿Olvidaste tu contraseña?</button>
+      <button class="lg-link" type="button" onclick="lgPanel('lgNuevo')">¿Sos doctor nuevo? Pedí tu acceso</button>
       <button class="lg-link" type="button" onclick="lgPanel('lgConectar')">¿Primera vez en este aparato? Conectar con la clínica</button>
+    </div>
+    <div id="lgOlvido" class="hidden">
+      <div id="ol_local" class="sub">Esta clínica todavía guarda solo en este aparato, así que no se puede mandar el código al correo. Pedile al <b>administrador</b> que entre a <b>Médicos</b>, toque tu nombre y te ponga una contraseña nueva. <br><br>(Cuando la clínica se conecte a Google, la contraseña se recupera sola con tu correo.)</div>
+      <div id="ol_paso1">
+        <div class="sub">Escribí tu correo. Te mandamos un código de 6 números para que pongás una contraseña nueva.</div>
+        <label>Tu correo</label>
+        <input id="ol_correo" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="olvideCodigo()">Mandarme el código</button>
+        <div id="ol_paso2" class="hidden">
+          <label>Código que te llegó al correo</label>
+          <input id="ol_codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+          <div class="row2">
+            <div><label>Contraseña nueva</label><input id="ol_pin" type="password" autocomplete="new-password"></div>
+            <div><label>Repetir</label><input id="ol_pin2" type="password" autocomplete="new-password"></div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="olvideCambiar()">Cambiar mi contraseña</button>
+        </div>
+      </div>
+      <button class="lg-link" type="button" onclick="lgPanel('lgEntrar')">‹ Volver</button>
+    </div>
+    <div id="lgNuevo" class="hidden">
+      <div class="sub">Llená tus datos. El <b>administrador de la clínica</b> recibe tu solicitud y te aprueba. Después entrás con tu correo y tu contraseña.</div>
+      <label>Nombre como sale en el expediente</label><input id="n_nombre" placeholder="Dr. / Dra. …">
+      <div class="row2">
+        <div><label>Especialidad</label><input id="n_esp"></div>
+        <div><label>Código MINSA</label><input id="n_cod"></div>
+      </div>
+      <div class="row2">
+        <div><label>Correo</label><input id="n_correo" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+        <div><label>Teléfono</label><input id="n_tel" inputmode="tel"></div>
+      </div>
+      <div class="row2">
+        <div><label>Contraseña (mínimo 4)</label><input id="n_pin" type="password" autocomplete="new-password"></div>
+        <div><label>Repetir contraseña</label><input id="n_pin2" type="password" autocomplete="new-password"></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="pedirAcceso()">Pedir mi acceso</button>
+      <button class="lg-link" type="button" onclick="lgPanel('lgEntrar')">‹ Volver</button>
     </div>
     <div id="lgInicio" class="hidden">
       <div class="sub">Primero creamos al <b>médico administrador</b>: el que agrega a los demás doctores y ve lo que hace cada uno.</div>
@@ -106,8 +145,9 @@ LOGIN = '''<body class="sin-sesion">
         <div><label>Especialidad</label><input id="i_esp" value="Diabetología"></div>
         <div><label>Código MINSA</label><input id="i_cod" value="74679"></div>
       </div>
-      <label>Usuario (para entrar)</label>
-      <input id="i_usuario" value="julio" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <label>Tu correo (con este entrás y recuperás la contraseña)</label>
+      <input id="i_correo" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="tucorreo@gmail.com">
+      <input id="i_usuario" type="hidden" value="julio">
       <div class="row2">
         <div><label>Contraseña (mínimo 4)</label><input id="i_pin" type="password" autocomplete="new-password"></div>
         <div><label>Repetir contraseña</label><input id="i_pin2" type="password" autocomplete="new-password"></div>
@@ -212,7 +252,7 @@ VISTAS = '''
   <div class="view" id="view-medicos">
     <div class="card">
       <h2>Médicos de la clínica</h2>
-      <div class="sub">Cada doctor entra con su <b>usuario y contraseña</b> y ve <b>solo sus pacientes</b> (y los que otro doctor le comparta). El administrador ve todo. Tocá un médico para cambiar sus datos.</div>
+      <div class="sub">Cada doctor entra con su <b>correo y contraseña</b> y ve <b>solo sus pacientes</b> (y los que otro doctor le comparta). El administrador ve todo. Tocá un médico para cambiar sus datos.</div>
       <div id="listaMedicos"></div>
     </div>
     <div class="card" id="cardMedicoForm">
@@ -223,11 +263,11 @@ VISTAS = '''
         <div><label>Código MINSA</label><input id="m_cod"></div>
       </div>
       <div class="row2">
+        <div><label>Correo (con este entra)</label><input id="m_correo" type="email" inputmode="email" autocapitalize="off" placeholder="doctor@gmail.com"></div>
         <div><label>Teléfono</label><input id="m_tel" inputmode="tel"></div>
-        <div><label>Correo</label><input id="m_correo" type="email" autocapitalize="off"></div>
       </div>
       <div class="row2">
-        <div><label>Usuario (para entrar)</label><input id="m_usuario" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ej. melba"></div>
+        <div><label>Usuario corto (opcional)</label><input id="m_usuario" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ej. melba"></div>
         <div><label id="m_pinLbl">Contraseña (mínimo 4)</label><input id="m_pin" type="password" autocomplete="new-password"></div>
       </div>
       <label>¿Es administrador?</label>

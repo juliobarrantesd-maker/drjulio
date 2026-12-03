@@ -39,7 +39,12 @@ function guardarMedico(M, m) {
 }
 function publico(m) {
   return { id: m.id, nombre: m.nombre, usuario: m.usuario, especialidad: m.especialidad || '', codigo: m.codigo || '',
-    tel: m.tel || '', correo: m.correo || '', admin: !!m.admin, activo: m.activo !== false, firma: m.firma || null };
+    tel: m.tel || '', correo: m.correo || '', admin: !!m.admin, activo: m.activo !== false, pendiente: !!m.pendiente, firma: m.firma || null };
+}
+function porCorreo(M, c) {
+  c = String(c || '').trim().toLowerCase(); if (!c) return null;
+  for (var k in M.m) if (String(M.m[k].correo || '').trim().toLowerCase() === c) return M.m[k];
+  return null;
 }
 function listaMedicos(M) { return Object.keys(M.m).map(function (k) { return publico(M.m[k]); }); }
 
@@ -106,6 +111,43 @@ function atender(d) {
   var reloj = Math.max(Date.now(), Number(props.getProperty('ultimo') || 0) + 1), ultimo = Number(props.getProperty('ultimo') || 0);
 
   if (d.accion === 'medicos') return { ok: true, medicos: listaMedicos(M), medVer: medVer };
+
+  // un doctor nuevo pide acceso: queda esperando que el administrador lo apruebe
+  if (d.accion === 'solicitud') {
+    var s = d.medico || {}, correoS = String(s.correo || '').trim().toLowerCase();
+    if (!s.id || !s.nombre || !s.pinHash || !/@/.test(correoS)) return { ok: false, error: 'datos' };
+    if (M.m[s.id] || porCorreo(M, correoS)) return { ok: false, error: 'correo' };
+    var nuevo = { id: s.id, nombre: String(s.nombre).slice(0, 120), usuario: String(s.usuario || '').slice(0, 60), correo: correoS,
+      especialidad: String(s.especialidad || '').slice(0, 120), codigo: String(s.codigo || '').slice(0, 30), tel: String(s.tel || '').slice(0, 40),
+      admin: false, activo: false, pendiente: true, pinHash: String(s.pinHash) };
+    guardarMedico(M, nuevo); props.setProperty('medVer', String(medVer + 1));
+    anotar(hojaAct(ss), M, nuevo.id, 'Pidió acceso a la app', correoS);
+    return { ok: true };
+  }
+
+  // olvidé mi contraseña: se manda un código de 6 números al correo del médico
+  if (d.accion === 'codigo') {
+    var mc = porCorreo(M, d.correo);
+    if (!mc || mc.activo === false) return { ok: false, error: 'nocorreo' };
+    var cod = String(Math.floor(100000 + Math.random() * 900000));
+    props.setProperty('rec_' + mc.id, JSON.stringify({ c: cod, t: Date.now(), n: 0 }));
+    MailApp.sendEmail(mc.correo, 'Código para cambiar tu contraseña — Clínica Seniors',
+      'Hola ' + mc.nombre + ',\n\nTu código para cambiar la contraseña del expediente de la Clínica Seniors es:\n\n' + cod +
+      '\n\nDura 30 minutos. Si no lo pediste vos, no hagás nada.\n\nClínica Seniors');
+    return { ok: true };
+  }
+  if (d.accion === 'nuevaClave') {
+    var mr = porCorreo(M, d.correo);
+    if (!mr) return { ok: false, error: 'nocorreo' };
+    var rec = null; try { rec = JSON.parse(props.getProperty('rec_' + mr.id) || 'null'); } catch (e) {}
+    if (!rec || Date.now() - rec.t > 30 * 60000 || rec.n >= 5) return { ok: false, error: 'codigo' };
+    if (String(d.codigo) !== rec.c) { rec.n++; props.setProperty('rec_' + mr.id, JSON.stringify(rec)); return { ok: false, error: 'codigo' }; }
+    if (!d.pin) return { ok: false, error: 'datos' };
+    props.deleteProperty('rec_' + mr.id);
+    mr.pinHash = String(d.pin); guardarMedico(M, mr); props.setProperty('medVer', String(medVer + 1));
+    anotar(hojaAct(ss), M, mr.id, 'Cambió su contraseña con el código del correo', '');
+    return { ok: true };
+  }
 
   if (d.accion === 'inicial') {
     if (Object.keys(M.m).length) return { ok: true, ya: true };
