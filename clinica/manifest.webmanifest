@@ -1,0 +1,15 @@
+{
+  "name": "Expediente Clínica Seniors",
+  "short_name": "Clínica Seniors",
+  "description": "Expediente clínico de la Clínica Seniors, con entrada para cada médico",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf6f0",
+  "theme_color": "#0f4c4c",
+  "lang": "es",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
