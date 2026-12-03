@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+"""Arma clinica/index.html a partir del expediente personal (apps/expediente.html).
+
+La app de la clínica es IGUAL al expediente personal (apertura, consulta SOAP con examen
+físico por áreas, copiloto, laboratorio, citas, reportes, respaldo, PDF). Solo se le agrega
+la capa de la clínica: usuario y contraseña para cada médico, el administrador que ve todo,
+la actividad de cada médico, el logo de Clínica Seniors y el Google de la clínica.
+
+Cuando cambiés el expediente personal, corré:   python3 clinica/construir.py
+"""
+import base64, os, re, sys
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ = os.path.dirname(AQUI)
+leer = lambda *p: open(os.path.join(*p), encoding='utf-8').read()
+
+src = leer(RAIZ, 'apps', 'expediente.html')
+datos = leer(AQUI, 'src', 'capa-datos.js')
+final = leer(AQUI, 'src', 'capa-final.js')
+gas = leer(AQUI, 'src', 'servidor-google.js')
+merge = re.search(r'/\*MERGE-INICIO\*/(.*?)/\*MERGE-FIN\*/', datos, re.S).group(1).strip()
+gas = gas.replace('/* __MERGE__ */', merge)
+logo_b64 = base64.b64encode(open(os.path.join(AQUI, 'logo.jpg'), 'rb').read()).decode()
+
+h = src
+def cambiar(viejo, nuevo, veces=1):
+    """Reemplazo exacto; falla si el expediente personal cambió y ya no se encuentra."""
+    global h
+    n = h.count(viejo)
+    if n != veces:
+        sys.exit(f'ERROR: se esperaba {veces} vez/veces y se encontró {n}: {viejo[:90]!r}')
+    h = h.replace(viejo, nuevo)
+
+def cambiar_re(patron, nuevo, flags=re.S):
+    global h
+    h2, n = re.subn(patron, lambda m: nuevo, h, count=1, flags=flags)
+    if n != 1:
+        sys.exit(f'ERROR: no se encontró {patron[:90]!r}')
+    h = h2
+
+# ---------- cabecera: nombre, manifiesto e íconos de la clínica ----------
+cambiar('<title>Expediente Clínico — Dr. Julio Barrantes</title>', '<title>Expediente Clínico — Clínica Seniors</title>')
+cambiar_re(r'<script>\s*\(function\(\)\{\s*var path = location\.pathname.*?</script>\n',
+           '<link rel="manifest" href="manifest.webmanifest">\n')
+cambiar_re(r'<link rel="apple-touch-icon" href="data:image/png;base64,[^"]*">', '<link rel="apple-touch-icon" href="apple-touch-icon.png">')
+cambiar_re(r'<link rel="icon" type="image/png" href="data:image/png;base64,[^"]*">', '<link rel="icon" type="image/png" href="icon-192.png">')
+cambiar('<meta name="apple-mobile-web-app-title" content="Expediente">', '<meta name="apple-mobile-web-app-title" content="Clínica Seniors">')
+
+CSS = r'''
+  /* ===== Clínica Seniors ===== */
+  body.sin-sesion > :not(#loginScreen):not(script):not(.toast){display:none !important;}
+  #loginScreen{position:fixed;inset:0;z-index:900;background:var(--cream-2);overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 14px 40px;}
+  #loginScreen .lg-box{max-width:430px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 18px;box-shadow:var(--shadow);}
+  #loginScreen .lg-logo{display:block;width:100%;max-width:300px;margin:0 auto 6px;}
+  #loginScreen h2{text-align:center;color:var(--teal-deep);font-family:Georgia,serif;margin:6px 0 14px;}
+  #loginScreen .lg-link{display:block;text-align:center;margin-top:14px;font-size:13px;color:var(--teal);cursor:pointer;text-decoration:underline;background:none;border:none;width:100%;}
+  .topbar .logo img{height:40px;}
+  .topbar .salir{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:9px;padding:7px 11px;font-size:12.5px;cursor:pointer;margin-left:10px;font-family:'Helvetica Neue',Arial,sans-serif;}
+  .estado{font-family:'Helvetica Neue',Arial,sans-serif;font-size:12px;text-align:center;padding:6px 10px;}
+  .estado.off{background:#f4efe7;color:var(--muted);}
+  .estado.pend{background:#fff6e0;color:#7a5a12;}
+  .estado.ok{background:#e8f6ee;color:#145a33;}
+  .med-item{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;background:#fff;}
+  .med-item.apagado{opacity:.55;}
+  .tag-admin,.tag-off,.tag-med{font-family:'Helvetica Neue',Arial,sans-serif;font-size:10.5px;font-weight:700;border-radius:10px;padding:2px 7px;white-space:nowrap;}
+  .tag-admin{background:var(--teal-deep);color:#fff;}
+  .tag-off{background:#f3d9d2;color:var(--danger);}
+  .tag-med{background:var(--cream);color:var(--teal-deep);border:1px solid var(--teal-light);}
+  .res-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;}
+  .res-card{border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:var(--cream-2);}
+  .res-n{font-weight:700;color:var(--navy);}
+  .res-e{font-size:12px;color:var(--muted);margin-bottom:8px;}
+  .res-nums{display:flex;gap:8px;}
+  .res-nums div{flex:1;background:#fff;border:1px solid var(--line);border-radius:9px;text-align:center;padding:6px 2px;font-size:11px;color:var(--muted);}
+  .res-nums b{display:block;font-size:20px;color:var(--teal-deep);}
+  .res-u{font-size:12px;color:var(--muted);margin-top:8px;}
+  .act-item{padding:8px 2px;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.4;}
+  .act-t{color:var(--muted);font-size:12px;margin-right:4px;}
+  .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0;color:var(--ink);text-transform:none;letter-spacing:0;}
+  .chk input{width:auto;margin:0;}
+</style>'''
+cambiar('</style>\n</head>', CSS + '\n</head>')
+
+# ---------- pantalla de entrada (usuario y contraseña) ----------
+LOGIN = '''<body class="sin-sesion">
+<div id="loginScreen">
+  <div class="lg-box">
+    <img src="logo.jpg" class="lg-logo" alt="Clínica Seniors">
+    <h2>Expediente clínico</h2>
+    <div id="lgEntrar" class="hidden">
+      <form onsubmit="event.preventDefault();entrar()">
+        <label>Usuario</label>
+        <input id="loginUsuario" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <label>Contraseña</label>
+        <input id="loginPin" type="password" autocomplete="current-password">
+        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:14px">Entrar</button>
+      </form>
+      <div class="muted" style="font-size:12px;margin-top:12px;text-align:center" id="loginModo"></div>
+      <button class="lg-link" type="button" onclick="lgPanel('lgConectar')">¿Primera vez en este aparato? Conectar con la clínica</button>
+    </div>
+    <div id="lgInicio" class="hidden">
+      <div class="sub">Primero creamos al <b>médico administrador</b>: el que agrega a los demás doctores y ve lo que hace cada uno.</div>
+      <label>Nombre como sale en el expediente</label>
+      <input id="i_nombre" value="Dr. Julio Barrantes">
+      <div class="row2">
+        <div><label>Especialidad</label><input id="i_esp" value="Diabetología"></div>
+        <div><label>Código MINSA</label><input id="i_cod" value="74679"></div>
+      </div>
+      <label>Usuario (para entrar)</label>
+      <input id="i_usuario" value="julio" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <div class="row2">
+        <div><label>Contraseña (mínimo 4)</label><input id="i_pin" type="password" autocomplete="new-password"></div>
+        <div><label>Repetir contraseña</label><input id="i_pin2" type="password" autocomplete="new-password"></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="crearAdmin()">Crear y entrar</button>
+      <button class="lg-link" type="button" onclick="lgPanel('lgConectar')">¿La clínica ya está en Google? Conectar con el enlace</button>
+    </div>
+    <div id="lgConectar" class="hidden">
+      <div class="sub">Pegá aquí el <b>enlace de la clínica</b> que te mandó el administrador (o abrí ese enlace directo en este aparato).</div>
+      <textarea id="i_codigo" placeholder="https://…/clinica/#conectar=…"></textarea>
+      <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="conectarConCodigo(document.getElementById('i_codigo').value)">Conectar</button>
+      <button class="lg-link" type="button" onclick="arrancar()">‹ Volver</button>
+    </div>
+    <div id="loginMsg"></div>
+  </div>
+</div>
+'''
+cambiar('<body>\n', LOGIN)
+
+# ---------- barra de arriba: logo de la clínica, médico que entró, Salir ----------
+cambiar('''  <div class="brand">Expediente Clínico
+    <small>Dr. Julio Barrantes · Cód. MINSA 74679</small>
+  </div>
+  <div class="spacer"></div>
+  <div class="mini" id="statLine">—</div>''', '''  <div class="brand">Expediente Clínico
+    <small id="hdrSub">Clínica Seniors</small>
+  </div>
+  <div class="spacer"></div>
+  <div class="mini" id="statLine">—</div>
+  <button class="salir hidden" id="btnSalir" onclick="salir()">Salir</button>''')
+cambiar('''  <button data-view="ajustes">Respaldo</button>
+</nav>''', '''  <button data-view="ajustes">Respaldo</button>
+  <button data-view="medicos" id="navMedicos" class="hidden">Médicos</button>
+  <button data-view="actividad" id="navActividad" class="hidden">Actividad</button>
+</nav>
+<div id="estadoBar" class="estado hidden"></div>''')
+
+# ---------- lista de pacientes: el administrador filtra por médico ----------
+cambiar('''    <div id="citasBanner"></div>
+    <ul class="plist" id="patientList"></ul>''', '''    <div id="filtroMedBox" class="hidden" style="margin:0 0 10px"><select id="filtroMedico" onchange="renderPatients(document.getElementById('searchBox').value)"></select></div>
+    <div id="citasBanner"></div>
+    <ul class="plist" id="patientList"></ul>''')
+cambiar('let list = DB.patients.slice().sort((a,b)=>{', 'let list = DB.patients.filter(filtroMedicoOk).sort((a,b)=>{')
+cambiar("""<div class="pmeta">${p.edad?esc(p.edad)+' años · ':''}${esc(p.sexo||'')} ${last?'· última: '+fmtDate(last.fecha):'· sin consultas'}</div>""",
+        """<div class="pmeta">${p.edad?esc(p.edad)+' años · ':''}${esc(p.sexo||'')} ${last?'· última: '+fmtDate(last.fecha):'· sin consultas'}${etiquetaMedico(p)}</div>""")
+
+# ---------- expediente: médico tratante, compartir, quién hizo cada consulta ----------
+cambiar('<h3>${esc(p.nombre)} · Exp. ${esc(p.expediente)}</h3>', '<h3>${esc(p.nombre)} · Exp. ${esc(p.expediente)}</h3>\n    ${lineaMedicos(p)}')
+cambiar('<div class="vw">${esc(e.via)}</div>', "<div class=\"vw\">${esc(e.via)}${e.medicoNombre?' · '+esc(e.medicoNombre):''}</div>")
+cambiar('''      <input id="f_alergias" placeholder="Penicilina, AINEs, etc. — o 'Niega'">
+''', '''      <input id="f_alergias" placeholder="Penicilina, AINEs, etc. — o 'Niega'">
+
+      <div id="f_compartirBox" class="hidden">
+        <div class="section-title">Médicos de la clínica que también pueden ver este expediente</div>
+        <div id="f_compartir"></div>
+      </div>
+''')
+cambiar("id:'e'+Date.now().toString(36),", "id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),")
+
+# ---------- sin receta por ahora ----------
+cambiar('        <button class="btn btn-primary btn-sm" onclick="pdfReceta()">PDF Receta</button>\n', '')
+
+# ---------- recordatorios automáticos: solo el administrador ----------
+cambiar('''    <div class="card">
+      <h2>🤖 Recordatorios automáticos</h2>''', '''    <div class="card hidden" id="autoCard">
+      <h2>🤖 Recordatorios automáticos</h2>''')
+cambiar('cuenta <b>del consultorio (Dr. Julio Barrantes Duarte)</b>', 'cuenta <b>de la clínica</b>')
+
+# ---------- Respaldo: mi perfil y Google de la clínica ----------
+cambiar('''  <div class="view" id="view-ajustes">
+''', '''  <div class="view" id="view-ajustes">
+    <div class="card">
+      <h2>Mi perfil</h2>
+      <div class="sub" id="perfilNombre"></div>
+      <div class="row2">
+        <div><label>Teléfono (sale en tus PDF)</label><input id="pf_tel" inputmode="tel"></div>
+        <div><label>Correo (sale en tus PDF)</label><input id="pf_correo" type="email" autocapitalize="off"></div>
+      </div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="guardarMisDatos()">Guardar mis datos</button>
+      <div class="section-title">Mi firma para los PDF</div>
+      <div id="pf_firmaVer"></div>
+      <label class="btn btn-secondary btn-sm" style="display:inline-block;cursor:pointer;margin-top:8px">📷 Subir foto de mi firma
+        <input type="file" accept="image/*" onchange="subirFirma(event)" style="display:none">
+      </label>
+      <button class="btn btn-ghost btn-sm" onclick="quitarFirma()">Quitar firma</button>
+      <div class="section-title">Cambiar mi contraseña</div>
+      <div class="row2">
+        <div><label>Contraseña nueva</label><input id="pf_pin" type="password" autocomplete="new-password"></div>
+        <div><label>Repetir</label><input id="pf_pin2" type="password" autocomplete="new-password"></div>
+      </div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="cambiarMiClave()">Cambiar mi contraseña</button>
+    </div>
+    <div class="card">
+      <h2>☁️ Google de la clínica (varios aparatos y varios doctores)</h2>
+      <div id="googleClinica"></div>
+    </div>
+''')
+
+# ---------- vistas nuevas: Médicos y Actividad (administrador) ----------
+VISTAS = '''
+  <!-- ===== VISTA: MÉDICOS (administrador) ===== -->
+  <div class="view" id="view-medicos">
+    <div class="card">
+      <h2>Médicos de la clínica</h2>
+      <div class="sub">Cada doctor entra con su <b>usuario y contraseña</b> y ve <b>solo sus pacientes</b> (y los que otro doctor le comparta). El administrador ve todo. Tocá un médico para cambiar sus datos.</div>
+      <div id="listaMedicos"></div>
+    </div>
+    <div class="card" id="cardMedicoForm">
+      <h2 id="mTitulo">Agregar médico</h2>
+      <label>Nombre como sale en el expediente</label><input id="m_nombre" placeholder="Dra. …">
+      <div class="row2">
+        <div><label>Especialidad</label><input id="m_esp" placeholder="Medicina Interna y Geriatría"></div>
+        <div><label>Código MINSA</label><input id="m_cod"></div>
+      </div>
+      <div class="row2">
+        <div><label>Teléfono</label><input id="m_tel" inputmode="tel"></div>
+        <div><label>Correo</label><input id="m_correo" type="email" autocapitalize="off"></div>
+      </div>
+      <div class="row2">
+        <div><label>Usuario (para entrar)</label><input id="m_usuario" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ej. melba"></div>
+        <div><label id="m_pinLbl">Contraseña (mínimo 4)</label><input id="m_pin" type="password" autocomplete="new-password"></div>
+      </div>
+      <label>¿Es administrador?</label>
+      <select id="m_admin"><option value="0">No</option><option value="1">Sí (ve todo y agrega médicos)</option></select>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="guardarMedico()">💾 Guardar médico</button>
+        <button class="btn btn-secondary btn-sm hidden" id="m_activo" onclick="activarMedico()">Desactivar</button>
+        <button class="btn btn-ghost btn-sm hidden" id="m_cancelar" onclick="limpiarMedico()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VISTA: ACTIVIDAD (administrador) ===== -->
+  <div class="view" id="view-actividad">
+    <div class="card">
+      <h2>¿Qué está haciendo cada médico?</h2>
+      <div class="sub">Pacientes, consultas y la última vez que entró cada uno. Tocá un médico para ver sus pacientes.</div>
+      <div class="res-wrap" id="resumenMedicos"></div>
+    </div>
+    <div class="card">
+      <h2>Lo último que se hizo</h2>
+      <label>Ver de</label><select id="actFiltro" onchange="pintarActividad()"></select>
+      <div id="listaActividad" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>'''
+cambiar('\n</div>\n\n<div class="toast" id="toast"></div>', VISTAS)
+
+# ---------- almacenamiento: todos los médicos, cada uno ve lo suyo ----------
+cambiar_re(r"const DB_KEY = 'emr_julio_v1';\nfunction loadDB\(\)\{.*?\nlet DB = loadDB\(\);\n", datos + '\n')
+cambiar("  DB.patients.forEach(p=>{\n    const m = /^(\\d{3})-(\\d{4})$/.exec(p.expediente||'');",
+        "  todosLosExpedientes().forEach(p=>{\n    const m = /^(\\d{3})-(\\d{4})$/.exec(p.expediente||'');")
+
+# ---------- logo y PDF con los datos del médico que entró ----------
+cambiar("document.getElementById('brandLogo').src = LOGO_IMG_B64;", "document.getElementById('brandLogo').src = 'logo.jpg';")
+cambiar_re(r"const MED = \{ email:'[^']*', tel:'[^']*', minsa:'[^']*',\n  nombre:'[^']*', tagline:'[^']*' \};",
+           "const MED = { email:'', tel:'', minsa:'', nombre:'', tagline:'Clínica Seniors' };\nconst CL_LOGO = 'data:image/jpeg;base64," + logo_b64 + "';")
+cambiar("try{ doc.addImage(LOGO_IMG_B64,'PNG',14,10,44,44*(324/854)); }catch(e){}", "try{ doc.addImage(CL_LOGO,'JPEG',14,10,50,50*(260/700)); }catch(e){}")
+cambiar("doc.text('Cód. MINSA '+MED.minsa+'  ·  Tel. '+MED.tel, 196, 25, {align:'right'});", "doc.text(medLinea(), 196, 25, {align:'right'});")
+cambiar("try{ doc.addImage(SIG_B64,'PNG',130,y-8,60,60*(383/1170)); }catch(e){}", "try{ const f=firmaMed(); if(f) doc.addImage(f.src,f.tipo,130,y-8,60,Math.min(24,60*(f.h/f.w))); }catch(e){}")
+cambiar("doc.text('Firma y sello  ·  Cód. MINSA '+MED.minsa, 160, y+23.5, {align:'center'});", "doc.text('Firma y sello'+(MED.minsa?'  ·  Cód. MINSA '+MED.minsa:''), 160, y+23.5, {align:'center'});")
+cambiar("doc.text(MED.nombre+'  ·  Cód. MINSA '+MED.minsa+'  ·  Tel. '+MED.tel, 105, 294.5, {align:'center'});", "doc.text('Clínica Seniors  ·  '+MED.nombre+'  ·  '+medLinea(), 105, 294.5, {align:'center'});")
+cambiar('Dr. Julio Barrantes · Cód. MINSA 74679\\n`;', '${MED.nombre} · Cód. MINSA ${MED.minsa} · Clínica Seniors\\n`;')
+
+# ---------- textos de citas con el nombre de la clínica ----------
+cambiar("le saluda el Dr. Julio Barrantes. Le recordamos", "le saludamos de la Clínica Seniors. Le recordamos", 2)
+cambiar("'Recordatorio de cita — Dr. Julio Barrantes'", "'Recordatorio de cita — Clínica Seniors'")
+cambiar("PRODID:-//Consultorio//Citas//ES", "PRODID:-//ClinicaSeniors//Citas//ES")
+cambiar("'@consultorio'", "'@clinicaseniors'")
+cambiar("var REMITENTE = 'Dr. Julio Barrantes — Clínica Seniors';", "var REMITENTE = 'Clínica Seniors';")
+cambiar("/* Recordatorios automáticos — Consultorio Dr. Julio Barrantes", "/* Recordatorios automáticos — Clínica Seniors")
+
+# ---------- nombres de guardado propios (no se mezclan con el expediente personal) ----------
+h = h.replace("'emr_julio_", "'clin_emr_")
+cambiar("indexedDB.open('emr-handles',1)", "indexedDB.open('clin-handles',1)")
+cambiar("const SYNC_FILE = 'expediente_respaldo.json';", "const SYNC_FILE = 'clinica_seniors_respaldo.json';")
+h = h.replace('respaldo_expedientes_', 'respaldo_clinica_')
+cambiar('<script src="../shared/actualizar.js" data-cache="drjulio-"></script>', '<script src="../shared/actualizar.js" data-cache="clinica-"></script>')
+
+# ---------- servidor de Google de la clínica + capa final ----------
+cambiar('<script src="../shared/actualizar.js"', '<script type="text/plain" id="gasClinica">\n' + gas + '\n</script>\n<script>\n' + final + '\n</script>\n<script src="../shared/actualizar.js"')
+
+for resto in ['Dr. Julio Barrantes', 'emr_julio', '74679']:
+    for ln in h.splitlines():
+        if resto in ln and 'julio barrantes/i' not in ln and 'i_nombre' not in ln and 'i_cod' not in ln and 'consultorio del Dr' not in ln:
+            print('AVISO: quedó', repr(resto), '→', ln.strip()[:120])
+
+open(os.path.join(AQUI, 'index.html'), 'w', encoding='utf-8').write(h)
+print('Listo: clinica/index.html', len(h)//1024, 'KB')

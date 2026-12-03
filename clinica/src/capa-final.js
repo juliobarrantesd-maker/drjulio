@@ -1,0 +1,398 @@
+/* ================= CLÍNICA SENIORS: SESIÓN, MÉDICOS, ACTIVIDAD, GOOGLE ================= */
+const CL_SESION='clin_sesion';
+function $id(id){ return document.getElementById(id); }
+async function hashPin(id,pin){
+  const data=new TextEncoder().encode(id+':'+pin+':clinica-seniors');
+  const b=await crypto.subtle.digest('SHA-256',data);
+  return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function pinValido(p){ return String(p||'').length>=4; }
+function medicosLista(){ return Object.values(FULL.medicos||{}); }
+function usuarioLibre(u, menosId){ return !medicosLista().some(m=>m.id!==menosId && usuarioDe(m)===u); }
+function guardarSesion(){ try{ sessionStorage.setItem(CL_SESION, JSON.stringify({id:YO.id, h:YO.pinHash})); }catch(e){} }
+
+/* ---------- datos del médico en los PDF ---------- */
+function actualizarMED(){
+  if(!YO) return;
+  MED.nombre=YO.nombre||''; MED.minsa=YO.codigo||''; MED.tel=YO.tel||'(505) 2222-3467'; MED.email=YO.correo||'';
+  MED.tagline=(YO.especialidad? YO.especialidad+' · ':'')+'Clínica Seniors';
+}
+function medLinea(){ return [MED.minsa&&('Cód. MINSA '+MED.minsa), MED.tel&&('Tel. '+MED.tel)].filter(Boolean).join('  ·  '); }
+function firmaMed(){
+  if(YO && YO.firma && YO.firma.src) return {src:YO.firma.src, tipo:YO.firma.src.indexOf('image/png')>0?'PNG':'JPEG', w:YO.firma.w, h:YO.firma.h};
+  if(YO && /julio barrantes/i.test(YO.nombre||'') && typeof SIG_B64!=='undefined') return {src:SIG_B64, tipo:'PNG', w:1170, h:383};
+  return null;
+}
+
+/* ---------- pantalla de entrada ---------- */
+function lgPanel(cual){ ['lgEntrar','lgInicio','lgConectar'].forEach(x=>$id(x).classList.toggle('hidden', x!==cual)); }
+function lgMsg(t, ok){ $id('loginMsg').innerHTML = t? '<div class="alert '+(ok?'alert-info':'alert-warn')+'" style="margin-top:10px;font-size:13px">'+t+'</div>' : ''; }
+async function arrancar(){
+  $id('loginScreen').classList.remove('hidden'); document.body.classList.add('sin-sesion');
+  lgMsg('');
+  // ¿enlace de conexión en la dirección?
+  const m=location.hash.match(/conectar=([^&]+)/);
+  if(m){ history.replaceState(null,'',location.pathname); conectarConCodigo(decodeURIComponent(m[1]), true); }
+  if(!modoGoogle() && !medicosLista().length){ lgPanel('lgInicio'); return; }
+  lgPanel('lgEntrar');
+  $id('loginModo').textContent = modoGoogle()? '☁️ Conectada a Google de la clínica' : '📱 Guardado solo en este aparato';
+  // ¿ya había entrado en esta pestaña?
+  try{
+    const s=JSON.parse(sessionStorage.getItem(CL_SESION)||'null');
+    const m2=s && FULL.medicos[s.id];
+    if(m2 && m2.activo!==false && (modoGoogle()? FULL.hashes[s.id]===s.h : m2.pinHash===s.h)){
+      YO=Object.assign({}, m2, {pinHash:s.h}); empezarSesion(true); return;
+    }
+  }catch(e){}
+  if(modoGoogle()) refrescarMedicosLogin();
+  setTimeout(()=>{ const u=$id('loginUsuario'); if(u && !u.value) u.focus(); }, 100);
+}
+async function refrescarMedicosLogin(){
+  try{
+    const r=await llamar({accion:'medicos'});
+    if(r.ok && r.medicos){ r.medicos.forEach(m=>{ if(!(FULL.medPend||{})[m.id]) FULL.medicos[m.id]=m; }); FULL.medVer=r.medVer; guardarFull(); }
+    else if(r.error==='clave') lgMsg('El enlace de la clínica ya no sirve. Pedile al administrador el enlace nuevo.');
+  }catch(e){}
+}
+async function entrar(){
+  const u=norm($id('loginUsuario').value.trim()).replace(/\s+/g,''), pin=$id('loginPin').value;
+  if(!u || !pin) return lgMsg('Escribí tu usuario y tu contraseña.');
+  let elegido=medicosLista().find(m=>usuarioDe(m)===u && m.activo!==false);
+  if(!elegido && modoGoogle()){ await refrescarMedicosLogin(); elegido=medicosLista().find(m=>usuarioDe(m)===u && m.activo!==false); }
+  if(!elegido) return lgMsg('Usuario o contraseña equivocados.');
+  const h=await hashPin(elegido.id, pin);
+  if(!modoGoogle()){
+    if(elegido.pinHash!==h) return lgMsg('Usuario o contraseña equivocados.');
+    YO=Object.assign({}, elegido); return empezarSesion();
+  }
+  lgMsg('Revisando…', true);
+  try{
+    const r=await llamar({accion:'sync', medico:elegido.id, pin:h, since:FULL.since[elegido.id]||0, medVer:FULL.medVer, cambios:[], actividad:[], medicos:[]});
+    if(!r.ok) return lgMsg(r.error==='pin'? 'Usuario o contraseña equivocados.' : r.error==='clave'? 'El enlace de la clínica ya no sirve. Pedile al administrador el enlace nuevo.' : 'Google dijo: '+esc(r.error));
+    YO=Object.assign({}, FULL.medicos[elegido.id]||elegido, {pinHash:h}); FULL.hashes[YO.id]=h;
+    aplicarServidor(r);
+    empezarSesion();
+  }catch(e){
+    if(FULL.hashes[elegido.id]===h){ YO=Object.assign({}, elegido, {pinHash:h}); empezarSesion(); toast('Sin internet: trabajás aquí y se sube después'); }
+    else lgMsg('Sin internet. La primera vez en este aparato hace falta internet.');
+  }
+}
+function empezarSesion(silencioso){
+  $id('loginPin').value=''; lgMsg('');
+  $id('loginScreen').classList.add('hidden'); document.body.classList.remove('sin-sesion');
+  guardarSesion();
+  if(!silencioso) registrar('Entró a la app');
+  actualizarMED(); pintarCabecera();
+  ['navMedicos','navActividad','autoCard','filtroMedBox'].forEach(id=>{ const el=$id(id); if(el) el.classList.toggle('hidden', !YO.admin); });
+  recargarVista();
+  currentPatientId=null;
+  renderPatients(); refreshStats(); pintarEstado();
+  try{ renderCitasBanner(); renderAuto(); }catch(e){}
+  showView('pacientes');
+  ultimaAct=Date.now();
+  if(modoGoogle()) sincronizar();
+  if(autoActivo()) setTimeout(()=>autoSync(false), 1500);
+}
+function pintarCabecera(){
+  $id('hdrSub').textContent = YO? YO.nombre+(YO.especialidad?' · '+YO.especialidad:'') : 'Clínica Seniors';
+  $id('btnSalir').classList.toggle('hidden', !YO);
+}
+function salir(sinAnotar){
+  if(YO && !sinAnotar) registrar('Salió');
+  guardarFull();
+  try{ sessionStorage.removeItem(CL_SESION); }catch(e){}
+  const subir = YO && modoGoogle() && (Object.keys(FULL.pend).length || FULL.actPend.length);
+  const fin=()=>location.replace(location.pathname);
+  if(subir && !sinAnotar){ sincronizar().finally(fin); setTimeout(fin, 4000); } else fin();
+}
+// Se cierra sola si nadie la toca
+let ultimaAct=Date.now();
+['click','keydown','touchstart','scroll','input'].forEach(e=>document.addEventListener(e, ()=>{ ultimaAct=Date.now(); }, {passive:true}));
+setInterval(()=>{ if(YO && Date.now()-ultimaAct > MINUTOS_BLOQUEO*60000){ toast('Se cerró la sesión por seguridad'); salir(); } }, 20000);
+
+/* ---------- primera vez: crear al administrador ---------- */
+async function crearAdmin(){
+  const nombre=$id('i_nombre').value.trim(), pin=$id('i_pin').value.trim();
+  const usuario=norm($id('i_usuario').value.trim()).replace(/\s+/g,'');
+  if(!nombre) return alert('Escribí el nombre.');
+  if(!usuario) return alert('Escribí un usuario.');
+  if(!pinValido(pin)) return alert('La contraseña tiene que tener al menos 4 letras o números.');
+  if(pin!==$id('i_pin2').value.trim()) return alert('Las dos contraseñas no son iguales.');
+  const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const m={id, nombre, usuario, especialidad:$id('i_esp').value.trim(), codigo:$id('i_cod').value.trim(), tel:'', correo:'', admin:true, activo:true, pinHash:await hashPin(id,pin)};
+  FULL.medicos[id]=m; guardarFull();
+  YO=Object.assign({}, m); empezarSesion();
+}
+
+/* ---------- enlace para conectar otro aparato ---------- */
+function codigoConexion(){ return btoa(unescape(encodeURIComponent(JSON.stringify({u:CFG.url, k:CFG.clave})))); }
+function enlaceConexion(){ return location.origin+location.pathname+'#conectar='+codigoConexion(); }
+function conectarConCodigo(txt, callado){
+  txt=String(txt||'').trim(); const m=txt.match(/conectar=([^&\s]+)/); if(m) txt=decodeURIComponent(m[1]);
+  let o=null; try{ o=JSON.parse(decodeURIComponent(escape(atob(txt)))); }catch(e){}
+  if(!o || !o.u || !o.k){ if(!callado) alert('Ese código no es válido. Copiá el enlace completo que te mandó el administrador.'); return false; }
+  CFG={url:o.u, clave:o.k}; guardarCFG();
+  if(!callado){ toast('Aparato conectado a la clínica ✓'); arrancar(); }
+  return true;
+}
+
+/* ================= MÉDICOS (administrador) ================= */
+let editMed=null;
+function pintarMedicos(){
+  const meds=medicosLista().sort((a,b)=>(b.admin?1:0)-(a.admin?1:0) || a.nombre.localeCompare(b.nombre));
+  $id('listaMedicos').innerHTML = meds.map(m=>`<div class="med-item ${m.activo===false?'apagado':''}" onclick="editarMedico('${m.id}')">
+      <div class="avatar">${esc(initials(String(m.nombre).replace(/^(dr|dra)\.?\s+/i,'')))}</div>
+      <div class="pinfo"><div class="pname">${esc(m.nombre)} ${m.admin?'<span class="tag-admin">Administrador</span>':''} ${m.activo===false?'<span class="tag-off">Desactivado</span>':''}</div>
+      <div class="pmeta">${esc(m.especialidad||'')}${m.codigo?' · Cód. MINSA '+esc(m.codigo):''} · usuario: <b>${esc(usuarioDe(m))}</b></div></div>
+      <div class="pexp">✏️</div></div>`).join('') || '<div class="muted">Todavía no hay médicos.</div>';
+}
+function limpiarMedico(){
+  editMed=null; ['nombre','esp','cod','usuario','pin','tel','correo'].forEach(k=>$id('m_'+k).value=''); $id('m_admin').value='0';
+  $id('mTitulo').textContent='Agregar médico'; $id('m_pinLbl').textContent='Contraseña (mínimo 4)';
+  $id('m_cancelar').classList.add('hidden'); $id('m_activo').classList.add('hidden');
+}
+function editarMedico(id){
+  const m=FULL.medicos[id]; if(!m) return; editMed=id;
+  $id('m_nombre').value=m.nombre||''; $id('m_esp').value=m.especialidad||''; $id('m_cod').value=m.codigo||''; $id('m_usuario').value=usuarioDe(m);
+  $id('m_tel').value=m.tel||''; $id('m_correo').value=m.correo||''; $id('m_pin').value=''; $id('m_admin').value=m.admin?'1':'0';
+  $id('mTitulo').textContent='Cambiar datos de '+m.nombre; $id('m_pinLbl').textContent='Contraseña nueva (dejar vacío para no cambiarla)';
+  $id('m_cancelar').classList.remove('hidden');
+  const b=$id('m_activo'); b.classList.toggle('hidden', id===YO.id); b.textContent = m.activo===false? '✅ Volver a activar' : '⛔ Desactivar (ya no puede entrar)';
+  $id('cardMedicoForm').scrollIntoView({behavior:'smooth'});
+}
+async function guardarMedico(){
+  const nombre=$id('m_nombre').value.trim(), pin=$id('m_pin').value.trim();
+  const usuario=norm($id('m_usuario').value.trim()).replace(/\s+/g,'');
+  if(!nombre) return alert('Escribí el nombre del médico.');
+  if(!usuario) return alert('Escribí el usuario con el que va a entrar (ej. melba).');
+  if(!usuarioLibre(usuario, editMed)) return alert('Ese usuario ya lo tiene otro médico. Escribí otro.');
+  if(!editMed && !pinValido(pin)) return alert('La contraseña tiene que tener al menos 4 letras o números.');
+  if(pin && !pinValido(pin)) return alert('La contraseña tiene que tener al menos 4 letras o números.');
+  const id=editMed || ('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  const ant=FULL.medicos[id]||{};
+  const m=Object.assign({}, ant, {id, nombre, usuario, especialidad:$id('m_esp').value.trim(), codigo:$id('m_cod').value.trim(), tel:$id('m_tel').value.trim(), correo:$id('m_correo').value.trim(), admin:$id('m_admin').value==='1', activo:ant.activo!==false});
+  if(id===YO.id) m.admin=true;   // el administrador no se puede quitar a sí mismo
+  if(pin) m.pinHash=await hashPin(id,pin);
+  FULL.medicos[id]=m; FULL.medPend[id]=Date.now();
+  if(id===YO.id){ YO=Object.assign({}, m, {pinHash:YO.pinHash}); if(pin && !modoGoogle()){ YO.pinHash=m.pinHash; guardarSesion(); } actualizarMED(); pintarCabecera(); }
+  registrar(editMed?'Cambió los datos del médico':'Agregó al médico', nombre);
+  guardarFull(); if(modoGoogle()) sincronizar();
+  toast(editMed?'Médico actualizado':'Médico agregado ✓ Ya puede entrar con su usuario y contraseña');
+  limpiarMedico(); pintarMedicos();
+}
+function activarMedico(){
+  const m=FULL.medicos[editMed]; if(!m) return;
+  const apagar=m.activo!==false;
+  if(apagar && !confirm('¿Desactivar a '+m.nombre+'? Ya no va a poder entrar. Sus pacientes no se borran (vos los seguís viendo).')) return;
+  m.activo=!apagar; FULL.medPend[m.id]=Date.now();
+  registrar(apagar?'Desactivó al médico':'Volvió a activar al médico', m.nombre);
+  guardarFull(); if(modoGoogle()) sincronizar();
+  limpiarMedico(); pintarMedicos();
+}
+
+/* ================= MI PERFIL ================= */
+function pintarPerfil(){
+  if(!YO) return;
+  $id('perfilNombre').textContent=YO.nombre+(YO.especialidad?' · '+YO.especialidad:'')+(YO.codigo?' · Cód. MINSA '+YO.codigo:'');
+  $id('pf_tel').value=YO.tel||''; $id('pf_correo').value=YO.correo||'';
+  const f=firmaMed();
+  $id('pf_firmaVer').innerHTML = f? '<img src="'+f.src+'" style="max-width:220px;max-height:80px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px">' : '<span class="muted">Sin firma todavía.</span>';
+}
+function guardarPerfil(extra){
+  const m=Object.assign({}, FULL.medicos[YO.id]||YO, {tel:$id('pf_tel').value.trim(), correo:$id('pf_correo').value.trim()}, extra||{});
+  if(modoGoogle()) delete m.pinHash;
+  if(extra && extra.pinHash) m.pinHash=extra.pinHash;
+  FULL.medicos[YO.id]=m; FULL.medPend[YO.id]=Date.now();
+  const ph=YO.pinHash;
+  YO=Object.assign({}, m, {pinHash: (!modoGoogle() && m.pinHash)? m.pinHash : ph});
+  guardarSesion(); actualizarMED(); guardarFull(); if(modoGoogle()) sincronizar();
+  pintarPerfil();
+}
+function guardarMisDatos(){ guardarPerfil(); toast('Tus datos se guardaron ✓'); }
+async function cambiarMiClave(){
+  const a=$id('pf_pin').value.trim(), b=$id('pf_pin2').value.trim();
+  if(!pinValido(a)) return alert('La contraseña tiene que tener al menos 4 letras o números.');
+  if(a!==b) return alert('Las dos contraseñas no son iguales.');
+  guardarPerfil({pinHash:await hashPin(YO.id,a)});
+  $id('pf_pin').value=''; $id('pf_pin2').value='';
+  registrar('Cambió su contraseña');
+  toast('Contraseña cambiada ✓');
+}
+function subirFirma(ev){
+  const f=ev.target.files && ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const w=Math.min(500, img.width), h=Math.round(img.height*w/img.width);
+      const c=document.createElement('canvas'); c.width=w; c.height=h;
+      const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,w,h); x.drawImage(img,0,0,w,h);
+      let src=c.toDataURL('image/jpeg',0.8);
+      if(src.length>38000) src=c.toDataURL('image/jpeg',0.5);
+      guardarPerfil({firma:{src, w, h}}); toast('Firma guardada ✓ Sale en tus PDF');
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(f); ev.target.value='';
+}
+function quitarFirma(){ if(!confirm('¿Quitar tu firma de los PDF?')) return; guardarPerfil({firma:null}); }
+
+/* ================= ACTIVIDAD (administrador) ================= */
+function horaBonitaAct(t){ const d=new Date(t); return d.toLocaleDateString('es-NI',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('es-NI',{hour:'2-digit',minute:'2-digit'}); }
+function ultimoAcceso(id){
+  let t=Number((FULL.accesos||{})[id])||0;
+  const a=FULL.actividad.find(x=>x.m===id); if(a && a.t>t) t=a.t;
+  return t;
+}
+function pintarResumen(){
+  const hoy=new Date(); hoy.setHours(0,0,0,0);
+  const vivos=FULL.patients.filter(p=>!p.borrado);
+  $id('resumenMedicos').innerHTML = medicosLista().map(m=>{
+    const pac=vivos.filter(p=>p.medicoId===m.id).length;
+    let con=0, conHoy=0;
+    vivos.forEach(p=>(p.encuentros||[]).forEach(e=>{ if(e.medicoId===m.id){ con++; if(new Date(e.fecha)>=hoy) conHoy++; } }));
+    const u=ultimoAcceso(m.id);
+    return `<div class="res-card" onclick="verPacientesDe('${m.id}')">
+      <div class="res-n">${esc(m.nombre)}${m.activo===false?' <span class="tag-off">Desactivado</span>':''}</div>
+      <div class="res-e">${esc(m.especialidad||'')}</div>
+      <div class="res-nums"><div><b>${pac}</b>pacientes</div><div><b>${con}</b>consultas</div><div><b>${conHoy}</b>hoy</div></div>
+      <div class="res-u">Última vez que entró: <b>${u?horaBonitaAct(u):'nunca'}</b></div></div>`;
+  }).join('');
+}
+function pintarActividad(){
+  const sel=$id('actFiltro'), v=sel.value||'todos';
+  sel.innerHTML='<option value="todos">Todos los médicos</option>'+medicosLista().map(m=>`<option value="${esc(m.id)}">${esc(m.nombre)}</option>`).join('');
+  sel.value=[...sel.options].some(o=>o.value===v)? v : 'todos';
+  const lista=FULL.actividad.filter(a=>sel.value==='todos' || a.m===sel.value).slice(0,300);
+  $id('listaActividad').innerHTML = lista.map(a=>`<div class="act-item"><span class="act-t">${horaBonitaAct(a.t)}</span> <b>${esc(nombreMedico(a.m))}</b> ${esc(a.a)} ${esc(a.d||'')}</div>`).join('')
+    || '<div class="muted">Todavía no hay actividad.</div>';
+}
+function verPacientesDe(id){ showView('pacientes'); $id('filtroMedico').value=id; renderPatients($id('searchBox').value); }
+function prepararFiltroMedico(){
+  const sel=$id('filtroMedico'); if(!sel || !YO || !YO.admin) return;
+  const v=sel.value||'todos';
+  sel.innerHTML='<option value="todos">👥 Pacientes de todos los médicos</option>'+medicosLista().map(m=>`<option value="${esc(m.id)}">Pacientes de ${esc(m.nombre)}</option>`).join('');
+  sel.value=[...sel.options].some(o=>o.value===v)? v : 'todos';
+}
+
+/* ---------- compartir un expediente con otro médico ---------- */
+function puedeCompartir(p){ return !!YO && (YO.admin || !p || p.medicoId===YO.id); }
+function pintarCompartir(p){
+  const box=$id('f_compartirBox'); if(!box) return;
+  const dueno=(p&&p.medicoId)||YO.id;
+  const otros=medicosLista().filter(m=>m.id!==dueno && m.activo!==false);
+  box.classList.toggle('hidden', !puedeCompartir(p) || !otros.length);
+  $id('f_compartir').innerHTML=otros.map(m=>`<label class="chk"><input type="checkbox" value="${esc(m.id)}" ${((p&&p.compartidos)||[]).indexOf(m.id)>=0?'checked':''}> ${esc(m.nombre)} <span class="muted">${esc(m.especialidad||'')}</span></label>`).join('');
+}
+function leerCompartir(){ return [...document.querySelectorAll('#f_compartir input:checked')].map(x=>x.value); }
+
+/* ================= CONECTAR LA CLÍNICA A GOOGLE ================= */
+function codigoGoogleClinica(clave){ return $id('gasClinica').textContent.replace('__CLAVE__', clave).trim(); }
+function pintarGoogle(){
+  const el=$id('googleClinica'); if(!el || !YO) return;
+  if(modoGoogle()){
+    el.innerHTML = `<div class="alert alert-info" style="font-size:13px">✅ <b>Conectada.</b> Los expedientes de la clínica se guardan en Google y se ven en cualquier aparato.</div>`
+      + (YO.admin? `<div class="paso"><div class="paso-t">Para usarla en otro aparato (o para otro doctor)</div>
+        <div class="paso-d">Mandale este enlace por WhatsApp. Lo abre en Safari o Chrome, entra con su usuario y contraseña, y ya.</div>
+        <button class="btn btn-primary btn-sm" onclick="copiarTexto(enlaceConexion(),'Enlace copiado ✓')">📋 Copiar enlace de la clínica</button></div>` : '')
+      + `<button class="btn btn-ghost btn-sm" onclick="sincronizar().then(ok=>toast(ok?'Todo al día ✓':'No se pudo conectar'))">🔄 Revisar ahora</button>`
+      + (YO.admin? ` <button class="btn btn-ghost btn-sm" onclick="desconectarClinica()">Desconectar este aparato</button>` : '');
+    return;
+  }
+  if(!YO.admin){ el.innerHTML='<div class="muted">Esta clínica todavía guarda solo en este aparato. El administrador la puede conectar a Google.</div>'; return; }
+  if(!CFG.claveNueva){ CFG.claveNueva=Array.from(crypto.getRandomValues(new Uint8Array(18))).map(b=>b.toString(16).padStart(2,'0')).join(''); guardarCFG(); }
+  el.innerHTML = `<div class="sub">Gratis. Así cada doctor entra desde su teléfono o computadora y todo queda guardado en el Google de la clínica. Se hace <b>una sola vez</b>, mejor en la computadora.</div>
+    <ol class="auto-pasos">
+      <li><button class="btn btn-primary btn-sm" onclick="copiarTexto(codigoGoogleClinica(CFG.claveNueva),'Código copiado ✓ Ahora pegalo en Google')">📋 Copiar código</button></li>
+      <li>Abrí <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener"><b>script.google.com</b></a> con la cuenta de Google <b>de la clínica</b>. Borrá lo que aparece y <b>pegá</b> el código. Tocá 💾 Guardar.</li>
+      <li>Arriba a la derecha: <b>Implementar → Nueva implementación</b>. En el engranaje elegí <b>Aplicación web</b>. "Ejecutar como": <b>Yo</b>. "Quién tiene acceso": <b>Cualquier usuario</b>. Tocá <b>Implementar</b> y dale permiso (Configuración avanzada → Ir a… → Permitir).</li>
+      <li>Copiá la <b>URL de la aplicación web</b> (termina en /exec) y pegala aquí:</li>
+    </ol>
+    <input id="g_url" placeholder="https://script.google.com/macros/s/…/exec">
+    <button class="btn btn-primary" style="margin-top:8px" onclick="conectarClinica()">Conectar y subir los expedientes</button>`;
+}
+async function conectarClinica(){
+  let u=($id('g_url').value||'').trim().replace(/\?.*$/,'').replace(/\/dev$/,'/exec');
+  if(!/^https:\/\/script\.google(usercontent)?\.com\/.*\/macros\/s\//.test(u) && !/^https:\/\/script\.google\.com\/macros\/s\//.test(u)) return alert('Ese no parece el enlace correcto. Tiene que empezar con https://script.google.com/macros/s/ y terminar en /exec');
+  const viejo=Object.assign({}, CFG);
+  CFG={url:u, clave:viejo.claveNueva};
+  toast('Conectando con Google…');
+  try{
+    const r=await llamar({accion:'inicial', medicos:medicosLista(), pacientes:FULL.patients, actividad:FULL.actividad.slice(0,1000).reverse()});
+    if(!r.ok){ CFG=viejo; return alert(r.error==='clave'? 'Google no reconoce el código. Copiá el código otra vez, reemplazalo en Google y hacé una implementación nueva.' : 'Google respondió: '+r.error); }
+    guardarCFG();
+    FULL.since={}; FULL.actPend=[]; FULL.medPend={}; FULL.pend={}; FULL.hashes[YO.id]=YO.pinHash;
+    if(r.ya){ FULL.patients.forEach(p=>FULL.pend[p.id]=Date.now()); }
+    guardarFull(); guardarSesion();
+    await sincronizar();
+    pintarGoogle(); pintarEstado();
+    alert(r.ya? 'Listo ✓ Este aparato se unió al Google de la clínica.' : 'Listo ✓ La clínica quedó guardada en Google.\n\nAhora copiá el "enlace de la clínica" y mandáselo a cada doctor por WhatsApp.');
+  }catch(e){ CFG=viejo; alert('No se pudo conectar con Google. Revisá que el enlace termine en /exec y que en "Quién tiene acceso" diga "Cualquier usuario".'); }
+}
+function desconectarClinica(){
+  if(!confirm('¿Desconectar este aparato del Google de la clínica? Los datos siguen en Google; aquí queda lo que ya tenías.')) return;
+  CFG={}; guardarCFG(); pintarGoogle(); pintarEstado();
+}
+
+/* ================= ENGANCHES A LA APP DEL EXPEDIENTE ================= */
+const _showViewOrig=showView;
+showView=function(v){
+  if(!YO) return;
+  if((v==='medicos'||v==='actividad') && !YO.admin) v='pacientes';
+  _showViewOrig(v);
+  if(v==='medicos'){ pintarMedicos(); limpiarMedico(); }
+  if(v==='actividad'){ pintarResumen(); pintarActividad(); if(modoGoogle()) sincronizar(); }
+  if(v==='ajustes'){ pintarPerfil(); pintarGoogle(); }
+  if(v==='pacientes') prepararFiltroMedico();
+};
+const _renderPatientsOrig=renderPatients;
+renderPatients=function(f){ prepararFiltroMedico(); return _renderPatientsOrig(f); };
+const VISTO={};
+const _abrirDetalleOrig=abrirDetalle;
+abrirDetalle=function(id){
+  const p=getPatient(id);
+  if(p && (!VISTO[id] || Date.now()-VISTO[id]>30*60000)){ VISTO[id]=Date.now(); registrar('Vio el expediente de', p.nombre); }
+  return _abrirDetalleOrig(id);
+};
+function refrescarPantalla(){
+  const act=(document.querySelector('.view.active')||{}).id||'';
+  if(act==='view-pacientes') _renderPatientsOrig($id('searchBox').value);
+  if(act==='view-detalle' && currentPatientId){
+    if(getPatient(currentPatientId)) _abrirDetalleOrig(currentPatientId); else showView('pacientes');
+  }
+  if(act==='view-citas'){ try{ renderCitas(); }catch(e){} }
+  if(act==='view-medicos') pintarMedicos();
+  if(act==='view-actividad'){ pintarResumen(); pintarActividad(); }
+  try{ renderCitasBanner(); }catch(e){}
+  refreshStats();
+}
+const _goNuevoOrig=goNuevo;
+goNuevo=function(){ const r=_goNuevoOrig(); pintarCompartir(null); return r; };
+const _editarPacienteOrig=editarPaciente;
+editarPaciente=function(){ const r=_editarPacienteOrig(); pintarCompartir(getPatient(editingPatientId||currentPatientId)); return r; };
+const _readPatientFormOrig=readPatientForm;
+readPatientForm=function(){
+  const d=_readPatientFormOrig();
+  const p=editingPatientId? getPatient(editingPatientId) : null;
+  if(puedeCompartir(p) && !$id('f_compartirBox').classList.contains('hidden')) d.compartidos=leerCompartir();
+  return d;
+};
+const _eliminarOrig=eliminarPaciente;
+eliminarPaciente=function(){
+  const p=getPatient(currentPatientId);
+  if(p && !YO.admin && p.medicoId!==YO.id) return alert('Este expediente es de '+nombreMedico(p.medicoId)+'. Solo ese médico o el administrador lo pueden eliminar.');
+  return _eliminarOrig();
+};
+const _editarEncOrig=editarEncuentro;
+editarEncuentro=function(id){
+  const p=getPatient(currentPatientId); const e=p && (p.encuentros||[]).find(x=>x.id===id);
+  if(e && e.medicoId && e.medicoId!==YO.id && !YO.admin) return alert('Esta consulta la hizo '+(e.medicoNombre||nombreMedico(e.medicoId))+'. Solo ese médico la puede cambiar. Podés hacer una consulta nueva.');
+  return _editarEncOrig(id);
+};
+// Recordatorios automáticos de citas: solo desde el aparato del administrador (ve todas las citas)
+autoActivo=function(){ return !!(YO && YO.admin && DB.auto && DB.auto.url); };
+window.addEventListener('online', ()=>{ if(YO) sincronizar(); });
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && YO && modoGoogle()) sincronizar(); });
+setInterval(()=>{ if(YO && modoGoogle() && document.visibilityState==='visible') sincronizar(); }, 120000);
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+arrancar();
