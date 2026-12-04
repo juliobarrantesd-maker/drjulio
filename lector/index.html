@@ -580,8 +580,7 @@ $('#btnBack').onclick=()=>{try{if(history.state&&history.state.r){history.back()
 addEventListener('popstate',()=>{if(!$('#vRead').classList.contains('hide'))goBack()});
 
 /* ---------- voz ---------- */
-const SP={on:false,tok:0,voice:null,wl:null};
-let KEEP=null;
+const SP={plain:false,ok:false,on:false,tok:0,voice:null,wl:null};
 function voices(){try{return speechSynthesis.getVoices()}catch(e){return[]}}
 function spanish(){return voices().filter(v=>/^es/i.test(v.lang))}
 function pickVoice(){
@@ -610,18 +609,14 @@ function wavURI(){ // 1 segundo de silencio, para que el iPhone mantenga el audi
   return 'data:audio/wav;base64,'+btoa(s);
 }
 function keepAudio(on){
+  // Le dice al iPhone que esto es audio para escuchar (que no lo calle el modo silencio)
+  try{if(on&&navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{
-    if(on){
-      if(!KEEP){KEEP=new Audio();KEEP.loop=true;KEEP.setAttribute('playsinline','');KEEP.src=wavURI()}
-      const pr=KEEP.play();if(pr&&pr.catch)pr.catch(()=>{});
-      if('mediaSession' in navigator&&typeof MediaMetadata!=='undefined'){
-        navigator.mediaSession.metadata=new MediaMetadata({title:R.meta?R.meta.title:'Audiolibro',artist:R.ch?R.ch[R.c].name:''});
-        try{navigator.mediaSession.setActionHandler('pause',()=>stopSpeak())}catch(e){}
-        try{navigator.mediaSession.setActionHandler('play',()=>startSpeak())}catch(e){}
-        try{navigator.mediaSession.setActionHandler('nexttrack',()=>skip(1))}catch(e){}
-        try{navigator.mediaSession.setActionHandler('previoustrack',()=>skip(-1))}catch(e){}
-      }
-    }else if(KEEP)KEEP.pause();
+    if(on&&'mediaSession' in navigator&&typeof MediaMetadata!=='undefined'){
+      navigator.mediaSession.metadata=new MediaMetadata({title:R.meta?R.meta.title:'Audiolibro',artist:R.ch?R.ch[R.c].name:''});
+      try{navigator.mediaSession.setActionHandler('pause',()=>stopSpeak())}catch(e){}
+      try{navigator.mediaSession.setActionHandler('play',()=>startSpeak())}catch(e){}
+    }
   }catch(e){}
 }
 async function wake(on){
@@ -632,13 +627,11 @@ async function wake(on){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SP.on)wake(true)});
 function canSpeak(){return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'}
-let hinted=false;
 function startSpeak(){
   if(!canSpeak()){toast('Este aparato no puede leer en voz alta',4000);return}
   if(!R.ch)return;
-  SP.voice=pickVoice();SP.on=true;
+  SP.voice=SP.plain?null:pickVoice();SP.on=true;
   keepAudio(true);wake(true);
-  if(!hinted){hinted=true;try{if(!localStorage.getItem('lector-hint')){localStorage.setItem('lector-hint','1');toast('Si no se oye: subí el volumen y quitá el modo silencio del iPhone',6000)}}catch(e){}}
   speakPara(true);
 }
 function stopSpeak(){
@@ -672,7 +665,8 @@ function speakPara(fresh){
     u.pitch=pt.pitch||1;
     u.onend=()=>{if(pt.after)setTimeout(()=>run(i+1),pt.after);else run(i+1)};
     u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled'))return;run(i+1)};
-    if(fresh&&i===0){u.onstart=()=>{u._st=1};setTimeout(()=>{if(!u._st&&tok===SP.tok&&SP.on)toast('La voz no arrancó. Revisá el volumen y el botón de silencio.',6000)},4000)}
+    u.volume=1;
+    if(fresh&&i===0){u.onstart=()=>{u._st=1;SP.ok=true};setTimeout(()=>{if(!u._st&&tok===SP.tok&&SP.on&&!SP.ok){SP.plain=!SP.plain;stopSpeak();toast(SP.plain?'La voz elegida no funcionó. Tocá ▶ otra vez: voy a usar la voz básica del teléfono.':'Tocá ▶ otra vez.',7000)}},3000)}
     try{if(synth.paused)synth.resume()}catch(x){}
     try{synth.speak(u)}catch(x){}
   };
