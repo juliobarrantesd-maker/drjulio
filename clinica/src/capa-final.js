@@ -44,6 +44,7 @@ async function arrancar(){
   lgPanel('lgEntrar');
   $id('loginModo').textContent = modoGoogle()? '☁️ Conectada a Google de la clínica' : '📱 Guardado solo en este aparato';
   // ¿ya había entrado en esta pestaña?
+  let sesionOk=false;
   try{
     const s=JSON.parse(sessionStorage.getItem(CL_SESION)||'null');
     const m2=s && FULL.medicos[s.id];
@@ -51,6 +52,7 @@ async function arrancar(){
       YO=Object.assign({}, m2, {pinHash:s.h}); empezarSesion(true); return;
     }
   }catch(e){}
+  if(!sesionOk) borrarCopiaDelAparato();
   if(modoGoogle()) refrescarMedicosLogin();
   setTimeout(()=>{ const u=$id('loginUsuario'); if(u && !u.value) u.focus(); }, 100);
 }
@@ -83,7 +85,7 @@ async function entrar(){
     empezarSesion();
   }catch(e){
     if(FULL.hashes[elegido.id]===h){ YO=Object.assign({}, elegido, {pinHash:h}); empezarSesion(); toast('Sin internet: trabajás aquí y se sube después'); }
-    else lgMsg('Sin internet. La primera vez en este aparato hace falta internet.');
+    else lgMsg('Sin internet. Para entrar hace falta internet (los expedientes están en la base de datos de la clínica).');
   }
 }
 function empezarSesion(silencioso){
@@ -93,12 +95,15 @@ function empezarSesion(silencioso){
   if(!silencioso) registrar('Entró a la app');
   if(!silencioso) setTimeout(avisosAlEntrar, 600);
   actualizarMED(); pintarCabecera();
-  ['navMedicos','navActividad','autoCard','filtroMedBox'].forEach(id=>{ const el=$id(id); if(el) el.classList.toggle('hidden', !YO.admin); });
+  ['navMedicos','navActividad','filtroMedBox'].forEach(id=>{ const el=$id(id); if(el) el.classList.toggle('hidden', !YO.admin); });
+  $id('autoCard').classList.toggle('hidden', !(YO.admin || esRecep()));
+  document.body.classList.toggle('rol-recep', esRecep());
   recargarVista();
   currentPatientId=null;
   renderPatients(); refreshStats(); pintarEstado();
   try{ renderCitasBanner(); renderAuto(); }catch(e){}
-  showView('pacientes');
+  showView(esRecep()? 'citas' : 'pacientes');
+  if(esRecep()){ limpiarFormCita(); renderCitas(); }
   ultimaAct=Date.now();
   if(modoGoogle()) sincronizar();
   if(autoActivo()) setTimeout(()=>autoSync(false), 1500);
@@ -110,15 +115,23 @@ function avisosAlEntrar(){
   if(YO.admin && pend) toast(pend+' doctor(es) esperando que lo aprobés en Médicos');
 }
 function pintarCabecera(){
-  $id('hdrSub').textContent = YO? YO.nombre+(YO.especialidad?' · '+YO.especialidad:'') : 'Clínica Seniors';
+  $id('hdrSub').textContent = YO? YO.nombre+(esRecep()?' · Recepción':YO.especialidad?' · '+YO.especialidad:'') : 'Clínica Seniors';
   $id('btnSalir').classList.toggle('hidden', !YO);
+}
+/* Con Google, los expedientes viven en la base de datos de la clínica (Google).
+   En el aparato solo queda una copia mientras el médico está adentro; al salir se borra. */
+function borrarCopiaDelAparato(){
+  if(!modoGoogle()) return;
+  if(Object.keys(FULL.pend).length || FULL.actPend.length || Object.keys(FULL.medPend||{}).length) return;   // primero tiene que subir
+  FULL.patients=[]; FULL.since={}; FULL.actividad=[]; FULL.accesos={}; FULL.exps=[]; FULL.hashes={};
+  guardarFull();
 }
 function salir(sinAnotar){
   if(YO && !sinAnotar) registrar('Salió');
   guardarFull();
   try{ sessionStorage.removeItem(CL_SESION); }catch(e){}
   const subir = YO && modoGoogle() && (Object.keys(FULL.pend).length || FULL.actPend.length);
-  const fin=()=>location.replace(location.pathname);
+  const fin=()=>{ YO=null; borrarCopiaDelAparato(); location.replace(location.pathname); };
   if(subir && !sinAnotar){ sincronizar().finally(fin); setTimeout(fin, 4000); } else fin();
 }
 // Se cierra sola si nadie la toca
@@ -218,19 +231,19 @@ function pintarMedicos(){
   const meds=medicosLista().sort((a,b)=>(b.admin?1:0)-(a.admin?1:0) || a.nombre.localeCompare(b.nombre));
   $id('listaMedicos').innerHTML = meds.map(m=>`<div class="med-item ${m.activo===false?'apagado':''}" onclick="editarMedico('${m.id}')">
       <div class="avatar">${esc(initials(String(m.nombre).replace(/^(dr|dra)\.?\s+/i,'')))}</div>
-      <div class="pinfo"><div class="pname">${esc(m.nombre)} ${m.admin?'<span class="tag-admin">Administrador</span>':''} ${m.pendiente?'<span class="tag-off">Esperando aprobación — tocá para aprobar</span>':m.activo===false?'<span class="tag-off">Desactivado</span>':''}</div>
+      <div class="pinfo"><div class="pname">${esc(m.nombre)} ${m.admin?'<span class="tag-admin">Administrador</span>':''}${m.rol==='recepcion'?'<span class="tag-med">Recepción</span>':''} ${m.pendiente?'<span class="tag-off">Esperando aprobación — tocá para aprobar</span>':m.activo===false?'<span class="tag-off">Desactivado</span>':''}</div>
       <div class="pmeta">${esc(m.especialidad||'')}${m.codigo?' · Cód. MINSA '+esc(m.codigo):''} · entra con: <b>${esc(correoDe(m)||usuarioDe(m))}</b></div></div>
       <div class="pexp">✏️</div></div>`).join('') || '<div class="muted">Todavía no hay médicos.</div>';
 }
 function limpiarMedico(){
-  editMed=null; ['nombre','esp','cod','usuario','pin','tel','correo'].forEach(k=>$id('m_'+k).value=''); $id('m_admin').value='0';
+  editMed=null; ['nombre','esp','cod','usuario','pin','tel','correo'].forEach(k=>$id('m_'+k).value=''); $id('m_admin').value='0'; $id('m_rol').value='medico';
   $id('mTitulo').textContent='Agregar médico'; $id('m_pinLbl').textContent='Contraseña (mínimo 4)';
   $id('m_cancelar').classList.add('hidden'); $id('m_activo').classList.add('hidden');
 }
 function editarMedico(id){
   const m=FULL.medicos[id]; if(!m) return; editMed=id;
   $id('m_nombre').value=m.nombre||''; $id('m_esp').value=m.especialidad||''; $id('m_cod').value=m.codigo||''; $id('m_usuario').value=usuarioDe(m);
-  $id('m_tel').value=m.tel||''; $id('m_correo').value=m.correo||''; $id('m_pin').value=''; $id('m_admin').value=m.admin?'1':'0';
+  $id('m_tel').value=m.tel||''; $id('m_correo').value=m.correo||''; $id('m_pin').value=''; $id('m_admin').value=m.admin?'1':'0'; $id('m_rol').value=m.rol==='recepcion'?'recepcion':'medico';
   $id('mTitulo').textContent='Cambiar datos de '+m.nombre; $id('m_pinLbl').textContent='Contraseña nueva (dejar vacío para no cambiarla)';
   $id('m_cancelar').classList.remove('hidden');
   const b=$id('m_activo'); b.classList.toggle('hidden', id===YO.id); b.textContent = m.pendiente? '✅ Aprobar su acceso' : m.activo===false? '✅ Volver a activar' : '⛔ Desactivar (ya no puede entrar)';
@@ -249,7 +262,8 @@ async function guardarMedico(){
   if(pin && !pinValido(pin)) return alert('La contraseña tiene que tener al menos 4 letras o números.');
   const id=editMed || ('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const ant=FULL.medicos[id]||{};
-  const m=Object.assign({}, ant, {id, nombre, usuario, especialidad:$id('m_esp').value.trim(), codigo:$id('m_cod').value.trim(), tel:$id('m_tel').value.trim(), correo, admin:$id('m_admin').value==='1', activo:ant.activo!==false});
+  const m=Object.assign({}, ant, {id, nombre, usuario, especialidad:$id('m_esp').value.trim(), codigo:$id('m_cod').value.trim(), tel:$id('m_tel').value.trim(), correo, admin:$id('m_admin').value==='1', rol:$id('m_rol').value, activo:ant.activo!==false});
+  if(m.rol==='recepcion'){ m.admin=false; if(id===YO.id) return alert('El administrador no puede ser recepcionista.'); }
   if(id===YO.id) m.admin=true;   // el administrador no se puede quitar a sí mismo
   if(pin) m.pinHash=await hashPin(id,pin);
   FULL.medicos[id]=m; FULL.medPend[id]=Date.now();
@@ -337,6 +351,12 @@ function pintarResumen(){
   const hoy=new Date(); hoy.setHours(0,0,0,0);
   const vivos=FULL.patients.filter(p=>!p.borrado);
   $id('resumenMedicos').innerHTML = medicosLista().map(m=>{
+    if(m.rol==='recepcion'){
+      let ag=0, agHoy=0; vivos.forEach(p=>(p.citas||[]).forEach(c=>{ if(c.creadoPor===m.id){ ag++; if(new Date(c.mod||0)>=hoy) agHoy++; } }));
+      const u0=ultimoAcceso(m.id);
+      return `<div class="res-card"><div class="res-n">${esc(m.nombre)} <span class="tag-med">Recepción</span>${m.activo===false?' <span class="tag-off">Desactivado</span>':''}</div><div class="res-e">Agenda citas</div>
+        <div class="res-nums"><div><b>${ag}</b>citas agendadas</div><div><b>${agHoy}</b>hoy</div></div><div class="res-u">Última vez que entró: <b>${u0?horaBonitaAct(u0):'nunca'}</b></div></div>`;
+    }
     const pac=vivos.filter(p=>p.medicoId===m.id).length;
     let con=0, conHoy=0;
     vivos.forEach(p=>(p.encuentros||[]).forEach(e=>{ if(e.medicoId===m.id){ con++; if(new Date(e.fecha)>=hoy) conHoy++; } }));
@@ -369,7 +389,7 @@ function puedeCompartir(p){ return !!YO && (YO.admin || !p || p.medicoId===YO.id
 function pintarCompartir(p){
   const box=$id('f_compartirBox'); if(!box) return;
   const dueno=(p&&p.medicoId)||YO.id;
-  const otros=medicosLista().filter(m=>m.id!==dueno && m.activo!==false);
+  const otros=doctores().filter(m=>m.id!==dueno);
   box.classList.toggle('hidden', !puedeCompartir(p) || !otros.length);
   $id('f_compartir').innerHTML=otros.map(m=>`<label class="chk"><input type="checkbox" value="${esc(m.id)}" ${((p&&p.compartidos)||[]).indexOf(m.id)>=0?'checked':''}> ${esc(m.nombre)} <span class="muted">${esc(m.especialidad||'')}</span></label>`).join('');
 }
@@ -428,6 +448,7 @@ const _showViewOrig=showView;
 showView=function(v){
   if(!YO) return;
   if((v==='medicos'||v==='actividad') && !YO.admin) v='pacientes';
+  if(esRecep() && v!=='citas' && v!=='ajustes') v='citas';
   _showViewOrig(v);
   if(v==='medicos'){ pintarMedicos(); limpiarMedico(); }
   if(v==='actividad'){ pintarResumen(); pintarActividad(); if(modoGoogle()) sincronizar(); }
@@ -439,6 +460,7 @@ renderPatients=function(f){ prepararFiltroMedico(); return _renderPatientsOrig(f
 const VISTO={};
 const _abrirDetalleOrig=abrirDetalle;
 abrirDetalle=function(id){
+  if(esRecep()) return toast('La recepción no abre expedientes. Solo agenda citas.');
   const p=getPatient(id);
   if(p && (!VISTO[id] || Date.now()-VISTO[id]>30*60000)){ VISTO[id]=Date.now(); registrar('Vio el expediente de', p.nombre); }
   return _abrirDetalleOrig(id);
@@ -478,8 +500,90 @@ editarEncuentro=function(id){
   if(e && e.medicoId && e.medicoId!==YO.id && !YO.admin) return alert('Esta consulta la hizo '+(e.medicoNombre||nombreMedico(e.medicoId))+'. Solo ese médico la puede cambiar. Podés hacer una consulta nueva.');
   return _editarEncOrig(id);
 };
-// Recordatorios automáticos de citas: solo desde el aparato del administrador (ve todas las citas)
-autoActivo=function(){ return !!(YO && YO.admin && DB.auto && DB.auto.url); };
+// Recordatorios automáticos de citas: desde el aparato del administrador o de la recepción (ven todas las citas)
+autoActivo=function(){ return !!(YO && (YO.admin || esRecep()) && DB.auto && DB.auto.url); };
+
+/* ================= CITAS DE LA CLÍNICA ================= */
+function doctores(){ return medicosLista().filter(m=>m.rol!=='recepcion' && m.activo!==false && !m.pendiente).sort((a,b)=>a.nombre.localeCompare(b.nombre)); }
+function medicoDeCita(x){ return x.c.medicoId || x.p.medicoId; }
+function pintarSelectDoctores(){
+  const sel=$id('cita_medico'); if(!sel || !YO) return;
+  const v=sel.value;
+  sel.innerHTML='<option value="">— Elegí el doctor —</option>'+doctores().map(m=>`<option value="${esc(m.id)}">${esc(m.nombre)}${m.especialidad?' · '+esc(m.especialidad):''}</option>`).join('');
+  if([...sel.options].some(o=>o.value===v && v)) sel.value=v; else if(!esRecep() && doctores().some(m=>m.id===YO.id)) sel.value=YO.id;
+  const fil=$id('cita_filtro'), fv=fil.value;
+  fil.innerHTML='<option value="todos">Citas de todos los doctores</option>'+doctores().map(m=>`<option value="${esc(m.id)}">Citas de ${esc(m.nombre)}</option>`).join('');
+  if([...fil.options].some(o=>o.value===fv && fv)) fil.value=fv; else fil.value=(!esRecep() && !YO.admin)? YO.id : 'todos';
+  if(![...fil.options].some(o=>o.value===fil.value)) fil.value='todos';
+}
+let _filtrarCitas=false, CAL_MES=null, CAL_DIA=null;
+const _todasOrig=todasLasCitas;
+todasLasCitas=function(){
+  const l=_todasOrig(); if(!_filtrarCitas) return l;
+  const v=($id('cita_filtro')||{}).value||'todos';
+  return l.filter(x=>(v==='todos' || medicoDeCita(x)===v) && (!CAL_DIA || x.c.fecha===CAL_DIA));
+};
+const _renderCitasOrig=renderCitas;
+renderCitas=function(){
+  pintarSelectDoctores(); pintarCalendario();
+  _filtrarCitas=true; try{ return _renderCitasOrig(); } finally{ _filtrarCitas=false; }
+};
+const _bannerOrig=renderCitasBanner;
+renderCitasBanner=function(){ pintarSelectDoctores(); const d=CAL_DIA; CAL_DIA=null; _filtrarCitas=true; try{ return _bannerOrig(); } finally{ _filtrarCitas=false; CAL_DIA=d; } };
+const _citaItemOrig=citaItemHTML;
+citaItemHTML=function(x,v){
+  const m=FULL.medicos[medicoDeCita(x)];
+  return _citaItemOrig(x,v).replace('<div class="cita-btns">', `<div class="cita-meta">🩺 Con <b>${esc(m?m.nombre:'—')}</b></div><div class="cita-btns">`);
+};
+const _guardarCitaOrig=guardarCita;
+guardarCita=function(){
+  const med=$id('cita_medico').value;
+  if(!med){ toast('Elegí con qué doctor es la cita'); return; }
+  CITA_MED=med; try{ return _guardarCitaOrig(); } finally{ CITA_MED=null; }
+};
+const _editarCitaOrig=editarCita;
+editarCita=function(pid,cid){
+  const r=_editarCitaOrig(pid,cid);
+  const {p,c}=findCita(pid,cid); if(c) $id('cita_medico').value=c.medicoId||(p&&p.medicoId)||'';
+  return r;
+};
+function calCambiarMes(n){ const d=new Date(CAL_MES+'-01T12:00'); d.setMonth(d.getMonth()+n); CAL_MES=isoLocal(d).slice(0,7); renderCitas(); }
+function calElegir(dia){ CAL_DIA = CAL_DIA===dia? null : dia; if(CAL_DIA) $id('cita_fecha').value=CAL_DIA; renderCitas(); }
+function pintarCalendario(){
+  const box=$id('calCitas'); if(!box) return;
+  if(!CAL_MES) CAL_MES=hoyLocal().slice(0,7);
+  _filtrarCitas=true; const d0=CAL_DIA; CAL_DIA=null; const lista=citasPendientes(); CAL_DIA=d0; _filtrarCitas=false;
+  const cuenta={}; lista.forEach(x=>cuenta[x.c.fecha]=(cuenta[x.c.fecha]||0)+1);
+  const [y,mo]=CAL_MES.split('-').map(Number), primero=new Date(y,mo-1,1), dias=new Date(y,mo,0).getDate();
+  const blancos=(primero.getDay()+6)%7, hoy=hoyLocal();
+  let h=`<div class="cal-top"><button class="btn btn-ghost btn-sm" onclick="calCambiarMes(-1)">‹</button><b>${primero.toLocaleDateString('es-NI',{month:'long',year:'numeric'})}</b><button class="btn btn-ghost btn-sm" onclick="calCambiarMes(1)">›</button></div>
+    <div class="cal-grid">${['L','M','M','J','V','S','D'].map(x=>`<div class="cal-h">${x}</div>`).join('')}${'<div></div>'.repeat(blancos)}`;
+  for(let d=1; d<=dias; d++){
+    const iso=CAL_MES+'-'+String(d).padStart(2,'0'), n=cuenta[iso]||0;
+    h+=`<div class="cal-d${iso===hoy?' hoy':''}${iso===CAL_DIA?' sel':''}${n?' con':''}" onclick="calElegir('${iso}')">${d}${n?`<span>${n}</span>`:''}</div>`;
+  }
+  h+='</div>'+(CAL_DIA? `<div class="cal-pie">Viendo solo el <b>${esc(diaSemana(CAL_DIA))} ${esc(fmtDate(CAL_DIA))}</b> · <a href="#" onclick="calElegir(CAL_DIA);return false">ver todas</a></div>` : '<div class="cal-pie muted">Tocá un día para ver sus citas.</div>');
+  box.innerHTML=h;
+}
+/* paciente nuevo desde la cita (lo usa la recepción) */
+function nuevoPacienteCita(){ $id('cpForm').classList.toggle('hidden'); $id('cp_nombre').focus(); }
+function guardarPacienteCita(){
+  const v=k=>$id('cp_'+k).value.trim();
+  const med=$id('cita_medico').value;
+  if(!v('nombre')) return toast('Escribí el nombre completo');
+  if(!med) return toast('Primero elegí con qué doctor es la cita');
+  if(v('cedula')){ const dup=FULL.patients.find(p=>!p.borrado && norm(p.cedula)===norm(v('cedula'))); if(dup && !confirm('Ya existe un paciente con esa cédula: '+dup.nombre+'. ¿Crear otro de todas formas?')) return; }
+  let edad=''; if(v('fnac')){ const b=new Date(v('fnac')+'T12:00'), n=new Date(); let e=n.getFullYear()-b.getFullYear(); const m=n.getMonth()-b.getMonth(); if(m<0||(m===0&&n.getDate()<b.getDate())) e--; edad=e>=0?String(e):''; }
+  const now=new Date().toISOString();
+  const p={id:uid(), expediente:genExpediente(v('cedula')), creado:now, modificado:now, encuentros:[], citas:[],
+    nombre:v('nombre'), cedula:v('cedula'), fnac:v('fnac'), edad, sexo:$id('cp_sexo').value, civil:'', ocupacion:'', procedencia:'',
+    telefono:v('tel'), correo:v('correo'), direccion:v('dir'), app:'', apnp:'', afam:'', aqx:'', alergias:'', medicoId:med, compartidos:[]};
+  DB.patients.push(p); saveDB(DB);
+  ['nombre','cedula','fnac','tel','correo','dir'].forEach(k=>$id('cp_'+k).value=''); $id('cp_sexo').value='';
+  $id('cpForm').classList.add('hidden');
+  elegirPacienteCita(p.id); toast('Paciente registrado (Exp. '+p.expediente+'). Ahora poné la fecha y la hora.');
+  $id('cita_fecha').focus();
+}
 window.addEventListener('online', ()=>{ if(YO) sincronizar(); });
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && YO && modoGoogle()) sincronizar(); });
 setInterval(()=>{ if(YO && modoGoogle() && document.visibilityState==='visible') sincronizar(); }, 120000);

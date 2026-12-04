@@ -39,7 +39,7 @@ function guardarMedico(M, m) {
 }
 function publico(m) {
   return { id: m.id, nombre: m.nombre, usuario: m.usuario, especialidad: m.especialidad || '', codigo: m.codigo || '',
-    tel: m.tel || '', correo: m.correo || '', admin: !!m.admin, activo: m.activo !== false, pendiente: !!m.pendiente, firma: m.firma || null };
+    tel: m.tel || '', correo: m.correo || '', admin: !!m.admin, rol: m.rol || 'medico', activo: m.activo !== false, pendiente: !!m.pendiente, firma: m.firma || null };
 }
 function porCorreo(M, c) {
   c = String(c || '').trim().toLowerCase(); if (!c) return null;
@@ -72,7 +72,12 @@ function guardarPaciente(X, p) {
   else { X.h.appendRow(v); X.fila[p.id] = X.h.getLastRow(); X.lista.push(p); }
   X.ancho[p.id] = 8 + tr.length; X.porId[p.id] = p;
 }
-function ve(p, yo) { return !!p && (yo.admin || p.medicoId === yo.id || (p.compartidos || []).indexOf(yo.id) >= 0); }
+/* La recepción solo maneja datos para agendar: nunca recibe ni cambia lo clínico */
+var CAMPOS_RECEP = ['id', 'expediente', 'nombre', 'cedula', 'fnac', 'edad', 'sexo', 'telefono', 'correo', 'direccion', 'procedencia',
+  'medicoId', 'compartidos', 'citas', '_citBorr', '_upd', 'borrado', 'creado', 'modificado'];
+function soloRecep(p) { var o = {}; CAMPOS_RECEP.forEach(function (k) { if (p[k] !== undefined) o[k] = p[k]; }); o.encuentros = []; return o; }
+function esDoctor(M, id) { var m = M.m[id]; return !!m && m.rol !== 'recepcion'; }
+function ve(p, yo) { return !!p && (yo.admin || yo.rol === 'recepcion' || p.medicoId === yo.id || (p.compartidos || []).indexOf(yo.id) >= 0); }
 function expLibre(exps, anio) {
   var n = 1; while (exps[('00' + n).slice(-3) + '-' + anio]) n++;
   return ('00' + n).slice(-3) + '-' + anio;
@@ -189,6 +194,8 @@ function atender(d) {
   X.lista.forEach(function (p) { if (!p.borrado && p.expediente) exps[p.expediente] = p.id; });
   (d.cambios || []).forEach(function (c) {
     if (!c || !c.id) return;
+    var recep = yo.rol === 'recepcion' && !yo.admin;
+    if (recep) { c = soloRecep(c); delete c.borrado; }
     var ant = X.porId[c.id];
     if (ant) {
       if (!ve(ant, yo)) return;
@@ -196,7 +203,14 @@ function atender(d) {
       var dueno = ant.medicoId, comp = ant.compartidos;
       mergePat(ant, c);
       if (!yo.admin) { ant.medicoId = dueno; if (dueno !== yo.id) ant.compartidos = comp; }
+      if (recep) {   // si agenda con otro doctor, ese doctor también ve el expediente
+        ant.compartidos = (comp || []).slice();
+        (ant.citas || []).forEach(function (ci) { if (ci.medicoId && ci.medicoId !== dueno && esDoctor(M, ci.medicoId) && ant.compartidos.indexOf(ci.medicoId) < 0) ant.compartidos.push(ci.medicoId); });
+      }
       c = ant;
+    } else if (recep) {
+      if (!esDoctor(M, c.medicoId)) return;
+      c.compartidos = (c.compartidos || []).filter(function (id) { return esDoctor(M, id); });
     } else if (!yo.admin || !c.medicoId) c.medicoId = yo.id;
     var mx = /^(\d{3})-(\d{4})$/.exec(c.expediente || '');
     if (!c.borrado && mx && exps[c.expediente] && exps[c.expediente] !== c.id) {
@@ -216,7 +230,7 @@ function atender(d) {
   var since = Number(d.since) || 0, out = [];
   X.lista.forEach(function (p) {
     if (p._srv <= since) return;
-    out.push(ve(p, yo) ? p : { id: p.id, _sinAcceso: true });
+    out.push(!ve(p, yo) ? { id: p.id, _sinAcceso: true } : (yo.rol === 'recepcion' && !yo.admin) ? soloRecep(p) : p);
   });
   var res = { ok: true, ahora: ultimo, pacientes: out, exps: Object.keys(exps) };
   if (Number(d.medVer) !== medVer) { res.medicos = listaMedicos(M); res.medVer = medVer; }

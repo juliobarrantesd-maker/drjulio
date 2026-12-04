@@ -28,7 +28,9 @@ function guardarFull(){
 }
 function guardarCFG(){ try{ localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); }catch(e){} }
 function modoGoogle(){ return !!(CFG.url && CFG.clave); }
-function puedoVer(p){ return !!YO && !!p && !p.borrado && (YO.admin || p.medicoId===YO.id || (p.compartidos||[]).indexOf(YO.id)>=0); }
+function esRecep(){ return !!YO && YO.rol==='recepcion'; }
+let CITA_MED=null;   // doctor elegido en el formulario de cita
+function puedoVer(p){ return !!YO && !!p && !p.borrado && (YO.admin || YO.rol==='recepcion' || p.medicoId===YO.id || (p.compartidos||[]).indexOf(YO.id)>=0); }
 function vistaDB(){ return {patients: FULL.patients.filter(puedoVer), seq: FULL.seq, auto: FULL.auto}; }
 function tomarFotos(){ SNAP={}; VISIBLES=new Set(); DB.patients.forEach(p=>{ SNAP[p.id]=JSON.stringify(p); VISIBLES.add(p.id); }); }
 function recargarVista(){ DB=vistaDB(); tomarFotos(); }
@@ -82,6 +84,13 @@ function clinGuardar(){
     const antes = SNAP[p.id] ? JSON.parse(SNAP[p.id]) : null;
     const encAntes={}; ((antes&&antes.encuentros)||[]).forEach(e=>encAntes[e.id]=1);
     (p.encuentros||[]).forEach(e=>{ if(!encAntes[e.id] && !e.medicoId){ e.medicoId=YO.id; e.medicoNombre=YO.nombre; } });
+    const citAntes={}; ((antes&&antes.citas)||[]).forEach(c=>citAntes[c.id]=1);
+    (p.citas||[]).forEach(c=>{
+      if(citAntes[c.id]) return;
+      if(!c.medicoId) c.medicoId = CITA_MED || (esRecep()? p.medicoId : YO.id);
+      if(!c.creadoPor) c.creadoPor=YO.id;
+      if(c.medicoId && c.medicoId!==p.medicoId){ p.compartidos=p.compartidos||[]; if(p.compartidos.indexOf(c.medicoId)<0) p.compartidos.push(c.medicoId); }
+    });
     if(SNAP[p.id]===JSON.stringify(p)) continue;
     anotarCambios(antes, p);
     p._upd=ahora;
@@ -102,7 +111,7 @@ function clinGuardar(){
 }
 function anotarCambios(a, p){
   const n=p.nombre||'';
-  if(!a){ registrar('Abrió el expediente de', n+' (Exp. '+(p.expediente||'')+')'); return; }
+  if(!a){ registrar(esRecep()? 'Registró al paciente' : 'Abrió el expediente de', n+' (Exp. '+(p.expediente||'')+')'); return; }
   const ea={}, ep={}, ca={}, cp={};
   (a.encuentros||[]).forEach(e=>ea[e.id]=e); (p.encuentros||[]).forEach(e=>ep[e.id]=e);
   (a.citas||[]).forEach(c=>ca[c.id]=c); (p.citas||[]).forEach(c=>cp[c.id]=c);
@@ -111,7 +120,7 @@ function anotarCambios(a, p){
     else if(JSON.stringify(ea[e.id])!==JSON.stringify(e)) registrar('Corrigió una consulta de', n);
   });
   Object.keys(ea).forEach(id=>{ if(!ep[id]){ p._encBorr=(p._encBorr||[]).concat(id); registrar('Borró una consulta de', n); } });
-  (p.citas||[]).forEach(c=>{ if(!ca[c.id]) registrar('Agendó cita a', n+' — '+(c.fecha||'')+(c.hora?' '+c.hora:'')); });
+  (p.citas||[]).forEach(c=>{ if(!ca[c.id]) registrar('Agendó cita a', n+' — '+(c.fecha||'')+(c.hora?' '+c.hora:'')+(c.medicoId?' con '+nombreMedico(c.medicoId):'')); });
   Object.keys(ca).forEach(id=>{ if(!cp[id]) p._citBorr=(p._citBorr||[]).concat(id); });
   const cab=o=>{ const x=Object.assign({},o); ['encuentros','citas','_upd','_encBorr','_citBorr','modificado'].forEach(k=>delete x[k]); return JSON.stringify(x); };
   if(cab(a)!==cab(p)) registrar('Actualizó los datos de', n);
