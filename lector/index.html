@@ -323,11 +323,11 @@ async function parseTXT(file){
 }
 /* ---------- tipos de libro: cada uno se lee distinto ---------- */
 const KINDS={
-  novela:  {n:'Novela o cuento',e:'📖',rate:1,   pitch:1,   gap:320,head:900, sent:0,  desc:'Lectura natural y con emoción. Los diálogos se leen con otro tono que el narrador, y hace pausas en los cambios de escena.'},
-  estudio: {n:'Libro de estudio',e:'🎓',rate:.92,pitch:1,   gap:480,head:1100,sent:140,desc:'Más despacio y claro, con pausas en los títulos. No lee los números de citas [1], y lee bien las abreviaturas.'},
-  medicina:{n:'Medicina',e:'🩺',rate:.9,      pitch:1,   gap:520,head:1100,sent:180,desc:'Despacio y claro. Lee bien las dosis y abreviaturas: «5 mg c/8h» → «5 miligramos cada 8 horas», «TA», «HTA», «mmHg»…'},
-  biblia:  {n:'Biblia, homilética o hermenéutica',e:'✝️',rate:.92,pitch:.97,gap:520,head:1100,sent:160,desc:'Tono pausado. Lee bien las citas: «Jn 3:16» → «Juan, capítulo 3, versículo 16»; «cf.», «vv.», «a.C.»…'},
-  general: {n:'Otro (normal)',e:'📄',rate:1,  pitch:1,   gap:320,head:800, sent:0,  desc:'Lectura normal, sin cambios especiales.'}
+  novela:  {net:'es-US',g:'f',n:'Novela o cuento',e:'📖',rate:1,   pitch:1,   gap:320,head:900, sent:0,  desc:'Lectura natural y con emoción. Los diálogos se leen con otro tono que el narrador, y hace pausas en los cambios de escena.'},
+  estudio: {net:'es',g:'f',n:'Libro de estudio',e:'🎓',rate:.92,pitch:1,   gap:480,head:1100,sent:140,desc:'Más despacio y claro, con pausas en los títulos. No lee los números de citas [1], y lee bien las abreviaturas.'},
+  medicina:{net:'es',g:'m',n:'Medicina',e:'🩺',rate:.9,      pitch:1,   gap:520,head:1100,sent:180,desc:'Despacio y claro. Lee bien las dosis y abreviaturas: «5 mg c/8h» → «5 miligramos cada 8 horas», «TA», «HTA», «mmHg»…'},
+  biblia:  {net:'es',g:'m',n:'Biblia, homilética o hermenéutica',e:'✝️',rate:.92,pitch:.97,gap:520,head:1100,sent:160,desc:'Tono pausado. Lee bien las citas: «Jn 3:16» → «Juan, capítulo 3, versículo 16»; «cf.», «vv.», «a.C.»…'},
+  general: {net:'es-US',g:'f',n:'Otro (normal)',e:'📄',rate:1,  pitch:1,   gap:320,head:800, sent:0,  desc:'Lectura normal, sin cambios especiales.'}
 };
 const KIND_ORDER=['novela','estudio','medicina','biblia','general'];
 const kindOf=m=>KINDS[m&&m.kind]?m.kind:'general';
@@ -584,11 +584,13 @@ addEventListener('popstate',()=>{if(!$('#vRead').classList.contains('hide'))goBa
 const SP={plain:false,ok:false,on:false,tok:0,voice:null,wl:null};
 function voices(){try{return speechSynthesis.getVoices()}catch(e){return[]}}
 function spanish(){return voices().filter(v=>/^es/i.test(v.lang))}
+const MALE=/jorge|juan|diego|carlos|enrique|pablo|andr[eé]s|eddy|reed|rocko|grandpa|abuelo|jos[eé]|miguel|antonio|ra[uú]l|alvaro|dario|male|hombre/i;
 function pickVoice(){
   const all=voices();
   if(S.voice){const f=all.find(v=>v.name===S.voice);if(f)return f}
   const es=spanish();if(!es.length)return null;
-  const q=v=>(/enhanced|mejorad|premium|natural|neural/i.test(v.name)?0:1)*10+(/MX|US|419/i.test(v.lang)?0:/ES/i.test(v.lang)?2:1);
+  const g=KINDS[kindOf(R.meta)].g; // novela: voz de mujer; Biblia y medicina: voz de hombre (si el teléfono tiene)
+  const q=v=>((MALE.test(v.name)?'m':'f')===g?0:100)+(/enhanced|mejorad|premium|natural|neural/i.test(v.name)?0:1)*10+(/MX|US|419/i.test(v.lang)?0:/ES/i.test(v.lang)?2:1);
   return es.slice().sort((a,b)=>q(a)-q(b))[0];
 }
 try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
@@ -631,7 +633,7 @@ function canSpeak(){return 'speechSynthesis' in window&&typeof SpeechSynthesisUt
 /* ---- voz de internet: llega como audio (como una canción), no depende de la voz del teléfono ---- */
 const AUD=new Audio();AUD.setAttribute('playsinline','');AUD.preload='auto';
 const useNet=()=>S.engine==='net'||(S.engine==='auto'&&navigator.onLine!==false)||!canSpeak();
-function netURL(t){return 'https://translate.google.com/translate_tts?ie=UTF-8&tl=es&client=tw-ob&q='+encodeURIComponent(t)}
+function netURL(t,tl){return 'https://translate.google.com/translate_tts?ie=UTF-8&tl='+(tl||'es-US')+'&client=tw-ob&q='+encodeURIComponent(t)}
 function netPieces(t){ // máximo ~190 letras por pedazo
   const out=[];
   while(t.length>190){let k=t.lastIndexOf(',',185);if(k<60)k=t.lastIndexOf(' ',185);if(k<40)k=185;out.push(t.slice(0,k+1).trim());t=t.slice(k+1).trim()}
@@ -681,7 +683,7 @@ function speakPara(fresh){
         if(k>=pcs.length){next();return}
         AUD.onended=()=>{k++;playPc()};
         AUD.onerror=()=>{if(tok!==SP.tok)return;if(!navigator.onLine){stopSpeak();toast('📶 Sin internet. La voz de internet necesita conexión.',6000);return}k++;setTimeout(playPc,300)};
-        AUD.src=netURL(pcs[k]);
+        AUD.src=netURL(pcs[k],KINDS[kind].net);
         try{AUD.playbackRate=Math.max(.5,Math.min(2,S.speed*(pt.rate||1)*(KINDS[kind].rate<1?.97:1)));AUD.defaultPlaybackRate=AUD.playbackRate;AUD.preservesPitch=true}catch(e){}
         const pr=AUD.play();if(pr&&pr.catch)pr.catch(()=>{if(tok===SP.tok){stopSpeak();toast('Tocá ▶ otra vez.',5000)}});
       };
@@ -744,7 +746,7 @@ $('#btnToc').onclick=()=>{
 function kindSheet(){
   const cur=kindOf(R.meta);
   sheet('<h2>¿Qué tipo de libro es?</h2><p class="small">Según el tipo, lo leo de forma distinta.</p><div class="list">'+KIND_ORDER.map(k=>`<button data-k="${k}"${k===cur?' class="cur"':''}>${k===cur?'✓ ':''}${KINDS[k].e} <b>${esc(KINDS[k].n)}</b><br><span class="small">${esc(KINDS[k].desc)}</span></button>`).join('')+'</div><button class="btn sec big" data-close style="margin-top:12px">Listo</button>');
-  $('#sheetIn').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;R.meta.kind=b.dataset.k;putMeta(R.meta).catch(()=>{});closeSheet();const was=SP.on;showChapter(R.c,R.p,false);if(was)speakPara(true);toast(KINDS[R.meta.kind].e+' Ahora lo leo como: '+KINDS[R.meta.kind].n,3500)};
+  $('#sheetIn').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;R.meta.kind=b.dataset.k;putMeta(R.meta).catch(()=>{});SP.voice=SP.plain?null:pickVoice();closeSheet();const was=SP.on;showChapter(R.c,R.p,false);if(was)speakPara(true);toast(KINDS[R.meta.kind].e+' Ahora lo leo como: '+KINDS[R.meta.kind].n,3500)};
 }
 const SPEEDS=[.75,.9,1,1.15,1.3,1.5,1.75];
 $('#btnSpeed').onclick=()=>{
