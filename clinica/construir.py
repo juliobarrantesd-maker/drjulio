@@ -110,10 +110,9 @@ LOGIN = '''<body class="sin-sesion">
       <div class="muted" style="font-size:12px;margin-top:12px;text-align:center" id="loginModo"></div>
       <button class="lg-link" type="button" onclick="olvideInicio()">¿Olvidaste tu contraseña?</button>
       <button class="lg-link" type="button" onclick="lgPanel('lgNuevo')">¿Sos doctor nuevo? Pedí tu acceso</button>
-      <button class="lg-link" type="button" onclick="lgPanel('lgConectar')">¿Primera vez en este aparato? Conectar con la clínica</button>
     </div>
     <div id="lgOlvido" class="hidden">
-      <div id="ol_local" class="sub">Esta clínica todavía guarda solo en este aparato, así que no se puede mandar el código al correo. Pedile al <b>administrador</b> que entre a <b>Médicos</b>, toque tu nombre y te ponga una contraseña nueva. <br><br>(Cuando la clínica se conecte a Google, la contraseña se recupera sola con tu correo.)</div>
+      <div id="ol_local" class="sub">Pedile al <b>administrador</b> de la clínica que te ponga una contraseña nueva (en <b>Médicos</b>, tocando tu nombre).</div>
       <div id="ol_paso1">
         <div class="sub">Escribí tu correo. Te mandamos un código de 6 números para que pongás una contraseña nueva.</div>
         <label>Tu correo</label>
@@ -165,7 +164,6 @@ LOGIN = '''<body class="sin-sesion">
         <div><label>Repetir contraseña</label><input id="i_pin2" type="password" autocomplete="new-password"></div>
       </div>
       <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="crearAdmin()">Crear y entrar</button>
-      <button class="lg-link" type="button" onclick="lgPanel('lgConectar')">¿La clínica ya está en Google? Conectar con el enlace</button>
     </div>
     <div id="lgConectar" class="hidden">
       <div class="sub">Pegá aquí el <b>enlace de la clínica</b> que te mandó el administrador (o abrí ese enlace directo en este aparato).</div>
@@ -175,6 +173,7 @@ LOGIN = '''<body class="sin-sesion">
     </div>
     <div id="loginMsg"></div>
   </div>
+  <button class="lg-link" type="button" style="margin-top:18px" onclick="forzarActualizar()">🔄 Actualizar app</button>
 </div>
 '''
 cambiar('<body>\n', LOGIN)

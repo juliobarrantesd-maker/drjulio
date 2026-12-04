@@ -40,6 +40,7 @@ async function arrancar(){
   // ¿enlace de conexión en la dirección?
   const m=location.hash.match(/conectar=([^&]+)/);
   if(m){ history.replaceState(null,'',location.pathname); conectarConCodigo(decodeURIComponent(m[1]), true); }
+  await conexionDeLaClinica();
   if(!modoGoogle() && !medicosLista().length){ lgPanel('lgInicio'); return; }
   lgPanel('lgEntrar');
   $id('loginModo').textContent = modoGoogle()? '☁️ Conectada a Google de la clínica' : '📱 Guardado solo en este aparato';
@@ -56,11 +57,20 @@ async function arrancar(){
   if(modoGoogle()) refrescarMedicosLogin();
   setTimeout(()=>{ const u=$id('loginUsuario'); if(u && !u.value) u.focus(); }, 100);
 }
+/* La conexión a la base de datos de la clínica viene dentro de la app (conexion.json):
+   cualquier doctor abre la dirección y entra con su correo, sin pegar enlaces. */
+async function conexionDeLaClinica(){
+  try{
+    const r=await fetch('conexion.json?'+Date.now(), {cache:'no-store'}); if(!r.ok) return;
+    const o=await r.json();
+    if(o && o.u && o.k && (CFG.url!==o.u || CFG.clave!==o.k)){ CFG={url:o.u, clave:o.k}; guardarCFG(); }
+  }catch(e){}
+}
 async function refrescarMedicosLogin(){
   try{
     const r=await llamar({accion:'medicos'});
-    if(r.ok && r.medicos){ r.medicos.forEach(m=>{ if(!(FULL.medPend||{})[m.id]) FULL.medicos[m.id]=m; }); FULL.medVer=r.medVer; guardarFull(); }
-    else if(r.error==='clave') lgMsg('El enlace de la clínica ya no sirve. Pedile al administrador el enlace nuevo.');
+    if(r.ok && r.medicos){ r.medicos.forEach(m=>{ if(!(FULL.medPend||{})[m.id]) FULL.medicos[m.id]=Object.assign({}, FULL.medicos[m.id]||{nombre:''}, m); }); guardarFull(); }
+    else if(r.error==='clave') lgMsg('La app no se pudo conectar con la base de datos de la clínica. Avisale al administrador.');
   }catch(e){}
 }
 async function entrar(){
@@ -79,7 +89,7 @@ async function entrar(){
   lgMsg('Revisando…', true);
   try{
     const r=await llamar({accion:'sync', medico:elegido.id, pin:h, since:FULL.since[elegido.id]||0, medVer:FULL.medVer, cambios:[], actividad:[], medicos:[]});
-    if(!r.ok) return lgMsg(r.error==='pin'? 'Correo o contraseña equivocados.' : r.error==='clave'? 'El enlace de la clínica ya no sirve. Pedile al administrador el enlace nuevo.' : 'Google dijo: '+esc(r.error));
+    if(!r.ok) return lgMsg(r.error==='pin'? 'Correo o contraseña equivocados.' : r.error==='clave'? 'La app no se pudo conectar con la base de datos de la clínica. Avisale al administrador.' : 'Google dijo: '+esc(r.error));
     YO=Object.assign({}, FULL.medicos[elegido.id]||elegido, {pinHash:h}); FULL.hashes[YO.id]=h;
     aplicarServidor(r);
     empezarSesion();
@@ -401,9 +411,9 @@ function pintarGoogle(){
   const el=$id('googleClinica'); if(!el || !YO) return;
   if(modoGoogle()){
     el.innerHTML = `<div class="alert alert-info" style="font-size:13px">✅ <b>Conectada.</b> Los expedientes de la clínica se guardan en Google y se ven en cualquier aparato.</div>`
-      + (YO.admin? `<div class="paso"><div class="paso-t">Para usarla en otro aparato (o para otro doctor)</div>
-        <div class="paso-d">Mandale este enlace por WhatsApp. Lo abre en Safari o Chrome, entra con su usuario y contraseña, y ya.</div>
-        <button class="btn btn-primary btn-sm" onclick="copiarTexto(enlaceConexion(),'Enlace copiado ✓')">📋 Copiar enlace de la clínica</button></div>` : '')
+      + (YO.admin? `<div class="paso"><div class="paso-t">Último paso (una sola vez)</div>
+        <div class="paso-d">Tocá este botón y pegale el texto a Claude. Claude lo deja fijo en la app y desde ahí <b>cualquier doctor o la recepcionista abre la dirección de la app y entra con su correo</b>, sin pegar nada.</div>
+        <button class="btn btn-primary btn-sm" onclick="copiarTexto(enlaceConexion(),'Copiado ✓ Pegáselo a Claude')">📋 Copiar para Claude</button></div>` : '')
       + `<button class="btn btn-ghost btn-sm" onclick="sincronizar().then(ok=>toast(ok?'Todo al día ✓':'No se pudo conectar'))">🔄 Revisar ahora</button>`
       + (YO.admin? ` <button class="btn btn-ghost btn-sm" onclick="desconectarClinica()">Desconectar este aparato</button>` : '');
     return;
@@ -435,7 +445,7 @@ async function conectarClinica(){
     guardarFull(); guardarSesion();
     await sincronizar();
     pintarGoogle(); pintarEstado();
-    alert(r.ya? 'Listo ✓ Este aparato se unió al Google de la clínica.' : 'Listo ✓ La clínica quedó guardada en Google.\n\nAhora copiá el "enlace de la clínica" y mandáselo a cada doctor por WhatsApp.');
+    alert(r.ya? 'Listo ✓ Este aparato se unió al Google de la clínica.' : 'Listo ✓ La clínica quedó guardada en Google.\n\nÚltimo paso: tocá "Copiar para Claude" y pegáselo a Claude.');
   }catch(e){ CFG=viejo; alert('No se pudo conectar con Google. Revisá que el enlace termine en /exec y que en "Quién tiene acceso" diga "Cualquier usuario".'); }
 }
 function desconectarClinica(){
