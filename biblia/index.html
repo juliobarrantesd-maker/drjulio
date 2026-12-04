@@ -532,6 +532,7 @@ function wavURI(freq,dur){
    (así la voz no queda atrapada por el modo silencio y el teléfono no la corta tan rápido). */
 let KEEP=null;
 function keepAudio(on){
+  try{if(on&&navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{
     if(on){
       if(!KEEP){KEEP=new Audio();KEEP.loop=true;KEEP.setAttribute('playsinline','');KEEP.src=wavURI(0,1)}
@@ -547,7 +548,7 @@ function beep(){
   try{
     const a=new Audio(wavURI(880,.7));const pr=a.play();
     if(pr&&pr.catch)pr.catch(()=>toast('No se pudo reproducir sonido en este navegador'));
-    toast('¿Oíste el pitido? Si no, mirá el botón de silencio y el volumen del iPhone.',5500);
+    toast('¿Oíste el pitido?',4000);
   }catch(e){toast('No se pudo reproducir sonido en este navegador')}
 }
 
@@ -599,7 +600,6 @@ function listenStart(from,silent){
   SP.idx=0;SP.on=true;
   keepAudio(true);
   wake(true);
-  if(!S.hinted&&!silent){S.hinted=true;save();toast('Si no se oye: subí el volumen y quitá el modo silencio (botoncito al costado del iPhone)',6500)}
   speakCurrent(true);
   updateBar();
 }
@@ -622,7 +622,7 @@ function playParts(parts,done,fresh,warn,onPart){
     u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled'))return;after()};
     if(warn&&i===0){
       u.onstart=()=>{u._st=1};
-      setTimeout(()=>{if(!u._st&&tok===SP.tok)toast('La voz no arrancó. Revisá el volumen y el botón de silencio del iPhone.',6500)},3500);
+      setTimeout(()=>{if(!u._st&&tok===SP.tok)toast('La voz no arrancó. Tocá ▶ otra vez.',6500)},3500);
     }
     try{if(synth.paused)synth.resume()}catch(x){}
     try{synth.speak(u)}catch(x){}
