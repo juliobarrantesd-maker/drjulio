@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mis Audiolibros</title>
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#5b3a8c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Audiolibros">
@@ -629,7 +630,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function canSpeak(){return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'}
 /* ---- voz de internet: llega como audio (como una canción), no depende de la voz del teléfono ---- */
 const AUD=new Audio();AUD.setAttribute('playsinline','');AUD.preload='auto';
-const useNet=()=>S.engine==='net'||!canSpeak();
+const useNet=()=>S.engine==='net'||(S.engine==='auto'&&navigator.onLine!==false)||!canSpeak();
 function netURL(t){return 'https://translate.google.com/translate_tts?ie=UTF-8&tl=es&client=tw-ob&q='+encodeURIComponent(t)}
 function netPieces(t){ // máximo ~190 letras por pedazo
   const out=[];
@@ -762,7 +763,7 @@ $('#btnSet').onclick=()=>{
   <div class="opts">${[16,18,20,23,26,30].map(f=>`<button data-fs="${f}"${f===S.fs?' class="cur"':''} style="font-size:${Math.min(f,22)}px">A</button>`).join('')}</div>
   <label class="lb">¿Qué voz uso?</label>
   <div class="opts">${[['auto','Automático'],['phone','Del teléfono'],['net','De internet']].map(([k,n])=>`<button data-eng="${k}"${S.engine===k?' class="cur"':''}>${n}</button>`).join('')}</div>
-  <p class="small">«De internet» suena siempre (como una canción), pero necesita conexión. «Automático» usa la del teléfono y, si no suena, pasa sola a la de internet.</p>
+  <p class="small">«De internet» suena siempre (como una canción), pero necesita conexión. «Automático» usa la de internet cuando hay conexión, y la del teléfono cuando no hay.</p>
   <label class="lb">Voz del teléfono</label>
   ${vs.length?`<div class="list">${vs.map(v=>`<button data-v="${esc(v.name)}"${cur&&v.name===cur.name?' class="cur"':''}>${cur&&v.name===cur.name?'✓ ':''}${esc(v.name)} <span class="small">(${esc(v.lang)})</span></button>`).join('')}</div>
   <p class="small">Tocá una voz para oírla. En el iPhone hay voces más bonitas para bajar gratis: Settings → Accessibility → Spoken Content → Voices → Spanish (las que dicen «Enhanced» o «Premium»).</p>`:'<p class="small">No se encontraron voces en este aparato.</p>'}
