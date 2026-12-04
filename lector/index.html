@@ -140,7 +140,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- ajustes (localStorage, con cuidado) ---------- */
-const S=Object.assign({speed:1,voice:'',fs:20},(()=>{try{return JSON.parse(localStorage.getItem('lector-ajustes')||'{}')}catch(e){return{}}})());
+const S=Object.assign({speed:1,voice:'',fs:20,engine:'auto'},(()=>{try{return JSON.parse(localStorage.getItem('lector-ajustes')||'{}')}catch(e){return{}}})());
 function saveS(){try{localStorage.setItem('lector-ajustes',JSON.stringify(S))}catch(e){}}
 document.documentElement.style.setProperty('--fs',S.fs+'px');
 
@@ -627,9 +627,21 @@ async function wake(on){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SP.on)wake(true)});
 function canSpeak(){return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'}
+/* ---- voz de internet: llega como audio (como una canción), no depende de la voz del teléfono ---- */
+const AUD=new Audio();AUD.setAttribute('playsinline','');AUD.preload='auto';
+const useNet=()=>S.engine==='net'||!canSpeak();
+function netURL(t){return 'https://translate.google.com/translate_tts?ie=UTF-8&tl=es&client=tw-ob&q='+encodeURIComponent(t)}
+function netPieces(t){ // máximo ~190 letras por pedazo
+  const out=[];
+  while(t.length>190){let k=t.lastIndexOf(',',185);if(k<60)k=t.lastIndexOf(' ',185);if(k<40)k=185;out.push(t.slice(0,k+1).trim());t=t.slice(k+1).trim()}
+  if(t)out.push(t);return out;
+}
+function unlockAudio(){ // en el mismo toque del dedo, para que el iPhone deje sonar el audio después
+  try{AUD.muted=false;if(!AUD.src||AUD.ended||AUD.paused){AUD.src=wavURI();const pr=AUD.play();if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}
+}
 function startSpeak(){
-  if(!canSpeak()){toast('Este aparato no puede leer en voz alta',4000);return}
   if(!R.ch)return;
+  if(S.engine!=='phone')unlockAudio();
   SP.voice=SP.plain?null:pickVoice();SP.on=true;
   keepAudio(true);wake(true);
   speakPara(true);
@@ -637,6 +649,7 @@ function startSpeak(){
 function stopSpeak(){
   SP.on=false;SP.tok++;
   try{speechSynthesis.cancel()}catch(e){}
+  try{AUD.onended=AUD.onerror=null;AUD.pause()}catch(e){}
   keepAudio(false);wake(false);
   mark(false);
 }
@@ -653,26 +666,46 @@ function speakPara(fresh){
   mark(true);savePos();
   if('mediaSession' in navigator&&navigator.mediaSession.metadata){try{navigator.mediaSession.metadata.artist=ch.name}catch(e){}}
   const kind=kindOf(R.meta),K=KINDS[kind];
-  const para=ch.paras[R.p],parts=voiceParts(para,kind),tok=++SP.tok,synth=speechSynthesis;
+  const para=ch.paras[R.p],parts=voiceParts(para,kind),tok=++SP.tok,synth=window.speechSynthesis;
   const run=i=>{
     if(tok!==SP.tok)return;
     if(i>=parts.length){setTimeout(()=>{if(tok!==SP.tok)return;R.p++;speakPara(false)},para.h?K.head:K.gap);return}
     const pt=parts[i];
     if(!pt.t){setTimeout(()=>run(i+1),pt.pause||500);return}
+    const next=()=>{if(tok!==SP.tok)return;if(pt.after)setTimeout(()=>run(i+1),pt.after);else run(i+1)};
+    if(useNet()){
+      const pcs=netPieces(pt.t);let k=0;
+      const playPc=()=>{
+        if(tok!==SP.tok)return;
+        if(k>=pcs.length){next();return}
+        AUD.onended=()=>{k++;playPc()};
+        AUD.onerror=()=>{if(tok!==SP.tok)return;if(!navigator.onLine){stopSpeak();toast('📶 Sin internet. La voz de internet necesita conexión.',6000);return}k++;setTimeout(playPc,300)};
+        AUD.src=netURL(pcs[k]);
+        try{AUD.playbackRate=Math.max(.5,Math.min(2,S.speed*(pt.rate||1)*(KINDS[kind].rate<1?.97:1)));AUD.defaultPlaybackRate=AUD.playbackRate;AUD.preservesPitch=true}catch(e){}
+        const pr=AUD.play();if(pr&&pr.catch)pr.catch(()=>{if(tok===SP.tok){stopSpeak();toast('Tocá ▶ otra vez.',5000)}});
+      };
+      playPc();return;
+    }
     const u=new SpeechSynthesisUtterance(pt.t);
     if(SP.voice){u.voice=SP.voice;u.lang=SP.voice.lang}else u.lang='es-MX';
     u.rate=Math.max(.5,Math.min(2,.95*S.speed*(pt.rate||1)));
     u.pitch=pt.pitch||1;
-    u.onend=()=>{if(pt.after)setTimeout(()=>run(i+1),pt.after);else run(i+1)};
+    u.onend=next;
     u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled'))return;run(i+1)};
     u.volume=1;
-    if(fresh&&i===0){u.onstart=()=>{u._st=1;SP.ok=true};setTimeout(()=>{if(!u._st&&tok===SP.tok&&SP.on&&!SP.ok){SP.plain=!SP.plain;stopSpeak();toast(SP.plain?'La voz elegida no funcionó. Tocá ▶ otra vez: voy a usar la voz básica del teléfono.':'Tocá ▶ otra vez.',7000)}},3000)}
+    if(fresh&&i===0&&!SP.ok){u.onstart=()=>{u._st=1;SP.ok=true};setTimeout(()=>{
+      if(u._st||tok!==SP.tok||!SP.on||SP.ok)return;
+      if(S.engine==='auto'){ // la voz del teléfono no sonó: pasar sola a la voz de internet
+        S.engine='net';saveS();try{speechSynthesis.cancel()}catch(e){}
+        toast('🌐 Usando la voz de internet',4000);speakPara(false);
+      }else{stopSpeak();toast('La voz del teléfono no funcionó. En ⚙️ elegí «Voz de internet».',7000)}
+    },1800)}
     try{if(synth.paused)synth.resume()}catch(x){}
     try{synth.speak(u)}catch(x){}
   };
   if(fresh&&parts.length&&!parts[0].t){R.p++;speakPara(true);return}
   let was=false;
-  if(fresh){try{was=!!(synth.speaking||synth.pending);if(was)synth.cancel()}catch(e){}}
+  if(fresh&&!useNet()){try{was=!!(synth.speaking||synth.pending);if(was)synth.cancel()}catch(e){}}
   if(was)setTimeout(()=>run(0),90);else run(0);
   updateInfo();
 }
@@ -727,11 +760,18 @@ $('#btnSet').onclick=()=>{
   sheet(`<h2>Ajustes</h2>
   <label class="lb">Tamaño de la letra</label>
   <div class="opts">${[16,18,20,23,26,30].map(f=>`<button data-fs="${f}"${f===S.fs?' class="cur"':''} style="font-size:${Math.min(f,22)}px">A</button>`).join('')}</div>
-  <label class="lb">Voz</label>
+  <label class="lb">¿Qué voz uso?</label>
+  <div class="opts">${[['auto','Automático'],['phone','Del teléfono'],['net','De internet']].map(([k,n])=>`<button data-eng="${k}"${S.engine===k?' class="cur"':''}>${n}</button>`).join('')}</div>
+  <p class="small">«De internet» suena siempre (como una canción), pero necesita conexión. «Automático» usa la del teléfono y, si no suena, pasa sola a la de internet.</p>
+  <label class="lb">Voz del teléfono</label>
   ${vs.length?`<div class="list">${vs.map(v=>`<button data-v="${esc(v.name)}"${cur&&v.name===cur.name?' class="cur"':''}>${cur&&v.name===cur.name?'✓ ':''}${esc(v.name)} <span class="small">(${esc(v.lang)})</span></button>`).join('')}</div>
   <p class="small">Tocá una voz para oírla. En el iPhone hay voces más bonitas para bajar gratis: Settings → Accessibility → Spoken Content → Voices → Spanish (las que dicen «Enhanced» o «Premium»).</p>`:'<p class="small">No se encontraron voces en este aparato.</p>'}
   <button class="btn sec big" data-close>Listo</button>`);
   $('#sheetIn').onclick=e=>{
+    const g=e.target.closest('[data-eng]');
+    if(g){S.engine=g.dataset.eng;saveS();SP.ok=false;$('#sheetIn').querySelectorAll('[data-eng]').forEach(b=>b.classList.toggle('cur',b===g));
+      if(SP.on){stopSpeak();startSpeak()}else if(S.engine==='net'){unlockAudio();AUD.onended=null;AUD.src=netURL('Hola. Así suena la voz de internet leyendo tu libro.');AUD.playbackRate=1;AUD.play().catch(()=>{})}
+      return}
     const f=e.target.closest('[data-fs]');
     if(f){S.fs=+f.dataset.fs;saveS();document.documentElement.style.setProperty('--fs',S.fs+'px');$('#sheetIn').querySelectorAll('[data-fs]').forEach(b=>b.classList.toggle('cur',b===f));mark('jump');return}
     const v=e.target.closest('[data-v]');

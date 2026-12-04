@@ -1,4 +1,4 @@
-const VER='lector-v4';
+const VER='lector-v5';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','../shared/actualizar.js'];
 const CDN=['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VER).then(c=>c.addAll(SHELL).then(()=>c.addAll(CDN).catch(()=>{}))).then(()=>self.skipWaiting()))});
