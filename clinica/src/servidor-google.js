@@ -115,7 +115,9 @@ function atender(d) {
   var medVer = Number(props.getProperty('medVer') || 0);
   var reloj = Math.max(Date.now(), Number(props.getProperty('ultimo') || 0) + 1), ultimo = Number(props.getProperty('ultimo') || 0);
 
-  if (d.accion === 'medicos') return { ok: true, medicos: listaMedicos(M), medVer: medVer };
+  // antes de entrar solo se dice lo mínimo para encontrar al médico por su correo
+  if (d.accion === 'medicos') return { ok: true, medicos: Object.keys(M.m).map(function (k) { var m = M.m[k];
+    return { id: m.id, usuario: m.usuario || '', correo: String(m.correo || '').toLowerCase(), activo: m.activo !== false, pendiente: !!m.pendiente }; }) };
 
   // un doctor nuevo pide acceso: queda esperando que el administrador lo apruebe
   if (d.accion === 'solicitud') {
