@@ -1,5 +1,5 @@
 // Mi Correo — red primero (los correos siempre frescos), copia guardada si no hay internet. Solo borra su propio caché.
-const V='mi-correo-v2';
+const V='mi-correo-v3';
 self.addEventListener('install',e=>{self.skipWaiting();});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.indexOf('mi-correo-')===0&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

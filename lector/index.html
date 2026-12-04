@@ -38,7 +38,9 @@ main{max-width:760px;margin:0 auto;padding:16px}
 .bar i{display:block;height:100%;background:var(--pri)}
 .empty{text-align:center;padding:26px 10px;color:var(--muted)}
 .empty .e{font-size:54px}
-details.help{margin-top:18px}
+details.help{margin-top:18px;padding:0 14px}
+details.help summary{list-style:none;text-align:center;padding:12px 0!important;color:var(--pri)}
+details.help summary::-webkit-details-marker{display:none}
 details.help summary{font-weight:700;padding:6px 0;cursor:pointer}
 details.help ol,details.help ul{padding-left:22px;margin:6px 0}
 details.help li{margin:6px 0}
@@ -83,17 +85,18 @@ label.lb{display:block;font-weight:700;margin:6px 0 8px}
     <input type="file" id="file" accept=".epub,.pdf,.txt,application/epub+zip,application/pdf,text/plain" class="hide">
     <div id="books" class="books"></div>
     <details class="help card" id="help">
-      <summary>❓ ¿Cómo paso mis libros de Apple Books?</summary>
+      <summary>📖 Instrucciones</summary>
+      <p><b>¿Cómo paso mis libros de Apple Books?</b></p>
       <p><b>En el iPhone o iPad:</b></p>
       <ol>
-        <li>Abrí <b>Libros</b> (Apple Books) y buscá el libro.</li>
-        <li>Mantené el dedo sobre la portada → <b>Compartir</b> → <b>Guardar en Archivos</b>.</li>
+        <li>Abrí <b>Books</b> (Apple Books) y buscá el libro.</li>
+        <li>Mantené el dedo sobre la portada → <b>Share</b> → <b>Save to Files</b>.</li>
         <li>Volvé aquí, tocá <b>➕ Agregar libro</b> y elegí ese archivo.</li>
       </ol>
-      <p><b>En la Mac:</b> en la app Libros, arrastrá el libro al Escritorio. Después agregalo aquí.</p>
+      <p><b>En la Mac:</b> en la app Books, arrastrá el libro al Escritorio. Después agregalo aquí.</p>
       <p><b>⚠️ Libros comprados en la tienda de Apple:</b> vienen con candado (protección de Apple) y ninguna app los puede abrir; Apple no deja ni siquiera compartirlos. Para esos, el iPhone mismo te los puede leer:</p>
       <ol>
-        <li>Una sola vez: <b>Ajustes → Accesibilidad → Contenido leído</b> y activá <b>Leer pantalla</b>.</li>
+        <li>Una sola vez: <b>Settings → Accessibility → Spoken Content</b> y activá <b>Speak Screen</b>.</li>
         <li>Abrí el libro en Apple Books y <b>deslizá dos dedos desde arriba hacia abajo</b>. El iPhone lee y pasa las páginas solo.</li>
       </ol>
       <p><b>📚 Cada libro se lee a su manera:</b> cuando agregás un libro, la app lo analiza y decide si es novela, de estudio, de medicina o de Biblia (homilética, hermenéutica). La novela la lee natural y con emoción; los de estudio y medicina más despacio y claro, leyendo bien las dosis y abreviaturas; los bíblicos leen bien las citas como «Jn 3:16». Si se equivoca, adentro del libro tocá el botón de arriba y elegí otro tipo.</p>
@@ -479,7 +482,7 @@ async function addFile(file){
   }catch(e){
     busy();console.error(e);
     const m=e&&e.message;
-    if(m==='DRM')alert('🔒 Este libro está protegido por Apple (es un libro comprado en la tienda).\n\nNinguna app lo puede abrir. Pero el iPhone te lo puede leer: abrí el libro en Apple Books y deslizá dos dedos desde arriba hacia abajo.\n\n(La primera vez hay que activar «Leer pantalla» en Ajustes → Accesibilidad → Contenido leído.)');
+    if(m==='DRM')alert('🔒 Este libro está protegido por Apple (es un libro comprado en la tienda).\n\nNinguna app lo puede abrir. Pero el iPhone te lo puede leer: abrí el libro en Apple Books y deslizá dos dedos desde arriba hacia abajo.\n\n(La primera vez hay que activar «Speak Screen» en Settings → Accessibility → Spoken Content.)');
     else if(m==='scan')alert('Este PDF parece ser fotos de páginas (escaneado), sin texto adentro. No se puede leer en voz alta.');
     else if(m==='net')alert('Para abrir un PDF la primera vez se necesita internet. Probá de nuevo con conexión.');
     else if(m==='tipo')alert('Ese tipo de archivo no se puede abrir. Elegí un libro EPUB, PDF o TXT.');
@@ -494,7 +497,7 @@ async function renderLib(){
   const el=$('#books');
   if(!list.length){
     el.innerHTML='<div class="empty"><div class="e">📚</div><p>Todavía no hay libros.<br>Tocá <b>➕ Agregar libro</b> para empezar.</p></div>';
-    $('#help').open=true;return;
+    return;
   }
   el.innerHTML=list.map(m=>{
     const tot=m.sizes.reduce((a,b)=>a+b,0)||1,done=m.sizes.slice(0,m.pos.c).reduce((a,b)=>a+b,0)+m.pos.p;
@@ -732,7 +735,7 @@ $('#btnSet').onclick=()=>{
   <div class="opts">${[16,18,20,23,26,30].map(f=>`<button data-fs="${f}"${f===S.fs?' class="cur"':''} style="font-size:${Math.min(f,22)}px">A</button>`).join('')}</div>
   <label class="lb">Voz</label>
   ${vs.length?`<div class="list">${vs.map(v=>`<button data-v="${esc(v.name)}"${cur&&v.name===cur.name?' class="cur"':''}>${cur&&v.name===cur.name?'✓ ':''}${esc(v.name)} <span class="small">(${esc(v.lang)})</span></button>`).join('')}</div>
-  <p class="small">Tocá una voz para oírla. En el iPhone hay voces más bonitas para bajar gratis: Ajustes → Accesibilidad → Contenido leído → Voces → Español (las que dicen «mejorada» o «premium»).</p>`:'<p class="small">No se encontraron voces en este aparato.</p>'}
+  <p class="small">Tocá una voz para oírla. En el iPhone hay voces más bonitas para bajar gratis: Settings → Accessibility → Spoken Content → Voices → Spanish (las que dicen «Enhanced» o «Premium»).</p>`:'<p class="small">No se encontraron voces en este aparato.</p>'}
   <button class="btn sec big" data-close>Listo</button>`);
   $('#sheetIn').onclick=e=>{
     const f=e.target.closest('[data-fs]');

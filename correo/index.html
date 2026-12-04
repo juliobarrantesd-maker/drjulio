@@ -347,12 +347,12 @@ function pintarLista(){
     return;
   }
   const enNavegadorIPhone = (/iPhone|iPad|Android/.test(navigator.userAgent) || navigator.maxTouchPoints > 1) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && !lsGet('drjulio_correo_sinaviso', false);
-  const avisoInstalar = enNavegadorIPhone ? `<div class="card" style="margin:10px 12px;background:#eef6f4">
-    <b>📲 ¿La querés como app en el iPhone?</b>
+  const avisoInstalar = enNavegadorIPhone ? `<details class="card" style="margin:10px 12px;padding:10px 14px">
+    <summary style="cursor:pointer;font-weight:700">📲 Instrucciones: ponerla como app en el iPhone</summary>
     <ol class="pasos" style="margin:6px 0 0"><li>Tocá <button class="ib" style="padding:5px 10px;font-size:13px" onclick="copiarLlave()">📋 Copiar llave</button></li>
     <li>En tu navegador tocá el botón de <b>compartir</b> (cuadrito con flecha ⬆️, a veces dentro de <b>•••</b>) → <b>Add to Home Screen</b> → <b>Add</b>.</li>
     <li>Abrí <b>Mi Correo</b> desde la pantalla de inicio y tocá <b>📋 Pegar llave</b>.</li></ol>
-    <div class="sub">O más fácil: abrí la app del inicio y tocá <b>📷 Escanear</b> frente al cuadrito de la computadora. · <a href="#" onclick="lsSet('drjulio_correo_sinaviso', true); pintarLista(); return false;">No mostrar más</a></div></div>` : '';
+    <div class="sub">O más fácil: abrí la app del inicio y tocá <b>📷 Escanear</b> frente al cuadrito de la computadora. · <a href="#" onclick="lsSet('drjulio_correo_sinaviso', true); pintarLista(); return false;">No mostrar más</a></div></details>` : '';
   const avisoGoogle = googleViejo ? `<div class="estado mal" style="margin:10px 12px">⚠️ <b>Falta actualizar el código en Google</b> (por eso no salen bien los adjuntos ni los avisos). En la computadora: ⚙️ → 📋 Copiar código → pegarlo en script.google.com → 💾 → Implementar → Gestionar implementaciones → ✏️ → Nueva versión → Implementar.</div>` : '';
   let lista = bandeja;
   if(!lista.length){ el.innerHTML = avisoGoogle + avisoInstalar + (cargandoB ? '<div class="cargando">Cargando correos…</div>' : '<div class="vacio">🎉 No hay correos aquí.</div>'); return; }

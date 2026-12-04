@@ -142,6 +142,10 @@
   .cita-ok{font-size:11.5px;color:#1a7f4b;font-weight:600;margin-bottom:4px}
   .cita-btns .btn{margin:4px 4px 0 0}
   .btn-wa{background:#25d366;color:#fff}
+  details.instr{margin:8px 0 12px;border:1px solid rgba(0,0,0,.12);border-radius:12px;padding:0 12px}
+  details.instr>summary{cursor:pointer;font-weight:700;padding:11px 0;list-style:none}
+  details.instr>summary::-webkit-details-marker{display:none}
+  details.instr[open]>summary{border-bottom:1px solid rgba(0,0,0,.08);margin-bottom:8px}
   .auto-pasos{padding-left:20px;margin:6px 0 12px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:13.5px;line-height:1.55}
   .auto-pasos li{margin-bottom:9px}
   .auto-acc{background:var(--cream-2);border-radius:7px;padding:6px 9px;margin:5px 0;font-size:13px}
@@ -695,6 +699,7 @@
       <div class="sub">Gratis. Google manda los <b>correos</b> y tu iPhone manda los <b>SMS</b>, solos, <b>7 días antes</b> y <b>1 día antes</b> de cada cita. Solo se copia a tu Google: nombre, teléfono, correo, fecha y hora de la cita.</div>
       <div id="autoEstado"></div>
 
+      <details class="instr"><summary>📖 Instrucciones para activarlos (tocá para ver)</summary>
       <div class="section-title">Paso 1 · Google (correos) — una sola vez, más fácil en la computadora</div>
       <ol class="auto-pasos">
         <li><button class="btn btn-primary btn-sm" onclick="copiarCodigoGoogle()">📋 Copiar código</button></li>
@@ -725,6 +730,7 @@
         </li>
         <li>Tocá <b>OK</b>. Listo: todos los días a esa hora revisa la agenda y manda SMS solo a quien tenga cita en 7 días o mañana.</li>
       </ol>
+      </details>
       <button class="btn btn-secondary btn-sm" onclick="probarSMS()">🔎 Probar: ver qué SMS saldrían hoy</button>
       <button class="btn btn-ghost btn-sm" onclick="autoSync(true)">🔄 Sincronizar ahora</button>
     </div>
