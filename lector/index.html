@@ -96,6 +96,7 @@ label.lb{display:block;font-weight:700;margin:6px 0 8px}
         <li>Una sola vez: <b>Ajustes → Accesibilidad → Contenido leído</b> y activá <b>Leer pantalla</b>.</li>
         <li>Abrí el libro en Apple Books y <b>deslizá dos dedos desde arriba hacia abajo</b>. El iPhone lee y pasa las páginas solo.</li>
       </ol>
+      <p><b>📚 Cada libro se lee a su manera:</b> cuando agregás un libro, la app lo analiza y decide si es novela, de estudio, de medicina o de Biblia (homilética, hermenéutica). La novela la lee natural y con emoción; los de estudio y medicina más despacio y claro, leyendo bien las dosis y abreviaturas; los bíblicos leen bien las citas como «Jn 3:16». Si se equivoca, adentro del libro tocá el botón de arriba y elegí otro tipo.</p>
       <p class="small">Funciona con libros EPUB y PDF que vos mismo agregaste a Apple Books, o que descargaste de internet, y con archivos de texto (.txt). Los libros quedan guardados solo en este aparato.</p>
     </details>
   </main>
@@ -316,6 +317,146 @@ async function parseTXT(file){
   });
   return{title:file.name.replace(/\.[^.]+$/,''),author:'',cover:'',chapters};
 }
+/* ---------- tipos de libro: cada uno se lee distinto ---------- */
+const KINDS={
+  novela:  {n:'Novela o cuento',e:'📖',rate:1,   pitch:1,   gap:320,head:900, sent:0,  desc:'Lectura natural y con emoción. Los diálogos se leen con otro tono que el narrador, y hace pausas en los cambios de escena.'},
+  estudio: {n:'Libro de estudio',e:'🎓',rate:.92,pitch:1,   gap:480,head:1100,sent:140,desc:'Más despacio y claro, con pausas en los títulos. No lee los números de citas [1], y lee bien las abreviaturas.'},
+  medicina:{n:'Medicina',e:'🩺',rate:.9,      pitch:1,   gap:520,head:1100,sent:180,desc:'Despacio y claro. Lee bien las dosis y abreviaturas: «5 mg c/8h» → «5 miligramos cada 8 horas», «TA», «HTA», «mmHg»…'},
+  biblia:  {n:'Biblia, homilética o hermenéutica',e:'✝️',rate:.92,pitch:.97,gap:520,head:1100,sent:160,desc:'Tono pausado. Lee bien las citas: «Jn 3:16» → «Juan, capítulo 3, versículo 16»; «cf.», «vv.», «a.C.»…'},
+  general: {n:'Otro (normal)',e:'📄',rate:1,  pitch:1,   gap:320,head:800, sent:0,  desc:'Lectura normal, sin cambios especiales.'}
+};
+const KIND_ORDER=['novela','estudio','medicina','biblia','general'];
+const kindOf=m=>KINDS[m&&m.kind]?m.kind:'general';
+
+/* analiza el libro y adivina qué tipo es */
+function detectKind(title,chapters){
+  const all=[].concat(...chapters.map(c=>c.paras));
+  const step=Math.max(1,Math.floor(all.length/500));
+  const sample=[];for(let i=0;i<all.length;i+=step)sample.push(all[i].t);
+  const txt=sample.join('\n'),words=Math.max(1,(txt.match(/\S+/g)||[]).length),per=n=>n*1000/words;
+  const cnt=re=>(txt.match(re)||[]).length;
+  const tl=(title||'').toLowerCase();
+  if(/homil[eé]tic|hermen[eé]utic|ex[eé]gesis|predicaci[oó]n|serm[oó]n|teolog|biblia|b[ií]blic|evangeli|ep[ií]stola|pastoral|apolog[eé]tic/.test(tl))return'biblia';
+  if(/medicina|m[eé]dic|cl[ií]nic|farmacolog|patolog|anatom|fisiolog|cardiolog|pediatr|cirug|semiolog|diagn[oó]stic|enfermer|terap[eé]ut|manual\s+(cto|amir)|harrison|guyton|netter/.test(tl))return'medicina';
+  if(/novela|cuentos?\b|relatos?\b/.test(tl))return'novela';
+  const dialog=sample.filter(t=>/^[—–«“"]|^-\s?[¿¡A-ZÁÉÍÓÚÑ]/.test(t)).length/Math.max(1,sample.length);
+  const bib=per(cnt(BIBLE_RE)*3+cnt(/\b(homil[eé]tica|hermen[eé]utica|ex[eé]gesis|ex[eé]geta|predicaci[oó]n|predicador|serm[oó]n|Escrituras?|evangelio|ap[oó]stol|teolog[ií]a|b[ií]blic[oa]s?|Esp[ií]ritu Santo|Jesucristo|Cristo|iglesia|vers[ií]culos?|pasaje|profeta|Antiguo Testamento|Nuevo Testamento|gracia|salvaci[oó]n)\b/gi));
+  const med=per(cnt(/\d\s?(mg|mcg|ml|mmHg|mEq|UI|kg)\b/g)*3+cnt(/\b(pacientes?|diagn[oó]stic[oa]s?|tratamientos?|s[ií]ndromes?|dosis|cl[ií]nic[oa]s?|patolog[ií]as?|enfermedad(es)?|s[ií]ntomas?|signos?|terap[ií]as?|f[aá]rmacos?|cr[oó]nic[oa]s?|agud[oa]s?|infecci[oó]n|card[ií]ac[oa]s?|renal(es)?|hep[aá]tic[oa]s?|insuficiencia|etiolog[ií]a|fisiopatolog[ií]a|pron[oó]stico|incidencia|prevalencia|lesi[oó]n|cirug[ií]a|hipertensi[oó]n|diabetes)\b/gi));
+  const est=per(cnt(/\b(definici[oó]n|conceptos?|objetivos?|ejercicios?|resumen|ejemplos?|tema|unidad|lecci[oó]n|an[aá]lisis|teor[ií]as?|m[eé]todos?|principios?|caracter[ií]sticas|clasificaci[oó]n|tipos de|importancia|funciones|estudio|aprendizaje)\b/gi)+cnt(/\[\d+([,–-]\d+)*\]/g)*2);
+  if(bib>=12&&bib>=med)return'biblia';
+  if(med>=14&&med>bib)return'medicina';
+  if(dialog>=.08)return'novela';
+  if(est>=6)return'estudio';
+  if(dialog>=.03)return'novela';
+  return'general';
+}
+
+/* --- citas bíblicas: «1 Co 13:4-7» → «primera de Corintios, capítulo 13, versículos 4 al 7» --- */
+const BOOKS=('Génesis:Gn,Gén,Gen|Éxodo:Éx,Ex,Éxo,Exo|Levítico:Lv,Lev|Números:Nm,Núm,Num|Deuteronomio:Dt,Deut|Josué:Jos|Jueces:Jue,Jc|Rut:Rt|Samuel:S,Sam,Sa|Reyes:R,Re,Rey|Crónicas:Cr,Cró,Cro,Crón|Esdras:Esd|Nehemías:Neh|Ester:Est|Job:Jb|Salmos:Sal,Slm,Salmo|Proverbios:Pr,Prov,Pro|Eclesiastés:Ec,Ecl,Qo|Cantares:Cnt,Cant,Ct|Isaías:Is,Isa|Jeremías:Jer,Jr|Lamentaciones:Lm,Lam|Ezequiel:Ez,Eze,Ezeq|Daniel:Dn,Dan|Oseas:Os|Joel:Jl|Amós:Am|Abdías:Abd|Jonás:Jon|Miqueas:Mi,Miq|Nahúm:Nah|Habacuc:Hab|Sofonías:Sof|Hageo:Hag,Ag|Zacarías:Zac,Za|Malaquías:Mal,Ml|Mateo:Mt,Mat|Marcos:Mr,Mc,Mar|Lucas:Lc,Luc|Juan:Jn|Hechos:Hch,Hech,Hec|Romanos:Ro,Rom,Rm|Corintios:Co,Cor|Gálatas:Gá,Gál,Gal,Ga|Efesios:Ef,Efe|Filipenses:Fil,Flp|Colosenses:Col|Tesalonicenses:Ts,Tes|Timoteo:Ti,Tim|Tito:Tit|Filemón:Flm,Filem|Hebreos:Heb,He|Santiago:Stg,Sant|Pedro:P,Pe,Ped|Judas:Jud|Apocalipsis:Ap,Apoc').split('|');
+const noAcc=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+const BOOKMAP={};
+BOOKS.forEach(l=>{const[full,ab]=l.split(':');[full].concat(ab.split(',')).forEach(a=>{BOOKMAP[noAcc(a).toLowerCase()]=full})});
+const BOOK_ALT=Object.keys(BOOKMAP).concat(BOOKS.map(l=>l.split(':')[0])).concat(BOOKS.map(l=>l.split(':')[1].split(',')).flat()).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>b.length-a.length).map(a=>a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
+const BIBLE_RE=new RegExp('(^|[^0-9A-Za-zÀ-ÿ])(?:([123])\\s?[ªºa°.]?\\s?|(I{1,3})\\s)?('+BOOK_ALT+')\\.?\\s?(\\d{1,3})\\s?[:.]\\s?(\\d{1,3})(?:\\s?[-–]\\s?(\\d{1,3}))?(?:\\s?,\\s?(\\d{1,3})(?![\\d:]|\\.\\d))?(?![0-9A-Za-zÀ-ÿ])','gi');
+const MASC=['Samuel','Reyes','Crónicas'];
+function bibleRefs(t){
+  return t.replace(BIBLE_RE,(m,pre,num1,num2,book,c,v,v2,v3)=>{
+    const num=num1||num2;
+    const full=BOOKMAP[noAcc(book).toLowerCase()];if(!full)return m;
+    const needNum=['Samuel','Reyes','Crónicas','Corintios','Tesalonicenses','Timoteo','Pedro'].includes(full)||(full==='Juan'&&num);
+    if(!num&&book.length<=2&&needNum&&full!=='Juan')return m; // «S 3:4» solo, no es cita
+    let n='';
+    if(num){const k={'1':0,'i':0,'2':1,'ii':1,'3':2,'iii':2}[num.toLowerCase()];n=(MASC.includes(full)?['primero','segundo','tercero']:['primera','segunda','tercera'])[k]+' de '}
+    let s=n+full+', capítulo '+c+', ';
+    if(v2)s+='versículos '+v+' al '+v2;else if(v3)s+='versículos '+v+' y '+v3;else s+='versículo '+v;
+    if(v2&&v3)s+=' y '+v3;
+    return pre+s+',';
+  }).replace(/,\s*([,.;:)])/g,'$1');
+}
+
+/* --- arreglar el texto para que la voz lo lea bien (lo que se ve no cambia) --- */
+const ROMAN=r=>{const v={I:1,V:5,X:10,L:50,C:100};let s=0;r=r.toUpperCase();for(let i=0;i<r.length;i++){const a=v[r[i]],b=v[r[i+1]]||0;s+=a<b?-a:a}return s};
+const R_ALL=[ // para todos los libros
+  [/https?:\/\/\S+|www\.\S+/g,'enlace'],
+  [/\bp\.\s?ej\./gi,'por ejemplo'],[/\betc\./g,'etcétera'],[/\bvs\.?(?=\s)/g,'versus'],[/\baprox\./gi,'aproximadamente'],
+  [/\bet al\./g,'y colaboradores'],[/\bp[áa]gs?\.\s?(\d)/gi,'página $1'],[/\bFigs?\.\s?/g,'Figura '],[/\bfigs?\.\s?/g,'figura '],
+  [/\bn\.?\s?º\s?(\d)/g,'número $1'],[/\bN\.?\s?º\s?(\d)/g,'Número $1'],
+  [/\ba\.\s?C\./g,'antes de Cristo'],[/\bd\.\s?C\./g,'después de Cristo'],
+  [/\b(siglos?|cap[ií]tulo|parte|libro|tema|unidad|lecci[oó]n|secci[oó]n|tomo|volumen|Cap[ií]tulo|Parte|Libro|Tema|Unidad|Lecci[oó]n|Secci[oó]n|Tomo|Volumen|Siglo|CAP[IÍ]TULO|PARTE)\s+([IVXL]{2,7}|[IVX])\b(?![a-záéíóúñ])/g,(m,w,r)=>w+' '+ROMAN(r)],
+  // unidades después de un número (no se confunden con otra cosa)
+  [/(\d)\s?ml\/h\b/gi,'$1 mililitros por hora'],[/(\d)\s?mg\/kg\/d[ií]a\b/gi,'$1 miligramos por kilo al día'],[/(\d)\s?mg\/kg\b/gi,'$1 miligramos por kilo'],
+  [/(\d)\s?mg\/d[lL]\b/g,'$1 miligramos por decilitro'],[/(\d)\s?g\/d[lL]\b/g,'$1 gramos por decilitro'],[/(\d)\s?mEq\/L\b/g,'$1 miliequivalentes por litro'],
+  [/(\d)\s?mcg\b|(\d)\s?µg\b/g,(m,a,b)=>(a||b)+' microgramos'],[/(\d)\s?mg\b/g,'$1 miligramos'],[/(\d)\s?kg\b/g,'$1 kilogramos'],[/(\d)\s?g\b/g,'$1 gramos'],
+  [/(\d)\s?m[lL]\b/g,'$1 mililitros'],[/(\d)\s?d[lL]\b/g,'$1 decilitros'],[/(\d)\s?L\b/g,'$1 litros'],[/(\d)\s?mmHg\b/gi,'$1 milímetros de mercurio'],
+  [/(\d)\s?mEq\b/g,'$1 miliequivalentes'],[/(\d)\s?UI\b/g,'$1 unidades internacionales'],[/(\d)\s?°\s?C\b/g,'$1 grados'],
+  [/(\d)\s?cm\b/g,'$1 centímetros'],[/(\d)\s?mm\b/g,'$1 milímetros'],[/(\d)\s?lpm\b/g,'$1 latidos por minuto'],[/(\d)\s?rpm\b/g,'$1 respiraciones por minuto'],
+  [/\bc\/\s?(\d{1,2})\s?(h|hs|hrs?|horas)\b\.?/gi,'cada $1 horas'],[/\bc\/\s?(\d{1,2})\s?d[ií]as?\b/gi,'cada $1 días'],[/\/d[ií]a\b/g,' al día'],
+  [/(\d)\s?h\b(?!\/)/g,'$1 horas'],[/(\d)\s?min\b\.?/g,'$1 minutos']
+];
+const R_STUDY=[ // estudio, medicina, biblia
+  [/\s?\[\d+(?:\s?[,–-]\s?\d+)*\]/g,''],[/^[•▪●◦·*\-–]\s+/,''],[/\s?\((?:ver|véase)\s[^)]{1,40}\)/gi,'']
+];
+const R_MED=[
+  [/\bv[ií]a IV\b/g,'vía intravenosa'],[/\bVO\b/g,'vía oral'],[/\bIM\b/g,'intramuscular'],[/\bSC\b/g,'subcutánea'],[/\bEV\b/g,'endovenosa'],[/\bPRN\b/g,'según necesidad'],
+  [/\bTA\b/g,'tensión arterial'],[/\bPA\b/g,'presión arterial'],[/\bFC\b/g,'frecuencia cardiaca'],[/\bFR\b/g,'frecuencia respiratoria'],[/\bHTA\b/g,'hipertensión arterial'],
+  [/\bDM\s?2\b/g,'diabetes tipo 2'],[/\bDM\s?1\b/g,'diabetes tipo 1'],[/\bDM\b/g,'diabetes mellitus'],[/\bIAM\b/g,'infarto agudo de miocardio'],[/\bIMC\b/g,'índice de masa corporal'],
+  [/\bHbA1c\b/g,'hemoglobina glicosilada'],[/\bHb\b/g,'hemoglobina'],[/\bECG\b|\bEKG\b/g,'electrocardiograma'],[/\bRx\b/g,'radiografía'],[/\bTAC\b/g,'tomografía'],
+  [/\bRM\b|\bRMN\b/g,'resonancia magnética'],[/\bSNC\b/g,'sistema nervioso central'],[/\bIRC\b/g,'insuficiencia renal crónica'],[/\bERC\b/g,'enfermedad renal crónica'],
+  [/\bICC\b/g,'insuficiencia cardiaca congestiva'],[/\bAINEs?\b/g,'antiinflamatorios'],[/\bIVU\b/g,'infección de vías urinarias'],[/\bACV\b/g,'accidente cerebrovascular'],
+  [/\bDx\b/g,'diagnóstico'],[/\bTx\b/g,'tratamiento'],[/\bSx\b/g,'síndrome'],[/\bFx\b/g,'fractura'],[/\bOMS\b/g,'Organización Mundial de la Salud'],
+  [/\bc\/u\b/g,'cada uno'],[/\bx\s?(\d{1,2})\s?d[ií]as\b/g,'por $1 días']
+];
+const R_BIB=[
+  [/\bvv\.\s?(\d+)\s?[-–]\s?(\d+)/g,'versículos $1 al $2'],[/\bvv\.\s?/g,'versículos '],[/\bv\.\s?(\d)/g,'versículo $1'],
+  [/\b[Cc]f\.\s?/g,'compárese '],[/\b[Cc]ap\.\s?(\d)/g,'capítulo $1'],[/\bAT\b/g,'Antiguo Testamento'],[/\bNT\b/g,'Nuevo Testamento'],
+  [/\bLXX\b/g,'la Septuaginta'],[/\bRVR\s?(19)?60\b|\bRV\s?60\b/g,'Reina Valera 1960'],[/\bRVR\s?(19)?95\b/g,'Reina Valera 1995'],[/\bNVI\b/g,'Nueva Versión Internacional'],
+  [/\bLBLA\b/g,'La Biblia de las Américas'],[/\bDHH\b/g,'Dios Habla Hoy'],[/\bNTV\b/g,'Nueva Traducción Viviente']
+];
+function prepText(t,kind){
+  const rep=(s,list)=>list.reduce((a,[re,to])=>a.replace(re,to),s);
+  if(kind==='biblia'||kind==='estudio')t=bibleRefs(t);
+  if(kind!=='novela'&&kind!=='general')t=rep(t,R_STUDY);
+  if(kind==='biblia'||kind==='estudio')t=rep(t,R_BIB);
+  if(kind==='medicina')t=rep(t,R_MED);
+  t=rep(t,R_ALL);
+  return t.replace(/\s{2,}/g,' ').trim();
+}
+/* en las novelas: separa lo que dicen los personajes de lo que cuenta el narrador */
+function novelSegs(t){
+  const segs=[];
+  if(/^[—–]|^-\s?[¿¡A-ZÁÉÍÓÚÑ"«]/.test(t)){
+    const s=t.replace(/^[—–-]\s?/,'').replace(/(\d)[–—](\d)/g,'$1-$2');
+    const bits=s.split(/\s?[—–]\s?/);
+    bits.forEach((b,i)=>{
+      b=b.trim();if(!b)return;
+      if(i%2===1){ // narrador; se lleva la puntuación que sigue
+        const nx=bits[i+1];if(nx){const mm=nx.match(/^\s*([.,;:]+)/);if(mm){b+=mm[1].replace(/,+/,',');bits[i+1]=nx.slice(mm[0].length)}}
+      }
+      b=b.replace(/^[.,;:]+\s*/,'');if(b)segs.push({t:b,d:i%2===0});
+    });
+    return segs;
+  }
+  const re=/([«“"][^»”"]{2,}[»”"])/g;let last=0,m;
+  while((m=re.exec(t))){if(m.index>last)segs.push({t:t.slice(last,m.index),d:false});segs.push({t:m[1].slice(1,-1),d:true});last=m.index+m[0].length}
+  if(last<t.length)segs.push({t:t.slice(last),d:false});
+  return segs.map(s=>({t:s.t.trim(),d:s.d})).filter(s=>/[0-9A-Za-zÀ-ÿ]/.test(s.t));
+}
+/* arma las partes que va a decir la voz, con su tono y sus pausas */
+function voiceParts(para,kind){
+  const K=KINDS[kind];
+  if(!/[0-9A-Za-zÀ-ÿ]/.test(para.t))return[{t:'',pause:kind==='novela'?1200:700}]; // «* * *» = cambio de escena
+  const out=[];
+  const add=(text,pitch,rate)=>{chunks(text).forEach(c=>{if(!/[0-9A-Za-zÀ-ÿ]/.test(c))return;out.push({t:c,pitch,rate,after:K.sent+(/(…|\.\.\.)["”»]?$/.test(c)&&kind==='novela'?350:0)})})};
+  if(para.h){add(prepText(para.t,kind),K.pitch,K.rate*.92);if(out.length)out[out.length-1].after=K.head;return out}
+  if(kind==='novela'){
+    novelSegs(para.t).forEach(s=>add(prepText(s.t,kind),s.d?1.12:1,s.d?1.03:1));
+    if(!out.length)add(prepText(para.t,kind),1,1);
+    return out;
+  }
+  add(prepText(para.t,kind),K.pitch,K.rate);
+  return out;
+}
+
 async function addFile(file){
   const n=file.name.toLowerCase();
   busy('Abriendo «'+file.name+'»…');
@@ -326,12 +467,15 @@ async function addFile(file){
     else if(/\.txt$/.test(n)||/^text\//.test(file.type))b=await parseTXT(file);
     else throw new Error('tipo');
     if(!b.chapters.length)throw new Error('vacio');
+    busy('Analizando el libro…');
+    let kind='general';try{kind=detectKind(b.title,b.chapters)}catch(e){}
     const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     await putText({id,chapters:b.chapters});
-    await putMeta({id,title:b.title,author:b.author,cover:b.cover,nch:b.chapters.length,sizes:b.chapters.map(c=>c.paras.length),pos:{c:0,p:0},added:Date.now(),opened:Date.now()});
+    await putMeta({id,title:b.title,author:b.author,cover:b.cover,nch:b.chapters.length,sizes:b.chapters.map(c=>c.paras.length),pos:{c:0,p:0},added:Date.now(),opened:Date.now(),kind});
     busy();
     await renderLib();
-    toast('✅ Libro agregado: '+b.title,3500);
+    const K=KINDS[kind];
+    alert('✅ Libro agregado: '+b.title+'\n\nLo analicé y parece: '+K.e+' '+K.n+'.\n\nAsí lo voy a leer: '+K.desc+'\n\nSi me equivoqué, adentro del libro tocá el tipo (arriba) y elegí otro.');
   }catch(e){
     busy();console.error(e);
     const m=e&&e.message;
@@ -357,7 +501,7 @@ async function renderLib(){
     const pct=Math.min(100,Math.round(done/tot*100));
     return `<div style="position:relative"><button class="book" data-id="${m.id}">${m.cover?`<img class="cover" src="${m.cover}" alt="">`:'<div class="cover">📖</div>'}
       <div style="flex:1;min-width:0"><div class="t">${esc(m.title)}</div>${m.author?`<div class="a">${esc(m.author)}</div>`:''}
-      <div class="small">${pct?`Vas por el ${pct}%`:'Sin empezar'}</div><div class="bar"><i style="width:${pct}%"></i></div></div></button>
+      <div class="small">${m.kind?KINDS[kindOf(m)].e+' '+KINDS[kindOf(m)].n+' · ':''}${pct?`Vas por el ${pct}%`:'Sin empezar'}</div><div class="bar"><i style="width:${pct}%"></i></div></div></button>
       <button class="ib" data-del="${m.id}" style="position:absolute;top:4px;right:4px;font-size:18px;color:var(--muted)" aria-label="Borrar">🗑</button></div>`;
   }).join('');
 }
@@ -376,6 +520,7 @@ async function openBook(id){
   try{
     const m=(await allMeta()).find(x=>x.id===id),t=await getText(id);
     if(!m||!t)throw 0;
+    if(!m.kind){try{m.kind=detectKind(m.title,t.chapters)}catch(e){m.kind='general'}}
     R.meta=m;R.ch=t.chapters;m.opened=Date.now();putMeta(m);
     $('#rTitle').textContent=m.title;
     $('#vLib').classList.add('hide');$('#vRead').classList.remove('hide');
@@ -388,7 +533,9 @@ function showChapter(c,p,scroll){
   c=Math.max(0,Math.min(R.ch.length-1,c));
   R.c=c;R.p=Math.max(0,Math.min(R.ch[c].paras.length-1,p||0));
   const ch=R.ch[c];
-  $('#chHead').textContent=ch.name+' · '+(c+1)+' de '+R.ch.length;
+  const K=KINDS[kindOf(R.meta)];
+  $('#chHead').innerHTML=`<button class="chip" id="btnKind">${K.e} Leer como: ${esc(K.n)} ▾</button><div style="margin-top:8px">${esc(ch.name)} · ${c+1} de ${R.ch.length}</div>`;
+  $('#btnKind').onclick=kindSheet;
   $('#text').innerHTML=ch.paras.map((x,i)=>`<p data-i="${i}"${x.h?' class="h"':''}>${esc(x.t)}</p>`).join('')+
     `<div class="nextch">${c>0?'<button class="btn sec" id="btnPrevCh">‹ Capítulo anterior</button>':''}${c<R.ch.length-1?'<button class="btn sec" id="btnNextCh">Siguiente capítulo ›</button>':''}</div>`;
   const pc=$('#btnPrevCh'),nc=$('#btnNextCh');
@@ -509,19 +656,24 @@ function speakPara(fresh){
   }
   mark(true);savePos();
   if('mediaSession' in navigator&&navigator.mediaSession.metadata){try{navigator.mediaSession.metadata.artist=ch.name}catch(e){}}
-  const para=ch.paras[R.p],parts=chunks(para.t),tok=++SP.tok,synth=speechSynthesis;
+  const kind=kindOf(R.meta),K=KINDS[kind];
+  const para=ch.paras[R.p],parts=voiceParts(para,kind),tok=++SP.tok,synth=speechSynthesis;
   const run=i=>{
     if(tok!==SP.tok)return;
-    if(i>=parts.length){setTimeout(()=>{if(tok!==SP.tok)return;R.p++;speakPara(false)},para.h?600:250);return}
-    const u=new SpeechSynthesisUtterance(parts[i]);
+    if(i>=parts.length){setTimeout(()=>{if(tok!==SP.tok)return;R.p++;speakPara(false)},para.h?K.head:K.gap);return}
+    const pt=parts[i];
+    if(!pt.t){setTimeout(()=>run(i+1),pt.pause||500);return}
+    const u=new SpeechSynthesisUtterance(pt.t);
     if(SP.voice){u.voice=SP.voice;u.lang=SP.voice.lang}else u.lang='es-MX';
-    u.rate=Math.max(.5,Math.min(2,.95*S.speed));
-    u.onend=()=>run(i+1);
+    u.rate=Math.max(.5,Math.min(2,.95*S.speed*(pt.rate||1)));
+    u.pitch=pt.pitch||1;
+    u.onend=()=>{if(pt.after)setTimeout(()=>run(i+1),pt.after);else run(i+1)};
     u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled'))return;run(i+1)};
     if(fresh&&i===0){u.onstart=()=>{u._st=1};setTimeout(()=>{if(!u._st&&tok===SP.tok&&SP.on)toast('La voz no arrancó. Revisá el volumen y el botón de silencio.',6000)},4000)}
     try{if(synth.paused)synth.resume()}catch(x){}
     try{synth.speak(u)}catch(x){}
   };
+  if(fresh&&parts.length&&!parts[0].t){R.p++;speakPara(true);return}
   let was=false;
   if(fresh){try{was=!!(synth.speaking||synth.pending);if(was)synth.cancel()}catch(e){}}
   if(was)setTimeout(()=>run(0),90);else run(0);
@@ -558,6 +710,11 @@ $('#btnToc').onclick=()=>{
   const cur=$('#sheetIn .cur');if(cur)cur.scrollIntoView({block:'center'});
   $('#sheetIn').onclick=e=>{const b=e.target.closest('[data-ch]');if(!b)return;const was=SP.on;stopSpeak();closeSheet();showChapter(+b.dataset.ch,0,true);if(was)startSpeak()};
 };
+function kindSheet(){
+  const cur=kindOf(R.meta);
+  sheet('<h2>¿Qué tipo de libro es?</h2><p class="small">Según el tipo, lo leo de forma distinta.</p><div class="list">'+KIND_ORDER.map(k=>`<button data-k="${k}"${k===cur?' class="cur"':''}>${k===cur?'✓ ':''}${KINDS[k].e} <b>${esc(KINDS[k].n)}</b><br><span class="small">${esc(KINDS[k].desc)}</span></button>`).join('')+'</div><button class="btn sec big" data-close style="margin-top:12px">Listo</button>');
+  $('#sheetIn').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;R.meta.kind=b.dataset.k;putMeta(R.meta).catch(()=>{});closeSheet();const was=SP.on;showChapter(R.c,R.p,false);if(was)speakPara(true);toast(KINDS[R.meta.kind].e+' Ahora lo leo como: '+KINDS[R.meta.kind].n,3500)};
+}
 const SPEEDS=[.75,.9,1,1.15,1.3,1.5,1.75];
 $('#btnSpeed').onclick=()=>{
   sheet('<h2>Velocidad de lectura</h2><div class="opts">'+SPEEDS.map(s=>`<button data-sp="${s}"${s===S.speed?' class="cur"':''}>${(s+'').replace('.',',')}×</button>`).join('')+'</div><p class="small">1× es lo normal. Menos es más despacio.</p><button class="btn sec big" data-close>Listo</button>');
