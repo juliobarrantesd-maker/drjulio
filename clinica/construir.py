@@ -78,6 +78,18 @@ CSS = r'''
   .act-t{color:var(--muted);font-size:12px;margin-right:4px;}
   .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0;color:var(--ink);text-transform:none;letter-spacing:0;}
   .chk input{width:auto;margin:0;}
+  body.rol-recep .nav button[data-view="pacientes"], body.rol-recep .nav button[data-view="nuevo"], body.rol-recep .nav button[data-view="reportes"],
+  body.rol-recep #view-ajustes > .card:not(.para-recep){display:none !important;}
+  .cp-form{background:var(--cream-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;}
+  .cal-top{display:flex;align-items:center;justify-content:space-between;text-transform:capitalize;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px;}
+  .cal-h{text-align:center;font-size:11px;color:var(--muted);font-weight:700;}
+  .cal-d{position:relative;text-align:center;padding:9px 0;border-radius:9px;background:var(--cream-2);cursor:pointer;font-size:13.5px;}
+  .cal-d.con{background:#dfeaf7;font-weight:700;color:var(--teal-deep);}
+  .cal-d.hoy{outline:2px solid var(--teal);}
+  .cal-d.sel{background:var(--teal-deep);color:#fff;}
+  .cal-d span{position:absolute;top:2px;right:4px;font-size:9.5px;background:var(--danger);color:#fff;border-radius:8px;padding:0 4px;}
+  .cal-pie{font-size:12.5px;margin-top:8px;}
 </style>'''
 cambiar('</style>\n</head>', CSS + '\n</head>')
 
@@ -207,6 +219,32 @@ cambiar('''      <input id="f_alergias" placeholder="Penicilina, AINEs, etc. —
 ''')
 cambiar("id:'e'+Date.now().toString(36),", "id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),")
 
+# ---------- citas: con qué doctor, paciente nuevo y calendario ----------
+cambiar("""      <div id="cita_elegido" class="cita-elegido hidden"></div>""", """      <div id="cita_elegido" class="cita-elegido hidden"></div>
+      <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="nuevoPacienteCita()">+ Paciente nuevo</button>
+      <div id="cpForm" class="hidden cp-form">
+        <div class="section-title" style="margin-top:4px">Datos del paciente nuevo</div>
+        <label>Nombre completo</label><input id="cp_nombre">
+        <div class="row2">
+          <div><label>Fecha de nacimiento</label><input id="cp_fnac" type="date"></div>
+          <div><label>Cédula</label><input id="cp_cedula" placeholder="001-010150-0000A"></div>
+        </div>
+        <div class="row2">
+          <div><label>Teléfono / WhatsApp</label><input id="cp_tel" inputmode="tel"></div>
+          <div><label>Correo</label><input id="cp_correo" type="email" inputmode="email" autocapitalize="off"></div>
+        </div>
+        <div class="row2">
+          <div><label>Sexo</label><select id="cp_sexo"><option value="">—</option><option>Femenino</option><option>Masculino</option></select></div>
+          <div><label>Dirección</label><input id="cp_dir"></div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px" onclick="guardarPacienteCita()">Guardar paciente</button>
+      </div>
+      <label>¿Con qué doctor?</label>
+      <select id="cita_medico"></select>""")
+cambiar("""    <div id="citasLista"></div>""", """    <div class="card"><select id="cita_filtro" onchange="renderCitas()"></select><div id="calCitas" style="margin-top:10px"></div></div>
+    <div id="citasLista"></div>""")
+cambiar("Si es nuevo, abrí primero su expediente en <b>Nuevo expediente</b>.", "Si es nuevo, tocá <b>+ Paciente nuevo</b>.")
+
 # ---------- sin receta por ahora ----------
 cambiar('        <button class="btn btn-primary btn-sm" onclick="pdfReceta()">PDF Receta</button>\n', '')
 
@@ -219,7 +257,7 @@ cambiar('cuenta <b>del consultorio (Dr. Julio Barrantes Duarte)</b>', 'cuenta <b
 # ---------- Respaldo: mi perfil y Google de la clínica ----------
 cambiar('''  <div class="view" id="view-ajustes">
 ''', '''  <div class="view" id="view-ajustes">
-    <div class="card">
+    <div class="card para-recep">
       <h2>Mi perfil</h2>
       <div class="sub" id="perfilNombre"></div>
       <div class="row2">
@@ -240,8 +278,8 @@ cambiar('''  <div class="view" id="view-ajustes">
       </div>
       <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="cambiarMiClave()">Cambiar mi contraseña</button>
     </div>
-    <div class="card">
-      <h2>☁️ Google de la clínica (varios aparatos y varios doctores)</h2>
+    <div class="card para-recep">
+      <h2>☁️ Base de datos de la clínica (varios aparatos y varios doctores)</h2>
       <div id="googleClinica"></div>
     </div>
 ''')
@@ -251,7 +289,7 @@ VISTAS = '''
   <!-- ===== VISTA: MÉDICOS (administrador) ===== -->
   <div class="view" id="view-medicos">
     <div class="card">
-      <h2>Médicos de la clínica</h2>
+      <h2>Médicos y recepción</h2>
       <div class="sub">Cada doctor entra con su <b>correo y contraseña</b> y ve <b>solo sus pacientes</b> (y los que otro doctor le comparta). El administrador ve todo. Tocá un médico para cambiar sus datos.</div>
       <div id="listaMedicos"></div>
     </div>
@@ -272,6 +310,8 @@ VISTAS = '''
       </div>
       <label>¿Es administrador?</label>
       <select id="m_admin"><option value="0">No</option><option value="1">Sí (ve todo y agrega médicos)</option></select>
+      <label>Tipo de acceso</label>
+      <select id="m_rol"><option value="medico">Médico (ve sus expedientes)</option><option value="recepcion">Recepcionista (solo agenda citas, no ve expedientes)</option></select>
       <div class="actions">
         <button class="btn btn-primary" onclick="guardarMedico()">💾 Guardar médico</button>
         <button class="btn btn-secondary btn-sm hidden" id="m_activo" onclick="activarMedico()">Desactivar</button>
@@ -337,6 +377,10 @@ for resto in ['Dr. Julio Barrantes', 'emr_julio', '74679']:
     for ln in h.splitlines():
         if resto in ln and 'julio barrantes/i' not in ln and 'i_nombre' not in ln and 'i_cod' not in ln and 'consultorio del Dr' not in ln:
             print('AVISO: quedó', repr(resto), '→', ln.strip()[:120])
+
+# ---------- color azul de la clínica (en vez del verde del expediente personal) ----------
+for verde, azul in [('#0f4c4c','#0b3a6e'), ('#1c7373','#1f5fa8'), ('#5fa8a3','#6a9fd4'), ('15,76,76','11,58,110'), ('28,115,115','31,95,168')]:
+    h = h.replace(verde, azul)
 
 open(os.path.join(AQUI, 'index.html'), 'w', encoding='utf-8').write(h)
 print('Listo: clinica/index.html', len(h)//1024, 'KB')
