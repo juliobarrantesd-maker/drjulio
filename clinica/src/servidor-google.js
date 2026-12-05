@@ -4,6 +4,61 @@
    No cambies nada: pegalo, guardá e implementá como "Aplicación web". */
 var CLAVE = '__CLAVE__';
 var TROZO = 40000;
+var APP = 'https://clinicaseniors.github.io';
+var ZONA = 'America/Managua';
+var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+/* Correr UNA vez desde el editor (elegí "instalar" arriba y tocá Ejecutar):
+   da los permisos y deja programados los recordatorios de citas cada mañana. */
+function instalar() {
+  libro();
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'recordatorios') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('recordatorios').timeBased().atHour(7).everyDays(1).inTimezone(ZONA).create();
+  MailApp.getRemainingDailyQuota();
+}
+function correoA(para, asunto, texto) {
+  para = String(para || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) return false;
+  try { MailApp.sendEmail(para, asunto, texto + '\n\n— Clínica Seniors · Un nuevo concepto en salud\nTica Bus ½ c. al norte, Managua · Tel. (505) 2222-3467 · WhatsApp (505) 7742-1553', { name: 'Clínica Seniors' }); return true; }
+  catch (e) { return false; }
+}
+function codigo6() { return String(Math.floor(100000 + Math.random() * 900000)); }
+function fechaBonita(iso) { var p = String(iso).split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12); return DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()]; }
+function hora12(h) { if (!h) return ''; var p = String(h).split(':'), n = Number(p[0]); return (n % 12 || 12) + ':' + p[1] + (n < 12 ? ' a. m.' : ' p. m.'); }
+function textoCita(p, c, M, cuando) {
+  var doc = M.m[c.medicoId || p.medicoId];
+  return 'Hola ' + p.nombre + ',\n\n' + cuando + ' tiene su cita en la Clínica Seniors el ' + fechaBonita(c.fecha) + (c.hora ? ', a las ' + hora12(c.hora) : '') +
+    (doc ? ', con ' + doc.nombre : '') + '.' + (c.motivo ? '\nMotivo: ' + c.motivo : '') +
+    '\n\nUbicación: https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Seniors+Nicaragua' +
+    '\n\nPor favor confírmenos si asistirá respondiendo este correo o por WhatsApp. ¡Gracias!';
+}
+function hoyMas(n) { return Utilities.formatDate(new Date(Date.now() + n * 86400000), ZONA, 'yyyy-MM-dd'); }
+
+/* Cada mañana: correo a cada paciente con cita dentro de 7 días y dentro de 1 día */
+function recordatorios() {
+  var lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    var ss = libro(), props = P(), M = leerMedicos(ss), X = leerPacientes(ss);
+    var meta = {}; meta[hoyMas(7)] = 'Dentro de una semana'; meta[hoyMas(1)] = 'Mañana';
+    var reloj = Math.max(Date.now(), Number(props.getProperty('ultimo') || 0) + 1), cambio = false;
+    X.lista.forEach(function (p) {
+      if (p.borrado || !p.correo) return;
+      var tocado = false;
+      (p.citas || []).forEach(function (c) {
+        var cuando = meta[c.fecha]; if (c.estado !== 'pend' || !cuando) return;
+        var k = 'avi_' + c.id + '_' + c.fecha + '_' + (cuando === 'Mañana' ? 1 : 7);
+        if (props.getProperty(k)) return;
+        if (correoA(p.correo, 'Recordatorio de su cita — Clínica Seniors', textoCita(p, c, M, cuando))) {
+          props.setProperty(k, '1');
+          c.recordado = 'auto:correo ' + new Date().toISOString(); c.mod = new Date().toISOString(); tocado = true;
+        }
+      });
+      if (tocado) { p._srv = reloj++; guardarPaciente(X, p); cambio = true; }
+    });
+    if (cambio) props.setProperty('ultimo', String(reloj - 1));
+  } finally { lock.releaseLock(); }
+}
 
 function P() { return PropertiesService.getScriptProperties(); }
 function libro() {
@@ -120,15 +175,30 @@ function atender(d) {
     return { id: m.id, usuario: m.usuario || '', correo: String(m.correo || '').toLowerCase(), activo: m.activo !== false, pendiente: !!m.pendiente }; }) };
 
   // un doctor nuevo pide acceso: queda esperando que el administrador lo apruebe
+  if (d.accion === 'verificar') {
+    var cv = String(d.correo || '').trim().toLowerCase();
+    if (!/@/.test(cv)) return { ok: false, error: 'datos' };
+    if (porCorreo(M, cv)) return { ok: false, error: 'correo' };
+    var cod0 = codigo6();
+    props.setProperty('ver_' + cv, JSON.stringify({ c: cod0, t: Date.now(), n: 0 }));
+    if (!correoA(cv, 'Tu código de verificación — Clínica Seniors', 'Hola,\n\nTu código para verificar tu correo en el expediente de la Clínica Seniors es:\n\n' + cod0 + '\n\nDura 30 minutos.')) return { ok: false, error: 'envio' };
+    return { ok: true };
+  }
   if (d.accion === 'solicitud') {
     var s = d.medico || {}, correoS = String(s.correo || '').trim().toLowerCase();
     if (!s.id || !s.nombre || !s.pinHash || !/@/.test(correoS)) return { ok: false, error: 'datos' };
     if (M.m[s.id] || porCorreo(M, correoS)) return { ok: false, error: 'correo' };
+    var ver = null; try { ver = JSON.parse(props.getProperty('ver_' + correoS) || 'null'); } catch (e) {}
+    if (!ver || Date.now() - ver.t > 30 * 60000 || ver.n >= 5) return { ok: false, error: 'codigo' };
+    if (String(d.codigo) !== ver.c) { ver.n++; props.setProperty('ver_' + correoS, JSON.stringify(ver)); return { ok: false, error: 'codigo' }; }
+    props.deleteProperty('ver_' + correoS);
     var nuevo = { id: s.id, nombre: String(s.nombre).slice(0, 120), usuario: String(s.usuario || '').slice(0, 60), correo: correoS,
       especialidad: String(s.especialidad || '').slice(0, 120), codigo: String(s.codigo || '').slice(0, 30), tel: String(s.tel || '').slice(0, 40),
       admin: false, activo: false, pendiente: true, pinHash: String(s.pinHash) };
     guardarMedico(M, nuevo); props.setProperty('medVer', String(medVer + 1));
     anotar(hojaAct(ss), M, nuevo.id, 'Pidió acceso a la app', correoS);
+    Object.keys(M.m).forEach(function (k) { var a = M.m[k]; if (a.admin && a.activo !== false)
+      correoA(a.correo, nuevo.nombre + ' pidió acceso — Clínica Seniors', 'Hola ' + a.nombre + ',\n\n' + nuevo.nombre + (nuevo.especialidad ? ' (' + nuevo.especialidad + ')' : '') + ' pidió acceso al expediente de la clínica con el correo ' + correoS + '.\n\nPara aprobarlo: entrá a ' + APP + ' → Médicos → tocá su nombre → Aprobar su acceso.'); });
     return { ok: true };
   }
 
@@ -136,11 +206,11 @@ function atender(d) {
   if (d.accion === 'codigo') {
     var mc = porCorreo(M, d.correo);
     if (!mc || mc.activo === false) return { ok: false, error: 'nocorreo' };
-    var cod = String(Math.floor(100000 + Math.random() * 900000));
+    var cod = codigo6();
     props.setProperty('rec_' + mc.id, JSON.stringify({ c: cod, t: Date.now(), n: 0 }));
-    MailApp.sendEmail(mc.correo, 'Código para cambiar tu contraseña — Clínica Seniors',
+    if (!correoA(mc.correo, 'Código para cambiar tu contraseña — Clínica Seniors',
       'Hola ' + mc.nombre + ',\n\nTu código para cambiar la contraseña del expediente de la Clínica Seniors es:\n\n' + cod +
-      '\n\nDura 30 minutos. Si no lo pediste vos, no hagás nada.\n\nClínica Seniors');
+      '\n\nDura 30 minutos. Si no lo pediste vos, no hagás nada.')) return { ok: false, error: 'envio' };
     return { ok: true };
   }
   if (d.accion === 'nuevaClave') {
@@ -188,6 +258,9 @@ function atender(d) {
     } else return;
     if (!n.pinHash) return;
     guardarMedico(M, n); medCambio = true;
+    var entra = '\n\nEntrá en ' + APP + ' con tu correo (' + n.correo + ') y tu contraseña. Si no la sabés, tocá "¿Olvidaste tu contraseña?" y te llega un código a este correo.';
+    if (!ant && !n.pendiente && n.activo !== false) correoA(n.correo, 'Tu acceso al expediente — Clínica Seniors', 'Hola ' + n.nombre + ',\n\n' + yo.nombre + ' te dio acceso al expediente clínico de la Clínica Seniors' + (n.rol === 'recepcion' ? ' (recepción: agenda de citas)' : '') + '.' + entra);
+    else if (ant && ant.pendiente && !n.pendiente && n.activo !== false) correoA(n.correo, 'Tu acceso fue aprobado — Clínica Seniors', 'Hola ' + n.nombre + ',\n\n¡Bienvenido! Tu acceso al expediente de la Clínica Seniors fue aprobado.' + entra);
   });
   if (medCambio) { medVer++; props.setProperty('medVer', String(medVer)); yo = M.m[yo.id]; }
 
@@ -199,6 +272,7 @@ function atender(d) {
     var recep = yo.rol === 'recepcion' && !yo.admin;
     if (recep) { c = soloRecep(c); delete c.borrado; }
     var ant = X.porId[c.id];
+    var citasAntes = {}; ((ant && ant.citas) || []).forEach(function (ci) { citasAntes[ci.id] = 1; });
     if (ant) {
       if (!ve(ant, yo)) return;
       if (c.borrado && !ant.borrado && !yo.admin && ant.medicoId !== yo.id) return;
@@ -221,6 +295,12 @@ function atender(d) {
     }
     if (!c.borrado && c.expediente) exps[c.expediente] = c.id;
     c._srv = reloj++;
+    var hoy0 = hoyMas(0);
+    if (!c.borrado && c.correo) (c.citas || []).forEach(function (ci) {
+      if (!citasAntes[ci.id] && ci.estado === 'pend' && ci.fecha >= hoy0 && !P().getProperty('conf_' + ci.id)) {
+        if (correoA(c.correo, 'Su cita está agendada — Clínica Seniors', textoCita(c, ci, M, 'Le confirmamos que'))) P().setProperty('conf_' + ci.id, '1');
+      }
+    });
     guardarPaciente(X, c);
   });
   if (reloj - 1 > ultimo) { ultimo = reloj - 1; props.setProperty('ultimo', String(ultimo)); }

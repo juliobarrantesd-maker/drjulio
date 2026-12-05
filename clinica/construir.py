@@ -145,7 +145,11 @@ LOGIN = '''<body class="sin-sesion">
         <div><label>Contraseña (mínimo 4)</label><input id="n_pin" type="password" autocomplete="new-password"></div>
         <div><label>Repetir contraseña</label><input id="n_pin2" type="password" autocomplete="new-password"></div>
       </div>
-      <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="pedirAcceso()">Pedir mi acceso</button>
+      <div id="n_paso2" class="hidden">
+        <label>Código que te llegó al correo</label>
+        <input id="n_codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+      </div>
+      <button class="btn btn-primary" id="n_btn" style="width:100%;margin-top:14px" onclick="pedirAcceso()">Pedir mi acceso</button>
       <button class="lg-link" type="button" onclick="lgPanel('lgEntrar')">‹ Volver</button>
     </div>
     <div id="lgInicio" class="hidden">
@@ -240,7 +244,8 @@ cambiar("""      <div id="cita_elegido" class="cita-elegido hidden"></div>""", "
       </div>
       <label>¿Con qué doctor?</label>
       <select id="cita_medico"></select>""")
-cambiar("""    <div id="citasLista"></div>""", """    <div class="card"><select id="cita_filtro" onchange="renderCitas()"></select><div id="calCitas" style="margin-top:10px"></div></div>
+cambiar("""    <div id="citasLista"></div>""", """    <div class="alert alert-info" id="avisoRecordatorios" style="font-size:12.5px"></div>
+    <div class="card"><select id="cita_filtro" onchange="renderCitas()"></select><div id="calCitas" style="margin-top:10px"></div></div>
     <div id="citasLista"></div>""")
 cambiar("Si es nuevo, abrí primero su expediente en <b>Nuevo expediente</b>.", "Si es nuevo, tocá <b>+ Paciente nuevo</b>.")
 
@@ -383,3 +388,18 @@ for verde, azul in [('#0f4c4c','#0b3a6e'), ('#1c7373','#1f5fa8'), ('#5fa8a3','#6
 
 open(os.path.join(AQUI, 'index.html'), 'w', encoding='utf-8').write(h)
 print('Listo: clinica/index.html', len(h)//1024, 'KB')
+
+# ---------- copia para la página propia de la clínica (clinicaseniors.github.io) ----------
+# Uso:  python3 clinica/construir.py --destino /ruta/a/clinicaseniors.github.io
+if '--destino' in sys.argv:
+    import shutil
+    dest = sys.argv[sys.argv.index('--destino') + 1]
+    os.makedirs(os.path.join(dest, 'shared'), exist_ok=True)
+    open(os.path.join(dest, 'index.html'), 'w', encoding='utf-8').write(h.replace('src="../shared/', 'src="shared/'))
+    for a in ['logo.jpg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest', 'sw.js', 'conexion.json']:
+        if os.path.exists(os.path.join(AQUI, a)):
+            shutil.copy(os.path.join(AQUI, a), os.path.join(dest, a))
+    for a in ['jspdf.js', 'assets.js', 'actualizar.js']:
+        shutil.copy(os.path.join(RAIZ, 'shared', a), os.path.join(dest, 'shared', a))
+    open(os.path.join(dest, '.nojekyll'), 'w').close()
+    print('Copiada también a', dest)

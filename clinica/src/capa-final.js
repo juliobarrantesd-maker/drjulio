@@ -106,7 +106,8 @@ function empezarSesion(silencioso){
   if(!silencioso) setTimeout(avisosAlEntrar, 600);
   actualizarMED(); pintarCabecera();
   ['navMedicos','navActividad','filtroMedBox'].forEach(id=>{ const el=$id(id); if(el) el.classList.toggle('hidden', !YO.admin); });
-  $id('autoCard').classList.toggle('hidden', !(YO.admin || esRecep()));
+  $id('autoCard').classList.add('hidden');   // los recordatorios los manda el servidor de la clínica
+  pintarAvisoRec();
   document.body.classList.toggle('rol-recep', esRecep());
   recargarVista();
   currentPatientId=null;
@@ -212,13 +213,22 @@ async function pedirAcceso(){
   const m={id, nombre, usuario, correo, especialidad:v('esp'), codigo:v('cod'), tel:v('tel'), admin:false, activo:false, pendiente:true, pinHash:await hashPin(id,pin)};
   if(modoGoogle()){
     try{
-      const r=await llamar({accion:'solicitud', medico:m});
-      if(!r.ok) return lgMsg(r.error==='correo'? 'Ese correo ya está registrado.' : 'No se pudo: '+esc(r.error));
+      if($id('n_paso2').classList.contains('hidden')){
+        lgMsg('Mandando el código a tu correo…', true);
+        const r0=await llamar({accion:'verificar', correo});
+        if(!r0.ok) return lgMsg(r0.error==='correo'? 'Ese correo ya está registrado.' : r0.error==='envio'? 'No se pudo mandar el correo. Revisá que esté bien escrito.' : 'No se pudo: '+esc(r0.error));
+        $id('n_paso2').classList.remove('hidden'); $id('n_btn').textContent='Verificar y pedir mi acceso';
+        return lgMsg('Te mandamos un código de 6 números a <b>'+esc(correo)+'</b>. Escribilo abajo (revisá también Spam).', true);
+      }
+      const cod=$id('n_codigo').value.trim();
+      if(!/^\d{6}$/.test(cod)) return lgMsg('Escribí el código de 6 números que te llegó al correo.');
+      const r=await llamar({accion:'solicitud', medico:m, codigo:cod});
+      if(!r.ok) return lgMsg(r.error==='correo'? 'Ese correo ya está registrado.' : r.error==='codigo'? 'El código no es correcto o ya venció. Tocá "Volver" y pedí otro.' : 'No se pudo: '+esc(r.error));
     }catch(e){ return lgMsg('Sin internet. Probá otra vez cuando tengás conexión.'); }
   } else {
     FULL.medicos[id]=m; guardarFull();
   }
-  ['nombre','esp','cod','tel','correo','pin','pin2'].forEach(k=>$id('n_'+k).value='');
+  ['nombre','esp','cod','tel','correo','pin','pin2','codigo'].forEach(k=>$id('n_'+k).value=''); $id('n_paso2').classList.add('hidden'); $id('n_btn').textContent='Pedir mi acceso';
   lgPanel('lgEntrar'); $id('loginUsuario').value=correo;
   lgMsg('Listo ✓ Tu solicitud llegó. Cuando el administrador de la clínica te apruebe, entrás con tu correo y tu contraseña.', true);
 }
@@ -424,7 +434,8 @@ function pintarGoogle(){
     <ol class="auto-pasos">
       <li><button class="btn btn-primary btn-sm" onclick="copiarTexto(codigoGoogleClinica(CFG.claveNueva),'Código copiado ✓ Ahora pegalo en Google')">📋 Copiar código</button></li>
       <li>Abrí <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener"><b>script.google.com</b></a> con la cuenta de Google <b>de la clínica</b>. Borrá lo que aparece y <b>pegá</b> el código. Tocá 💾 Guardar.</li>
-      <li>Arriba a la derecha: <b>Implementar → Nueva implementación</b>. En el engranaje elegí <b>Aplicación web</b>. "Ejecutar como": <b>Yo</b>. "Quién tiene acceso": <b>Cualquier usuario</b>. Tocá <b>Implementar</b> y dale permiso (Configuración avanzada → Ir a… → Permitir).</li>
+      <li>Arriba, al lado de <b>▶ Ejecutar</b>, elegí <b>instalar</b> y tocá <b>▶ Ejecutar</b>. Google pide permiso: <b>Revisar permisos</b> → la cuenta de la clínica → <b>Configuración avanzada</b> → <b>Ir a … (no seguro)</b> → <b>Permitir</b>. (Dice "no seguro" solo porque el programa es de la clínica y Google no lo revisó.)</li>
+      <li>Arriba a la derecha: <b>Implementar → Nueva implementación</b>. En el engranaje elegí <b>Aplicación web</b>. "Ejecutar como": <b>Yo</b>. "Quién tiene acceso": <b>Cualquier usuario</b>. Tocá <b>Implementar</b>.</li>
       <li>Copiá la <b>URL de la aplicación web</b> (termina en /exec) y pegala aquí:</li>
     </ol>
     <input id="g_url" placeholder="https://script.google.com/macros/s/…/exec">
@@ -514,6 +525,11 @@ editarEncuentro=function(id){
 autoActivo=function(){ return !!(YO && (YO.admin || esRecep()) && DB.auto && DB.auto.url); };
 
 /* ================= CITAS DE LA CLÍNICA ================= */
+function pintarAvisoRec(){
+  $id('avisoRecordatorios').innerHTML = modoGoogle()
+    ? '📧 Los pacientes que tienen correo reciben solos un correo al agendar la cita, <b>7 días antes</b> y <b>1 día antes</b>. Por WhatsApp o SMS se manda con los botones de cada cita.'
+    : 'Cuando la clínica se conecte a su base de datos, los pacientes con correo van a recibir recordatorios solos. Por ahora mandalos con los botones de WhatsApp o SMS de cada cita.';
+}
 function doctores(){ return medicosLista().filter(m=>m.rol!=='recepcion' && m.activo!==false && !m.pendiente).sort((a,b)=>a.nombre.localeCompare(b.nombre)); }
 function medicoDeCita(x){ return x.c.medicoId || x.p.medicoId; }
 function pintarSelectDoctores(){
@@ -535,7 +551,7 @@ todasLasCitas=function(){
 };
 const _renderCitasOrig=renderCitas;
 renderCitas=function(){
-  pintarSelectDoctores(); pintarCalendario();
+  pintarSelectDoctores(); pintarCalendario(); pintarAvisoRec();
   _filtrarCitas=true; try{ return _renderCitasOrig(); } finally{ _filtrarCitas=false; }
 };
 const _bannerOrig=renderCitasBanner;
