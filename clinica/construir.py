@@ -383,3 +383,18 @@ for verde, azul in [('#0f4c4c','#0b3a6e'), ('#1c7373','#1f5fa8'), ('#5fa8a3','#6
 
 open(os.path.join(AQUI, 'index.html'), 'w', encoding='utf-8').write(h)
 print('Listo: clinica/index.html', len(h)//1024, 'KB')
+
+# ---------- copia para la página propia de la clínica (clinicaseniors.github.io) ----------
+# Uso:  python3 clinica/construir.py --destino /ruta/a/clinicaseniors.github.io
+if '--destino' in sys.argv:
+    import shutil
+    dest = sys.argv[sys.argv.index('--destino') + 1]
+    os.makedirs(os.path.join(dest, 'shared'), exist_ok=True)
+    open(os.path.join(dest, 'index.html'), 'w', encoding='utf-8').write(h.replace('src="../shared/', 'src="shared/'))
+    for a in ['logo.jpg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest', 'sw.js', 'conexion.json']:
+        if os.path.exists(os.path.join(AQUI, a)):
+            shutil.copy(os.path.join(AQUI, a), os.path.join(dest, a))
+    for a in ['jspdf.js', 'assets.js', 'actualizar.js']:
+        shutil.copy(os.path.join(RAIZ, 'shared', a), os.path.join(dest, 'shared', a))
+    open(os.path.join(dest, '.nojekyll'), 'w').close()
+    print('Copiada también a', dest)
