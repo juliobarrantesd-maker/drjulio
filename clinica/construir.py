@@ -204,6 +204,7 @@ cambiar('''  <button data-view="ajustes">Respaldo</button>
 </nav>''', '''  <button data-view="ajustes">Respaldo</button>
   <button data-view="medicos" id="navMedicos" class="hidden">Médicos</button>
   <button data-view="actividad" id="navActividad" class="hidden">Actividad</button>
+  <button data-view="mensajes" id="navMensajes" class="hidden">Mensajes</button>
 </nav>
 <div id="estadoBar" class="estado hidden"></div>''')
 
@@ -251,29 +252,24 @@ cambiar("""      <div id="cita_elegido" class="cita-elegido hidden"></div>""", "
       </div>
       <label>¿Con qué doctor?</label>
       <select id="cita_medico"></select>""")
-cambiar("""    <div id="citasLista"></div>""", """    <div class="alert alert-info" id="avisoRecordatorios" style="font-size:12.5px"></div>
-    <div class="card hidden" id="smsCard">
-      <h2>📱 Mensajes de texto automáticos</h2>
-      <div class="sub">Los mensajes salen del <b>teléfono Android de la clínica</b>, solos. Se activa <b>una sola vez</b>; el teléfono solo tiene que quedar con internet y cargado.</div>
-      <div id="smsEstado"></div>
-      <ol class="auto-pasos">
-        <li>En el <b>Android de la clínica</b>, abrí <b>Play Store</b>, buscá <b>"SMS Gateway for Android"</b> e instalala (es gratis). Si no aparece, bajala de <a href="https://github.com/capcom6/android-sms-gateway/releases" target="_blank" rel="noopener">aquí</a>.</li>
-        <li>Abrila, dale permiso para mandar SMS, encendé <b>"Cloud server"</b> y tocá el botón de arriba para que quede <b>Online</b>. Ahí aparecen un <b>usuario</b> y una <b>contraseña</b>.</li>
-        <li>Escribilos aquí y tocá Guardar:
-          <div class="row2"><div><label>Usuario</label><input id="sms_u" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
-          <div><label>Contraseña</label><input id="sms_p" autocapitalize="none" autocorrect="off" spellcheck="false"></div></div>
-          <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="guardarSMS()">💾 Guardar</button></li>
-      </ol>
-      <label>Probar: tu número de celular</label>
-      <div class="row2"><div><input id="sms_tel" inputmode="tel" placeholder="8888 8888"></div>
-      <div><button class="btn btn-secondary btn-sm" onclick="probarSMS2()">📤 Mandarme un mensaje de prueba</button></div></div>
-    </div>
-    <div class="card"><select id="cita_filtro" onchange="renderCitas()"></select><div id="calCitas" style="margin-top:10px"></div></div>
+cambiar("""    <div id="citasLista"></div>""", """    <div class="card"><select id="cita_filtro" onchange="renderCitas()"></select><div id="calCitas" style="margin-top:10px"></div></div>
     <div id="citasLista"></div>""")
 cambiar("Si es nuevo, abrí primero su expediente en <b>Nuevo expediente</b>.", "Si es nuevo, tocá <b>+ Paciente nuevo</b>.")
 
 # ---------- sin receta por ahora ----------
 cambiar('        <button class="btn btn-primary btn-sm" onclick="pdfReceta()">PDF Receta</button>\n', '')
+
+# ---------- el texto del recordatorio pasa a la sección Mensajes ----------
+cambiar("""    <div class="card">
+      <h2>Mensaje del recordatorio</h2>
+      <div class="sub">Podés cambiar el texto. Se reemplazan solos: <b>{nombre}</b>, <b>{cuando}</b>, <b>{dia}</b>, <b>{fecha}</b>, <b>{hora}</b>, <b>{motivo}</b>.</div>
+      <textarea id="cita_plantilla" style="min-height:110px" oninput="guardarPlantilla()"></textarea>
+      <div class="row2">
+        <div><label>Código de país para WhatsApp</label><input id="cita_pais" inputmode="numeric" placeholder="505" oninput="guardarPlantilla()"></div>
+        <div style="align-self:end"><button class="btn btn-ghost btn-sm" onclick="restaurarPlantilla()">Volver al mensaje original</button></div>
+      </div>
+    </div>
+""", "")
 
 # ---------- recordatorios automáticos: solo el administrador ----------
 cambiar('''    <div class="card">
@@ -348,7 +344,46 @@ VISTAS = '''
       <div class="actions">
         <button class="btn btn-primary" id="m_guardar" onclick="guardarMedico()">💾 Guardar médico</button>
         <button class="btn btn-secondary btn-sm hidden" id="m_activo" onclick="activarMedico()">Desactivar</button>
+        <button class="btn btn-danger btn-sm hidden" id="m_borrar" onclick="borrarMedico()">🗑️ Borrar</button>
         <button class="btn btn-ghost btn-sm hidden" id="m_cancelar" onclick="limpiarMedico()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VISTA: MENSAJES A PACIENTES (administrador) ===== -->
+  <div class="view" id="view-mensajes">
+    <div class="card">
+      <h2>📨 Mensajes a los pacientes</h2>
+      <div class="sub">Todo lo que les llega a los pacientes por sus citas, en un solo lugar. Lo manda el servidor de la clínica solo: <b>no hace falta tener ninguna computadora abierta</b>.</div>
+      <div class="section-title">📧 Correos</div>
+      <div class="sub">Funcionan solos para los pacientes que tienen correo: al agendar, 7 días antes y 1 día antes.</div>
+      <div class="section-title">📱 Mensajes de texto</div>
+      <div class="sub">Se activan una sola vez, desde el teléfono Android de la clínica (podés hacerlo entrando a esta app desde ese mismo teléfono).</div>
+    </div>
+    <div class="alert alert-info" id="avisoRecordatorios" style="font-size:12.5px"></div>
+    <div class="card hidden" id="smsCard">
+      <h2>📱 Mensajes de texto automáticos</h2>
+      <div class="sub">Los mensajes salen del <b>teléfono Android de la clínica</b>, solos. Se activa <b>una sola vez</b>; el teléfono solo tiene que quedar con internet y cargado.</div>
+      <div id="smsEstado"></div>
+      <ol class="auto-pasos">
+        <li>En el <b>Android de la clínica</b>, abrí <b>Play Store</b>, buscá <b>"SMS Gateway for Android"</b> e instalala (es gratis). Si no aparece, bajala de <a href="https://github.com/capcom6/android-sms-gateway/releases" target="_blank" rel="noopener">aquí</a>.</li>
+        <li>Abrila, dale permiso para mandar SMS, encendé <b>"Cloud server"</b> y tocá el botón de arriba para que quede <b>Online</b>. Ahí aparecen un <b>usuario</b> y una <b>contraseña</b>.</li>
+        <li>Escribilos aquí y tocá Guardar:
+          <div class="row2"><div><label>Usuario</label><input id="sms_u" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+          <div><label>Contraseña</label><input id="sms_p" autocapitalize="none" autocorrect="off" spellcheck="false"></div></div>
+          <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="guardarSMS()">💾 Guardar</button></li>
+      </ol>
+      <label>Probar: tu número de celular</label>
+      <div class="row2"><div><input id="sms_tel" inputmode="tel" placeholder="8888 8888"></div>
+      <div><button class="btn btn-secondary btn-sm" onclick="probarSMS2()">📤 Mandarme un mensaje de prueba</button></div></div>
+    </div>
+    <div class="card">
+      <h2>✍️ Texto para WhatsApp y SMS a mano</h2>
+      <div class="sub">Es el texto que se abre cuando tocás los botones <b>WhatsApp</b> o <b>SMS</b> de una cita. Podés cambiarlo. Se reemplazan solos: <b>{nombre}</b>, <b>{cuando}</b>, <b>{dia}</b>, <b>{fecha}</b>, <b>{hora}</b>, <b>{motivo}</b>.</div>
+      <textarea id="cita_plantilla" style="min-height:110px" oninput="guardarPlantilla()"></textarea>
+      <div class="row2">
+        <div><label>Código de país para WhatsApp</label><input id="cita_pais" inputmode="numeric" placeholder="505" oninput="guardarPlantilla()"></div>
+        <div style="align-self:end"><button class="btn btn-ghost btn-sm" onclick="restaurarPlantilla()">Volver al mensaje original</button></div>
       </div>
     </div>
   </div>

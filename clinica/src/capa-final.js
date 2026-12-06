@@ -7,7 +7,7 @@ async function hashPin(id,pin){
   return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
 }
 function pinValido(p){ return String(p||'').length>=4; }
-function medicosLista(){ return Object.values(FULL.medicos||{}); }
+function medicosLista(){ return Object.values(FULL.medicos||{}).filter(m=>!m.eliminado); }
 function usuarioLibre(u, menosId){ return !medicosLista().some(m=>m.id!==menosId && usuarioDe(m)===u); }
 function guardarSesion(){ try{ sessionStorage.setItem(CL_SESION, JSON.stringify({id:YO.id, h:YO.pinHash})); }catch(e){} }
 
@@ -105,7 +105,7 @@ function empezarSesion(silencioso){
   if(!silencioso) registrar('Entró a la app');
   if(!silencioso) setTimeout(avisosAlEntrar, 600);
   actualizarMED(); pintarCabecera();
-  ['navMedicos','navActividad','filtroMedBox'].forEach(id=>{ const el=$id(id); if(el) el.classList.toggle('hidden', !YO.admin); });
+  ['navMedicos','navActividad','navMensajes','filtroMedBox'].forEach(id=>{ const el=$id(id); if(el) el.classList.toggle('hidden', !YO.admin); });
   $id('autoCard').classList.add('hidden');   // los recordatorios los manda el servidor de la clínica
   pintarAvisoRec();
   document.body.classList.toggle('rol-recep', esRecep());
@@ -270,7 +270,7 @@ function tipoAcceso(rol){
 function limpiarMedico(){
   editMed=null; $id('m_admin').value='0'; ['nombre','esp','cod','usuario','pin','tel','correo'].forEach(k=>$id('m_'+k).value=''); $id('m_admin').value='0'; $id('m_rol').value='medico';
   $id('mTitulo').textContent='Agregar médico'; $id('m_pinLbl').textContent='Contraseña (mínimo 4)'; tipoAcceso('medico');
-  $id('m_cancelar').classList.add('hidden'); $id('m_activo').classList.add('hidden');
+  $id('m_cancelar').classList.add('hidden'); $id('m_activo').classList.add('hidden'); $id('m_borrar').classList.add('hidden');
 }
 function editarMedico(id){
   const m=FULL.medicos[id]; if(!m) return; editMed=id;
@@ -278,6 +278,7 @@ function editarMedico(id){
   $id('m_tel').value=m.tel||''; $id('m_correo').value=m.correo||''; $id('m_pin').value=''; $id('m_admin').value=m.admin?'1':'0'; $id('m_rol').value=m.rol==='recepcion'?'recepcion':'medico';
   $id('mTitulo').textContent='Cambiar datos de '+m.nombre; $id('m_pinLbl').textContent='Contraseña nueva (dejar vacío para no cambiarla)'; tipoAcceso(m.rol);
   $id('m_cancelar').classList.remove('hidden');
+  $id('m_borrar').classList.toggle('hidden', id===YO.id);
   const b=$id('m_activo'); b.classList.toggle('hidden', id===YO.id); b.textContent = m.pendiente? '✅ Aprobar su acceso' : m.activo===false? '✅ Volver a activar' : '⛔ Desactivar (ya no puede entrar)';
   $id('cardMedicoForm').scrollIntoView({behavior:'smooth'});
 }
@@ -305,6 +306,13 @@ async function guardarMedico(){
   guardarFull(); if(modoGoogle()) sincronizar();
   toast(editMed?'Médico actualizado':'Médico agregado ✓ Ya puede entrar con su correo y contraseña');
   limpiarMedico(); pintarMedicos();
+}
+function borrarMedico(){
+  const m=FULL.medicos[editMed]; if(!m || m.id===YO.id) return;
+  if(!confirm('¿BORRAR a '+m.nombre+'?\n\nYa no va a aparecer en la lista ni va a poder entrar.\nSus pacientes, consultas y citas NO se borran: quedan para los administradores.')) return;
+  m.eliminado=true; m.activo=false; m.pendiente=false; FULL.medPend[m.id]=Date.now();
+  registrar('Borró a', m.nombre); guardarFull(); if(modoGoogle()) sincronizar();
+  toast(m.nombre+' borrado'); limpiarMedico(); pintarMedicos();
 }
 function activarMedico(){
   const m=FULL.medicos[editMed]; if(!m) return;
@@ -486,12 +494,13 @@ function desconectarClinica(){
 const _showViewOrig=showView;
 showView=function(v){
   if(!YO) return;
-  if((v==='medicos'||v==='actividad') && !YO.admin) v='pacientes';
+  if((v==='medicos'||v==='actividad'||v==='mensajes') && !YO.admin) v='pacientes';
   if(esRecep() && v!=='citas' && v!=='ajustes') v='citas';
   _showViewOrig(v);
   if(v==='medicos'){ pintarMedicos(); limpiarMedico(); }
   if(v==='actividad'){ pintarResumen(); pintarActividad(); if(modoGoogle()) sincronizar(); }
   if(v==='ajustes'){ pintarPerfil(); pintarGoogle(); }
+  if(v==='mensajes'){ pintarAvisoRec(); try{ cargarPlantilla(); }catch(e){} }
   if(v==='pacientes') prepararFiltroMedico();
 };
 const _renderPatientsOrig=renderPatients;
