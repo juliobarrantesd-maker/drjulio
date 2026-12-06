@@ -753,7 +753,7 @@ function usarLlave(t){
 }
 function pintarNube(){
   const b=$('#nubeBtn');if(b)b.textContent=nube.url?(sincronizando?'☁️ Sincronizando…':nubeMal?'☁️ ⚠️ Revisar':'☁️ Conectado'):'☁️ Conectar';
-  if(!$('#sheet').hidden&&$('#nbBox'))$('#nbBox').innerHTML=nubeHTML();
+  if(!$('#sheet').hidden&&$('#nbBox')){$('#nbBox').innerHTML=nubeHTML();dibujarQR()}
 }
 function nubeHTML(){
   if(nube.url){
