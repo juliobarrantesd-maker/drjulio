@@ -4227,6 +4227,9 @@ function pintarGoogle(){
         <button class="btn btn-primary btn-sm" onclick="copiarTexto(enlaceConexion(),'Copiado ✓ Pegáselo a Claude')">📋 Copiar para Claude</button>
         <div class="paso-d" style="margin-top:10px">Si copiar no funciona, este es el mismo texto:</div>
         <textarea id="textoParaClaude" readonly onclick="this.select()" style="font-family:monospace;font-size:12px;min-height:70px">${esc(enlaceConexion())}</textarea></div>` : '')
+      + (YO.admin? `<div class="paso"><div class="paso-t">Actualizar el servidor (solo cuando Claude te lo pida)</div>
+        <div class="paso-d">Copiá el código, pegalo en el proyecto "Servidor Clínica Seniors" de script.google.com reemplazando todo, guardá, ejecutá <b>instalar</b> y después <b>Implementar → Gestionar implementaciones → ✏️ → Versión: Nueva versión → Implementar</b>. La dirección no cambia.</div>
+        <button class="btn btn-secondary btn-sm" onclick="copiarTexto(codigoGoogleClinica(CFG.clave),'Código copiado ✓')">📋 Copiar código del servidor</button></div>` : '')
       + `<button class="btn btn-ghost btn-sm" onclick="sincronizar().then(ok=>toast(ok?'Todo al día ✓':'No se pudo conectar'))">🔄 Revisar ahora</button>`
       + (YO.admin? ` <button class="btn btn-ghost btn-sm" onclick="desconectarClinica()">Desconectar este aparato</button>` : '');
     return;
