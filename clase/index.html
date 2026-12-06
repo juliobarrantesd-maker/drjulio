@@ -122,6 +122,8 @@ h2{font-size:24px;margin:34px 0 12px}
 .sheet{position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
 .sheet .pasos{padding-left:22px;margin:8px 0;line-height:1.5}.sheet .pasos li{margin:0 0 12px}
+.hd .upd.falta{background:var(--coral);color:#fff}
+#aviso{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:#10262b;color:#fff;padding:14px 18px;border-radius:16px;font-weight:700;font-size:16px;max-width:92vw;box-shadow:0 8px 24px #0006;text-align:center}
 .nb-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 16px;border-radius:14px;background:var(--leaf);color:#fff;font-weight:800;font-size:16px;cursor:pointer;margin:4px 6px 4px 0}
 .nb-b.sec{background:transparent;color:var(--ink);border:2px solid #d9d2c3}
 .nb-est{border-radius:14px;padding:12px 14px;margin:0 0 14px;background:#e7f4ec;color:#174a2c;font-weight:700}.nb-est.mal{background:#fde7e3;color:#7a2416}
@@ -166,7 +168,7 @@ h2{font-size:24px;margin:34px 0 12px}
 <body>
 
 <div id="home" class="wrap">
-  <div class="hd"><h1>Mi Clase</h1><div class="hdb" id="hdb"><button class="ghost upd" type="button" id="nubeBtn">☁️ Conectar</button><button class="ghost upd" type="button" onclick="forzarActualizar()">🔄 Actualizar app</button></div></div>
+  <div class="hd"><h1>Mi Clase</h1><div class="hdb" id="hdb"><button class="ghost upd" type="button" id="syncBtn" hidden>🔄 Sincronizar</button><button class="ghost upd" type="button" id="nubeBtn">☁️ Conectar</button><button class="ghost upd" type="button" onclick="forzarActualizar()">🔄 Actualizar app</button></div></div>
   <form id="f" class="panel">
     <div class="modo" role="radiogroup" aria-label="¿Qué es?">
       <label><input type="radio" name="modo" value="clase" checked><span><b>Clase</b><small>Conversación con el grupo, en tarjetas</small></span></label>
@@ -722,7 +724,7 @@ async function nubeApi(accion,extra){
 }
 async function sincronizar(){
   if(!nube.url)return;
-  if(sincronizando){otraVez=true;return}
+  if(sincronizando){while(sincronizando)await new Promise(r=>setTimeout(r,150));return sincronizar()}
   sincronizando=true;pintarNube();
   try{
     const d=await nubeApi('leer');let srv={};try{srv=JSON.parse(d.datos||'{}')||{}}catch(e){}
@@ -752,7 +754,8 @@ function usarLlave(t){
     nube.url=d.u;nube.clave=d.k;saveNube();nubeMsg='';nubeMal=false;sincronizar();return true}catch(e){return false}
 }
 function pintarNube(){
-  const b=$('#nubeBtn');if(b)b.textContent=nube.url?(sincronizando?'☁️ Sincronizando…':nubeMal?'☁️ ⚠️ Revisar':'☁️ Conectado'):'☁️ Conectar';
+  const b=$('#nubeBtn');if(b){b.textContent=nube.url?(nubeMal?'☁️ ⚠️ Revisar':'☁️ Conectado'):'☁️ Conectar';b.classList.toggle('falta',!nube.url)}
+  const y=$('#syncBtn');if(y){y.hidden=!nube.url;y.textContent=sincronizando?'🔄 Sincronizando…':'🔄 Sincronizar'}
   if(!$('#sheet').hidden&&$('#nbBox')){$('#nbBox').innerHTML=nubeHTML();dibujarQR()}
 }
 function nubeHTML(){
@@ -802,6 +805,14 @@ async function escanearNube(){
     requestAnimationFrame(mirar)})();
 }
 $('#nubeBtn').onclick=abrirNube;
+let avisoT=0;
+function aviso(t){let a=$('#aviso');if(!a){a=document.createElement('div');a.id='aviso';a.setAttribute('role','status');document.body.appendChild(a)}a.textContent=t;a.hidden=false;clearTimeout(avisoT);avisoT=setTimeout(()=>{a.hidden=true},3500)}
+$('#syncBtn').onclick=async()=>{
+  const antes=clases.length;await sincronizar();
+  if(nubeMal)aviso('⚠️ '+nubeMsg);
+  else{const d=clases.length-antes;aviso('✅ Sincronizado'+(d>0?(d===1?': llegó 1 clase':': llegaron '+d+' clases'):d<0?(d===-1?': se quitó 1 clase borrada':': se quitaron '+(-d)+' clases borradas'):'. Todo está igual en tus aparatos.'))}
+};
+
 $('#sheet').addEventListener('click',async e=>{const b=e.target.closest('[data-nb]');if(!b)return;const a=b.dataset.nb;
   if(a==='sync')sincronizar();
   if(a==='codigo')copiarTxt($('#gasCode').textContent.trim().replace('__CLAVE__',nube.clave)+'\n','Código copiado ✓ Ahora pegalo en Google (paso 2 y 3).');
@@ -816,7 +827,8 @@ $('#sheet').addEventListener('click',async e=>{const b=e.target.closest('[data-n
   if(a==='scan')escanearNube();
   if(a==='off'&&confirm('¿Desconectar este aparato? Tus clases no se borran.')){delete nube.url;nube.ultima=0;nubeMal=false;saveNube();pintarNube()}
 });
-if(/#conectar=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);if(usarLlave(h))setTimeout(abrirNube,300)}
+function llaveEnEnlace(){if(/#conectar=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);if(usarLlave(h))setTimeout(abrirNube,300)}}
+llaveEnEnlace();addEventListener('hashchange',llaveEnEnlace);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincronizar()});
 /* sola, sin tocar nada: al volver a la ventana y cada 20 segundos mientras la app está abierta */
 addEventListener('focus',()=>sincronizar());
@@ -895,7 +907,7 @@ function salida_(o) {
   <ol>
     <li>En la computadora tocá <b>☁️ Conectar</b> y seguí los pasos de <b>Conectar por primera vez</b>. Se hace una sola vez.</li>
     <li>En el iPhone abrí Mi Clase, tocá <b>☁️ Conectar</b> → <b>📷 Escanear el cuadrito</b> y apuntá al cuadrito que sale en la computadora.</li>
-    <li>Listo: lo que hacés o borrás en un aparato aparece en el otro. Se guarda en tu Google Drive, en el archivo <b>Mi Clase - mis clases.json</b>.</li>
+    <li>Listo: lo que hacés o borrás en un aparato aparece solo en el otro, en unos segundos. Si tenés prisa, tocá <b>🔄 Sincronizar</b>. Se guarda en tu Google Drive, en el archivo <b>Mi Clase - mis clases.json</b>.</li>
   </ol>
   <p class="ins-nota">Sin internet la app sigue funcionando: tus clases quedan en el aparato y se sincronizan cuando vuelva el internet.</p>
   <h3>Antes de la clase</h3>
