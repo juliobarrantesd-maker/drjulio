@@ -818,6 +818,9 @@ $('#sheet').addEventListener('click',async e=>{const b=e.target.closest('[data-n
 });
 if(/#conectar=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);if(usarLlave(h))setTimeout(abrirNube,300)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincronizar()});
+/* sola, sin tocar nada: al volver a la ventana y cada 20 segundos mientras la app está abierta */
+addEventListener('focus',()=>sincronizar());
+setInterval(()=>{if(document.visibilityState==='visible')sincronizar()},20000);
 pintarNube();sincronizar();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
