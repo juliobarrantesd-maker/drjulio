@@ -121,6 +121,16 @@ h2{font-size:24px;margin:34px 0 12px}
 .nav .n{font-weight:800;color:var(--onm);white-space:nowrap;font-variant-numeric:tabular-nums}
 .sheet{position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
+.sheet .pasos{padding-left:22px;margin:8px 0;line-height:1.5}.sheet .pasos li{margin:0 0 12px}
+.nb-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 16px;border-radius:14px;background:var(--leaf);color:#fff;font-weight:800;font-size:16px;cursor:pointer;margin:4px 6px 4px 0}
+.nb-b.sec{background:transparent;color:var(--ink);border:2px solid #d9d2c3}
+.nb-est{border-radius:14px;padding:12px 14px;margin:0 0 14px;background:#e7f4ec;color:#174a2c;font-weight:700}.nb-est.mal{background:#fde7e3;color:#7a2416}
+.nb-in{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px solid #d9d2c3;margin:6px 0}
+#nbQR{background:#fff;padding:12px;width:fit-content;margin:10px auto;border-radius:12px}
+#nbScan{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;padding:20px}
+#nbScan video{width:100%;max-width:480px;border-radius:16px}
+.sheet h4{margin:18px 0 6px;font-size:18px}
+
 .sheet .in{background:var(--card);color:var(--ink);width:100%;max-width:760px;max-height:86vh;overflow:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px))}
 .sheet h3{margin:0 0 10px;font-size:24px}
 .sheet .out{font-size:calc(21px*var(--fs));line-height:1.45;white-space:pre-wrap}
@@ -156,7 +166,7 @@ h2{font-size:24px;margin:34px 0 12px}
 <body>
 
 <div id="home" class="wrap">
-  <div class="hd"><h1>Mi Clase</h1><div class="hdb" id="hdb"><button class="ghost upd" type="button" onclick="forzarActualizar()">🔄 Actualizar app</button></div></div>
+  <div class="hd"><h1>Mi Clase</h1><div class="hdb" id="hdb"><button class="ghost upd" type="button" id="nubeBtn">☁️ Conectar</button><button class="ghost upd" type="button" onclick="forzarActualizar()">🔄 Actualizar app</button></div></div>
   <form id="f" class="panel">
     <div class="modo" role="radiogroup" aria-label="¿Qué es?">
       <label><input type="radio" name="modo" value="clase" checked><span><b>Clase</b><small>Conversación con el grupo, en tarjetas</small></span></label>
@@ -284,7 +294,7 @@ fetch('clases/index.json').then(r=>r.ok?r.json():[]).then(async L=>{
   renderList();
 }).catch(()=>{});
 
-function remove(id){clases=clases.filter(c=>c.id!==id);saveLocal();renderList()}
+function remove(id){clases=clases.filter(c=>c.id!==id);nube.borradas[id]=Date.now();saveNube();saveLocal();renderList();sincronizar()}
 
 /* ---------- preparar con Claude ---------- */
 function parseClase(txt){
@@ -486,7 +496,7 @@ $('#f').addEventListener('submit',async e=>{
     else{c=convertir(texto);if(c.pasos.length<2)throw new Error('corta');const ok=await ponerVersos(c,codes);if(!ok)alertMsg='Sin internet no se pudieron traer algunos versículos.'}
     const tema=$('#tema').value.trim();
     c.id='c'+Date.now();c.creada=Date.now();c.version=/^#V/m.test(texto)?'versículos de tu documento':codes.map(x=>VNAME[x]).join(', ');c.titulo=tema||c.titulo||nombreDoc||(c.modo==='predica'?'Mi prédica':'Mi clase');nombreDoc='';
-    c.limpia=1;clases.push(c);saveLocal();renderList();
+    c.limpia=1;c.mod=Date.now();clases.push(c);saveLocal();renderList();sincronizar();
     $('#tema').value='';$('#apuntes').value='';$('#msgF').textContent='';msg.textContent=alertMsg;alertMsg='';
     openClase(c.id);
   }catch(err){msg.classList.add('err');msg.textContent='No se pudo hacer las tarjetas con ese texto. Revisá que pegaste la clase completa.'}
@@ -695,9 +705,158 @@ $('#list').addEventListener('click',e=>{
 });
 
 renderList();arreglarViejas();
+
+/* ---------- ☁️ nube: tus clases guardadas en TU Google Drive, iguales en la compu y en el iPhone ---------- */
+const NB='miclase-nube';
+let nube={};try{nube=JSON.parse(localStorage.getItem(NB)||'{}')}catch(e){}
+const saveNube=()=>{try{localStorage.setItem(NB,JSON.stringify(nube))}catch(e){}};
+if(!nube.clave){nube.clave=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');saveNube()}
+nube.borradas=nube.borradas||{};
+let nubeMsg='',nubeMal=false,sincronizando=false,otraVez=false;
+const modDe=c=>c.mod||c.creada||0;
+async function nubeApi(accion,extra){
+  const r=await fetch(nube.url,{method:'POST',body:JSON.stringify(Object.assign({clave:nube.clave,accion},extra||{})),redirect:'follow'});
+  let d;try{d=await r.json()}catch(e){throw new Error('Google no respondió bien. Revisá que pegaste la URL que termina en /exec y que en "Quién tiene acceso" pusiste "Cualquier usuario".')}
+  if(!d.ok)throw new Error(d.error==='clave'?'La clave no coincide: volvé a copiar el código y pegalo en Google.':(d.error||'Google no respondió bien.'));
+  return d;
+}
+async function sincronizar(){
+  if(!nube.url)return;
+  if(sincronizando){otraVez=true;return}
+  sincronizando=true;pintarNube();
+  try{
+    const d=await nubeApi('leer');let srv={};try{srv=JSON.parse(d.datos||'{}')||{}}catch(e){}
+    const bor=Object.assign({},srv.borradas||{});
+    Object.entries(nube.borradas).forEach(([k,v])=>{if(!(bor[k]>=v))bor[k]=v});
+    const m=new Map();
+    (srv.clases||[]).forEach(c=>{if(c&&c.id)m.set(c.id,c)});
+    clases.forEach(c=>{const o=m.get(c.id);if(!o||modDe(c)>=modDe(o))m.set(c.id,c)}); // empate: gana lo de este aparato
+    const antes=clases.map(c=>c.id+':'+modDe(c)).join();
+    clases=[...m.values()].filter(c=>!(bor[c.id]>=modDe(c)));
+    nube.borradas=bor;saveNube();saveLocal();
+    if(clases.map(c=>c.id+':'+modDe(c)).join()!==antes)renderList();
+    const nuevo=JSON.stringify({clases,borradas:bor});
+    if(nuevo!==d.datos)await nubeApi('guardar',{datos:nuevo});
+    nube.ultima=Date.now();saveNube();nubeMsg='';nubeMal=false;
+    if(clases.some(c=>!c.limpia))arreglarViejas();
+  }catch(e){nubeMsg=String(e.message||e);nubeMal=true;if(/Failed to fetch|NetworkError|Load failed/i.test(nubeMsg))nubeMsg='Sin internet: tus clases quedan guardadas aquí y se sincronizan cuando vuelva.'}
+  finally{sincronizando=false;pintarNube();if(otraVez){otraVez=false;sincronizar()}}
+}
+function hora(t){const d=new Date(t);return d.toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'})+(new Date().toDateString()===d.toDateString()?'':' del '+d.toLocaleDateString('es',{day:'numeric',month:'short'}))}
+const esTel=()=>/iPhone|iPad|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
+const cargarJS=u=>new Promise((ok,no)=>{if(document.querySelector('script[src="'+u+'"]'))return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+const enlaceLlave=()=>location.href.replace(/[#?].*$/,'')+'#conectar='+btoa(unescape(encodeURIComponent(JSON.stringify({u:nube.url,k:nube.clave}))));
+function usarLlave(t){
+  const m=String(t||'').match(/conectar=([A-Za-z0-9+/=%]+)/);if(!m)return false;
+  try{const d=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(!d.u||!d.k)return false;
+    nube.url=d.u;nube.clave=d.k;saveNube();nubeMsg='';nubeMal=false;sincronizar();return true}catch(e){return false}
+}
+function pintarNube(){
+  const b=$('#nubeBtn');if(b)b.textContent=nube.url?(sincronizando?'☁️ Sincronizando…':nubeMal?'☁️ ⚠️ Revisar':'☁️ Conectado'):'☁️ Conectar';
+  if(!$('#sheet').hidden&&$('#nbBox'))$('#nbBox').innerHTML=nubeHTML();
+}
+function nubeHTML(){
+  if(nube.url){
+    const est=sincronizando?'<div class="nb-est">☁️ Sincronizando…</div>':nubeMal?`<div class="nb-est mal">⚠️ ${esc(nubeMsg)}</div>`:`<div class="nb-est">✅ Conectado a tu Google Drive${nube.ultima?' · última vez '+hora(nube.ultima):''}</div>`;
+    return est+`<p>Tus clases se guardan solas en tu Google Drive y salen iguales en todos los aparatos conectados.</p>
+      <button class="nb-b" data-nb="sync">🔄 Sincronizar ahora</button>
+      <h4>Conectar otro aparato</h4>
+      ${esTel()?`<p>En la computadora abrí Mi Clase → <b>☁️</b> y escaneá el cuadrito, o copiá la llave y pegala en el otro aparato.</p><button class="nb-b sec" data-nb="copiar">📋 Copiar llave</button>`
+        :`<p>En el iPhone abrí <b>Mi Clase</b>, tocá <b>☁️ Conectar</b> → <b>📷 Escanear el cuadrito</b> y apuntá aquí.</p><div id="nbQR"></div><p class="note">🔒 Este cuadrito es la llave de tus clases: no lo compartas.</p><button class="nb-b sec" data-nb="copiar">📋 Copiar llave</button>`}
+      <h4>Desconectar</h4><p class="note">Tus clases no se borran: quedan en este aparato y en tu Drive.</p><button class="nb-b sec" data-nb="off">Desconectar este aparato</button>`;
+  }
+  return (nubeMal?`<div class="nb-est mal">⚠️ ${esc(nubeMsg)}</div>`:'')+`<p>Conectá Mi Clase a tu Google Drive y tus clases salen iguales en la compu y en el iPhone. Es gratis y nada pasa por otros servidores.</p>
+    <h4>¿Ya la conectaste en otro aparato?</h4>
+    <button class="nb-b" data-nb="scan">📷 Escanear el cuadrito</button><button class="nb-b sec" data-nb="pegar">📋 Pegar llave</button>
+    <h4>Conectar por primera vez (una sola vez, en la computadora)</h4>
+    <ol class="pasos">
+      <li><button class="nb-b" data-nb="codigo">📋 Copiar código</button></li>
+      <li>Abrí <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener"><b>script.google.com</b></a>. Se abre un proyecto nuevo. Fijate arriba a la derecha que esté <b>tu</b> cuenta de Google.</li>
+      <li>Borrá lo que aparece escrito, <b>pegá</b> el código y tocá 💾 <b>Guardar</b>.</li>
+      <li>Arriba, al lado de ▶ <b>Ejecutar</b>, elegí <b>instalar</b> y tocá ▶ <b>Ejecutar</b>. Google pide permiso: <b>Revisar permisos</b> → tu cuenta → <b>Configuración avanzada</b> → <b>Ir a … (no seguro)</b> → <b>Permitir</b>. <small>(Dice "no seguro" porque el código es tuyo y Google no lo revisó.)</small></li>
+      <li>Tocá <b>Implementar</b> → <b>Nueva implementación</b> → ⚙️ → <b>Aplicación web</b>. "Ejecutar como": <b>Yo</b>. "Quién tiene acceso": <b>Cualquier usuario</b>. Tocá <b>Implementar</b> y copiá la <b>URL de la aplicación web</b> (termina en <b>/exec</b>).</li>
+      <li>Pegala aquí y tocá Conectar:<input class="nb-in" id="nbUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="nb-b" data-nb="conectar">Conectar</button></li>
+    </ol>`;
+}
+async function dibujarQR(){
+  const box=$('#nbQR');if(!box)return;
+  try{await cargarJS('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');box.innerHTML='';new QRCode(box,{text:enlaceLlave(),width:220,height:220,correctLevel:QRCode.CorrectLevel.L})}
+  catch(e){box.textContent='No se pudo dibujar el cuadrito (revisá el internet).'}
+}
+function abrirNube(){openSheet('☁️ Tus clases en todos tus aparatos','<div id="nbBox">'+nubeHTML()+'</div>');dibujarQR()}
+async function copiarTxt(t,ok){try{await navigator.clipboard.writeText(t);alert(ok)}catch(e){prompt('Copiá esto:',t)}}
+let nbStream=null;
+async function escanearNube(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('Este aparato no deja usar la cámara aquí. Usá «📋 Pegar llave».');return}
+  try{await cargarJS('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js')}catch(e){alert('Falta internet para usar la cámara. Probá otra vez.');return}
+  try{nbStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}
+  catch(e){alert('No me diste permiso para la cámara.\n\nSi te preguntó, tocá «Allow». Si no, andá a Settings del iPhone → Chrome y permití la cámara.');return}
+  const o=document.createElement('div');o.id='nbScan';o.innerHTML='<b style="font-size:20px">Apuntá al cuadrito de la computadora</b><video playsinline muted></video><button class="nb-b">Cancelar</button>';
+  document.body.appendChild(o);const v=o.querySelector('video');v.srcObject=nbStream;await v.play().catch(()=>{});
+  const parar=()=>{if(nbStream){nbStream.getTracks().forEach(t=>t.stop());nbStream=null}o.remove()};
+  o.querySelector('button').onclick=parar;
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+  (function mirar(){if(!nbStream)return;
+    if(v.videoWidth){const w=480,h=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);
+      const r=jsQR(cx.getImageData(0,0,w,h).data,w,h);if(r&&r.data&&usarLlave(r.data)){try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}parar();abrirNube();return}}
+    requestAnimationFrame(mirar)})();
+}
+$('#nubeBtn').onclick=abrirNube;
+$('#sheet').addEventListener('click',async e=>{const b=e.target.closest('[data-nb]');if(!b)return;const a=b.dataset.nb;
+  if(a==='sync')sincronizar();
+  if(a==='codigo')copiarTxt($('#gasCode').textContent.trim().replace('__CLAVE__',nube.clave)+'\n','Código copiado ✓ Ahora pegalo en Google (paso 2 y 3).');
+  if(a==='conectar'){let u=($('#nbUrl').value||'').trim();
+    if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){alert('Ese no parece el enlace de Google.\n\nTiene que empezar con https://script.google.com/ y terminar en /exec');return}
+    if(/\/edit|\/home\/projects/.test(u)){alert('Ese es el enlace para EDITAR el proyecto.\n\nEn Google tocá "Implementar" → "Gestionar implementaciones" y copiá la "URL de la aplicación web" (termina en /exec).');return}
+    nube.url=u.replace(/\/dev(\?.*)?$/,'/exec').replace(/\?.*$/,'');saveNube();await sincronizar();if(nubeMal){delete nube.url;saveNube()}pintarNube();dibujarQR()}
+  if(a==='copiar')copiarTxt(enlaceLlave(),'Llave copiada ✓ Ahora en el otro aparato abrí Mi Clase → ☁️ Conectar → 📋 Pegar llave.');
+  if(a==='pegar'){let t='';try{t=await navigator.clipboard.readText()}catch(x){}
+    if(!/conectar=/.test(t))t=prompt('Pegá aquí la llave (dejá el dedo apretado en la cajita → Paste):')||'';
+    if(usarLlave(t))pintarNube();else if(t)alert('Eso no es la llave. Usá mejor «📷 Escanear el cuadrito».')}
+  if(a==='scan')escanearNube();
+  if(a==='off'&&confirm('¿Desconectar este aparato? Tus clases no se borran.')){delete nube.url;nube.ultima=0;nubeMal=false;saveNube();pintarNube()}
+});
+if(/#conectar=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);if(usarLlave(h))setTimeout(abrirNube,300)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincronizar()});
+pintarNube();sincronizar();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+<script type="text/plain" id="gasCode">
+// Mi Clase: guarda tus clases en tu Google Drive para tenerlas iguales en la compu y en el iPhone.
+// Nada pasa por otros servidores. Pegá todo esto en script.google.com, guardá y ejecutá "instalar".
+var CLAVE = '__CLAVE__';
+var NOMBRE = 'Mi Clase - mis clases.json';
+
+function instalar() { archivo_(); }
+
+function archivo_() {
+  var it = DriveApp.getFilesByName(NOMBRE);
+  if (it.hasNext()) return it.next();
+  return DriveApp.createFile(NOMBRE, '{}', 'application/json');
+}
+
+function doGet() { return salida_({ ok: true, app: 'miclase' }); }
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (d.clave !== CLAVE) return salida_({ ok: false, error: 'clave' });
+    var f = archivo_();
+    if (d.accion === 'leer') return salida_({ ok: true, datos: f.getBlob().getDataAsString('UTF-8') });
+    if (d.accion === 'guardar') { f.setContent(String(d.datos || '{}')); return salida_({ ok: true }); }
+    return salida_({ ok: false, error: 'No entiendo esa acción.' });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function salida_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 </script>
 <template id="instrucciones">
@@ -729,6 +888,13 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
     <li>Pasá con <b>Siguiente ›</b>, o tocá <b>Auto</b> para que avance solo.</li>
     <li>Las marcas de tu texto, como <b>[Despacio]</b> o <b>[Pausa]</b>, salen en su lugar.</li>
   </ul>
+  <h3>Tus clases en la compu y en el iPhone</h3>
+  <ol>
+    <li>En la computadora tocá <b>☁️ Conectar</b> y seguí los pasos de <b>Conectar por primera vez</b>. Se hace una sola vez.</li>
+    <li>En el iPhone abrí Mi Clase, tocá <b>☁️ Conectar</b> → <b>📷 Escanear el cuadrito</b> y apuntá al cuadrito que sale en la computadora.</li>
+    <li>Listo: lo que hacés o borrás en un aparato aparece en el otro. Se guarda en tu Google Drive, en el archivo <b>Mi Clase - mis clases.json</b>.</li>
+  </ol>
+  <p class="ins-nota">Sin internet la app sigue funcionando: tus clases quedan en el aparato y se sincronizan cuando vuelva el internet.</p>
   <h3>Antes de la clase</h3>
   <ol>
     <li>Practicala en <b>Ideas</b>: mirá la idea, decila en voz alta y tocá para comprobar.</li>
