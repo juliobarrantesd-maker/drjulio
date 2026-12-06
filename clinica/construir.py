@@ -118,6 +118,14 @@ LOGIN = '''<body class="sin-sesion">
       <button class="lg-link" type="button" onclick="olvideInicio()">¿Olvidaste tu contraseña?</button>
       <button class="lg-link" type="button" onclick="lgPanel('lgNuevo')">¿Sos doctor nuevo? Pedí tu acceso</button>
     </div>
+    <div id="lgRecordar" class="hidden">
+      <h3 style="text-align:center;margin:4px 0 8px">¿Mantener la sesión iniciada?</h3>
+      <div class="sub" style="text-align:center">Si decís <b>Sí</b>, no vas a tener que poner la contraseña cada vez en este aparato. Hacelo solo en <b>tu</b> teléfono o <b>tu</b> computadora, no en una compartida.</div>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn btn-secondary" id="rec_no" style="flex:1">No</button>
+        <button class="btn btn-primary" id="rec_si" style="flex:1">Sí</button>
+      </div>
+    </div>
     <div id="lgOlvido" class="hidden">
       <div id="ol_local" class="sub">Pedile al <b>administrador</b> de la clínica que te ponga una contraseña nueva (en <b>Médicos</b>, tocando tu nombre).</div>
       <div id="ol_paso1">
