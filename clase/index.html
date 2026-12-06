@@ -325,7 +325,7 @@ function convertir(texto){
       if(k>=0){pend.push(...all.slice(0,k));intro=all.slice(k).join(' ');const R=findRefs(all[k]);ref=R[R.length-1]}
       else pend.push(...all);
       flush();
-      const txt=p.replace(/^#V\s*/,'').replace(/(^|\s)\d{1,3}\s+(?=[«»"¡¿—A-ZÁÉÍÓÚÑ])/g,'$1').trim();
+      const txt=p.replace(/^#V\s*/,'').replace(/(^|\s)\d{1,3}\s+(?=\S)/g,'$1').trim().replace(/^»/,'');
       pasos.push({tipo:'leer',seccion:sec,cita:ref?ref.cita:'Lectura',quien:/¿Quién me (lo|la) lee\?/i.test(intro)?undefined:'vos',intro:intro||undefined,texto:txt,despues:'Gracias.'});
       continue}
     if(p==='—'||p==='-'||p==='–'||/^[—–-]{1,3}$/.test(p)){flush();sec='Parte '+(pasos.filter(q=>q.tipo==='bloque').length+1);continue}
