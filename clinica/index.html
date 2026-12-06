@@ -325,6 +325,9 @@
   .tipo-acceso button{flex:1;padding:12px 8px;border:2px solid var(--line);background:#fff;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;color:var(--ink);}
   .tipo-acceso button.on{border-color:var(--teal);background:#e8f0fa;color:var(--teal-deep);}
   .es-recep .solo-medico{display:none;}
+  .pw-wrap{position:relative;display:block;}
+  .pw-wrap input{padding-right:46px !important;}
+  .pw-ojo{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:19px;cursor:pointer;padding:6px;line-height:1;}
   body.rol-recep .nav button[data-view="pacientes"], body.rol-recep .nav button[data-view="nuevo"], body.rol-recep .nav button[data-view="reportes"],
   body.rol-recep #view-ajustes > .card:not(.para-recep){display:none !important;}
   .cp-form{background:var(--cream-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;}
@@ -4041,7 +4044,7 @@ let editMed=null;
 function pintarMedicos(){
   const meds=medicosLista().sort((a,b)=>(b.admin?1:0)-(a.admin?1:0) || a.nombre.localeCompare(b.nombre));
   $id('listaMedicos').innerHTML = meds.map(m=>`<div class="med-item ${m.activo===false?'apagado':''}" onclick="editarMedico('${m.id}')">
-      <div class="avatar">${esc(initials(String(m.nombre).replace(/^(dr|dra)\.?\s+/i,'')))}</div>
+      <div class="avatar">${esc(String(m.nombre||'?').replace(/^(dr|dra)\.?\s+/i,'').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase())}</div>
       <div class="pinfo"><div class="pname">${esc(m.nombre)} ${m.admin?'<span class="tag-admin">Administrador</span>':''}${m.rol==='recepcion'?'<span class="tag-med">Recepción</span>':''} ${m.pendiente?'<span class="tag-off">Esperando aprobación — tocá para aprobar</span>':m.activo===false?'<span class="tag-off">Desactivado</span>':''}</div>
       <div class="pmeta">${esc(m.especialidad||'')}${m.codigo?' · Cód. MINSA '+esc(m.codigo):''} · entra con: <b>${esc(correoDe(m)||usuarioDe(m))}</b></div></div>
       <div class="pexp">✏️</div></div>`).join('') || '<div class="muted">Todavía no hay médicos.</div>';
@@ -4055,9 +4058,11 @@ function tipoAcceso(rol){
   $id('tipoAyuda').textContent = rec? 'La recepcionista entra con su correo y solo ve Citas: registra pacientes y les agenda cita con el doctor. No ve expedientes ni tiene pacientes a su cargo.' : 'El médico entra con su correo y ve sus pacientes y expedientes.';
   $id('m_guardar').textContent = rec? '💾 Guardar recepcionista' : '💾 Guardar médico';
   if(!editMed) $id('mTitulo').textContent = rec? 'Agregar recepcionista' : 'Agregar médico';
+  document.querySelector('.tipo-acceso').classList.toggle('hidden', !!editMed);
+  if(editMed) $id('tipoAyuda').innerHTML = rec? '🗂️ <b>Recepcionista</b>: solo ve Citas.' : '👨‍⚕️ <b>Médico</b>';
 }
 function limpiarMedico(){
-  editMed=null; ['nombre','esp','cod','usuario','pin','tel','correo'].forEach(k=>$id('m_'+k).value=''); $id('m_admin').value='0'; $id('m_rol').value='medico';
+  editMed=null; $id('m_admin').value='0'; ['nombre','esp','cod','usuario','pin','tel','correo'].forEach(k=>$id('m_'+k).value=''); $id('m_admin').value='0'; $id('m_rol').value='medico';
   $id('mTitulo').textContent='Agregar médico'; $id('m_pinLbl').textContent='Contraseña (mínimo 4)'; tipoAcceso('medico');
   $id('m_cancelar').classList.add('hidden'); $id('m_activo').classList.add('hidden');
 }
@@ -4083,6 +4088,7 @@ async function guardarMedico(){
   if(pin && !pinValido(pin)) return alert('La contraseña tiene que tener al menos 4 letras o números.');
   const id=editMed || ('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const ant=FULL.medicos[id]||{};
+  if(ant.admin && $id('m_admin').value!=='1' && id!==YO.id && !confirm(nombre+' es administrador(a). ¿Seguro que le querés QUITAR lo de administrador? (Si no, tocá Cancelar)')){ $id('m_admin').value='1'; return; }
   const m=Object.assign({}, ant, {id, nombre, usuario, especialidad:$id('m_esp').value.trim(), codigo:$id('m_cod').value.trim(), tel:$id('m_tel').value.trim(), correo, admin:$id('m_admin').value==='1', rol:$id('m_rol').value, activo:ant.activo!==false});
   if(m.rol==='recepcion'){ m.admin=false; if(id===YO.id) return alert('El administrador no puede ser recepcionista.'); }
   if(id===YO.id) m.admin=true;   // el administrador no se puede quitar a sí mismo
@@ -4443,6 +4449,17 @@ window.addEventListener('online', ()=>{ if(YO) sincronizar(); });
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && YO && modoGoogle()) sincronizar(); });
 setInterval(()=>{ if(YO && modoGoogle() && document.visibilityState==='visible') sincronizar(); }, 120000);
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* 👁 ver la contraseña mientras se escribe */
+function ojitos(){
+  document.querySelectorAll('input[type=password]').forEach(inp=>{
+    if(inp.dataset.ojo) return; inp.dataset.ojo='1';
+    const w=document.createElement('span'); w.className='pw-wrap'; inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    const b=document.createElement('button'); b.type='button'; b.className='pw-ojo'; b.textContent='👁'; b.title='Ver contraseña';
+    b.onclick=()=>{ const ver=inp.type==='password'; inp.type=ver?'text':'password'; b.textContent=ver?'🙈':'👁'; b.title=ver?'Ocultar contraseña':'Ver contraseña'; };
+    w.appendChild(b);
+  });
+}
+ojitos();
 arrancar();
 
 </script>

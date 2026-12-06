@@ -82,6 +82,9 @@ CSS = r'''
   .tipo-acceso button{flex:1;padding:12px 8px;border:2px solid var(--line);background:#fff;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;color:var(--ink);}
   .tipo-acceso button.on{border-color:var(--teal);background:#e8f0fa;color:var(--teal-deep);}
   .es-recep .solo-medico{display:none;}
+  .pw-wrap{position:relative;display:block;}
+  .pw-wrap input{padding-right:46px !important;}
+  .pw-ojo{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:19px;cursor:pointer;padding:6px;line-height:1;}
   body.rol-recep .nav button[data-view="pacientes"], body.rol-recep .nav button[data-view="nuevo"], body.rol-recep .nav button[data-view="reportes"],
   body.rol-recep #view-ajustes > .card:not(.para-recep){display:none !important;}
   .cp-form{background:var(--cream-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;}
