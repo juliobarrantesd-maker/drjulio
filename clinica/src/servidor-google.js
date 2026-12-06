@@ -16,12 +16,25 @@ function instalar() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'recordatorios') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('recordatorios').timeBased().atHour(7).everyDays(1).inTimezone(ZONA).create();
   MailApp.getRemainingDailyQuota();
+  UrlFetchApp.getRequest('https://api.sms-gate.app/');   // pide el permiso para mandar SMS
 }
 function correoA(para, asunto, texto) {
   para = String(para || '').trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) return false;
   try { MailApp.sendEmail(para, asunto, texto + '\n\n— Clínica Seniors · Un nuevo concepto en salud\nTica Bus ½ c. al norte, Managua · Tel. (505) 2222-3467 · WhatsApp (505) 7742-1553', { name: 'Clínica Seniors' }); return true; }
   catch (e) { return false; }
+}
+/* SMS desde el teléfono Android de la clínica, con la app gratis "SMS Gateway for Android" (sms-gate.app) */
+function smsActivo() { return !!P().getProperty('smsUser'); }
+function enviarSMS(tel, texto) {
+  var pr = P(), u = pr.getProperty('smsUser'), c = pr.getProperty('smsPass');
+  tel = telSMS(tel); if (!u || !c || !tel) return { ok: false, code: 0 };
+  try {
+    var r = UrlFetchApp.fetch('https://api.sms-gate.app/3rdparty/v1/messages', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Basic ' + Utilities.base64Encode(u + ':' + c) },
+      payload: JSON.stringify({ textMessage: { text: texto }, phoneNumbers: [tel] }) });
+    var code = r.getResponseCode(); return { ok: code >= 200 && code < 300, code: code };
+  } catch (e) { return { ok: false, code: -1, error: String(e) }; }
 }
 function codigo6() { return String(Math.floor(100000 + Math.random() * 900000)); }
 function fechaBonita(iso) { var p = String(iso).split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12); return DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()]; }
@@ -43,12 +56,16 @@ function recordatorios() {
     var meta = {}; meta[hoyMas(7)] = 'Dentro de una semana'; meta[hoyMas(1)] = 'Mañana';
     var reloj = Math.max(Date.now(), Number(props.getProperty('ultimo') || 0) + 1), cambio = false;
     X.lista.forEach(function (p) {
-      if (p.borrado || !p.correo) return;
+      if (p.borrado) return;
       var tocado = false;
       (p.citas || []).forEach(function (c) {
         var cuando = meta[c.fecha]; if (c.estado !== 'pend' || !cuando) return;
+        var ks = 'sms_' + c.id + '_' + c.fecha + '_' + (cuando === 'Mañana' ? 1 : 7);
+        if (smsActivo() && telSMS(p.telefono) && !props.getProperty(ks) && enviarSMS(p.telefono, textoSMS(p, c, M, cuando === 'Mañana' ? 'mañana' : 'en una semana')).ok) {
+          props.setProperty(ks, '1'); c.recordado = 'auto:SMS ' + new Date().toISOString(); c.mod = new Date().toISOString(); tocado = true;
+        }
         var k = 'avi_' + c.id + '_' + c.fecha + '_' + (cuando === 'Mañana' ? 1 : 7);
-        if (props.getProperty(k)) return;
+        if (!p.correo || props.getProperty(k)) return;
         if (correoA(p.correo, 'Recordatorio de su cita — Clínica Seniors', textoCita(p, c, M, cuando))) {
           props.setProperty(k, '1');
           c.recordado = 'auto:correo ' + new Date().toISOString(); c.mod = new Date().toISOString(); tocado = true;
@@ -155,7 +172,41 @@ function ultimas(H, n) {
 /* __MERGE__ */
 
 function salida(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function doGet() { return salida({ ok: true, app: 'clinica-seniors', v: 2 }); }
+/* Mensajes de texto: el iPhone de la clínica pide cada mañana la lista y los manda (Atajos).
+   Usa una clave aparte que solo ven los administradores. */
+function telSMS(t) { var d = String(t || '').replace(/\D/g, ''); if (d.length === 8) d = '505' + d; return d.length >= 10 ? '+' + d : ''; }
+function textoSMS(p, c, M, cuando) {
+  var doc = M.m[c.medicoId || p.medicoId];
+  if (cuando === 'agendada') return 'Clínica Seniors: Hola ' + String(p.nombre).split(' ')[0] + ', su cita quedó agendada para el ' + fechaBonita(c.fecha) + (c.hora ? ' a las ' + hora12(c.hora) : '') + (doc ? ' con ' + doc.nombre : '') + '. Tel. 2222-3467';
+  return 'Clínica Seniors: Hola ' + String(p.nombre).split(' ')[0] + ', le recordamos su cita ' + cuando + ', ' + fechaBonita(c.fecha) + (c.hora ? ' a las ' + hora12(c.hora) : '') +
+    (doc ? ' con ' + doc.nombre : '') + '. Por favor confirme su asistencia. Tel. 2222-3467';
+}
+function doGet(e) {
+  var q = (e && e.parameter) || {};
+  if (q.accion !== 'sms') return salida({ ok: true, app: 'clinica-seniors', v: 3 });
+  var props = P();
+  if (!q.k || q.k !== props.getProperty('claveSms')) return salida({ ok: false, error: 'clave' });
+  var lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    var ss = libro(), M = leerMedicos(ss), X = leerPacientes(ss), out = [];
+    var meta = {}; meta[hoyMas(1)] = ['mañana', 1]; meta[hoyMas(7)] = ['en una semana', 7];
+    var reloj = Math.max(Date.now(), Number(props.getProperty('ultimo') || 0) + 1), cambio = false;
+    X.lista.forEach(function (p) {
+      var tel = telSMS(p.telefono); if (p.borrado || !tel) return;
+      var tocado = false;
+      (p.citas || []).forEach(function (c) {
+        var m = meta[c.fecha]; if (c.estado !== 'pend' || !m) return;
+        var k = 'sms_' + c.id + '_' + c.fecha + '_' + m[1];
+        if (props.getProperty(k)) return;
+        out.push({ tel: tel, msg: textoSMS(p, c, M, m[0]), nombre: p.nombre });
+        if (q.prueba !== '1') { props.setProperty(k, '1'); c.recordado = 'auto:SMS ' + new Date().toISOString(); c.mod = new Date().toISOString(); tocado = true; }
+      });
+      if (tocado) { p._srv = reloj++; guardarPaciente(X, p); cambio = true; }
+    });
+    if (cambio) props.setProperty('ultimo', String(reloj - 1));
+    return salida({ ok: true, total: out.length, citas: out });
+  } finally { lock.releaseLock(); }
+}
 function doPost(e) {
   var d; try { d = JSON.parse(e.postData.contents); } catch (x) { return salida({ ok: false, error: 'datos' }); }
   if (d.clave !== CLAVE) return salida({ ok: false, error: 'clave' });
@@ -263,6 +314,12 @@ function atender(d) {
     else if (ant && ant.pendiente && !n.pendiente && n.activo !== false) correoA(n.correo, 'Tu acceso fue aprobado — Clínica Seniors', 'Hola ' + n.nombre + ',\n\n¡Bienvenido! Tu acceso al expediente de la Clínica Seniors fue aprobado.' + entra);
   });
   if (medCambio) { medVer++; props.setProperty('medVer', String(medVer)); yo = M.m[yo.id]; }
+  var smsPrueba = null;
+  if (yo.admin && d.sms) {
+    if (d.sms.u && d.sms.p) { props.setProperty('smsUser', String(d.sms.u).trim()); props.setProperty('smsPass', String(d.sms.p).trim()); }
+    else if (d.sms.quitar) { props.deleteProperty('smsUser'); props.deleteProperty('smsPass'); }
+  }
+  if (yo.admin && d.smsPrueba) smsPrueba = enviarSMS(d.smsPrueba, 'Clínica Seniors: mensaje de prueba. Los recordatorios de citas por texto ya funcionan.');
 
   // pacientes
   var X = leerPacientes(ss), exps = {};
@@ -301,6 +358,11 @@ function atender(d) {
         if (correoA(c.correo, 'Su cita está agendada — Clínica Seniors', textoCita(c, ci, M, 'Le confirmamos que'))) P().setProperty('conf_' + ci.id, '1');
       }
     });
+    if (!c.borrado && smsActivo() && telSMS(c.telefono)) (c.citas || []).forEach(function (ci) {
+      if (!citasAntes[ci.id] && ci.estado === 'pend' && ci.fecha >= hoy0 && !P().getProperty('smsconf_' + ci.id)) {
+        if (enviarSMS(c.telefono, textoSMS(c, ci, M, 'agendada')).ok) P().setProperty('smsconf_' + ci.id, '1');
+      }
+    });
     guardarPaciente(X, c);
   });
   if (reloj - 1 > ultimo) { ultimo = reloj - 1; props.setProperty('ultimo', String(ultimo)); }
@@ -317,6 +379,10 @@ function atender(d) {
   var res = { ok: true, ahora: ultimo, pacientes: out, exps: Object.keys(exps) };
   if (Number(d.medVer) !== medVer) { res.medicos = listaMedicos(M); res.medVer = medVer; }
   if (yo.admin) {
+    if (!props.getProperty('claveSms')) props.setProperty('claveSms', Utilities.getUuid().replace(/-/g, ''));
+    res.claveSms = props.getProperty('claveSms');
+    res.smsActivo = smsActivo();
+    if (smsPrueba) res.smsPrueba = smsPrueba;
     res.actividad = ultimas(H, 400);
     res.accesos = {};
     Object.keys(M.m).forEach(function (id) { var v = props.getProperty('acceso_' + id); if (v) res.accesos[id] = Number(v); });

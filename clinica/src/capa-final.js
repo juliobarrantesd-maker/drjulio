@@ -134,7 +134,7 @@ function pintarCabecera(){
 function borrarCopiaDelAparato(){
   if(!modoGoogle()) return;
   if(Object.keys(FULL.pend).length || FULL.actPend.length || Object.keys(FULL.medPend||{}).length) return;   // primero tiene que subir
-  FULL.patients=[]; FULL.since={}; FULL.actividad=[]; FULL.accesos={}; FULL.exps=[]; FULL.hashes={};
+  FULL.patients=[]; FULL.since={}; FULL.actividad=[]; FULL.claveSms=''; FULL.accesos={}; FULL.exps=[]; FULL.hashes={};
   guardarFull();
 }
 function salir(sinAnotar){
@@ -537,9 +537,32 @@ editarEncuentro=function(id){
 autoActivo=function(){ return !!(YO && (YO.admin || esRecep()) && DB.auto && DB.auto.url); };
 
 /* ================= CITAS DE LA CLÍNICA ================= */
+function guardarSMS(){
+  const u=$id('sms_u').value.trim(), p=$id('sms_p').value.trim();
+  if(!u||!p) return alert('Escribí el usuario y la contraseña que salen en la app SMS Gateway del teléfono de la clínica.');
+  FULL.smsPend={u,p}; guardarFull(); $id('sms_p').value='';
+  registrar('Activó los mensajes de texto automáticos'); toast('Guardando…'); sincronizar().then(()=>pintarSMS());
+}
+function quitarSMS(){ if(!confirm('¿Apagar los mensajes de texto automáticos?')) return; FULL.smsPend={quitar:true}; guardarFull(); sincronizar().then(()=>pintarSMS()); }
+function probarSMS2(){
+  const t=$id('sms_tel').value.trim(); if(!t) return alert('Escribí tu número para mandarte un mensaje de prueba.');
+  FULL.smsPruebaTel=t; guardarFull(); toast('Mandando mensaje de prueba…'); sincronizar();
+}
+function avisoPruebaSMS(r){
+  alert(r.ok? '✅ Listo: el mensaje de prueba salió del teléfono de la clínica. Revisá tu celular.' :
+    r.code===401? '❌ El usuario o la contraseña de SMS Gateway no son correctos. Copialos otra vez de la app del teléfono.' :
+    r.code===0? '❌ Primero guardá el usuario y la contraseña de SMS Gateway.' :
+    '❌ No salió (código '+r.code+'). Revisá que en el teléfono de la clínica la app SMS Gateway esté abierta, con "Cloud server" encendido y con internet.');
+}
+function pintarSMS(){
+  const el=$id('smsCard'); if(!el) return;
+  el.classList.toggle('hidden', !(YO && YO.admin && modoGoogle()));
+  const est=$id('smsEstado'); if(est) est.innerHTML = FULL.smsActivo? '<div class="alert alert-info" style="font-size:13px">✅ <b>Activado.</b> Los mensajes salen solos del teléfono de la clínica: al agendar, 7 días antes y 1 día antes. <a href="#" onclick="quitarSMS();return false">Apagar</a></div>' : '<div class="alert alert-warn" style="font-size:13px">Todavía no está activado. Seguí los 3 pasos (una sola vez).</div>';
+}
 function pintarAvisoRec(){
+  pintarSMS();
   $id('avisoRecordatorios').innerHTML = modoGoogle()
-    ? '📧 Los pacientes que tienen correo reciben solos un correo al agendar la cita, <b>7 días antes</b> y <b>1 día antes</b>. Por WhatsApp o SMS se manda con los botones de cada cita.'
+    ? '📧 Los pacientes con correo reciben solos un correo al agendar, <b>7 días antes</b> y <b>1 día antes</b>. 📱 Los que tienen teléfono reciben un <b>mensaje de texto</b> solo, al agendar, 7 días y 1 día antes, desde el teléfono de la clínica (cuando esté activado).'
     : 'Cuando la clínica se conecte a su base de datos, los pacientes con correo van a recibir recordatorios solos. Por ahora mandalos con los botones de WhatsApp o SMS de cada cita.';
 }
 function doctores(){ return medicosLista().filter(m=>m.rol!=='recepcion' && m.activo!==false && !m.pendiente).sort((a,b)=>a.nombre.localeCompare(b.nombre)); }

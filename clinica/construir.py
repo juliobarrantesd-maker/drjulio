@@ -249,6 +249,22 @@ cambiar("""      <div id="cita_elegido" class="cita-elegido hidden"></div>""", "
       <label>¿Con qué doctor?</label>
       <select id="cita_medico"></select>""")
 cambiar("""    <div id="citasLista"></div>""", """    <div class="alert alert-info" id="avisoRecordatorios" style="font-size:12.5px"></div>
+    <div class="card hidden" id="smsCard">
+      <h2>📱 Mensajes de texto automáticos</h2>
+      <div class="sub">Los mensajes salen del <b>teléfono Android de la clínica</b>, solos. Se activa <b>una sola vez</b>; el teléfono solo tiene que quedar con internet y cargado.</div>
+      <div id="smsEstado"></div>
+      <ol class="auto-pasos">
+        <li>En el <b>Android de la clínica</b>, abrí <b>Play Store</b>, buscá <b>"SMS Gateway for Android"</b> e instalala (es gratis). Si no aparece, bajala de <a href="https://github.com/capcom6/android-sms-gateway/releases" target="_blank" rel="noopener">aquí</a>.</li>
+        <li>Abrila, dale permiso para mandar SMS, encendé <b>"Cloud server"</b> y tocá el botón de arriba para que quede <b>Online</b>. Ahí aparecen un <b>usuario</b> y una <b>contraseña</b>.</li>
+        <li>Escribilos aquí y tocá Guardar:
+          <div class="row2"><div><label>Usuario</label><input id="sms_u" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+          <div><label>Contraseña</label><input id="sms_p" autocapitalize="none" autocorrect="off" spellcheck="false"></div></div>
+          <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="guardarSMS()">💾 Guardar</button></li>
+      </ol>
+      <label>Probar: tu número de celular</label>
+      <div class="row2"><div><input id="sms_tel" inputmode="tel" placeholder="8888 8888"></div>
+      <div><button class="btn btn-secondary btn-sm" onclick="probarSMS2()">📤 Mandarme un mensaje de prueba</button></div></div>
+    </div>
     <div class="card"><select id="cita_filtro" onchange="renderCitas()"></select><div id="calCitas" style="margin-top:10px"></div></div>
     <div id="citasLista"></div>""")
 cambiar("Si es nuevo, abrí primero su expediente en <b>Nuevo expediente</b>.", "Si es nuevo, tocá <b>+ Paciente nuevo</b>.")

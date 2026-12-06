@@ -173,7 +173,8 @@ async function sincronizar(){
     const act=FULL.actPend.slice(0,200);
     const medEnv=Object.assign({}, FULL.medPend||{});
     const medicos=Object.keys(medEnv).map(id=>FULL.medicos[id]).filter(Boolean);
-    const r=await llamar({accion:'sync', medico:YO.id, pin:YO.pinHash, since:FULL.since[YO.id]||0, medVer:FULL.medVer, cambios, actividad:act, medicos});
+    const smsEnv=FULL.smsPend||null, prueba=FULL.smsPruebaTel||'';
+    const r=await llamar({accion:'sync', medico:YO.id, pin:YO.pinHash, since:FULL.since[YO.id]||0, medVer:FULL.medVer, cambios, actividad:act, medicos, sms:smsEnv, smsPrueba:prueba});
     if(!r.ok){
       if(r.error==='pin'){ sincronizando=false; alert('Tu contraseña cambió o tu usuario fue desactivado. Volvé a entrar.'); salir(true); return false; }
       if(r.error==='clave') throw new Error('Google ya no reconoce el código de la clínica. Pedile al administrador el enlace nuevo.');
@@ -181,6 +182,8 @@ async function sincronizar(){
     }
     Object.keys(env).forEach(id=>{ if(FULL.pend[id]===env[id]) delete FULL.pend[id]; });
     FULL.actPend=FULL.actPend.slice(act.length);
+    if(smsEnv && FULL.smsPend===smsEnv) delete FULL.smsPend;
+    if(prueba && FULL.smsPruebaTel===prueba) delete FULL.smsPruebaTel;
     Object.keys(medEnv).forEach(id=>{
       if(FULL.medPend[id]===medEnv[id]){ delete FULL.medPend[id]; if(id===YO.id && FULL.medicos[id] && FULL.medicos[id].pinHash){ YO.pinHash=FULL.medicos[id].pinHash; FULL.hashes[YO.id]=YO.pinHash; guardarSesion(); } }
     });
@@ -211,6 +214,9 @@ function aplicarServidor(r){
   if(r.exps) FULL.exps=r.exps;
   if(r.actividad) FULL.actividad=FULL.actPend.slice().reverse().concat(r.actividad);
   if(r.accesos) FULL.accesos=r.accesos;
+  if(r.claveSms) FULL.claveSms=r.claveSms;
+  if(r.smsActivo!==undefined) FULL.smsActivo=r.smsActivo;
+  if(r.smsPrueba && typeof avisoPruebaSMS==='function') setTimeout(()=>avisoPruebaSMS(r.smsPrueba),50);
   if(r.ahora) FULL.since[YO.id]=r.ahora;
   const yo=FULL.medicos[YO.id];
   if(yo){ YO=Object.assign({}, yo, {pinHash:YO.pinHash}); actualizarMED(); pintarCabecera(); }
