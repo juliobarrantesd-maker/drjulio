@@ -1,0 +1,655 @@
+{
+ "titulo": "¿Qué estamos dispuestos a soportar?",
+ "version": "NVI",
+ "pasos": [
+  {
+   "tipo": "nota",
+   "seccion": "Apertura",
+   "completo": "Pasate al frente. No saludes todavía. Quedate callado, mirándolos, hasta que baje el ruido. Después arrancá de golpe, sin anunciar nada."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Apertura",
+   "titulo": "Al año nuevo no le importa tu propósito",
+   "puntos": [
+    {
+     "k": "Faltan veintipico de días",
+     "f": "Faltan **veintipico de días** para que todo el mundo se abrace, tire pólvora y jure que **ahora sí** va a cambiar su vida.",
+     "x": true
+    },
+    {
+     "k": "Como si el aire fuera distinto",
+     "f": "Como si el **primero de enero** el aire fuera distinto, o uno se despertara con **otro cerebro**.",
+     "x": true
+    },
+    {
+     "k": "Me pidieron propósitos 2027",
+     "f": "Me hablaron de darles algo sobre los **propósitos del 2027**. La verdad: **a mí no me interesa el año.**"
+    },
+    {
+     "k": "Números inventados",
+     "f": "Son **números que inventó el ser humano**. El calendario lo ordenó un **papa, Gregorio**, hace +400 años. Pudo ser el **maya**."
+    },
+    {
+     "k": "A la vida no le importa",
+     "f": "**A la vida no le importa en qué año estemos.**",
+     "x": true
+    }
+   ],
+   "completo": "Faltan veintipico de días para que todo el mundo se abrace, tire pólvora y jure que ahora sí va a cambiar su vida porque un reloj marcó las doce. Como si el primero de enero el aire fuera distinto, o uno se despertara con otro cerebro. Estamos en diciembre. Y a mí me hablaron de darles algo sobre los propósitos del 2027. Pero yo les digo la verdad: a mí no me interesa el 2027, ni el 2026, ni el 2028. Eso son solo números que inventó el ser humano. El calendario que usamos lo ordenó un papa llamado Gregorio, hace más de cuatrocientos años, y por eso se llama gregoriano. Pudo haber sido el calendario maya o cualquier otro. A la vida no le importa en qué año estemos."
+  },
+  {
+   "tipo": "preguntar",
+   "seccion": "Apertura",
+   "antes": "Lo que sí me interesa es otra cosa.",
+   "pregunta": "¿Alguno tiene un objetivo en la vida? Ganar plata, ser millonario, terminar una carrera. Bueno, ¿y cómo piensan lograrlo?"
+  },
+  {
+   "tipo": "leer",
+   "seccion": "Apertura",
+   "cita": "Lucas 14:28-30",
+   "intro": "De eso habló Jesús, y lo hizo con una historia que a mí me parece buenísima. Busquemos Lucas 14:28-30. ¿Quién me lo lee?",
+   "texto": "Supongamos que alguno de ustedes quiere construir una torre. ¿Acaso no se sienta primero a calcular el costo para ver si tiene suficiente dinero para terminarla? Si echa los cimientos y no puede terminarla, todos los que la vean comenzarán a burlarse de él y dirán: «Este hombre ya no pudo terminar lo que comenzó a construir».",
+   "despues": "Gracias."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Apertura",
+   "titulo": "El hombre de la torre",
+   "puntos": [
+    {
+     "k": "Imagínense la escena",
+     "f": "Un hombre quería su **torre**. Echó los cimientos, entusiasmadísimo… y **se le acabó la plata**."
+    },
+    {
+     "k": "Todo el que pasa lo señala",
+     "f": "Todo el que pasa lo señala: **«Ese es el que iba a hacer una torre»**."
+    },
+    {
+     "k": "Casa a medio terminar en Managua",
+     "f": "En Managua todos hemos visto una **casa a medio terminar**, con las **varillas afuera**, años así. **Misma historia.**"
+    },
+    {
+     "k": "Jesús: calculá el costo",
+     "f": "Jesús no dice «no construyás». Querer construir **no tiene nada de malo**. Dice: **«Calculá primero el costo».**",
+     "x": true
+    }
+   ],
+   "completo": "Imagínense la escena. Un hombre que quería su torre. Echó los cimientos, entusiasmadísimo. Y se le acabó la plata. Y ahora todo el que pasa lo señala: «Ese es el que iba a hacer una torre». Aquí en Managua todos hemos visto una casa a medio terminar, con las varillas afuera, que lleva años así. Es la misma historia. Y vean que Jesús no le dice: «No construyás». Querer construir no tiene nada de malo. Le dice: «Calculá primero el costo»."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Apertura",
+   "titulo": "Querer es fácil, aguantar cuesta",
+   "puntos": [
+    {
+     "k": "Todos queremos algo",
+     "f": "Todos queremos algo: carrera, plata, buena vida. **Eso no nos distingue.**"
+    },
+    {
+     "k": "Nos distingue lo que aguantamos",
+     "f": "Lo que nos distingue es **qué estamos dispuestos a aguantar** para conseguirlo."
+    },
+    {
+     "k": "Todo lo bueno trae dolor",
+     "f": "Todo lo bueno trae su dolor. La carrera: **noches sin dormir**. El matrimonio: **conversaciones difíciles**."
+    },
+    {
+     "k": "Querer es fácil",
+     "f": "**Querer es fácil. Aguantar es lo que cuesta.**",
+     "x": true
+    }
+   ],
+   "completo": "Todos queremos algo: una carrera, plata, una buena vida. Pero eso no nos distingue, porque todos queremos lo mismo. Lo que sí nos distingue es qué estamos dispuestos a aguantar para conseguirlo. Todo lo bueno trae su dolor. La carrera trae noches sin dormir. El matrimonio trae conversaciones difíciles. Querer es fácil. Aguantar es lo que cuesta."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Apertura",
+   "titulo": "Hay precios que no se pagan",
+   "puntos": [
+    {
+     "k": "Ojo: hay precios que no se pagan",
+     "f": "Ojo: hay precios que **no se pagan**."
+    },
+    {
+     "k": "Mentir, engañar, robar, dejar a Dios",
+     "f": "**Mentir, engañar, robar, hacerle a Dios a un lado.** Eso es pecado, y quien lo paga se arriesga a **perder la salvación**."
+    },
+    {
+     "k": "Por esos, nada vale la pena",
+     "f": "Por esos **no hay nada que valga la pena**."
+    },
+    {
+     "k": "La pregunta",
+     "f": "La pregunta no es qué quieren. Es **qué están dispuestos a soportar** para conseguirlo.",
+     "x": true
+    }
+   ],
+   "completo": "Ahora, ojo, que hay precios que no se pagan. Hay cosas que cuestan mentir, engañar, robar, o hacerle a Dios a un lado. Esos son pecado, y quien los paga se arriesga a perder la salvación. Por esos no hay nada que valga la pena. Entonces la pregunta no es qué quieren. Es qué están dispuestos a soportar para conseguirlo."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Razón 1: el precio es para los demás",
+   "titulo": "«Eres único»",
+   "puntos": [
+    {
+     "k": "¿Por qué casi nadie paga?",
+     "f": "¿Por qué casi nadie paga el precio? Hay varias razones. La **primera**: creen que el precio es **para los demás**."
+    },
+    {
+     "k": "Les han dicho que son únicos",
+     "f": "Les han dicho: **«Tú eres único»**, **«naciste para brillar»**. Suena bonito, pero **tiene un problema**."
+    },
+    {
+     "k": "Si todos somos extraordinarios",
+     "f": "Si **todos** somos extraordinarios, **nadie lo es**.",
+     "x": true
+    },
+    {
+     "k": "Le tiene que salir gratis",
+     "f": "El que se cree extraordinario piensa que **le tiene que salir gratis**. Y cuando la vida le cobra, **se ofende**."
+    }
+   ],
+   "completo": "Y entonces, ¿por qué casi nadie paga el precio? Hay varias razones, y la primera es que muchos creen que el precio es para los demás. Seguro que a ustedes también les han dicho: «Tú eres único», «naciste para brillar», «tu historia es diferente a la de todos». ¿Verdad que suena bonito? Pero tiene un problema. Si todos somos extraordinarios, entonces nadie lo es. Y el que se cree extraordinario piensa que a él le tiene que salir gratis. Y cuando la vida le cobra, se ofende."
+  },
+  {
+   "tipo": "leer",
+   "seccion": "Razón 1: el precio es para los demás",
+   "cita": "Romanos 12:3",
+   "intro": "Busquemos Romanos 12:3. ¿Quién me lo lee?",
+   "texto": "Por la gracia que se me ha dado, les digo a todos ustedes: Nadie tenga un concepto de sí más alto que el que debe tener, sino más bien piense de sí mismo con moderación, según la medida de fe que Dios le haya dado.",
+   "despues": "Gracias."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Razón 1: el precio es para los demás",
+   "titulo": "No eres especial, pero sí vales",
+   "puntos": [
+    {
+     "k": "Pablo: no te creas más",
+     "f": "Pablo no dice «eres especial». Dice: **no te creas más de lo que eres**."
+    },
+    {
+     "k": "No servimos para todo",
+     "f": "Eso incluye reconocer que **no servimos para todo**. Hay cosas que se nos dan y otras no, y **no es un fracaso**."
+    },
+    {
+     "k": "Ojo con el otro lado",
+     "f": "Ojo con el otro lado: «no soy especial, soy del montón, **¿para qué me esfuerzo?**»"
+    },
+    {
+     "k": "Si no voy a ser Messi",
+     "f": "Como el que dice **«si no voy a ser Messi, ni juego en la cancha del barrio»**. Y se queda en la **banca**."
+    }
+   ],
+   "completo": "Pablo no dice «eres especial». Dice: no te creas más de lo que eres. Y eso incluye reconocer que no servimos para todo. Hay cosas que se nos dan y cosas que no, y no es un fracaso. Pero ojo con irnos al otro lado. Hay quien escucha «no eres especial» y piensa: «Ah, entonces soy del montón. ¿Para qué me esfuerzo?» Es como el que dice: «Si no voy a ser Messi, ni juego en la cancha del barrio». Y se queda en la banca."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Razón 1: el precio es para los demás",
+   "titulo": "Especial no es lo mismo que valer",
+   "puntos": [
+    {
+     "k": "Dos cosas distintas",
+     "f": "No ser especial **no es** no valer. Son **dos cosas distintas**."
+    },
+    {
+     "k": "Especial / valer",
+     "f": "**Ser especial** es creerse mejor que los demás. **Valer** es que **alguien te ama**.",
+     "x": true
+    },
+    {
+     "k": "Romanos 5:8",
+     "f": "**Romanos 5:8**: Dios demuestra su amor en que, **siendo aún pecadores**, Cristo murió por nosotros. Nos amó **sin que tuviéramos nada especial** que ofrecer."
+    },
+    {
+     "k": "Quien sabe eso",
+     "f": "Quien sabe eso **ni se cree más que nadie, ni se queda en la banca**.",
+     "x": true
+    }
+   ],
+   "completo": "Y no. No ser especial no quiere decir que no valgás. Son dos cosas distintas. Ser especial es creerse mejor que los demás. Valer es que alguien te ama. Romanos 5:8 dice que Dios demuestra su amor por nosotros en que, cuando todavía éramos pecadores, Cristo murió por nosotros. O sea, nos amó cuando no teníamos nada especial que ofrecer. Y quien sabe eso ni se cree más que nadie, ni se queda en la banca."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Razón 2: echarle la culpa a otro",
+   "titulo": "Siempre hay a quién culpar",
+   "puntos": [
+    {
+     "k": "La segunda, más incómoda",
+     "f": "La segunda razón es **más incómoda**. Casi nunca decimos **«es que no pagué el precio»**."
+    },
+    {
+     "k": "Profesor, jefe, papás, país",
+     "f": "Decimos: el **profesor** que no explica, el **jefe** que no valora, los **papás** que no apoyaron, el **país**."
+    },
+    {
+     "k": "Costumbre muy vieja",
+     "f": "Siempre hay alguien a quien echarle la culpa. **Esa costumbre es muy vieja.**"
+    }
+   ],
+   "completo": "La segunda razón es más incómoda. Cuando no conseguimos lo que queríamos, casi nunca decimos «es que no pagué el precio». Decimos que fue el profesor que no explica, el jefe que no valora, los papás que no apoyaron, el país. Siempre hay alguien a quien echarle la culpa. Y esa costumbre es muy vieja."
+  },
+  {
+   "tipo": "leer",
+   "seccion": "Razón 2: echarle la culpa a otro",
+   "cita": "Génesis 3:12",
+   "intro": "Busquemos Génesis 3:12. ¿Quién me lo lee?",
+   "texto": "Él respondió: —La mujer que me diste por compañera me dio de ese fruto, y yo lo comí.",
+   "despues": "Gracias."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Razón 2: echarle la culpa a otro",
+   "titulo": "Cada uno paga el suyo",
+   "puntos": [
+    {
+     "k": "Adán: «la mujer que me diste»",
+     "f": "Adán: **«La mujer que me diste»**. Le echa la culpa a ella y **de paso a Dios**. «Yo lo comí» lo dice **al final**."
+    },
+    {
+     "k": "El precio no lo paga otro",
+     "f": "El precio **no lo puede pagar otro** por nosotros.",
+     "x": true
+    },
+    {
+     "k": "Nadie por vos",
+     "f": "Nadie pasa las **noches de estudio** por vos. Nadie pide **perdón** por vos en tu matrimonio. Nadie lee la **Biblia** por vos."
+    },
+    {
+     "k": "Gálatas 6:5",
+     "f": "**Gálatas 6:5**: «Que cada uno cargue con su propia responsabilidad». Mientras esperemos que otro pague, **nada cambia**."
+    }
+   ],
+   "completo": "Vean cómo contesta Adán: «La mujer que me diste». Le echa la culpa a ella, y de paso a Dios. Sí dice «yo lo comí», pero al final, después de señalar a los demás. Y es que el precio no lo puede pagar otro por nosotros. Nadie puede pasar las noches de estudio por vos. Nadie puede pedir perdón por vos en tu matrimonio. Nadie puede leer la Biblia por vos. Gálatas 6:5: «Que cada uno cargue con su propia responsabilidad». Cada uno paga el suyo. Y mientras sigamos esperando que otro lo pague, nada cambia."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Razón 3: lo dejamos para después",
+   "titulo": "Lo dejamos para enero",
+   "puntos": [
+    {
+     "k": "La tercera, la más común",
+     "f": "La tercera razón es la más común: **lo dejamos para después**. Por eso **no me interesa el año**."
+    },
+    {
+     "k": "¿Por qué lo dejo para enero?",
+     "f": "Si de verdad lo quiero, **¿por qué lo dejo para enero?**"
+    },
+    {
+     "k": "Decir «después» no cuesta",
+     "f": "Decir «después» **no cuesta nada**. Lo que cuesta es **empezar hoy**.",
+     "x": true
+    },
+    {
+     "k": "Dos de cada diez",
+     "f": "Solo cerca de **dos de cada diez** mantienen sus propósitos de año nuevo. Quien de verdad lo quiere, **no espera a enero**."
+    }
+   ],
+   "completo": "Y la tercera razón es la más común: lo dejamos para después. Por eso a mí no me interesa el año. Si de verdad lo quiero, ¿por qué lo dejo para enero? Decir «después» no cuesta nada. Lo que cuesta es empezar hoy. Se calcula que solo cerca de dos de cada diez mantienen sus propósitos de año nuevo. Quien de verdad lo quiere, no espera a enero."
+  },
+  {
+   "tipo": "leer",
+   "seccion": "Razón 3: lo dejamos para después",
+   "cita": "Santiago 4:13-14",
+   "intro": "Santiago 4:13-14 habla justo de esto. ¿Quién me lo lee?",
+   "texto": "Ahora escuchen esto, ustedes que dicen: «Hoy o mañana iremos a tal o cual ciudad, pasaremos allí un año, haremos negocios y ganaremos dinero». ¡Y eso que ni siquiera saben qué sucederá mañana! ¿Qué es su vida? Ustedes son como la niebla, que aparece por un momento y luego se desvanece.",
+   "despues": "Gracias."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Razón 3: lo dejamos para después",
+   "titulo": "No esperés las ganas",
+   "puntos": [
+    {
+     "k": "Ni siquiera saben qué sucederá mañana",
+     "f": "**«Ni siquiera saben qué sucederá mañana.»** Y en el **versículo 17**: comete pecado el que sabe hacer el bien y **no lo hace**."
+    },
+    {
+     "k": "No hace falta tener ganas",
+     "f": "No hace falta esperar a tener ganas. Pensamos que primero llegan las ganas y luego la acción. **Muchas veces es al revés.**"
+    },
+    {
+     "k": "Las ganas vienen caminando",
+     "f": "Uno empieza con algo **pequeño**, aunque no tenga ganas, y **las ganas vienen caminando**.",
+     "x": true
+    }
+   ],
+   "completo": "«Ni siquiera saben qué sucederá mañana.» Y unos versículos más abajo, en el 17, dice que comete pecado todo el que sabe hacer el bien y no lo hace. Y vean, no hace falta esperar a tener ganas. Casi siempre pensamos que primero llegan las ganas y después viene la acción. Y muchas veces es al revés. Uno empieza con algo pequeño, aunque no tenga ganas, y las ganas vienen caminando."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Razón 3: lo dejamos para después",
+   "titulo": "Lo de hoy te construye o te destruye",
+   "puntos": [
+    {
+     "k": "Construye o destruye",
+     "f": "Lo que hacemos hoy nos **construye o nos destruye**. **No hay tercera opción.**",
+     "x": true
+    },
+    {
+     "k": "No se nota de un día para otro",
+     "f": "Lo peligroso: **no se nota de un día para otro**. Si alguien no me cree, que lo intente unos años y después me cuenta."
+    },
+    {
+     "k": "El cuerpo lleva la cuenta",
+     "f": "A los veinte uno aguanta lo que sea. Pero **el cuerpo lleva la cuenta**, y cuando cobra, **cobra con intereses**."
+    },
+    {
+     "k": "Saber cuándo detenerse",
+     "f": "Por eso hay que saber **hasta cuándo detenerse**."
+    }
+   ],
+   "completo": "Lo que hacemos hoy nos está construyendo o nos está destruyendo. No hay una tercera opción. Y lo peligroso es que no se nota de un día para otro. Si alguien no me cree, que lo intente. Que haga lo que quiera durante unos años y después me cuenta cómo le fue. El cuerpo lo dice más claro que nadie. A los veinte uno aguanta lo que sea, y ahorita no lo ven. Pero el cuerpo lleva la cuenta, y cuando cobra, cobra con intereses. Por eso hay que saber hasta cuándo detenerse."
+  },
+  {
+   "tipo": "leer",
+   "seccion": "Razón 3: lo dejamos para después",
+   "cita": "Gálatas 6:7",
+   "quien": "vos",
+   "intro": "Gálatas 6:7 lo dice sin rodeos:",
+   "texto": "No se engañen: de Dios nadie se burla. Cada uno cosecha lo que siembra."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Razón 3: lo dejamos para después",
+   "titulo": "La juventud es el tiempo de sembrar",
+   "puntos": [
+    {
+     "k": "Eclesiastés 12:1",
+     "f": "**Eclesiastés 12:1** les habla a ustedes: **«Acuérdate de tu Creador en los días de tu juventud».**"
+    },
+    {
+     "k": "Sembrar",
+     "f": "**La juventud es el tiempo de sembrar.**",
+     "x": true
+    }
+   ],
+   "completo": "Y Eclesiastés 12:1 les habla a ustedes: «Acuérdate de tu Creador en los días de tu juventud». La juventud es el tiempo de sembrar."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "El «cuando» escondido",
+   "titulo": "El «cuando» escondido",
+   "puntos": [
+    {
+     "k": "¿Y con eso basta?",
+     "f": "Supongamos que no nos creemos especiales, no culpamos a nadie, empezamos hoy. **¿Basta? No.** Se puede pagar un precio altísimo por algo **que no llena**."
+    },
+    {
+     "k": "El «cuando» escondido",
+     "f": "Casi todos tenemos un **«cuando»**: cuando termine la carrera, cuando tenga trabajo, plata, cuando me case. **Ahí sí voy a estar bien.**"
+    },
+    {
+     "k": "Me encanta el dinero",
+     "f": "Sinceramente: **me encanta el dinero**, me gusta gastarlo. No está mal tener plata. Pero **no arregla lo que uno cree que arregla**."
+    },
+    {
+     "k": "Llega el cuando y aparece otro",
+     "f": "Llega el «cuando» y aparece **otro**: llegás al salario soñado y hay **otro gasto, otro nivel**. Los problemas **solo cambian**."
+    }
+   ],
+   "completo": "Ahora, supongamos que sí. Que no nos creemos especiales, que no le echamos la culpa a nadie, que empezamos hoy y pagamos el precio. ¿Y con eso basta? No. Porque uno puede pagar un precio altísimo por algo que no llena. Casi todos tenemos un «cuando» escondido. Cuando termine la carrera. Cuando tenga trabajo. Cuando tenga mi plata. Cuando me case. Cuando tenga eso, ya voy a estar bien. Y les voy a ser sincero. A mí no es que no me guste el dinero. Me encanta. Me gusta gastarlo, créanme. No digo que esté mal tener plata. Lo que digo es que no arregla lo que uno cree que arregla. Cuando llega el «cuando», aparece otro. Uno llega al salario que soñaba y descubre que ya hay otro gasto, otro nivel, otra cosa que falta. No importa cuánto dinero tengamos: los problemas no se acaban, solo cambian por otros."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "El «cuando» escondido",
+   "titulo": "Un rey que lo probó todo",
+   "puntos": [
+    {
+     "k": "Alguien que pagó el precio y llegó",
+     "f": "La Biblia nos da a alguien que **pagó el precio, llegó, y lo probó todo**."
+    },
+    {
+     "k": "Un rey, hijo de David",
+     "f": "Un **rey, hijo de David**; se cree que fue **Salomón**. Tuvo plata, poder y todo lo que quiso."
+    }
+   ],
+   "completo": "La Biblia nos da el ejemplo de alguien que pagó el precio, llegó, y lo probó todo. Era un rey, hijo de David, y se cree que fue Salomón. Tuvo plata, poder y todo lo que quiso."
+  },
+  {
+   "tipo": "leer",
+   "seccion": "El «cuando» escondido",
+   "cita": "Eclesiastés 2:10-11",
+   "intro": "Busquemos Eclesiastés 2:10-11. ¿Quién me lo lee?",
+   "texto": "No les negué a mis ojos ningún deseo, ni privé a mi corazón de placer alguno. Mi corazón disfrutó de todos mis afanes. ¡Solo eso saqué de tanto afanarme! Consideré luego todas mis obras y el trabajo que me había costado realizarlas, y vi que todo era absurdo, un correr tras el viento, y que ningún provecho se saca en esta vida.",
+   "despues": "Gracias."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "El «cuando» escondido",
+   "titulo": "«Un correr tras el viento»",
+   "puntos": [
+    {
+     "k": "No se negó ningún deseo",
+     "f": "**No se negó ningún deseo.** Todo lo que quiso, lo tuvo."
+    },
+    {
+     "k": "Un correr tras el viento",
+     "f": "Y al mirar todo lo que consiguió, dice que fue **«un correr tras el viento»**."
+    },
+    {
+     "k": "El que lo tuvo todo",
+     "f": "**El que lo tuvo todo terminó diciendo que eso solo no llenaba.**",
+     "x": true
+    },
+    {
+     "k": "¿Por qué vale la pena aguantar?",
+     "f": "Entonces, ¿por qué vale la pena aguantar? **Depende de por qué aguantamos.**",
+     "x": true
+    }
+   ],
+   "completo": "No se negó ningún deseo. Todo lo que quiso, lo tuvo. Y cuando mira todo lo que consiguió, dice que fue «un correr tras el viento». El que lo tuvo todo terminó diciendo que eso solo no llenaba. Entonces, ¿por qué vale la pena aguantar? Depende de por qué aguantamos."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Por qué vale la pena aguantar",
+   "titulo": "Una carta a gente cansada",
+   "puntos": [
+    {
+     "k": "Escrita a gente cansada",
+     "f": "Una carta de la Biblia escrita a gente **cansada de verdad**."
+    },
+    {
+     "k": "Insultos, persecución, les quitaron sus cosas",
+     "f": "Habían aguantado **insultos y persecución**, hasta les habían **quitado sus cosas**."
+    },
+    {
+     "k": "Tentados a rendirse",
+     "f": "Estaban tentados a **rendirse y volver a la vida de antes**. Y a ellos les dice esto."
+    }
+   ],
+   "completo": "Hay una carta en la Biblia escrita a gente que estaba cansada, cansada de verdad. Habían aguantado insultos y persecución, y hasta les habían quitado sus cosas. Estaban tentados a rendirse y volver a la vida de antes. Y a ellos les dice esto."
+  },
+  {
+   "tipo": "leer",
+   "seccion": "Por qué vale la pena aguantar",
+   "cita": "Hebreos 12:1-3",
+   "intro": "Busquemos Hebreos 12:1-3. ¿Quién me lo lee?",
+   "texto": "Por tanto, también nosotros, que estamos rodeados de una multitud tan grande de testigos, despojémonos del lastre que nos estorba, en especial del pecado que nos asedia, y corramos con perseverancia la carrera que tenemos por delante. Fijemos la mirada en Jesús, el iniciador y perfeccionador de nuestra fe, quien por el gozo que le esperaba soportó la cruz, menospreciando la vergüenza que ella significaba, y ahora está sentado a la derecha del trono de Dios. Así, pues, consideren a aquel que perseveró frente a tanta oposición por parte de los pecadores, para que no se cansen ni pierdan el ánimo.",
+   "despues": "Gracias."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Por qué vale la pena aguantar",
+   "titulo": "Soportó por el gozo",
+   "puntos": [
+    {
+     "k": "Jesús no soportó por soportar",
+     "f": "Jesús no soportó por soportar. **«Por el gozo que le esperaba soportó la cruz.»**"
+    },
+    {
+     "k": "Algo que valía más",
+     "f": "Tenía delante algo que **valía más** que lo que le iba a costar."
+    },
+    {
+     "k": "Se puede aguantar por nada",
+     "f": "Uno puede aguantar muchísimo **por algo que no vale la pena**. Lo que cuenta es **por qué aguantamos**.",
+     "x": true
+    }
+   ],
+   "completo": "Jesús no soportó por soportar. «Por el gozo que le esperaba soportó la cruz.» Tenía delante algo que valía más que lo que le iba a costar. Uno puede aguantar muchísimo por algo que no vale la pena. Lo que cuenta es por qué aguantamos."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Por qué vale la pena aguantar",
+   "titulo": "No nos salvamos aguantando",
+   "puntos": [
+    {
+     "k": "Aclaro algo",
+     "f": "Aclaro: lo que Jesús soportó **no fue para que nos ganemos la salvación**. Eso **ya lo pagó él**."
+    },
+    {
+     "k": "Nos salvamos por gracia",
+     "f": "**Nadie se salva por aguantar mucho. Nos salvamos por gracia.**",
+     "x": true
+    },
+    {
+     "k": "Vivir como salvados",
+     "f": "Esto es para vivir como gente **ya salvada** que quiere **parecerse a su Salvador**."
+    },
+    {
+     "k": "Fijemos la mirada en Jesús",
+     "f": "Por eso no dice «apretemos los dientes». Dice **«fijemos la mirada en Jesús»**. El que lo mira de cerca **termina soportando lo que tiene que soportar**."
+    },
+    {
+     "k": "Romanos 5:3-4",
+     "f": "El sufrimiento nos forma. **Romanos 5:3-4**: sufrimiento → **perseverancia** → **entereza de carácter** → **esperanza**."
+    }
+   ],
+   "completo": "Y aquí tengo que aclarar algo. Lo que Jesús soportó no fue para que nosotros nos ganemos la salvación. Eso ya lo pagó él. Nadie se salva por aguantar mucho. Nos salvamos por gracia. Esto es para vivir como gente que ya fue salvada y que quiere parecerse a su Salvador. Por eso no dice «apretemos los dientes». Dice «fijemos la mirada en Jesús». El que mira a Jesús de cerca termina soportando lo que tiene que soportar. Y el sufrimiento es parte de lo que nos forma. Pablo lo dice en Romanos 5:3-4: el sufrimiento produce perseverancia, la perseverancia entereza de carácter, y la entereza de carácter, esperanza."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Aprender a decir que no",
+   "titulo": "Pagar el precio es decir que no",
+   "puntos": [
+    {
+     "k": "Aprender a decir que no",
+     "f": "Pagar un precio también es **aprender a decir que no**."
+    },
+    {
+     "k": "Más opciones, mejor: mentira",
+     "f": "Nos dicen: mientras más opciones, mejor. **No es así**: con mil opciones uno termina **más perdido**."
+    },
+    {
+     "k": "Libre es comprometido",
+     "f": "Uno se siente libre cuando **se compromete con algo**, y por eso dice **que no a lo demás**.",
+     "x": true
+    },
+    {
+     "k": "Mateo 6:24",
+     "f": "Jesús ya lo dijo. **Mateo 6:24**: nadie puede servir a **dos señores**. Uno tiene que escoger."
+    },
+    {
+     "k": "Mateo 6:33",
+     "f": "¿Y qué escogemos? **Mateo 6:33**: «Más bien, busquen primeramente el reino de Dios y su justicia, y todas estas cosas les serán añadidas»."
+    }
+   ],
+   "completo": "Y pagar un precio también es aprender a decir que no. Nos dicen que mientras más opciones tengamos, mejor. Y no es así: la gente con mil opciones termina más perdida. Uno se siente libre cuando se compromete con algo, y por eso tiene que decir que no a lo demás. Aquí Jesús ya lo había dicho. Mateo 6:24 dice que nadie puede servir a dos señores, porque va a menospreciar a uno y amar al otro. Uno tiene que escoger. ¿Y qué escogemos? Mateo 6:33: «Más bien, busquen primeramente el reino de Dios y su justicia, y todas estas cosas les serán añadidas»."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Aprender a decir que no",
+   "titulo": "El paso de hoy",
+   "puntos": [
+    {
+     "k": "Hay que tener rumbo",
+     "f": "Hay que tener rumbo. Pero muchas veces **no sabemos hacia dónde caminar**. Y está bien."
+    },
+    {
+     "k": "A los diecinueve",
+     "f": "Nadie tiene que tenerlo todo claro **a los diecinueve años**."
+    },
+    {
+     "k": "Proverbios 16:9",
+     "f": "**Proverbios 16:9**: el corazón del hombre **traza su rumbo**, pero **sus pasos los dirige el Señor**."
+    },
+    {
+     "k": "El paso de hoy",
+     "f": "Lo que sí podemos es **dar bien el paso de hoy**.",
+     "x": true
+    }
+   ],
+   "completo": "Claro que hay que tener rumbo. Pero muchas veces no sabemos hacia dónde caminar. Y está bien. Nadie tiene que tenerlo todo claro a los diecinueve años. Proverbios 16:9 dice que el corazón del hombre traza su rumbo, pero sus pasos los dirige el Señor. Lo que sí podemos es dar bien el paso de hoy."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Cierre",
+   "titulo": "La muerte nos ordena la vida",
+   "puntos": [
+    {
+     "k": "Ya para cerrar",
+     "f": "Ya para cerrar. Hay algo que nos incomoda y de lo que casi nadie habla: **la muerte**."
+    },
+    {
+     "k": "Acordarnos ordena",
+     "f": "Acordarnos de que **se nos va a acabar el tiempo** ayuda a **ordenar la vida**."
+    },
+    {
+     "k": "No para uno mismo",
+     "f": "Uno no está hecho para vivir solo para uno mismo, sino para **entregarse a algo más grande**."
+    }
+   ],
+   "completo": "Ya para cerrar. Hay algo que nos incomoda y de lo que casi nadie quiere hablar: la muerte. Acordarnos de que se nos va a acabar el tiempo ayuda a ordenar la vida. Y uno no está hecho para vivir solo para uno mismo, sino para entregarse a algo más grande."
+  },
+  {
+   "tipo": "leer",
+   "seccion": "Cierre",
+   "cita": "Mateo 16:24-26",
+   "intro": "Busquemos Mateo 16:24-26. ¿Quién me lo lee?",
+   "texto": "Luego dijo Jesús a sus discípulos: —Si alguien quiere ser mi discípulo, tiene que negarse a sí mismo, tomar su cruz y seguirme. Porque el que quiera salvar su vida, la perderá; pero el que pierda su vida por mi causa, la encontrará. ¿De qué sirve ganar el mundo entero si se pierde la vida? ¿O qué se puede dar a cambio de la vida?",
+   "despues": "Gracias."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Cierre",
+   "titulo": "Sabemos por quién",
+   "puntos": [
+    {
+     "k": "¿De qué sirve ganar el mundo?",
+     "f": "**«¿De qué sirve ganar el mundo entero si se pierde la vida?»**"
+    },
+    {
+     "k": "Se quedan en «algo más grande»",
+     "f": "Mucha gente llega a casi todas estas verdades, pero se queda en **«algo más grande»** sin decir qué es."
+    },
+    {
+     "k": "Nosotros sí lo sabemos",
+     "f": "**Nosotros sí lo sabemos.** Sabemos **por quién** vale la pena soportar.",
+     "x": true
+    },
+    {
+     "k": "La mirada en Jesús",
+     "f": "Soportamos con la **mirada puesta en Jesús**, que **soportó primero**.",
+     "x": true
+    }
+   ],
+   "completo": "«¿De qué sirve ganar el mundo entero si se pierde la vida?» Mucha gente llega a casi todas estas verdades. Pero se queda en «algo más grande» sin decir qué es. Nosotros sí lo sabemos. Sabemos por quién vale la pena soportar. Soportamos con la mirada puesta en Jesús, que soportó primero."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Cierre",
+   "titulo": "Para pensar en silencio",
+   "puntos": [
+    {
+     "k": "Antes de irnos, una pregunta",
+     "f": "Antes de irnos, **una sola pregunta**. Piénsenla en silencio, delante de Dios:",
+     "x": true
+    },
+    {
+     "k": "¿En quién me convierte?",
+     "f": "Lo que estoy haciendo hoy, **¿en quién me está convirtiendo?**",
+     "x": true
+    },
+    {
+     "k": "¿Qué estoy dispuesto a soportar?",
+     "f": "Y eso que digo que quiero ser, **¿qué estoy dispuesto a soportar hoy** para llegar a serlo?",
+     "x": true
+    }
+   ],
+   "completo": "Y antes de irnos, una sola pregunta. Les pido que la piensen en silencio, delante de Dios: Lo que estoy haciendo hoy, ¿en quién me está convirtiendo? Y eso que digo que quiero ser, ¿qué estoy dispuesto a soportar hoy para llegar a serlo?"
+  }
+ ],
+ "dif": []
+}
