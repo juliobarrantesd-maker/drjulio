@@ -66,6 +66,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .btn2{width:100%;margin-top:10px;background:var(--sky);color:#fff;font-size:18px;min-height:54px}
 .sep{border:0;border-top:2px dashed var(--line);margin:22px 0 10px}
 .top{padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.hd .upd{min-height:40px;font-size:15px;font-weight:700}
 h1{font-size:clamp(34px,7vw,50px);line-height:1.05;margin:0 0 8px;font-weight:900;text-wrap:balance}
 .sub{color:var(--onm);margin:0 0 22px;font-size:18px}
 .panel{background:var(--card);color:var(--ink);border-radius:22px;padding:22px;box-shadow:0 14px 40px #0004}
@@ -155,7 +156,7 @@ h2{font-size:24px;margin:34px 0 12px}
 <body>
 
 <div id="home" class="wrap">
-  <h1>Mi Clase</h1>
+  <div class="hd"><h1>Mi Clase</h1><button class="ghost upd" type="button" onclick="forzarActualizar()">🔄 Actualizar app</button></div>
   <p class="sub">Tu clase convertida en un guion de charla: ideas para mirarlas de reojo y decirlas con tus palabras, y el texto completo a un toque por si te quedás en blanco.</p>
   <form id="f" class="panel">
     <div class="modo" role="radiogroup" aria-label="¿Qué es?">
@@ -185,13 +186,14 @@ h2{font-size:24px;margin:34px 0 12px}
 
 <div id="cls" hidden>
   <div class="top">
-    <button class="ghost" id="back">‹ Mis clases</button>
+    <button class="ghost" id="back">⌂ Home</button>
     <span class="t" id="ct"></span>
     <span class="clock" id="clock" title="Tiempo de clase">0:00</span>
     <button class="ghost" id="smaller" aria-label="Letra más pequeña">A−</button>
     <button class="ghost" id="bigger" aria-label="Letra más grande">A+</button>
     <button class="ghost" id="allBtn">Mapa</button>
-    <button class="ghost" id="hojaBtn">Hoja para ellos</button>
+    <button class="ghost" id="hojaBtn">Hoja</button>
+    <button class="ghost" type="button" onclick="forzarActualizar()" aria-label="Actualizar app">🔄</button>
   </div>
   <div class="bar"><i id="prog"></i></div>
   <div class="lvls" id="lvls" role="group" aria-label="Cuánto texto ver">
@@ -218,10 +220,11 @@ h2{font-size:24px;margin:34px 0 12px}
 
 <div id="tp" hidden>
   <div class="tb">
-    <button class="ghost" id="tpBack">‹ Salir</button>
+    <button class="ghost" id="tpBack">⌂ Home</button>
     <span class="t" id="tpT"></span>
     <span class="clock" id="tpClock">0:00</span>
     <button class="ghost" id="tpAuto" aria-pressed="false">Auto</button>
+    <button class="ghost" type="button" onclick="forzarActualizar()" aria-label="Actualizar app">🔄</button>
   </div>
   <div id="tpBar"><i></i></div>
   <div id="tpStage" aria-live="polite"><div id="tpCita"></div><div id="tpLines"></div><div id="tpNext"></div></div>
@@ -557,7 +560,7 @@ function fitCard(){const c=$('#card'),st=$('.stage');let f=1;st.classList.remove
   if(c.offsetHeight>room())st.classList.add('scroll');c.style.animation=''}
 addEventListener('resize',()=>{if(!$('#cls').hidden&&cur)fitCard()});
 const go=d=>{const n=idx+d;if(n<0)return;if(n>=cur.pasos.length){exitClase();return}idx=n;show();scrollTo(0,0)};
-function exitClase(){$('#cls').hidden=true;$('#home').hidden=false;clearInterval(tick);closeSheet();renderList()}
+function exitClase(){$('#cls').hidden=true;$('#home').hidden=false;clearInterval(tick);closeSheet();renderList();scrollTo(0,0)}
 $('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);$('#back').onclick=exitClase;
 document.addEventListener('keydown',e=>{if($('#cls').hidden||!$('#sheet').hidden||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 let tx=null;
@@ -681,7 +684,7 @@ function openTP(){
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   requestAnimationFrame(tpShow);
 }
-function tpExit(){clearTimeout(tpTimer);clearInterval(tpTick);$('#tp').hidden=true;renderList()}
+function tpExit(){clearTimeout(tpTimer);clearInterval(tpTick);$('#tp').hidden=true;$('#home').hidden=false;renderList();scrollTo(0,0)}
 $('#tpNx').onclick=()=>tpGo(1);$('#tpPrev').onclick=()=>tpGo(-1);$('#tpBack').onclick=tpExit;
 $('#tpStage').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();tpGo(e.clientX-r.left<r.width*0.3?-1:1)});
 $('#tpAuto').onclick=()=>{tpAuto=!tpAuto;$('#tpAuto').setAttribute('aria-pressed',String(tpAuto));tpShow()};
