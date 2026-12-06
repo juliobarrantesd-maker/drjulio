@@ -37,6 +37,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .lbl{display:block;font-weight:800;margin:14px 0 6px}.lbl small{font-weight:600;color:var(--mut)}
 .vers{display:grid;gap:6px}.vers label{display:flex;align-items:center;gap:10px;margin:0;font-weight:700;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer}.vers input{width:22px;height:22px;flex:none;accent-color:var(--coral)}
 .vn{font-size:14px;font-weight:900;color:#8a6400;margin:12px 0 -4px}
+.stp{margin:0 0 4px;font-weight:700}
 .btn2{width:100%;margin-top:10px;background:var(--sky);color:#fff;font-size:18px;min-height:54px}
 .sep{border:0;border-top:2px dashed var(--line);margin:22px 0 10px}
 .top{padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
@@ -107,7 +108,7 @@ h2{font-size:24px;margin:34px 0 12px}
   <h1>Mi Clase</h1>
   <p class="sub">Tu clase de corrido, convertida en tarjetas para darla con el grupo, con tus mismas palabras.</p>
   <form id="f" class="panel">
-    <div class="step"><span>1</span><p>Subí el documento de tu clase, o pegá el texto aquí abajo.</p></div>
+    <p class="stp">Subí el documento de tu clase, o pegá el texto aquí abajo. Marcá las Biblias y tocá <b>Hacer mis tarjetas</b>.</p>
     <label class="up" for="file">Subir documento (Word, PDF o texto)</label>
     <input type="file" id="file" accept=".docx,.pdf,.txt,.md,.rtf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
     <div class="msg" id="msgF" role="status"></div>
@@ -116,16 +117,9 @@ h2{font-size:24px;margin:34px 0 12px}
       <div><label for="tema">Título <small>(opcional)</small></label>
         <input id="tema" placeholder="Si lo dejás vacío, se pone solo" autocomplete="off"></div>
       <div><span class="lbl">Biblia <small>(podés marcar varias)</small></span>
-        <div class="vers" id="ver"><label><input type="checkbox" value="Reina-Valera 1960" checked> Reina-Valera 1960</label><label><input type="checkbox" value="Nueva Versión Internacional"> Nueva Versión Internacional</label><label><input type="checkbox" value="Nueva Traducción Viviente"> Nueva Traducción Viviente</label><label><input type="checkbox" value="Traducción en Lenguaje Actual"> Traducción en Lenguaje Actual</label><label><input type="checkbox" value="Dios Habla Hoy"> Dios Habla Hoy</label><label><input type="checkbox" value="La Biblia de las Américas"> La Biblia de las Américas</label></div></div>
+        <div class="vers" id="ver"><label><input type="checkbox" value="rv1960" checked> Reina-Valera 1960</label><label><input type="checkbox" value="nvi"> Nueva Versión Internacional</label><label><input type="checkbox" value="tla"> Traducción en Lenguaje Actual</label><label><input type="checkbox" value="dhh"> Dios Habla Hoy</label><label><input type="checkbox" value="lbla"> La Biblia de las Américas</label><label><input type="checkbox" value="pdt"> Palabra de Dios para Todos</label><label><input type="checkbox" value="bad"> La Biblia al Día</label></div></div>
     </div>
-    <hr class="sep">
-    <div class="step"><span>2</span><p>Tocá este botón. Se copia tu clase y se abre Claude. Allá pegala y enviala.</p></div>
-    <button class="btn2" id="copyP" type="button">Copiar y abrir Claude</button>
-    <div class="msg" id="msg1" role="status"></div>
-    <hr class="sep">
-    <div class="step"><span>3</span><p>Cuando Claude termine, tocá «Copy» debajo de su respuesta. Volvé aquí y pegala abajo.</p></div>
-    <textarea id="resp" aria-label="Respuesta de Claude" placeholder="Pegá aquí la respuesta de Claude."></textarea>
-    <button class="go" id="gen" type="submit">Hacer mis tarjetas</button>
+<button class="go" id="gen" type="submit">Hacer mis tarjetas</button>
     <div class="msg" id="msg" role="status"></div>
   </form>
 
@@ -210,35 +204,6 @@ const find=id=>id==='ejemplo'?EJEMPLO:clases.find(c=>c.id===id);
 function remove(id){clases=clases.filter(c=>c.id!==id);saveLocal();renderList()}
 
 /* ---------- preparar con Claude ---------- */
-function prompt(texto,titulo,ver){
-  return `Necesito tu ayuda. Un maestro de jóvenes de una iglesia evangélica de Nicaragua escribió su clase «de corrido», como un discurso para leer. Pero va a darla a un grupo pequeño, de cerca, y NO es orador ni sabe improvisar. Convertí su texto en una clase en tarjetas, paso por paso, para leer en el teléfono sin que se note que lee.
-
-ESTA ES SU CLASE:
-"""${texto.slice(0,40000)}"""
-${titulo?`Título que él le puso: «${titulo}».`:''}
-
-Reglas:
-- Respetá su clase: usá SUS palabras, SUS ideas, SUS ejemplos y SUS versículos, en el mismo orden. No agregues temas nuevos ni cambies lo que enseña.
-- No dejes nada importante afuera: todo lo que él iba a decir tiene que estar en las tarjetas.
-- Partí sus párrafos en frases cortas: cada línea de máximo 15 palabras, que se pueda leer de un vistazo. Podés simplificar un poco la redacción para que suene a conversación.
-- Cada versículo que menciona va en su propia tarjeta «leer», para que un joven lo lea. Copiá el texto completo, con exactitud, en ${ver.length>1?'cada una de estas versiones: '+ver.join(', ')+' (en ese orden)':'la '+ver[0]}.
-- Donde él explica una idea, agregá una pregunta al grupo sobre ESA idea, antes o después de explicarla. Cada pregunta trae qué decir cuando contestan (que sirva para cualquier respuesta razonable y lleve a lo que él enseña después) y qué decir si nadie contesta (una pista, o su propia respuesta tomada de su texto).
-- Nunca más de 2 tarjetas «decir» seguidas.
-- Si su texto no tiene inicio para romper el hielo, agregá una pregunta fácil al principio sobre su tema. Si no tiene cierre, terminá con un reto corto y una oración breve basados en lo que enseñó.
-- Español sencillo de Nicaragua. Al grupo, «ustedes»; a un joven, «vos».
-- En cada tarjeta «decir» agregá también "otraForma" (la misma idea dicha más sencillo, 2 a 4 líneas cortas) y "ejemplo" (un ejemplo corto de la vida de un joven, 2 a 4 líneas, que termine con una pregunta al grupo).
-- Agregá "preguntasDificiles": 5 preguntas difíciles que los jóvenes podrían hacer sobre este tema, cada una con una respuesta bíblica, amable y corta (3 a 5 frases cortas) para leer. Si un tema divide a las iglesias, decilo con humildad y proponé estudiarlo juntos.
-
-Respondé SOLO con el JSON dentro de un bloque de código (no hagas un artefacto, no escribas nada antes ni después), con esta forma:
-{"titulo":"…","pasos":[
- {"tipo":"preguntar","seccion":"Para empezar","pregunta":"…","siContestan":"…","siNadie":"…"},
- {"tipo":"decir","seccion":"1. …","lineas":["…","…"],"otraForma":["…"],"ejemplo":["…"]},
- {"tipo":"leer","seccion":"1. …","cita":"Libro 1:2-3","versiones":[${ver.map(v=>`{"version":"${v}","texto":"…"}`).join(',')}]},
- {"tipo":"historia","seccion":"…","lineas":["…"]},
- {"tipo":"actividad","seccion":"…","lineas":["…"]}
-],"preguntasDificiles":[{"pregunta":"…","respuesta":["…","…"]}]}
-En «seccion» poné el nombre corto de cada parte de su clase (Para empezar, 1. …, 2. …, Para cerrar). Usá «historia» para sus ilustraciones o anécdotas y «actividad» solo si él propone algo para hacer.`;
-}
 function parseClase(txt){
   const a=txt.indexOf('{'),b=txt.lastIndexOf('}');
   const o=JSON.parse(txt.slice(a,b+1));
@@ -281,38 +246,78 @@ $('#file').onchange=async e=>{
     const t=(await leerDoc(f)).replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();
     if(t.length<40)throw new Error('vacio');
     $('#apuntes').value=t;
-    if(!$('#tema').value.trim())$('#tema').value=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');
-    m.textContent='Listo ✓ Se cargó tu clase. Ahora seguí con el paso 2.';
+    nombreDoc=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');
+    m.textContent='Listo ✓ Se cargó tu clase. Ahora tocá «Hacer mis tarjetas».';
   }catch(err){
     m.classList.add('err');
     m.textContent=err.message==='doc'?'Ese Word es del formato viejo (.doc). Abrilo y guardalo como .docx, o copiá y pegá el texto.':err.message==='net'?'Para leer Word o PDF se necesita internet. Conectate y probá otra vez.':err.message==='vacio'?'No encontré texto en ese documento. Si es una foto o un escaneo, copiá y pegá el texto.':'No se pudo leer ese documento. Probá copiando y pegando el texto.';
   }
 };
 const versSel=()=>[...document.querySelectorAll('#ver input:checked')].map(i=>i.value);
-$('#copyP').onclick=async()=>{
-  const apuntes=$('#apuntes').value.trim(),m=$('#msg1');m.className='msg';
-  if(apuntes.length<80){m.textContent='Primero subí tu documento o pegá el texto de tu clase en el paso 1.';m.classList.add('err');$('#apuntes').focus();return}
-  const ver=versSel();if(!ver.length){m.textContent='Marcá al menos una Biblia.';m.classList.add('err');return}
-  const txt=prompt(apuntes,$('#tema').value.trim(),ver);
-  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
-  if(!ok){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(e){}t.remove()}
-  m.textContent=ok?'Copiado ✓ En Claude, tocá el cuadro de escribir, pegá (Paste) y enviá.':'No se pudo copiar. Probá otra vez.';
-  if(ok)window.open('https://claude.ai/new','_blank');
-};
-$('#f').addEventListener('submit',e=>{
+const BOOKS=[['Génesis','gn|gen'],['Éxodo','ex|exo|exod'],['Levítico','lv|lev'],['Números','nm|num|nu'],['Deuteronomio','dt|deut|deu'],['Josué','jos'],['Jueces','jue|jc|jdg'],['Rut','rt'],['1 Samuel','1s|1sa|1sam'],['2 Samuel','2s|2sa|2sam'],['1 Reyes','1r|1re|1rey'],['2 Reyes','2r|2re|2rey'],['1 Crónicas','1cr|1cro|1cron'],['2 Crónicas','2cr|2cro|2cron'],['Esdras','esd'],['Nehemías','neh|ne'],['Ester','est'],['Job','job'],['Salmos','sal|salmo|sl|slm|ps'],['Proverbios','pr|prov|pro'],['Eclesiastés','ec|ecl'],['Cantares','cnt|cant|ct|cantardeloscantares'],['Isaías','is|isa'],['Jeremías','jer|je'],['Lamentaciones','lm|lam'],['Ezequiel','ez|eze|ezeq'],['Daniel','dn|dan'],['Oseas','os|ose'],['Joel','jl|joe'],['Amós','am'],['Abdías','abd|ab'],['Jonás','jon'],['Miqueas','miq|mi'],['Nahúm','nah'],['Habacuc','hab'],['Sofonías','sof'],['Hageo','hag'],['Zacarías','zac'],['Malaquías','mal'],['Mateo','mt|mat'],['Marcos','mr|mc|mar|mrc'],['Lucas','lc|luc'],['Juan','jn|jua'],['Hechos','hch|hec'],['Romanos','ro|rom|rm'],['1 Corintios','1co|1cor'],['2 Corintios','2co|2cor'],['Gálatas','gal|ga'],['Efesios','ef|efe'],['Filipenses','fil|flp'],['Colosenses','col'],['1 Tesalonicenses','1ts|1tes'],['2 Tesalonicenses','2ts|2tes'],['1 Timoteo','1ti|1tim'],['2 Timoteo','2ti|2tim'],['Tito','tit'],['Filemón','flm|fm'],['Hebreos','heb'],['Santiago','stg|snt|sant|sg'],['1 Pedro','1p|1pe|1ped'],['2 Pedro','2p|2pe|2ped'],['1 Juan','1jn|1jua'],['2 Juan','2jn|2jua'],['3 Juan','3jn|3jua'],['Judas','jud'],['Apocalipsis','ap|apoc']];
+const nb=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+const ALIAS={};BOOKS.forEach((b,i)=>{ALIAS[nb(b[0])]=i;b[1].split('|').forEach(x=>{if(!(x in ALIAS))ALIAS[x]=i})});ALIAS.salmo=18;
+const VNAME={rv1960:'Reina-Valera 1960',nvi:'Nueva Versión Internacional',tla:'Traducción en Lenguaje Actual',dhh:'Dios Habla Hoy',lbla:'La Biblia de las Américas',pdt:'Palabra de Dios para Todos',bad:'La Biblia al Día'};
+const BIB={};
+const biblia=code=>BIB[code]||(BIB[code]=fetch('../biblia/data/'+code+'.json').then(r=>{if(!r.ok)throw new Error('net');return r.json()}).catch(e=>{delete BIB[code];throw e}));
+const REF=/(?:\b([123])\s*)?\b([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ]+)\.?\s+(\d{1,3})\s*[:.]\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?/g;
+function findRefs(t){const out=[];let m;REF.lastIndex=0;while((m=REF.exec(t))){const b=ALIAS[nb((m[1]||'')+m[2])];if(b==null)continue;
+  out.push({b,c:+m[3],v:+m[4],v2:m[5]?+m[5]:+m[4],cita:BOOKS[b][0]+' '+m[3]+':'+m[4]+(m[5]?'-'+m[5]:'')})}return out}
+function cortar(f){const w=f.split(/\s+/);if(w.length<=16)return[f];
+  const mid=f.length/2;let best=-1;const re=/,\s|;\s|\s(?=(?:y|pero|porque|que|para|cuando|aunque|sino)\s)/g;let m;
+  while((m=re.exec(f))){if(best<0||Math.abs(m.index-mid)<Math.abs(best-mid))best=m.index+(m[0][0]===' '?0:1)}
+  if(best>10&&best<f.length-10)return cortar(f.slice(0,best).trim()).concat(cortar(f.slice(best).trim()));
+  const h=Math.ceil(w.length/2);return cortar(w.slice(0,h).join(' ')).concat(cortar(w.slice(h).join(' ')))}
+const GQ=['¿Qué les llamó la atención de esto?','¿Cómo se vería esto en la vida de un joven hoy?','¿Alguien ha vivido algo parecido?','¿Por qué creen que esto es importante para nosotros?','¿Qué es lo más difícil de vivir esto?'];
+function convertir(texto){
+  const paras=texto.replace(/\r/g,'').split(/\n+/).map(x=>x.replace(/^[#*>\-•\s]+|\*+$/g,'').trim()).filter(Boolean);
+  const pasos=[];let sec='Para empezar',buf=[],qn=0,hay=false,titulo='',primero=true;
+  const flush=()=>{while(buf.length)pasos.push({tipo:'decir',seccion:sec,lineas:buf.splice(0,5)})};
+  const preg=q=>({tipo:'preguntar',seccion:sec,pregunta:q,siContestan:'Gracias. ¿Alguien más quiere agregar algo?',siNadie:'Tómense un momento para pensarlo. No hay respuesta mala.'});
+  const cierre=()=>{if(!hay)return;flush();pasos.push(preg(GQ[qn++%GQ.length]))};
+  for(const p of paras){
+    const head=p.length<70&&!/[.!?;,]$/.test(p)&&p.split(/\s+/).length<=10&&!findRefs(p).length;
+    if(head){if(primero){titulo=p.replace(/:$/,'');primero=false;continue}cierre();sec=p.replace(/:$/,'');hay=false;continue}
+    primero=false;
+    const frases=p.match(/[^.!?…]+(?:[.!?…]+["»”')]*|$)/g)||[p];
+    for(let f of frases){f=f.trim();if(!f)continue;
+      if(/\?["»”]?$/.test(f)&&f.length<200){flush();pasos.push(preg(f));hay=true;continue}
+      buf.push(...cortar(f));hay=true;
+      const R=findRefs(f);if(R.length){flush();R.forEach(r=>pasos.push({tipo:'leer',seccion:sec,cita:r.cita,ref:[r.b,r.c,r.v,r.v2]}))}
+    }
+  }
+  flush();
+  if(pasos.length)pasos.push(preg('¿Qué se llevan de la clase de hoy?'));
+  return{titulo,pasos};
+}
+async function ponerVersos(c,codes){
+  const L=c.pasos.filter(p=>p.tipo==='leer'&&p.ref);if(!L.length)return true;let ok=true;
+  for(const code of codes){let d;try{d=await biblia(code)}catch(e){ok=false;continue}
+    L.forEach(p=>{const[b,ch,v,v2]=p.ref;const cap=d[b]&&d[b][ch-1];if(!cap)return;const t=cap.slice(v-1,v2).filter(Boolean).join(' ');if(!t)return;
+      (p.versiones=p.versiones||[]).push({version:VNAME[code],texto:t})})}
+  L.forEach(p=>{p.texto=p.versiones&&p.versiones[0]?p.versiones[0].texto:'(Buscalo en tu Biblia.)';delete p.ref});
+  return ok;
+}
+$('#f').addEventListener('submit',async e=>{
   e.preventDefault();
   const msg=$('#msg');msg.className='msg';
-  const r=$('#resp').value.trim();
-  if(!r){msg.textContent='Pegá primero la respuesta de Claude (paso 3).';msg.classList.add('err');$('#resp').focus();return}
+  const texto=$('#apuntes').value.trim(),codes=versSel();
+  if(texto.length<40){msg.textContent='Primero subí tu documento o pegá el texto de tu clase.';msg.classList.add('err');$('#apuntes').focus();return}
+  if(!codes.length){msg.textContent='Marcá al menos una Biblia.';msg.classList.add('err');return}
+  $('#gen').disabled=true;msg.textContent='Haciendo tus tarjetas y buscando los versículos…';
   try{
-    const c=parseClase(r);
+    let c;
+    if(/"pasos"\s*:/.test(texto)){c=parseClase(texto)}
+    else{c=convertir(texto);if(c.pasos.length<2)throw new Error('corta');const ok=await ponerVersos(c,codes);if(!ok)alertMsg='Sin internet no se pudieron traer algunos versículos.'}
     const tema=$('#tema').value.trim();
-    c.id='c'+Date.now();c.creada=Date.now();c.version=versSel().join(', ');if(tema)c.titulo=tema;
+    c.id='c'+Date.now();c.creada=Date.now();c.version=codes.map(x=>VNAME[x]).join(', ');c.titulo=tema||c.titulo||nombreDoc||'Mi clase';nombreDoc='';
     clases.push(c);saveLocal();renderList();
-    $('#tema').value='';$('#apuntes').value='';$('#resp').value='';$('#msg1').textContent='';msg.textContent='';
+    $('#tema').value='';$('#apuntes').value='';$('#msgF').textContent='';msg.textContent=alertMsg;alertMsg='';
     openClase(c.id);
-  }catch(err){msg.classList.add('err');msg.textContent='Esa respuesta no se pudo leer. Asegurate de copiar toda la respuesta de Claude con el botón «Copy».'}
+  }catch(err){msg.classList.add('err');msg.textContent='No se pudo hacer las tarjetas con ese texto. Revisá que pegaste la clase completa.'}
+  finally{$('#gen').disabled=false}
 });
+let alertMsg='',nombreDoc='';
 
 /* ---------- dar la clase ---------- */
 function openClase(id){
@@ -339,6 +344,7 @@ function cardHTML(p){
   return '';
 }
 function show(){
+  const extra=cur.pasos.some(q=>(q.otraForma&&q.otraForma.length)||(q.ejemplo&&q.ejemplo.length));document.querySelectorAll('[data-help]').forEach(b=>b.hidden=!extra);
   const P=cur.pasos,p=P[idx];
   $('#sec').textContent=p.seccion||'';
   $('#card').innerHTML=cardHTML(p);
