@@ -321,7 +321,7 @@ function homeHTML(){
   h+=`<button class="big" data-act="books">${IC.book}<span>Elegir libro, capítulo y verso<small>Paso a paso</small></span><span class="ar">›</span></button>`;
   h+=`<button class="big" data-act="ver">${IC.ver}<span>Versión: ${esc(S.ver)}<small>${esc(vName(S.ver))}</small></span><span class="ar">›</span></button>`;
   h+=`<button class="big" data-act="settings">${IC.gear}<span>Colores<small>Claro, oscuro o automático</small></span><span class="ar">›</span></button>`;
-  h+=`<p class="mut" style="margin:18px 4px 0;font-size:.85rem">Con los botones <b>A−</b> y <b>A+</b> de arriba cambiás el tamaño de la letra en toda la app. Si no se oye la voz, revisá que el iPhone no esté en silencio (botoncito al costado) y que tenga volumen.</p>`;
+  h+=`<button class="big" onclick="abrirInstrucciones()"><span class="ic" style="font-size:1.5em;line-height:1;text-align:center">📖</span><span>Instrucciones<small>Cómo se usa la app</small></span><span class="ar">›</span></button>`;
   h+=`<p class="mut" style="margin:10px 4px 0;font-size:.75rem">Versión ${APP_VER}</p>`;
   h+=`<p class="serif" style="margin:34px 0 8px;text-align:center;font-size:1.5rem;font-weight:700;color:var(--gold2)">Disfrútalo, mamita 💛</p>`;
   h+=`<p class="serif" style="margin:0 0 10px;text-align:center;font-size:1.15rem;font-style:italic;line-height:1.4;color:var(--txt)">y que sigas viva y sana por muchos años más 🙏</p>`;
@@ -464,7 +464,7 @@ function spanishVoices(){
 /* Estilos de lectura: cambian ritmo, pausas y entonación para que no aburra */
 /* UNA sola forma de leer: como narradora de cuento (pausas, énfasis en preguntas y exclamaciones) */
 const STYLES={cuento:{n:'Cuento',rate:.66,pitch:1.05,split:true,pc:340,pp:700,qd:.14,qr:.78,ed:.12,er:1.18,vol:1}};
-const APP_VER=17;
+const APP_VER=18;
 const SAMPLE='Hola. Así suena esta voz. Porque tanto amó Dios al mundo, que dio a su Hijo unigénito.';
 function partsFor(text){
   const st=STYLES.cuento;
@@ -822,6 +822,42 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 }
 </script>
+<template id="instrucciones">
+  <p class="ins-intro">Mi Biblia sirve para leer y escuchar la Palabra, en letra grande y en varias versiones.</p>
+  <h3>Leer</h3>
+  <ol>
+    <li>En el inicio tocá <b>Seguir leyendo</b> para volver a donde ibas.</li>
+    <li>O tocá <b>Buscar un pasaje</b> y escribí, por ejemplo, <b>Juan 3:16</b>, <b>Salmos 23</b> o solo <b>Salmos</b>.</li>
+    <li>O tocá <b>Elegir libro, capítulo y verso</b> y andá paso a paso.</li>
+  </ol>
+  <h3>Escuchar</h3>
+  <ol>
+    <li>Tocá el botón grande <b>▶</b> de abajo y la app te lee el capítulo.</li>
+    <li>Con <b>⏮</b> y <b>⏭</b> pasás al verso anterior o al siguiente.</li>
+    <li>Si tocás un verso mientras suena, sigue leyendo desde ahí.</li>
+    <li>Con <b>🔊 Cambiar voz</b> elegís otra voz.</li>
+  </ol>
+  <h3>Marcador</h3>
+  <ul>
+    <li>Tocá el <b>🔖</b> de un verso para dejar tu marcador ahí.</li>
+    <li>Después, en el inicio, tocá <b>🔖 Mi marcador</b> para volver a ese verso.</li>
+  </ul>
+  <h3>Versiones</h3>
+  <ul>
+    <li>Tocá <b>Versión</b> para cambiar de Biblia (Reina-Valera, NVI y otras).</li>
+    <li>Tocá <b>Comparar versiones</b> y marcá hasta 3 para verlas juntas, verso por verso.</li>
+  </ul>
+  <h3>Letra y colores</h3>
+  <ul>
+    <li>Con <b>A−</b> y <b>A+</b> de arriba cambiás el tamaño de la letra en toda la app.</li>
+    <li>En <b>Colores</b> elegís claro, oscuro o automático (sigue al iPhone).</li>
+  </ul>
+  <h3>Moverse</h3>
+  <ul>
+    <li><b>◀ Atrás</b> te regresa a la pantalla anterior y <b>🏠 Inicio</b> al principio.</li>
+  </ul>
+</template>
+<script src="../shared/instrucciones.js" data-en="ninguno"></script>
 <script src="../shared/actualizar.js"></script>
 </body>
 </html>

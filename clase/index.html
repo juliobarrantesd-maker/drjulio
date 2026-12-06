@@ -66,7 +66,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .btn2{width:100%;margin-top:10px;background:var(--sky);color:#fff;font-size:18px;min-height:54px}
 .sep{border:0;border-top:2px dashed var(--line);margin:22px 0 10px}
 .top{padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.hd .upd{min-height:40px;font-size:15px;font-weight:700}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.hdb{display:flex;gap:8px;flex-wrap:wrap}.hd .upd{min-height:40px;font-size:15px;font-weight:700}
 h1{font-size:clamp(34px,7vw,50px);line-height:1.05;margin:0 0 8px;font-weight:900;text-wrap:balance}
 .sub{color:var(--onm);margin:0 0 22px;font-size:18px}
 .panel{background:var(--card);color:var(--ink);border-radius:22px;padding:22px;box-shadow:0 14px 40px #0004}
@@ -156,14 +156,12 @@ h2{font-size:24px;margin:34px 0 12px}
 <body>
 
 <div id="home" class="wrap">
-  <div class="hd"><h1>Mi Clase</h1><button class="ghost upd" type="button" onclick="forzarActualizar()">🔄 Actualizar app</button></div>
-  <p class="sub">Tu clase convertida en un guion de charla: ideas para mirarlas de reojo y decirlas con tus palabras, y el texto completo a un toque por si te quedás en blanco.</p>
+  <div class="hd"><h1>Mi Clase</h1><div class="hdb" id="hdb"><button class="ghost upd" type="button" onclick="forzarActualizar()">🔄 Actualizar app</button></div></div>
   <form id="f" class="panel">
     <div class="modo" role="radiogroup" aria-label="¿Qué es?">
       <label><input type="radio" name="modo" value="clase" checked><span><b>Clase</b><small>Conversación con el grupo, en tarjetas</small></span></label>
       <label><input type="radio" name="modo" value="predica"><span><b>Prédica</b><small>Para leer de corrido, tipo teleprompter</small></span></label>
     </div>
-    <p class="stp">Subí el documento, o pegá el texto aquí abajo. Marcá las Biblias y tocá el botón naranja.</p>
     <label class="up" for="file">Subir documento (Word, PDF o texto)</label>
     <input type="file" id="file" accept=".docx,.pdf,.txt,.md,.rtf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
     <div class="msg" id="msgF" role="status"></div>
@@ -181,7 +179,6 @@ h2{font-size:24px;margin:34px 0 12px}
   <h2>Mis clases</h2>
   <div class="list" id="list"></div>
 
-  <p class="how"><b>Cómo se usa:</b> cada tarjeta es una idea de la charla, no una página. Arriba elegís cuánto ver: <b>Ideas</b> (solo palabras clave; tocá la tarjeta para ver las frases), <b>Frases</b> (lo normal) o <b>Texto completo</b> (tu documento tal cual). Las frases marcadas <b>EXACTA</b> son las que conviene decir tal cual, para que las memorices. Si te quedás en blanco, el botón de abajo te abre tu texto completo de esa parte. Antes de la clase, practicala en <b>Ideas</b>: mirás la idea, la decís en voz alta y tocás para comprobar.</p>
 </div>
 
 <div id="cls" hidden>
@@ -703,6 +700,42 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
+<template id="instrucciones">
+  <p class="ins-intro">Mi Clase convierte tu clase escrita en un guion para dar la clase sin que se note que leés. Las ideas las mirás de reojo y las decís con tus palabras. Si te quedás en blanco, el texto completo está a un toque.</p>
+  <h3>Preparar una clase o prédica</h3>
+  <ol>
+    <li>Elegí <b>Clase</b> (conversación con el grupo, en tarjetas) o <b>Prédica</b> (para leer de corrido, tipo teleprompter).</li>
+    <li>Tocá <b>Subir documento</b> (Word, PDF o texto), o pegá el texto en el cuadro.</li>
+    <li>Si tu documento no trae los versículos escritos, marcá las <b>Biblias</b> que querés ver. Podés marcar varias.</li>
+    <li>Tocá el botón naranja. La clase queda guardada en <b>Mis clases</b>, en este aparato.</li>
+  </ol>
+  <h3>Dar la clase</h3>
+  <ol>
+    <li>Abrí la clase desde <b>Mis clases</b>. La pantalla se queda fija: no hay que bajar.</li>
+    <li>Arriba elegís cuánto ver: <b>Ideas</b> (solo palabras clave; tocá la tarjeta para ver las frases), <b>Frases</b> (lo normal) o <b>Texto completo</b> (tu documento tal cual).</li>
+    <li>Pasá con <b>Siguiente ›</b> y <b>‹ Atrás</b>.</li>
+  </ol>
+  <ul>
+    <li>Las frases marcadas <b>EXACTA</b> conviene decirlas tal cual: memorizalas.</li>
+    <li><b>Me quedé en blanco</b> te abre el texto completo de esa parte.</li>
+    <li><b>Me preguntaron algo</b> te da ideas para responder.</li>
+    <li><b>Mapa</b> muestra todas las partes de la clase para saltar a cualquiera.</li>
+    <li><b>Hoja</b> es la hoja para los jóvenes: mandala por WhatsApp o imprimila. Si todos tienen su hoja, que mirés tu teléfono se ve normal.</li>
+    <li><b>⌂ Home</b> te regresa al inicio.</li>
+  </ul>
+  <h3>Prédica (teleprompter)</h3>
+  <ul>
+    <li>Salen 3 líneas grandes a la vez, para leer sin que se note.</li>
+    <li>Pasá con <b>Siguiente ›</b>, o tocá <b>Auto</b> para que avance solo.</li>
+    <li>Las marcas de tu texto, como <b>[Despacio]</b> o <b>[Pausa]</b>, salen en su lugar.</li>
+  </ul>
+  <h3>Antes de la clase</h3>
+  <ol>
+    <li>Practicala en <b>Ideas</b>: mirá la idea, decila en voz alta y tocá para comprobar.</li>
+    <li>Si hay cambios en la app, tocá <b>🔄 Actualizar app</b>. Tus clases guardadas no se borran.</li>
+  </ol>
+</template>
+<script src="../shared/instrucciones.js" data-en="#hdb" data-clase="ghost upd"></script>
 <script src="../shared/actualizar.js" data-cache="miclase-" data-en="#home"></script>
 </body>
 </html>

@@ -336,7 +336,8 @@ dialog h3{font:600 22px var(--serif);color:var(--gold)}
     </div>
     <div class="topbtns">
       <button class="sm" id="btnTheme" title="Cambiar entre claro y oscuro" aria-label="Cambiar entre claro y oscuro">Claro / oscuro</button>
-      <button class="sm" id="btnMore">Ayuda y respaldo</button>
+      <button class="sm" type="button" onclick="abrirInstrucciones()">📖 Instrucciones</button>
+      <button class="sm" id="btnMore">Respaldo</button>
     </div>
   </header>
 
@@ -583,21 +584,6 @@ dialog h3{font:600 22px var(--serif);color:var(--gold)}
 </dialog>
 
 <dialog id="dlgMore">
-  <h3 style="margin:0 0 4px">Cómo se usa</h3>
-  <ol class="mut" style="line-height:1.6;padding-left:20px;margin:6px 0 12px">
-    <li><b>Proyectar (un solo clic):</b> con el proyector en <b>Extended display</b>, tocá “▶ Proyectar”, una diapositiva o “Sigue ▶”. La diapositiva sale en <b>pantalla completa en el proyector</b> y en tu laptop se abre el <b>panel de control</b> (esta misma app) para cambiar cantos y Biblia sin que la gente lo vea. Cambiar de escritorio en la laptop no mueve lo proyectado. <b>Esc</b> o “■ Quitar proyección” lo quita. La primera vez la app pregunta <i>“manage windows on all your displays”</i>: tocá <b>Allow</b>.</li>
-    <li><b>Cambiar de canto o de libro sin quitar lo que está en pantalla:</b> la pantalla del proyector solo cambia cuando vos tocás una diapositiva, “Proyectar” o “Sigue”. Podés buscar y mirar otros cantos o versículos tranquilo.</li>
-    <li><b>Si la gente ve tu compu:</b> el proyector está duplicando la pantalla (Mirror). En la Mac: <b>System Settings → Displays</b> → elegí el proyector → <b>Use as: Extended display</b>. Sirve con cualquier proyector o tele por HDMI.</li>
-    <li><b>El botón verde ▶ Proyectar</b> queda fijo arriba: proyecta lo que tengas elegido (pasaje, himno, imagen o texto), sin tener que bajar ni subir.</li>
-    <li><b>Biblia:</b> escribí el pasaje (<b>Juan 3:16</b>, <b>Salmo 23</b>): se carga <b>todo el capítulo</b> y arranca en ese verso, y <b>Sigue ▶</b> va verso por verso. También podés elegir libro, capítulo y <b>verso</b> de las listas. Enter (o <b>Ir ▶</b>). Podés elegir la versión (o varias a la vez) y cuántos versos por diapositiva.</li>
-    <li><b>Cantos:</b> escribí el <b>número</b> del himno (o parte del nombre o de la letra) y Enter (o <b>Ir ▶</b>). Si preferís mirar antes, tocá el himno de la lista. La estrella ★ lo deja en Favoritos.</li>
-    <li><b>Editar y resaltar (tecla E):</b> tocá <b>✎ Editar texto</b>. Corregí una palabra o frase, o seleccioná palabras y tocá: <b>resaltar</b> (8 colores), <b>color de letra</b>, <b>A− / A+</b> (tamaño), <b>tipo de letra</b>, <b>negrita</b> o <b>subrayado</b>. Después <b>Aplicar</b>. Cambia lo que ve la gente al momento, pero <b>no toca el himno ni el versículo</b> y no se guarda. Con <b>Volver al original</b> lo dejás como estaba. Las diapositivas editadas se marcan con “editada”.</li>
-    <li><b>PowerPoint:</b> en la pestaña PowerPoint subís tu presentación (.pptx) y se maneja con <b>Sigue / Atrás</b>, con las flechas, con <b>Av Pág / Re Pág</b> o con los botones de tu puntero, igual que en PowerPoint. El punto <b>.</b> o <b>B</b> pone la pantalla en negro; <b>Inicio</b> y <b>Fin</b> van a la primera y a la última diapositiva.</li>
-    <li><b>Imagen de espera:</b> sale cuando abrís la pantalla y todavía no proyectaste nada, y cuando tocás el botón <b>Espera</b> (tocalo otra vez y vuelve lo que tenías). Se cambia en la pestaña “Formato”.</li>
-    <li><b>Formato:</b> en la pestaña Formato elegís el <b>fondo</b>, el <b>color de la letra</b>, el <b>tipo</b>, el <b>tamaño</b> y la negrita, para <b>pasajes, cantos y textos</b> (con “Aplicar a” elegís si es para todo o solo para uno). Se ve en la vista previa. Todo cambia al momento en la pantalla.</li>
-    <li>Con el <b>Orden del culto</b>, <b>Sigue ▶</b> pasa todo en orden. Si algo no está en el orden, tocá su diapositiva para proyectarlo ya.</li>
-    <li>Teclas: → o espacio = sigue · ← = atrás · B = negro · C = espera · <b>Esc = quitar proyección</b> · / = buscar himno.</li>
-  </ol>
   <h3 style="margin:0 0 4px">Respaldo</h3>
   <p class="mut">Copiá este texto para guardar tus favoritos, cantos propios, textos y el orden. Las imágenes no entran en el respaldo. Para restaurar, pegalo acá y tocá “Cargar”.</p>
   <textarea id="bkTxt" style="min-height:100px"></textarea>
@@ -2070,6 +2056,86 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){try{r.update()}catch(e){}}).catch(function(){})});
 }
 </script>
+<template id="instrucciones">
+  <p class="ins-intro">Culto Pantalla proyecta la Biblia, los cantos, imágenes, textos y PowerPoint en el proyector, mientras vos manejás todo desde la laptop sin que la gente lo vea.</p>
+  <h3>Antes de empezar (una sola vez)</h3>
+  <ol>
+    <li>Conectá el proyector o la tele por HDMI.</li>
+    <li>En la Mac abrí <b>System Settings → Displays</b>, elegí el proyector y en <b>Use as</b> poné <b>Extended display</b>. Si no, la gente ve toda tu compu (Mirror).</li>
+    <li>La primera vez que proyectás, la app pregunta <i>“manage windows on all your displays”</i>: tocá <b>Allow</b>.</li>
+  </ol>
+  <h3>Proyectar</h3>
+  <ol>
+    <li>Elegí un pasaje, un himno, una imagen o un texto.</li>
+    <li>Tocá el botón verde <b>▶ Proyectar</b> (queda fijo arriba), una diapositiva o <b>Sigue ▶</b>.</li>
+    <li>La diapositiva sale en pantalla completa en el proyector. En la laptop queda el panel de control.</li>
+    <li>Para quitarla: <b>Esc</b> o <b>■ Quitar proyección</b>.</li>
+  </ol>
+  <ul>
+    <li>Podés buscar y mirar otros cantos o versículos tranquilo: el proyector solo cambia cuando tocás una diapositiva, <b>Proyectar</b> o <b>Sigue</b>.</li>
+    <li>Cambiar de escritorio en la laptop no mueve lo proyectado.</li>
+  </ul>
+  <h3>Biblia</h3>
+  <ol>
+    <li>Escribí el pasaje (<b>Juan 3:16</b>, <b>Salmo 23</b>) y Enter (o <b>Ir ▶</b>). También podés elegir libro, capítulo y verso de las listas.</li>
+    <li>Se carga todo el capítulo y arranca en ese verso. <b>Sigue ▶</b> va verso por verso.</li>
+  </ol>
+  <ul>
+    <li>Podés elegir la versión (o varias a la vez) y cuántos versos por diapositiva.</li>
+  </ul>
+  <h3>Cantos</h3>
+  <ol>
+    <li>Escribí el <b>número</b> del himno (o parte del nombre o de la letra) y Enter (o <b>Ir ▶</b>).</li>
+    <li>Si preferís mirarlo antes, tocá el himno de la lista.</li>
+  </ol>
+  <ul>
+    <li>La estrella <b>★</b> lo deja en Favoritos.</li>
+  </ul>
+  <h3>Orden del culto</h3>
+  <ul>
+    <li>Con el <b>Orden del culto</b>, <b>Sigue ▶</b> pasa todo en orden.</li>
+    <li>Si algo no está en el orden, tocá su diapositiva para proyectarlo ya.</li>
+  </ul>
+  <h3>Editar y resaltar (tecla E)</h3>
+  <ol>
+    <li>Tocá <b>✎ Editar texto</b>.</li>
+    <li>Corregí una palabra o frase, o seleccioná palabras y elegí: <b>resaltar</b> (8 colores), <b>color de letra</b>, <b>A− / A+</b>, <b>tipo de letra</b>, <b>negrita</b> o <b>subrayado</b>.</li>
+    <li>Tocá <b>Aplicar</b>. La gente lo ve al momento.</li>
+  </ol>
+  <ul>
+    <li>No cambia el himno ni el versículo guardado. Con <b>Volver al original</b> queda como estaba.</li>
+    <li>Las diapositivas editadas se marcan con “editada”.</li>
+  </ul>
+  <h3>PowerPoint</h3>
+  <ol>
+    <li>En la pestaña <b>PowerPoint</b> subí tu presentación (.pptx).</li>
+    <li>Pasá con <b>Sigue / Atrás</b>, las flechas, <b>Av Pág / Re Pág</b> o los botones de tu puntero.</li>
+  </ol>
+  <ul>
+    <li><b>.</b> o <b>B</b> pone la pantalla en negro. <b>Inicio</b> y <b>Fin</b> van a la primera y a la última.</li>
+  </ul>
+  <h3>Imagen de espera y formato</h3>
+  <ul>
+    <li>La <b>imagen de espera</b> sale al abrir la pantalla y cuando tocás <b>Espera</b> (tocalo otra vez y vuelve lo que tenías).</li>
+    <li>En la pestaña <b>Formato</b> elegís fondo, color, tipo y tamaño de letra y negrita para pasajes, cantos y textos. Con <b>Aplicar a</b> elegís si es para todo o solo para uno. También ahí se cambia la imagen de espera.</li>
+  </ul>
+  <h3>Teclas</h3>
+  <div class="ins-tabla">
+    <span><kbd>→</kbd> <kbd>espacio</kbd></span><span>Sigue</span>
+    <span><kbd>←</kbd></span><span>Atrás</span>
+    <span><kbd>B</kbd></span><span>Pantalla negra</span>
+    <span><kbd>C</kbd></span><span>Imagen de espera</span>
+    <span><kbd>E</kbd></span><span>Editar texto</span>
+    <span><kbd>/</kbd></span><span>Buscar himno</span>
+    <span><kbd>Esc</kbd></span><span><b>Quitar proyección</b></span>
+  </div>
+  <h3>Respaldo</h3>
+  <ul>
+    <li>Tocá <b>Respaldo</b> y copiá el texto para guardar tus favoritos, cantos propios, textos y el orden. Las imágenes no entran.</li>
+    <li>Para restaurar, pegá ese texto ahí y tocá <b>Cargar</b>.</li>
+  </ul>
+</template>
+<script src="../shared/instrucciones.js" data-en="ninguno"></script>
 <script src="../shared/actualizar.js" data-cache="proyector-culto-"></script>
 </body>
 </html>
