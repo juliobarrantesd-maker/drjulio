@@ -78,6 +78,10 @@ CSS = r'''
   .act-t{color:var(--muted);font-size:12px;margin-right:4px;}
   .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0;color:var(--ink);text-transform:none;letter-spacing:0;}
   .chk input{width:auto;margin:0;}
+  .tipo-acceso{display:flex;gap:8px;margin:4px 0 8px;}
+  .tipo-acceso button{flex:1;padding:12px 8px;border:2px solid var(--line);background:#fff;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;color:var(--ink);}
+  .tipo-acceso button.on{border-color:var(--teal);background:#e8f0fa;color:var(--teal-deep);}
+  .es-recep .solo-medico{display:none;}
   body.rol-recep .nav button[data-view="pacientes"], body.rol-recep .nav button[data-view="nuevo"], body.rol-recep .nav button[data-view="reportes"],
   body.rol-recep #view-ajustes > .card:not(.para-recep){display:none !important;}
   .cp-form{background:var(--cream-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;}
@@ -293,31 +297,37 @@ VISTAS = '''
   <!-- ===== VISTA: MÉDICOS (administrador) ===== -->
   <div class="view" id="view-medicos">
     <div class="card">
-      <h2>Médicos y recepción</h2>
+      <h2>Médicos y recepcionistas</h2>
       <div class="sub">Cada doctor entra con su <b>correo y contraseña</b> y ve <b>solo sus pacientes</b> (y los que otro doctor le comparta). El administrador ve todo. Tocá un médico para cambiar sus datos.</div>
       <div id="listaMedicos"></div>
     </div>
     <div class="card" id="cardMedicoForm">
-      <h2 id="mTitulo">Agregar médico</h2>
-      <label>Nombre como sale en el expediente</label><input id="m_nombre" placeholder="Dra. …">
-      <div class="row2">
+      <h2 id="mTitulo">Agregar acceso</h2>
+      <div class="tipo-acceso">
+        <button type="button" id="tipoMed" onclick="tipoAcceso('medico')">👨‍⚕️ Médico</button>
+        <button type="button" id="tipoRec" onclick="tipoAcceso('recepcion')">🗂️ Recepcionista</button>
+      </div>
+      <div class="sub" id="tipoAyuda"></div>
+      <select id="m_rol" class="hidden" onchange="tipoAcceso(this.value)"><option value="medico">Médico</option><option value="recepcion">Recepcionista</option></select>
+      <label>Nombre completo</label><input id="m_nombre" placeholder="Dra. … / nombre de la recepcionista">
+      <div class="row2 solo-medico">
         <div><label>Especialidad</label><input id="m_esp" placeholder="Medicina Interna y Geriatría"></div>
         <div><label>Código MINSA</label><input id="m_cod"></div>
       </div>
       <div class="row2">
-        <div><label>Correo (con este entra)</label><input id="m_correo" type="email" inputmode="email" autocapitalize="off" placeholder="doctor@gmail.com"></div>
+        <div><label>Correo (con este entra)</label><input id="m_correo" type="email" inputmode="email" autocapitalize="off" placeholder="correo@gmail.com"></div>
         <div><label>Teléfono</label><input id="m_tel" inputmode="tel"></div>
       </div>
       <div class="row2">
         <div><label>Usuario corto (opcional)</label><input id="m_usuario" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ej. melba"></div>
         <div><label id="m_pinLbl">Contraseña (mínimo 4)</label><input id="m_pin" type="password" autocomplete="new-password"></div>
       </div>
-      <label>¿Es administrador?</label>
-      <select id="m_admin"><option value="0">No</option><option value="1">Sí (ve todo y agrega médicos)</option></select>
-      <label>Tipo de acceso</label>
-      <select id="m_rol"><option value="medico">Médico (ve sus expedientes)</option><option value="recepcion">Recepcionista (solo agenda citas, no ve expedientes)</option></select>
+      <div class="solo-medico">
+        <label>¿Es administrador?</label>
+        <select id="m_admin"><option value="0">No</option><option value="1">Sí (ve todo y agrega médicos)</option></select>
+      </div>
       <div class="actions">
-        <button class="btn btn-primary" onclick="guardarMedico()">💾 Guardar médico</button>
+        <button class="btn btn-primary" id="m_guardar" onclick="guardarMedico()">💾 Guardar médico</button>
         <button class="btn btn-secondary btn-sm hidden" id="m_activo" onclick="activarMedico()">Desactivar</button>
         <button class="btn btn-ghost btn-sm hidden" id="m_cancelar" onclick="limpiarMedico()">Cancelar</button>
       </div>

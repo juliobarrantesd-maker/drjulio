@@ -321,6 +321,10 @@
   .act-t{color:var(--muted);font-size:12px;margin-right:4px;}
   .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0;color:var(--ink);text-transform:none;letter-spacing:0;}
   .chk input{width:auto;margin:0;}
+  .tipo-acceso{display:flex;gap:8px;margin:4px 0 8px;}
+  .tipo-acceso button{flex:1;padding:12px 8px;border:2px solid var(--line);background:#fff;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;color:var(--ink);}
+  .tipo-acceso button.on{border-color:var(--teal);background:#e8f0fa;color:var(--teal-deep);}
+  .es-recep .solo-medico{display:none;}
   body.rol-recep .nav button[data-view="pacientes"], body.rol-recep .nav button[data-view="nuevo"], body.rol-recep .nav button[data-view="reportes"],
   body.rol-recep #view-ajustes > .card:not(.para-recep){display:none !important;}
   .cp-form{background:var(--cream-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;}
@@ -849,31 +853,37 @@
   <!-- ===== VISTA: MÉDICOS (administrador) ===== -->
   <div class="view" id="view-medicos">
     <div class="card">
-      <h2>Médicos y recepción</h2>
+      <h2>Médicos y recepcionistas</h2>
       <div class="sub">Cada doctor entra con su <b>correo y contraseña</b> y ve <b>solo sus pacientes</b> (y los que otro doctor le comparta). El administrador ve todo. Tocá un médico para cambiar sus datos.</div>
       <div id="listaMedicos"></div>
     </div>
     <div class="card" id="cardMedicoForm">
-      <h2 id="mTitulo">Agregar médico</h2>
-      <label>Nombre como sale en el expediente</label><input id="m_nombre" placeholder="Dra. …">
-      <div class="row2">
+      <h2 id="mTitulo">Agregar acceso</h2>
+      <div class="tipo-acceso">
+        <button type="button" id="tipoMed" onclick="tipoAcceso('medico')">👨‍⚕️ Médico</button>
+        <button type="button" id="tipoRec" onclick="tipoAcceso('recepcion')">🗂️ Recepcionista</button>
+      </div>
+      <div class="sub" id="tipoAyuda"></div>
+      <select id="m_rol" class="hidden" onchange="tipoAcceso(this.value)"><option value="medico">Médico</option><option value="recepcion">Recepcionista</option></select>
+      <label>Nombre completo</label><input id="m_nombre" placeholder="Dra. … / nombre de la recepcionista">
+      <div class="row2 solo-medico">
         <div><label>Especialidad</label><input id="m_esp" placeholder="Medicina Interna y Geriatría"></div>
         <div><label>Código MINSA</label><input id="m_cod"></div>
       </div>
       <div class="row2">
-        <div><label>Correo (con este entra)</label><input id="m_correo" type="email" inputmode="email" autocapitalize="off" placeholder="doctor@gmail.com"></div>
+        <div><label>Correo (con este entra)</label><input id="m_correo" type="email" inputmode="email" autocapitalize="off" placeholder="correo@gmail.com"></div>
         <div><label>Teléfono</label><input id="m_tel" inputmode="tel"></div>
       </div>
       <div class="row2">
         <div><label>Usuario corto (opcional)</label><input id="m_usuario" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ej. melba"></div>
         <div><label id="m_pinLbl">Contraseña (mínimo 4)</label><input id="m_pin" type="password" autocomplete="new-password"></div>
       </div>
-      <label>¿Es administrador?</label>
-      <select id="m_admin"><option value="0">No</option><option value="1">Sí (ve todo y agrega médicos)</option></select>
-      <label>Tipo de acceso</label>
-      <select id="m_rol"><option value="medico">Médico (ve sus expedientes)</option><option value="recepcion">Recepcionista (solo agenda citas, no ve expedientes)</option></select>
+      <div class="solo-medico">
+        <label>¿Es administrador?</label>
+        <select id="m_admin"><option value="0">No</option><option value="1">Sí (ve todo y agrega médicos)</option></select>
+      </div>
       <div class="actions">
-        <button class="btn btn-primary" onclick="guardarMedico()">💾 Guardar médico</button>
+        <button class="btn btn-primary" id="m_guardar" onclick="guardarMedico()">💾 Guardar médico</button>
         <button class="btn btn-secondary btn-sm hidden" id="m_activo" onclick="activarMedico()">Desactivar</button>
         <button class="btn btn-ghost btn-sm hidden" id="m_cancelar" onclick="limpiarMedico()">Cancelar</button>
       </div>
@@ -3948,16 +3958,26 @@ function pintarMedicos(){
       <div class="pmeta">${esc(m.especialidad||'')}${m.codigo?' · Cód. MINSA '+esc(m.codigo):''} · entra con: <b>${esc(correoDe(m)||usuarioDe(m))}</b></div></div>
       <div class="pexp">✏️</div></div>`).join('') || '<div class="muted">Todavía no hay médicos.</div>';
 }
+function tipoAcceso(rol){
+  const rec=rol==='recepcion';
+  $id('m_rol').value=rec?'recepcion':'medico';
+  $id('cardMedicoForm').classList.toggle('es-recep', rec);
+  $id('tipoMed').classList.toggle('on', !rec); $id('tipoRec').classList.toggle('on', rec);
+  if(rec) $id('m_admin').value='0';
+  $id('tipoAyuda').textContent = rec? 'La recepcionista entra con su correo y solo ve Citas: registra pacientes y les agenda cita con el doctor. No ve expedientes ni tiene pacientes a su cargo.' : 'El médico entra con su correo y ve sus pacientes y expedientes.';
+  $id('m_guardar').textContent = rec? '💾 Guardar recepcionista' : '💾 Guardar médico';
+  if(!editMed) $id('mTitulo').textContent = rec? 'Agregar recepcionista' : 'Agregar médico';
+}
 function limpiarMedico(){
   editMed=null; ['nombre','esp','cod','usuario','pin','tel','correo'].forEach(k=>$id('m_'+k).value=''); $id('m_admin').value='0'; $id('m_rol').value='medico';
-  $id('mTitulo').textContent='Agregar médico'; $id('m_pinLbl').textContent='Contraseña (mínimo 4)';
+  $id('mTitulo').textContent='Agregar médico'; $id('m_pinLbl').textContent='Contraseña (mínimo 4)'; tipoAcceso('medico');
   $id('m_cancelar').classList.add('hidden'); $id('m_activo').classList.add('hidden');
 }
 function editarMedico(id){
   const m=FULL.medicos[id]; if(!m) return; editMed=id;
   $id('m_nombre').value=m.nombre||''; $id('m_esp').value=m.especialidad||''; $id('m_cod').value=m.codigo||''; $id('m_usuario').value=usuarioDe(m);
   $id('m_tel').value=m.tel||''; $id('m_correo').value=m.correo||''; $id('m_pin').value=''; $id('m_admin').value=m.admin?'1':'0'; $id('m_rol').value=m.rol==='recepcion'?'recepcion':'medico';
-  $id('mTitulo').textContent='Cambiar datos de '+m.nombre; $id('m_pinLbl').textContent='Contraseña nueva (dejar vacío para no cambiarla)';
+  $id('mTitulo').textContent='Cambiar datos de '+m.nombre; $id('m_pinLbl').textContent='Contraseña nueva (dejar vacío para no cambiarla)'; tipoAcceso(m.rol);
   $id('m_cancelar').classList.remove('hidden');
   const b=$id('m_activo'); b.classList.toggle('hidden', id===YO.id); b.textContent = m.pendiente? '✅ Aprobar su acceso' : m.activo===false? '✅ Volver a activar' : '⛔ Desactivar (ya no puede entrar)';
   $id('cardMedicoForm').scrollIntoView({behavior:'smooth'});
