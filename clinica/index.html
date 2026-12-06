@@ -1192,7 +1192,9 @@ function aplicarServidor(r){
     if(c) mergePat(c, ip); else { FULL.patients.push(ip); porId[ip.id]=ip; }
   });
   if(r.medicos){
-    r.medicos.forEach(m=>{ if(!(FULL.medPend||{})[m.id]) FULL.medicos[m.id]=m; });
+    const vienen={}; r.medicos.forEach(m=>{ vienen[m.id]=1; if(!(FULL.medPend||{})[m.id]) FULL.medicos[m.id]=m; });
+    // el que ya no está en el servidor (lo borraron) se marca borrado aquí también
+    Object.keys(FULL.medicos).forEach(id=>{ if(!vienen[id] && !(FULL.medPend||{})[id]) FULL.medicos[id].eliminado=true; });
     FULL.medVer=r.medVer;
   }
   if(r.exps) FULL.exps=r.exps;
@@ -1211,10 +1213,10 @@ function pintarEstado(subiendo){
   if(!YO){ el.className='estado hidden'; return; }
   if(!modoGoogle()){ el.className='estado off'; el.textContent='📱 Guardado solo en este aparato'+(YO.admin?' · conectá Google en Respaldo para usarlo en varios aparatos':''); return; }
   const n=Object.keys(FULL.pend).length;
-  if(subiendo){ el.className='estado pend'; el.textContent='🔄 Guardando en Google…'; return; }
-  if(errorSync){ el.className='estado pend'; el.textContent='⏳ '+(n?n+' cambio(s) esperando para subir a Google · ':'')+errorSync.slice(0,120); return; }
-  if(n){ el.className='estado pend'; el.textContent='⏳ '+n+' cambio(s) esperando internet para subir a Google'; return; }
-  el.className='estado ok'; el.textContent='☁️ Todo guardado en Google de la clínica'+(ultimaSync?' · '+new Date(ultimaSync).toLocaleTimeString('es-NI',{hour:'2-digit',minute:'2-digit'}):'');
+  if(subiendo){ el.className='estado pend'; el.textContent='🔄 Guardando en la base de datos de la clínica…'; return; }
+  if(errorSync){ el.className='estado pend'; el.textContent='⏳ '+(n?n+' cambio(s) esperando para guardarse · ':'')+errorSync.slice(0,120); return; }
+  if(n){ el.className='estado pend'; el.textContent='⏳ '+n+' cambio(s) esperando internet para guardarse en la base de datos de la clínica'; return; }
+  el.className='estado ok'; el.textContent='☁️ Todo guardado en la base de datos de la clínica'+(ultimaSync?' · '+new Date(ultimaSync).toLocaleTimeString('es-NI',{hour:'2-digit',minute:'2-digit'}):'');
 }
 
 /* ================= DATOS DE LA APP VIEJA DE LA CLÍNICA ================= */
@@ -3876,7 +3878,7 @@ async function arrancar(){
   await conexionDeLaClinica();
   if(!modoGoogle() && !medicosLista().length){ lgPanel('lgInicio'); return; }
   lgPanel('lgEntrar');
-  $id('loginModo').textContent = modoGoogle()? '☁️ Conectada a Google de la clínica' : '📱 Guardado solo en este aparato';
+  $id('loginModo').textContent = modoGoogle()? '☁️ Conectada a la base de datos de la clínica' : '📱 Guardado solo en este aparato';
   // ¿ya había entrado en esta pestaña?
   let sesionOk=false;
   try{

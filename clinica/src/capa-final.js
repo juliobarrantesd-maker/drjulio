@@ -60,7 +60,7 @@ async function arrancar(){
   await conexionDeLaClinica();
   if(!modoGoogle() && !medicosLista().length){ lgPanel('lgInicio'); return; }
   lgPanel('lgEntrar');
-  $id('loginModo').textContent = modoGoogle()? '☁️ Conectada a Google de la clínica' : '📱 Guardado solo en este aparato';
+  $id('loginModo').textContent = modoGoogle()? '☁️ Conectada a la base de datos de la clínica' : '📱 Guardado solo en este aparato';
   // ¿ya había entrado en esta pestaña?
   let sesionOk=false;
   try{
