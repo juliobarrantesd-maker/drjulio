@@ -115,10 +115,10 @@ function publico(m) {
 }
 function porCorreo(M, c) {
   c = String(c || '').trim().toLowerCase(); if (!c) return null;
-  for (var k in M.m) if (String(M.m[k].correo || '').trim().toLowerCase() === c) return M.m[k];
+  for (var k in M.m) if (!M.m[k].eliminado && String(M.m[k].correo || '').trim().toLowerCase() === c) return M.m[k];
   return null;
 }
-function listaMedicos(M) { return Object.keys(M.m).map(function (k) { return publico(M.m[k]); }); }
+function listaMedicos(M) { return Object.keys(M.m).filter(function (k) { return !M.m[k].eliminado; }).map(function (k) { return publico(M.m[k]); }); }
 
 /* ---- pacientes (el expediente completo va en trozos de texto) ---- */
 function leerPacientes(ss) {
@@ -222,7 +222,7 @@ function atender(d) {
   var reloj = Math.max(Date.now(), Number(props.getProperty('ultimo') || 0) + 1), ultimo = Number(props.getProperty('ultimo') || 0);
 
   // antes de entrar solo se dice lo mínimo para encontrar al médico por su correo
-  if (d.accion === 'medicos') return { ok: true, medicos: Object.keys(M.m).map(function (k) { var m = M.m[k];
+  if (d.accion === 'medicos') return { ok: true, medicos: Object.keys(M.m).filter(function (k) { return !M.m[k].eliminado; }).map(function (k) { var m = M.m[k];
     return { id: m.id, usuario: m.usuario || '', correo: String(m.correo || '').toLowerCase(), activo: m.activo !== false, pendiente: !!m.pendiente }; }) };
 
   // un doctor nuevo pide acceso: queda esperando que el administrador lo apruebe

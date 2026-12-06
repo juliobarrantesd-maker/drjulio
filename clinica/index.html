@@ -445,6 +445,7 @@
   <button data-view="ajustes">Respaldo</button>
   <button data-view="medicos" id="navMedicos" class="hidden">Médicos</button>
   <button data-view="actividad" id="navActividad" class="hidden">Actividad</button>
+  <button data-view="mensajes" id="navMensajes" class="hidden">Mensajes</button>
 </nav>
 <div id="estadoBar" class="estado hidden"></div>
 
@@ -699,23 +700,6 @@
         <button class="btn btn-ghost btn-sm hidden" id="citaCancelEdit" onclick="limpiarFormCita()">Cancelar cambio</button>
       </div>
     </div>
-    <div class="alert alert-info" id="avisoRecordatorios" style="font-size:12.5px"></div>
-    <div class="card hidden" id="smsCard">
-      <h2>📱 Mensajes de texto automáticos</h2>
-      <div class="sub">Los mensajes salen del <b>teléfono Android de la clínica</b>, solos. Se activa <b>una sola vez</b>; el teléfono solo tiene que quedar con internet y cargado.</div>
-      <div id="smsEstado"></div>
-      <ol class="auto-pasos">
-        <li>En el <b>Android de la clínica</b>, abrí <b>Play Store</b>, buscá <b>"SMS Gateway for Android"</b> e instalala (es gratis). Si no aparece, bajala de <a href="https://github.com/capcom6/android-sms-gateway/releases" target="_blank" rel="noopener">aquí</a>.</li>
-        <li>Abrila, dale permiso para mandar SMS, encendé <b>"Cloud server"</b> y tocá el botón de arriba para que quede <b>Online</b>. Ahí aparecen un <b>usuario</b> y una <b>contraseña</b>.</li>
-        <li>Escribilos aquí y tocá Guardar:
-          <div class="row2"><div><label>Usuario</label><input id="sms_u" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
-          <div><label>Contraseña</label><input id="sms_p" autocapitalize="none" autocorrect="off" spellcheck="false"></div></div>
-          <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="guardarSMS()">💾 Guardar</button></li>
-      </ol>
-      <label>Probar: tu número de celular</label>
-      <div class="row2"><div><input id="sms_tel" inputmode="tel" placeholder="8888 8888"></div>
-      <div><button class="btn btn-secondary btn-sm" onclick="probarSMS2()">📤 Mandarme un mensaje de prueba</button></div></div>
-    </div>
     <div class="card"><select id="cita_filtro" onchange="renderCitas()"></select><div id="calCitas" style="margin-top:10px"></div></div>
     <div id="citasLista"></div>
     <div class="card hidden" id="autoCard">
@@ -757,15 +741,6 @@
       <button class="btn btn-ghost btn-sm" onclick="autoSync(true)">🔄 Sincronizar ahora</button>
     </div>
 
-    <div class="card">
-      <h2>Mensaje del recordatorio</h2>
-      <div class="sub">Podés cambiar el texto. Se reemplazan solos: <b>{nombre}</b>, <b>{cuando}</b>, <b>{dia}</b>, <b>{fecha}</b>, <b>{hora}</b>, <b>{motivo}</b>.</div>
-      <textarea id="cita_plantilla" style="min-height:110px" oninput="guardarPlantilla()"></textarea>
-      <div class="row2">
-        <div><label>Código de país para WhatsApp</label><input id="cita_pais" inputmode="numeric" placeholder="505" oninput="guardarPlantilla()"></div>
-        <div style="align-self:end"><button class="btn btn-ghost btn-sm" onclick="restaurarPlantilla()">Volver al mensaje original</button></div>
-      </div>
-    </div>
   </div>
 
   <!-- ===== VISTA: REPORTES ===== -->
@@ -904,7 +879,46 @@
       <div class="actions">
         <button class="btn btn-primary" id="m_guardar" onclick="guardarMedico()">💾 Guardar médico</button>
         <button class="btn btn-secondary btn-sm hidden" id="m_activo" onclick="activarMedico()">Desactivar</button>
+        <button class="btn btn-danger btn-sm hidden" id="m_borrar" onclick="borrarMedico()">🗑️ Borrar</button>
         <button class="btn btn-ghost btn-sm hidden" id="m_cancelar" onclick="limpiarMedico()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VISTA: MENSAJES A PACIENTES (administrador) ===== -->
+  <div class="view" id="view-mensajes">
+    <div class="card">
+      <h2>📨 Mensajes a los pacientes</h2>
+      <div class="sub">Todo lo que les llega a los pacientes por sus citas, en un solo lugar. Lo manda el servidor de la clínica solo: <b>no hace falta tener ninguna computadora abierta</b>.</div>
+      <div class="section-title">📧 Correos</div>
+      <div class="sub">Funcionan solos para los pacientes que tienen correo: al agendar, 7 días antes y 1 día antes.</div>
+      <div class="section-title">📱 Mensajes de texto</div>
+      <div class="sub">Se activan una sola vez, desde el teléfono Android de la clínica (podés hacerlo entrando a esta app desde ese mismo teléfono).</div>
+    </div>
+    <div class="alert alert-info" id="avisoRecordatorios" style="font-size:12.5px"></div>
+    <div class="card hidden" id="smsCard">
+      <h2>📱 Mensajes de texto automáticos</h2>
+      <div class="sub">Los mensajes salen del <b>teléfono Android de la clínica</b>, solos. Se activa <b>una sola vez</b>; el teléfono solo tiene que quedar con internet y cargado.</div>
+      <div id="smsEstado"></div>
+      <ol class="auto-pasos">
+        <li>En el <b>Android de la clínica</b>, abrí <b>Play Store</b>, buscá <b>"SMS Gateway for Android"</b> e instalala (es gratis). Si no aparece, bajala de <a href="https://github.com/capcom6/android-sms-gateway/releases" target="_blank" rel="noopener">aquí</a>.</li>
+        <li>Abrila, dale permiso para mandar SMS, encendé <b>"Cloud server"</b> y tocá el botón de arriba para que quede <b>Online</b>. Ahí aparecen un <b>usuario</b> y una <b>contraseña</b>.</li>
+        <li>Escribilos aquí y tocá Guardar:
+          <div class="row2"><div><label>Usuario</label><input id="sms_u" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+          <div><label>Contraseña</label><input id="sms_p" autocapitalize="none" autocorrect="off" spellcheck="false"></div></div>
+          <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="guardarSMS()">💾 Guardar</button></li>
+      </ol>
+      <label>Probar: tu número de celular</label>
+      <div class="row2"><div><input id="sms_tel" inputmode="tel" placeholder="8888 8888"></div>
+      <div><button class="btn btn-secondary btn-sm" onclick="probarSMS2()">📤 Mandarme un mensaje de prueba</button></div></div>
+    </div>
+    <div class="card">
+      <h2>✍️ Texto para WhatsApp y SMS a mano</h2>
+      <div class="sub">Es el texto que se abre cuando tocás los botones <b>WhatsApp</b> o <b>SMS</b> de una cita. Podés cambiarlo. Se reemplazan solos: <b>{nombre}</b>, <b>{cuando}</b>, <b>{dia}</b>, <b>{fecha}</b>, <b>{hora}</b>, <b>{motivo}</b>.</div>
+      <textarea id="cita_plantilla" style="min-height:110px" oninput="guardarPlantilla()"></textarea>
+      <div class="row2">
+        <div><label>Código de país para WhatsApp</label><input id="cita_pais" inputmode="numeric" placeholder="505" oninput="guardarPlantilla()"></div>
+        <div style="align-self:end"><button class="btn btn-ghost btn-sm" onclick="restaurarPlantilla()">Volver al mensaje original</button></div>
       </div>
     </div>
   </div>
@@ -3496,10 +3510,10 @@ function publico(m) {
 }
 function porCorreo(M, c) {
   c = String(c || '').trim().toLowerCase(); if (!c) return null;
-  for (var k in M.m) if (String(M.m[k].correo || '').trim().toLowerCase() === c) return M.m[k];
+  for (var k in M.m) if (!M.m[k].eliminado && String(M.m[k].correo || '').trim().toLowerCase() === c) return M.m[k];
   return null;
 }
-function listaMedicos(M) { return Object.keys(M.m).map(function (k) { return publico(M.m[k]); }); }
+function listaMedicos(M) { return Object.keys(M.m).filter(function (k) { return !M.m[k].eliminado; }).map(function (k) { return publico(M.m[k]); }); }
 
 /* ---- pacientes (el expediente completo va en trozos de texto) ---- */
 function leerPacientes(ss) {
@@ -3622,7 +3636,7 @@ function atender(d) {
   var reloj = Math.max(Date.now(), Number(props.getProperty('ultimo') || 0) + 1), ultimo = Number(props.getProperty('ultimo') || 0);
 
   // antes de entrar solo se dice lo mínimo para encontrar al médico por su correo
-  if (d.accion === 'medicos') return { ok: true, medicos: Object.keys(M.m).map(function (k) { var m = M.m[k];
+  if (d.accion === 'medicos') return { ok: true, medicos: Object.keys(M.m).filter(function (k) { return !M.m[k].eliminado; }).map(function (k) { var m = M.m[k];
     return { id: m.id, usuario: m.usuario || '', correo: String(m.correo || '').toLowerCase(), activo: m.activo !== false, pendiente: !!m.pendiente }; }) };
 
   // un doctor nuevo pide acceso: queda esperando que el administrador lo apruebe
@@ -3801,7 +3815,7 @@ async function hashPin(id,pin){
   return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
 }
 function pinValido(p){ return String(p||'').length>=4; }
-function medicosLista(){ return Object.values(FULL.medicos||{}); }
+function medicosLista(){ return Object.values(FULL.medicos||{}).filter(m=>!m.eliminado); }
 function usuarioLibre(u, menosId){ return !medicosLista().some(m=>m.id!==menosId && usuarioDe(m)===u); }
 function guardarSesion(){ try{ sessionStorage.setItem(CL_SESION, JSON.stringify({id:YO.id, h:YO.pinHash})); }catch(e){} }
 
@@ -3899,7 +3913,7 @@ function empezarSesion(silencioso){
   if(!silencioso) registrar('Entró a la app');
   if(!silencioso) setTimeout(avisosAlEntrar, 600);
   actualizarMED(); pintarCabecera();
-  ['navMedicos','navActividad','filtroMedBox'].forEach(id=>{ const el=$id(id); if(el) el.classList.toggle('hidden', !YO.admin); });
+  ['navMedicos','navActividad','navMensajes','filtroMedBox'].forEach(id=>{ const el=$id(id); if(el) el.classList.toggle('hidden', !YO.admin); });
   $id('autoCard').classList.add('hidden');   // los recordatorios los manda el servidor de la clínica
   pintarAvisoRec();
   document.body.classList.toggle('rol-recep', esRecep());
@@ -4064,7 +4078,7 @@ function tipoAcceso(rol){
 function limpiarMedico(){
   editMed=null; $id('m_admin').value='0'; ['nombre','esp','cod','usuario','pin','tel','correo'].forEach(k=>$id('m_'+k).value=''); $id('m_admin').value='0'; $id('m_rol').value='medico';
   $id('mTitulo').textContent='Agregar médico'; $id('m_pinLbl').textContent='Contraseña (mínimo 4)'; tipoAcceso('medico');
-  $id('m_cancelar').classList.add('hidden'); $id('m_activo').classList.add('hidden');
+  $id('m_cancelar').classList.add('hidden'); $id('m_activo').classList.add('hidden'); $id('m_borrar').classList.add('hidden');
 }
 function editarMedico(id){
   const m=FULL.medicos[id]; if(!m) return; editMed=id;
@@ -4072,6 +4086,7 @@ function editarMedico(id){
   $id('m_tel').value=m.tel||''; $id('m_correo').value=m.correo||''; $id('m_pin').value=''; $id('m_admin').value=m.admin?'1':'0'; $id('m_rol').value=m.rol==='recepcion'?'recepcion':'medico';
   $id('mTitulo').textContent='Cambiar datos de '+m.nombre; $id('m_pinLbl').textContent='Contraseña nueva (dejar vacío para no cambiarla)'; tipoAcceso(m.rol);
   $id('m_cancelar').classList.remove('hidden');
+  $id('m_borrar').classList.toggle('hidden', id===YO.id);
   const b=$id('m_activo'); b.classList.toggle('hidden', id===YO.id); b.textContent = m.pendiente? '✅ Aprobar su acceso' : m.activo===false? '✅ Volver a activar' : '⛔ Desactivar (ya no puede entrar)';
   $id('cardMedicoForm').scrollIntoView({behavior:'smooth'});
 }
@@ -4099,6 +4114,13 @@ async function guardarMedico(){
   guardarFull(); if(modoGoogle()) sincronizar();
   toast(editMed?'Médico actualizado':'Médico agregado ✓ Ya puede entrar con su correo y contraseña');
   limpiarMedico(); pintarMedicos();
+}
+function borrarMedico(){
+  const m=FULL.medicos[editMed]; if(!m || m.id===YO.id) return;
+  if(!confirm('¿BORRAR a '+m.nombre+'?\n\nYa no va a aparecer en la lista ni va a poder entrar.\nSus pacientes, consultas y citas NO se borran: quedan para los administradores.')) return;
+  m.eliminado=true; m.activo=false; m.pendiente=false; FULL.medPend[m.id]=Date.now();
+  registrar('Borró a', m.nombre); guardarFull(); if(modoGoogle()) sincronizar();
+  toast(m.nombre+' borrado'); limpiarMedico(); pintarMedicos();
 }
 function activarMedico(){
   const m=FULL.medicos[editMed]; if(!m) return;
@@ -4280,12 +4302,13 @@ function desconectarClinica(){
 const _showViewOrig=showView;
 showView=function(v){
   if(!YO) return;
-  if((v==='medicos'||v==='actividad') && !YO.admin) v='pacientes';
+  if((v==='medicos'||v==='actividad'||v==='mensajes') && !YO.admin) v='pacientes';
   if(esRecep() && v!=='citas' && v!=='ajustes') v='citas';
   _showViewOrig(v);
   if(v==='medicos'){ pintarMedicos(); limpiarMedico(); }
   if(v==='actividad'){ pintarResumen(); pintarActividad(); if(modoGoogle()) sincronizar(); }
   if(v==='ajustes'){ pintarPerfil(); pintarGoogle(); }
+  if(v==='mensajes'){ pintarAvisoRec(); try{ cargarPlantilla(); }catch(e){} }
   if(v==='pacientes') prepararFiltroMedico();
 };
 const _renderPatientsOrig=renderPatients;
