@@ -382,8 +382,14 @@ async function hacerPredica(texto,codes){
     for(const r of p.refs){const vv=[];
       for(const code of codes){let d;try{d=await biblia(code)}catch(e){ok=false;continue}
         const cap=d[r.b]&&d[r.b][r.c-1];if(!cap)continue;const tx=cap.slice(r.v-1,r.v2).filter(Boolean).join(' ');if(tx)vv.push({version:VNAME[code],texto:tx})}
-      if(vv.length)P.splice(i+1,0,{cita:r.cita,v:vv}),i++}
-  }
+      if(!vv.length)continue;
+      let rvt='';if(!codes.includes('rv1960'))try{const d=await biblia('rv1960');const cap=d[r.b]&&d[r.b][r.c-1];if(cap)rvt=cap.slice(r.v-1,r.v2).join(' ')}catch(e){}
+      const set=new Set(WW(vv.map(x=>x.texto).join(' ')+' '+rvt)),tot=WW(vv[0].texto).length||1,hits=[];
+      for(let j=i;j<Math.min(P.length,i+5);j++){if(!P[j].t)continue;sents(P[j].t).forEach(f=>{if(j===i&&findRefs(f).length)return;if(esPasaje(f,set))hits.push([j,f])})}
+      if(hits.reduce((a,h)=>a+WW(h[1]).length,0)>=Math.max(4,tot*0.5))hits.forEach(([j,f])=>{P[j].t=P[j].t.replace(f,'').replace(/\s{2,}/g,' ').trim()});
+      P.splice(i+1,0,{cita:r.cita,v:vv});i++}
+    }
+  for(let i=P.length-1;i>=0;i--)if('t' in P[i]&&!P[i].t.replace(/[«»"“”.,;:\s]/g,''))P.splice(i,1);
   P.forEach(p=>delete p.refs);
   return{modo:'predica',titulo,partes:P,ok};
 }
@@ -419,12 +425,33 @@ function convertir(texto){
   flush();
   return{titulo,pasos};
 }
+/* si tu texto ya trae el pasaje copiado, se quita del guion: el pasaje queda solo en su tarjeta */
+const WW=s=>(String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').match(/[a-z0-9ñ]+/g)||[]).filter(w=>w.length>2);
+const esPasaje=(f,set)=>{const w=WW(f);return w.length>=3&&w.filter(x=>set.has(x)).length/w.length>=0.75};
+function quitarPasajes(pasos,rv){
+  for(let i=0;i<pasos.length;i++){const p=pasos[i];if(p.tipo!=='leer')continue;
+    const set=new Set(WW([p.texto||'',...(p.versiones||[]).map(v=>v.texto),rv&&rv[i]||''].join(' ')));const tot=WW(p.texto||'').length||1;
+    const hits=[];
+    for(let j=Math.max(0,i-2);j<Math.min(pasos.length,i+5);j++){const q=pasos[j];
+      if(q.tipo==='bloque')(q.puntos||[]).forEach((pt,k)=>{if(esPasaje(pt.f.replace(/\*\*/g,''),set))hits.push([q,'puntos',k,WW(pt.f).length])});
+      if(q.tipo==='decir'||q.tipo==='historia')(q.lineas||[]).forEach((l,k)=>{if(esPasaje(l,set))hits.push([q,'lineas',k,WW(l).length])});}
+    const n=hits.reduce((a,h)=>a+h[3],0);
+    if(n<Math.max(4,tot*0.5))continue; // una frase corta citada a propósito se queda
+    hits.reverse().forEach(([q,key,k])=>q[key].splice(k,1));
+  }
+  for(let i=pasos.length-1;i>=0;i--){const q=pasos[i];
+    if(q.tipo==='bloque'){if(!q.puntos.length){pasos.splice(i,1);continue}q.completo=q.puntos.map(x=>x.f.replace(/\*\*/g,'')).join(' ')}
+    if((q.tipo==='decir'||q.tipo==='historia')&&q.lineas&&!q.lineas.length)pasos.splice(i,1)}
+}
 async function ponerVersos(c,codes){
-  const L=c.pasos.filter(p=>p.tipo==='leer'&&p.ref);if(!L.length)return true;let ok=true;
+  const L=c.pasos.filter(p=>p.tipo==='leer'&&p.ref);if(!L.length){quitarPasajes(c.pasos,{});return true}let ok=true;
   for(const code of codes){let d;try{d=await biblia(code)}catch(e){ok=false;continue}
     L.forEach(p=>{const[b,ch,v,v2]=p.ref;const cap=d[b]&&d[b][ch-1];if(!cap)return;const t=cap.slice(v-1,v2).filter(Boolean).join(' ');if(!t)return;
       (p.versiones=p.versiones||[]).push({version:VNAME[code],texto:t})})}
+  let rvd=null;if(!codes.includes('rv1960'))try{rvd=await biblia('rv1960')}catch(e){}
+  const rv={};c.pasos.forEach((p,i)=>{if(p.ref&&rvd){const[b,ch,v,v2]=p.ref;const cap=rvd[b]&&rvd[b][ch-1];if(cap)rv[i]=cap.slice(v-1,v2).join(' ')}});
   L.forEach(p=>{p.texto=p.versiones&&p.versiones[0]?p.versiones[0].texto:'(Buscalo en tu Biblia.)';delete p.ref});
+  quitarPasajes(c.pasos,rv);
   return ok;
 }
 $('#f').addEventListener('submit',async e=>{
