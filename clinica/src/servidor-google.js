@@ -110,7 +110,7 @@ function guardarMedico(M, m) {
   M.m[m.id] = m;
 }
 function publico(m) {
-  return { id: m.id, nombre: m.nombre, usuario: m.usuario, especialidad: m.especialidad || '', codigo: m.codigo || '',
+  return { id: m.id, nombre: m.nombre, usuario: m.usuario, especialidad: m.especialidad || '', subespecialidad: m.subespecialidad || '', titulo: m.titulo || '', codigo: m.codigo || '',
     tel: m.tel || '', correo: m.correo || '', admin: !!m.admin, rol: m.rol || 'medico', activo: m.activo !== false, pendiente: !!m.pendiente, firma: m.firma || null };
 }
 function porCorreo(M, c) {
@@ -147,7 +147,25 @@ function guardarPaciente(X, p) {
 /* La recepción solo maneja datos para agendar: nunca recibe ni cambia lo clínico */
 var CAMPOS_RECEP = ['id', 'expediente', 'nombre', 'cedula', 'fnac', 'edad', 'sexo', 'telefono', 'correo', 'direccion', 'procedencia',
   'medicoId', 'compartidos', 'citas', '_citBorr', '_upd', 'borrado', 'creado', 'modificado'];
-function soloRecep(p) { var o = {}; CAMPOS_RECEP.forEach(function (k) { if (p[k] !== undefined) o[k] = p[k]; }); o.encuentros = []; return o; }
+function soloRecep(p) { var o = {}; CAMPOS_RECEP.forEach(function (k) { if (p[k] !== undefined) o[k] = p[k]; }); o.encuentros = [];
+  // de las interconsultas, la recepción solo sabe con quién hay que agendar
+  if (p.interconsultas) o.interconsultas = p.interconsultas.map(function (x) { return { id: x.id, para: x.para, paraNombre: x.paraNombre, de: x.de, deNombre: x.deNombre, urgencia: x.urgencia, agendar: x.agendar, estado: x.estado, fecha: x.fecha, mod: x.mod }; });
+  return o; }
+function avisarInterconsultas(M, antes, p, yo) {
+  (p.interconsultas || []).forEach(function (ic) {
+    var a = antes[ic.id], para = M.m[ic.para], de = M.m[ic.de];
+    if (!a && ic.de === yo.id && para) {
+      correoA(para.correo, (ic.urgencia === 'Urgente' ? '🔴 URGENTE — ' : '') + yo.nombre + ' te pide interconsulta — Clínica Seniors',
+        'Hola ' + para.nombre + ',\n\n' + yo.nombre + ' te pide una interconsulta para el paciente ' + p.nombre + ' (Exp. ' + (p.expediente || '') + ').\n\nUrgencia: ' + (ic.urgencia || 'Rutina') +
+        '\nMotivo: ' + ic.motivo + '\n\n' + (ic.agendar ? 'Se le pidió a recepción que agende la cita con vos.\n\n' : '') + (ic.epicrisis || '') + '\n\nEntrá a ' + APP + ' → 🔔 para aceptarla y responder.');
+      if (ic.agendar) Object.keys(M.m).forEach(function (k) { var r = M.m[k]; if (r.rol === 'recepcion' && r.activo !== false && !r.eliminado)
+        correoA(r.correo, 'Agendar cita de interconsulta — ' + p.nombre, 'Hola ' + r.nombre + ',\n\nPor favor agendá una cita para ' + p.nombre + (p.telefono ? ' (tel. ' + p.telefono + ')' : '') + ' con ' + para.nombre + '.\nUrgencia: ' + (ic.urgencia || 'Rutina') + '\n\nEntrá a ' + APP + ' → 🔔.'); });
+    } else if (a && a !== ic.estado && (ic.estado === 'respondida' || ic.estado === 'rechazada') && de) {
+      correoA(de.correo, (ic.estado === 'respondida' ? 'Respuesta de interconsulta' : 'Interconsulta no aceptada') + ' — ' + p.nombre,
+        'Hola ' + de.nombre + ',\n\n' + (para ? para.nombre : 'El especialista') + (ic.estado === 'respondida' ? ' respondió' : ' no puede atender') + ' la interconsulta de ' + p.nombre + '.\n\n' + (ic.respuesta || '') + '\n\nEntrá a ' + APP + ' → 🔔.');
+    }
+  });
+}
 function esDoctor(M, id) { var m = M.m[id]; return !!m && m.rol !== 'recepcion'; }
 function ve(p, yo) { return !!p && (yo.admin || yo.rol === 'recepcion' || p.medicoId === yo.id || (p.compartidos || []).indexOf(yo.id) >= 0); }
 function expLibre(exps, anio) {
@@ -327,15 +345,18 @@ function atender(d) {
   (d.cambios || []).forEach(function (c) {
     if (!c || !c.id) return;
     var recep = yo.rol === 'recepcion' && !yo.admin;
-    if (recep) { c = soloRecep(c); delete c.borrado; }
+    if (recep) { c = soloRecep(c); delete c.borrado; delete c.interconsultas; }
     var ant = X.porId[c.id];
     var citasAntes = {}; ((ant && ant.citas) || []).forEach(function (ci) { citasAntes[ci.id] = 1; });
+    var icAntes = {}; ((ant && ant.interconsultas) || []).forEach(function (x) { icAntes[x.id] = x.estado; });
     if (ant) {
       if (!ve(ant, yo)) return;
       if (c.borrado && !ant.borrado && !yo.admin && ant.medicoId !== yo.id) return;
       var dueno = ant.medicoId, comp = ant.compartidos;
       mergePat(ant, c);
       if (!yo.admin) { ant.medicoId = dueno; if (dueno !== yo.id) ant.compartidos = comp; }
+      // quien pide una interconsulta comparte el expediente con el especialista
+      (ant.interconsultas || []).forEach(function (x) { if (!icAntes[x.id] && x.de === yo.id && esDoctor(M, x.para) && x.para !== ant.medicoId) { ant.compartidos = (ant.compartidos || []).slice(); if (ant.compartidos.indexOf(x.para) < 0) ant.compartidos.push(x.para); } });
       if (recep) {   // si agenda con otro doctor, ese doctor también ve el expediente
         ant.compartidos = (comp || []).slice();
         (ant.citas || []).forEach(function (ci) { if (ci.medicoId && ci.medicoId !== dueno && esDoctor(M, ci.medicoId) && ant.compartidos.indexOf(ci.medicoId) < 0) ant.compartidos.push(ci.medicoId); });
@@ -352,6 +373,7 @@ function atender(d) {
     }
     if (!c.borrado && c.expediente) exps[c.expediente] = c.id;
     c._srv = reloj++;
+    if (!c.borrado && !recep) avisarInterconsultas(M, icAntes, c, yo);
     var hoy0 = hoyMas(0);
     if (!c.borrado && c.correo) (c.citas || []).forEach(function (ci) {
       if (!citasAntes[ci.id] && ci.estado === 'pend' && ci.fecha >= hoy0 && !P().getProperty('conf_' + ci.id)) {

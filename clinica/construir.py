@@ -17,6 +17,10 @@ leer = lambda *p: open(os.path.join(*p), encoding='utf-8').read()
 src = leer(RAIZ, 'apps', 'expediente.html')
 datos = leer(AQUI, 'src', 'capa-datos.js')
 final = leer(AQUI, 'src', 'capa-final.js')
+_esp = leer(AQUI, 'src', 'especialidades.js')
+_ic = leer(AQUI, 'src', 'capa-especialidad-interconsulta.js')
+assert final.count('ojitos();\narrancar();') == 1
+final = _esp + '\n' + final.replace('ojitos();\narrancar();', _ic + '\nojitos();\narrancar();')
 gas = leer(AQUI, 'src', 'servidor-google.js')
 merge = re.search(r'/\*MERGE-INICIO\*/(.*?)/\*MERGE-FIN\*/', datos, re.S).group(1).strip()
 gas = gas.replace('/* __MERGE__ */', merge)
@@ -83,6 +87,30 @@ CSS = r'''
   .tipo-acceso button.on{border-color:var(--teal);background:#e8f0fa;color:var(--teal-deep);}
   .es-recep .solo-medico{display:none;}
   .pw-wrap{position:relative;display:block;}
+  .campana{position:relative;font-size:16px;}
+  @media (max-width:560px){
+    .topbar .mini{display:none;}
+    .topbar .salir{padding:6px 8px;margin-left:6px;font-size:12px;}
+    .topbar .logo{padding:4px 8px;} .topbar .logo img{height:30px;}
+    .topbar .brand{font-size:14px;min-width:0;}
+  }
+  .campana-n{position:absolute;top:-6px;right:-6px;background:#d93025;color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:1px 6px;}
+  .esp-card{border:1px solid var(--line);border-radius:12px;margin:12px 0;background:#fff;}
+  .esp-card summary{cursor:pointer;padding:11px 14px;font-weight:700;color:var(--teal-deep);font-size:14.5px;}
+  .esp-lleno{font-size:10.5px;background:#e8f0fa;color:var(--teal-deep);border-radius:8px;padding:2px 7px;margin-left:6px;}
+  .esp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 12px;padding:0 14px 12px;}
+  .esp-ancho{grid-column:1/-1;}
+  .esp-mas select{width:100%;margin-top:4px;}
+  .ic-item{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:10px 0;background:#fff;}
+  .ic-nueva{border-color:var(--teal);box-shadow:0 0 0 2px #e8f0fa;}
+  .ic-top{font-size:15px;}
+  .ic-meta{font-size:12.5px;color:var(--muted);margin-top:3px;}
+  .ic-motivo{margin-top:6px;font-size:13.5px;}
+  .ic-resp{margin-top:8px;background:#e8f6ee;border-radius:8px;padding:8px 10px;font-size:13px;}
+  .ic-epi{white-space:pre-wrap;font-size:12px;background:var(--cream-2);border-radius:8px;padding:10px;max-height:320px;overflow:auto;}
+  .ic-urg{font-size:10.5px;font-weight:700;border-radius:8px;padding:2px 7px;margin-left:4px;}
+  .ic-alta{background:#fde2e0;color:#b3261e;} .ic-media{background:#fff1d6;color:#8a5a00;} .ic-baja{background:#e8f0fa;color:var(--teal-deep);}
+  .ic-est{font-size:11px;color:var(--muted);margin-left:4px;}
   .pw-wrap input{padding-right:46px !important;}
   .pw-ojo{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:19px;cursor:pointer;padding:6px;line-height:1;}
   body.rol-recep .nav button[data-view="pacientes"], body.rol-recep .nav button[data-view="nuevo"], body.rol-recep .nav button[data-view="reportes"],
@@ -207,6 +235,7 @@ cambiar('''  <div class="brand">Expediente Clínico
   </div>
   <div class="spacer"></div>
   <div class="mini" id="statLine">—</div>
+  <button class="salir campana hidden" id="btnAvisos" onclick="showView('avisos')">🔔</button>
   <button class="salir hidden" id="btnSalir" onclick="salir()">Salir</button>''')
 cambiar('''  <button data-view="ajustes">Respaldo</button>
 </nav>''', '''  <button data-view="ajustes">Respaldo</button>
@@ -263,6 +292,16 @@ cambiar("""      <div id="cita_elegido" class="cita-elegido hidden"></div>""", "
 cambiar("""    <div id="citasLista"></div>""", """    <div class="card"><select id="cita_filtro" onchange="renderCitas()"></select><div id="calCitas" style="margin-top:10px"></div></div>
     <div id="citasLista"></div>""")
 cambiar("Si es nuevo, abrí primero su expediente en <b>Nuevo expediente</b>.", "Si es nuevo, tocá <b>+ Paciente nuevo</b>.")
+
+# ---------- consulta: valoración de la especialidad + EKG; expediente: interconsulta ----------
+cambiar('''      <div id="telemedNota" class="alert alert-info hidden"><b>Atención a distancia / Telemedicina.</b> Examen físico omitido y documentado según la modalidad WhatsApp.</div>''',
+        '''      <div id="telemedNota" class="alert alert-info hidden"><b>Atención a distancia / Telemedicina.</b> Examen físico omitido y documentado según la modalidad WhatsApp.</div>
+      <div id="espSeccion"></div>''')
+cambiar("    bloque('EXAMEN FÍSICO', e.examen);\n  } else {", "    bloque('EXAMEN FÍSICO', e.examen);\n  } else {")
+cambiar("  bloque('ANÁLISIS', e.analisis);", "  if(typeof espBloques==='function') espBloques(e).forEach(([t,x])=>bloque(t,x));\n  bloque('ANÁLISIS', e.analisis);")
+cambiar('''        <button class="btn btn-secondary" onclick="agendarPara(currentPatientId)">📅 Agendar cita</button>''',
+        '''        <button class="btn btn-secondary" onclick="agendarPara(currentPatientId)">📅 Agendar cita</button>
+        <button class="btn btn-secondary" onclick="abrirInterconsulta()">🤝 Solicitar interconsulta</button>''')
 
 # ---------- sin receta por ahora ----------
 cambiar('        <button class="btn btn-primary btn-sm" onclick="pdfReceta()">PDF Receta</button>\n', '')
@@ -334,9 +373,16 @@ VISTAS = '''
       <select id="m_rol" class="hidden" onchange="tipoAcceso(this.value)"><option value="medico">Médico</option><option value="recepcion">Recepcionista</option></select>
       <label>Nombre completo</label><input id="m_nombre" placeholder="Dra. … / nombre de la recepcionista">
       <div class="row2 solo-medico">
-        <div><label>Especialidad</label><input id="m_esp" placeholder="Medicina Interna y Geriatría"></div>
+        <div><label>Título</label><select id="m_tit"></select></div>
         <div><label>Código MINSA</label><input id="m_cod"></div>
       </div>
+      <div class="row2 solo-medico">
+        <div><label>Especialidad</label><select id="m_espSel" onchange="espSubOpciones('')"></select>
+          <input id="m_espOtra" class="hidden" placeholder="Escribí la especialidad" oninput="espComponer()" style="margin-top:6px"></div>
+        <div><label>Subespecialidad</label><select id="m_subSel" onchange="espSubOtra()"></select>
+          <input id="m_subOtra" class="hidden" placeholder="Escribí la subespecialidad" oninput="espComponer()" style="margin-top:6px"></div>
+      </div>
+      <input type="hidden" id="m_esp"><input type="hidden" id="m_sub">
       <div class="row2">
         <div><label>Correo (con este entra)</label><input id="m_correo" type="email" inputmode="email" autocapitalize="off" placeholder="correo@gmail.com"></div>
         <div><label>Teléfono</label><input id="m_tel" inputmode="tel"></div>
@@ -394,6 +440,35 @@ VISTAS = '''
         <div style="align-self:end"><button class="btn btn-ghost btn-sm" onclick="restaurarPlantilla()">Volver al mensaje original</button></div>
       </div>
     </div>
+  </div>
+
+  <!-- ===== VISTA: SOLICITAR INTERCONSULTA ===== -->
+  <div class="view" id="view-interconsulta">
+    <button class="btn btn-ghost btn-sm" onclick="abrirDetalle(IC_PACIENTE)">‹ Volver al expediente</button>
+    <div class="card">
+      <h2>🤝 Solicitar interconsulta</h2>
+      <div class="sub" id="ic_paciente"></div>
+      <div class="row2">
+        <div><label>Especialidad</label><select id="ic_esp" onchange="icFiltrarMedicos()"></select></div>
+        <div><label>Doctor</label><select id="ic_med"></select></div>
+      </div>
+      <label>Urgencia</label>
+      <select id="ic_urg"><option>Rutina</option><option>Prioritaria</option><option>Urgente</option></select>
+      <label>Motivo: ¿qué necesitás que valore?</label>
+      <textarea id="ic_motivo" placeholder="Ej: paciente con DM2 y deterioro cognitivo reciente, solicito valoración geriátrica integral." onchange="icActualizarEpi()"></textarea>
+      <label class="chk"><input type="checkbox" id="ic_agendar" checked> Pedir a recepción que agende la cita con el especialista</label>
+      <label>Epicrisis (se armó sola con el expediente; podés corregirla)</label>
+      <textarea id="ic_epi" style="min-height:260px;font-size:12.5px"></textarea>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="enviarInterconsulta()">📨 Compartir expediente y enviar</button>
+        <button class="btn btn-ghost btn-sm" onclick="abrirDetalle(IC_PACIENTE)">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VISTA: AVISOS (interconsultas) ===== -->
+  <div class="view" id="view-avisos">
+    <div class="card" id="listaAvisos"></div>
   </div>
 
   <!-- ===== VISTA: ACTIVIDAD (administrador) ===== -->
