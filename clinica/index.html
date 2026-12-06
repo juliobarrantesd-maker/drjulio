@@ -4116,7 +4116,9 @@ function pintarGoogle(){
     el.innerHTML = `<div class="alert alert-info" style="font-size:13px">✅ <b>Conectada.</b> Los expedientes de la clínica se guardan en Google y se ven en cualquier aparato.</div>`
       + (YO.admin? `<div class="paso"><div class="paso-t">Último paso (una sola vez)</div>
         <div class="paso-d">Tocá este botón y pegale el texto a Claude. Claude lo deja fijo en la app y desde ahí <b>cualquier doctor o la recepcionista abre la dirección de la app y entra con su correo</b>, sin pegar nada.</div>
-        <button class="btn btn-primary btn-sm" onclick="copiarTexto(enlaceConexion(),'Copiado ✓ Pegáselo a Claude')">📋 Copiar para Claude</button></div>` : '')
+        <button class="btn btn-primary btn-sm" onclick="copiarTexto(enlaceConexion(),'Copiado ✓ Pegáselo a Claude')">📋 Copiar para Claude</button>
+        <div class="paso-d" style="margin-top:10px">Si copiar no funciona, este es el mismo texto:</div>
+        <textarea id="textoParaClaude" readonly onclick="this.select()" style="font-family:monospace;font-size:12px;min-height:70px">${esc(enlaceConexion())}</textarea></div>` : '')
       + `<button class="btn btn-ghost btn-sm" onclick="sincronizar().then(ok=>toast(ok?'Todo al día ✓':'No se pudo conectar'))">🔄 Revisar ahora</button>`
       + (YO.admin? ` <button class="btn btn-ghost btn-sm" onclick="desconectarClinica()">Desconectar este aparato</button>` : '');
     return;
