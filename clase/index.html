@@ -32,6 +32,8 @@ button{cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:10px 1
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:calc(clamp(18px,4vw,40px) + env(safe-area-inset-top,0px)) 16px 120px}
 .step{display:flex;gap:12px;align-items:flex-start;margin:6px 0 4px}.step span{flex:none;width:34px;height:34px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:900}.step p{margin:4px 0 0;font-weight:700}
+.up{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin:8px 0 0;border-radius:14px;background:var(--leaf);color:#fff;font-size:18px;font-weight:800;cursor:pointer}
+.up:focus-within{outline:3px solid var(--sun)}
 .btn2{width:100%;margin-top:10px;background:var(--sky);color:#fff;font-size:18px;min-height:54px}
 .sep{border:0;border-top:2px dashed var(--line);margin:22px 0 10px}
 .top{padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
@@ -102,7 +104,10 @@ h2{font-size:24px;margin:34px 0 12px}
   <h1>Mi Clase</h1>
   <p class="sub">Tu clase de corrido, convertida en tarjetas para darla con el grupo, con tus mismas palabras.</p>
   <form id="f" class="panel">
-    <div class="step"><span>1</span><p>Pegá aquí tu clase de corrido, tal como la ibas a leer.</p></div>
+    <div class="step"><span>1</span><p>Subí el documento de tu clase, o pegá el texto aquí abajo.</p></div>
+    <label class="up" for="file">Subir documento (Word, PDF o texto)</label>
+    <input type="file" id="file" accept=".docx,.pdf,.txt,.md,.rtf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+    <div class="msg" id="msgF" role="status"></div>
     <textarea id="apuntes" style="min-height:200px" aria-label="Tu clase" placeholder="Pegá aquí todo el texto de la clase."></textarea>
     <div class="row">
       <div><label for="tema">Título <small>(opcional)</small></label>
@@ -244,9 +249,44 @@ function parseClase(txt){
   const dif=(Array.isArray(o.preguntasDificiles)?o.preguntasDificiles:[]).filter(q=>q&&q.pregunta).map(q=>({pregunta:String(q.pregunta),respuesta:Array.isArray(q.respuesta)?q.respuesta.map(String):[String(q.respuesta||'')]}));
   return{titulo:String(o.titulo||'Mi clase'),pasos,dif};
 }
+const loadJS=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('net'));document.head.appendChild(s)});
+let mammothP=null,pdfP=null;
+async function leerDoc(f){
+  const n=f.name.toLowerCase();
+  if(n.endsWith('.docx')){
+    if(!mammothP)mammothP=loadJS('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js').catch(e=>{mammothP=null;throw e});
+    await mammothP;
+    const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});return r.value;
+  }
+  if(n.endsWith('.pdf')){
+    if(!pdfP)pdfP=loadJS('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js').then(()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}).catch(e=>{pdfP=null;throw e});
+    await pdfP;
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;const out=[];
+    for(let i=1;i<=pdf.numPages;i++){const tc=await (await pdf.getPage(i)).getTextContent();let t='';tc.items.forEach(it=>{t+=it.str+(it.hasEOL?'\n':'')});out.push(t)}
+    return out.join('\n\n');
+  }
+  if(n.endsWith('.doc'))throw new Error('doc');
+  let t=await f.text();
+  if(n.endsWith('.rtf'))t=t.replace(/\\par[d]?/g,'\n').replace(/\{\*?\\[^{}]+}|[{}]|\\[a-z]+-?\d* ?/gi,'');
+  return t;
+}
+$('#file').onchange=async e=>{
+  const f=e.target.files[0],m=$('#msgF');e.target.value='';if(!f)return;
+  m.className='msg';m.textContent='Leyendo «'+f.name+'»…';
+  try{
+    const t=(await leerDoc(f)).replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();
+    if(t.length<40)throw new Error('vacio');
+    $('#apuntes').value=t;
+    if(!$('#tema').value.trim())$('#tema').value=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');
+    m.textContent='Listo ✓ Se cargó tu clase. Ahora seguí con el paso 2.';
+  }catch(err){
+    m.classList.add('err');
+    m.textContent=err.message==='doc'?'Ese Word es del formato viejo (.doc). Abrilo y guardalo como .docx, o copiá y pegá el texto.':err.message==='net'?'Para leer Word o PDF se necesita internet. Conectate y probá otra vez.':err.message==='vacio'?'No encontré texto en ese documento. Si es una foto o un escaneo, copiá y pegá el texto.':'No se pudo leer ese documento. Probá copiando y pegando el texto.';
+  }
+};
 $('#copyP').onclick=async()=>{
   const apuntes=$('#apuntes').value.trim(),m=$('#msg1');m.className='msg';
-  if(apuntes.length<80){m.textContent='Primero pegá el texto de tu clase en el paso 1.';m.classList.add('err');$('#apuntes').focus();return}
+  if(apuntes.length<80){m.textContent='Primero subí tu documento o pegá el texto de tu clase en el paso 1.';m.classList.add('err');$('#apuntes').focus();return}
   const txt=prompt(apuntes,$('#tema').value.trim(),$('#ver').value);
   let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
   if(!ok){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(e){}t.remove()}
@@ -377,5 +417,6 @@ renderList();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
+<script src="../shared/actualizar.js" data-cache="miclase-" data-en="#home"></script>
 </body>
 </html>
