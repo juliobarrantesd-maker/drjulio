@@ -272,7 +272,7 @@ function pintarMedicos(){
   $id('listaMedicos').innerHTML = meds.map(m=>`<div class="med-item ${m.activo===false?'apagado':''}" onclick="editarMedico('${m.id}')">
       <div class="avatar">${esc(String(m.nombre||'?').replace(/^(dr|dra)\.?\s+/i,'').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase())}</div>
       <div class="pinfo"><div class="pname">${esc(m.nombre)} ${m.admin?'<span class="tag-admin">Administrador</span>':''}${m.rol==='recepcion'?'<span class="tag-med">Recepción</span>':''} ${m.pendiente?'<span class="tag-off">Esperando aprobación — tocá para aprobar</span>':m.activo===false?'<span class="tag-off">Desactivado</span>':''}</div>
-      <div class="pmeta">${esc(m.especialidad||'')}${m.codigo?' · Cód. MINSA '+esc(m.codigo):''} · entra con: <b>${esc(correoDe(m)||usuarioDe(m))}</b></div></div>
+      <div class="pmeta">${esc(espDe(m))}${m.codigo?' · Cód. MINSA '+esc(m.codigo):''} · entra con: <b>${esc(correoDe(m)||usuarioDe(m))}</b></div></div>
       <div class="pexp">✏️</div></div>`).join('') || '<div class="muted">Todavía no hay médicos.</div>';
 }
 function tipoAcceso(rol){
@@ -316,7 +316,7 @@ async function guardarMedico(){
   const id=editMed || ('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const ant=FULL.medicos[id]||{};
   if(ant.admin && $id('m_admin').value!=='1' && id!==YO.id && !confirm(nombre+' es administrador(a). ¿Seguro que le querés QUITAR lo de administrador? (Si no, tocá Cancelar)')){ $id('m_admin').value='1'; return; }
-  const m=Object.assign({}, ant, {id, nombre, usuario, especialidad:$id('m_esp').value.trim(), codigo:$id('m_cod').value.trim(), tel:$id('m_tel').value.trim(), correo, admin:$id('m_admin').value==='1', rol:$id('m_rol').value, activo:ant.activo!==false});
+  const m=Object.assign({}, ant, {id, nombre, usuario, especialidad:$id('m_esp').value.trim(), subespecialidad:$id('m_sub').value.trim(), titulo:$id('m_tit').value, codigo:$id('m_cod').value.trim(), tel:$id('m_tel').value.trim(), correo, admin:$id('m_admin').value==='1', rol:$id('m_rol').value, activo:ant.activo!==false});
   if(m.rol==='recepcion'){ m.admin=false; if(id===YO.id) return alert('El administrador no puede ser recepcionista.'); }
   if(id===YO.id) m.admin=true;   // el administrador no se puede quitar a sí mismo
   if(pin) m.pinHash=await hashPin(id,pin);
@@ -424,7 +424,7 @@ function pintarResumen(){
     const u=ultimoAcceso(m.id);
     return `<div class="res-card" onclick="verPacientesDe('${m.id}')">
       <div class="res-n">${esc(m.nombre)}${m.activo===false?' <span class="tag-off">Desactivado</span>':''}</div>
-      <div class="res-e">${esc(m.especialidad||'')}</div>
+      <div class="res-e">${esc(espDe(m))}</div>
       <div class="res-nums"><div><b>${pac}</b>pacientes</div><div><b>${con}</b>consultas</div><div><b>${conHoy}</b>hoy</div></div>
       <div class="res-u">Última vez que entró: <b>${u?horaBonitaAct(u):'nunca'}</b></div></div>`;
   }).join('');

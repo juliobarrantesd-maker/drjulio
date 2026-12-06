@@ -326,6 +326,30 @@
   .tipo-acceso button.on{border-color:var(--teal);background:#e8f0fa;color:var(--teal-deep);}
   .es-recep .solo-medico{display:none;}
   .pw-wrap{position:relative;display:block;}
+  .campana{position:relative;font-size:16px;}
+  @media (max-width:560px){
+    .topbar .mini{display:none;}
+    .topbar .salir{padding:6px 8px;margin-left:6px;font-size:12px;}
+    .topbar .logo{padding:4px 8px;} .topbar .logo img{height:30px;}
+    .topbar .brand{font-size:14px;min-width:0;}
+  }
+  .campana-n{position:absolute;top:-6px;right:-6px;background:#d93025;color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:1px 6px;}
+  .esp-card{border:1px solid var(--line);border-radius:12px;margin:12px 0;background:#fff;}
+  .esp-card summary{cursor:pointer;padding:11px 14px;font-weight:700;color:var(--teal-deep);font-size:14.5px;}
+  .esp-lleno{font-size:10.5px;background:#e8f0fa;color:var(--teal-deep);border-radius:8px;padding:2px 7px;margin-left:6px;}
+  .esp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 12px;padding:0 14px 12px;}
+  .esp-ancho{grid-column:1/-1;}
+  .esp-mas select{width:100%;margin-top:4px;}
+  .ic-item{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:10px 0;background:#fff;}
+  .ic-nueva{border-color:var(--teal);box-shadow:0 0 0 2px #e8f0fa;}
+  .ic-top{font-size:15px;}
+  .ic-meta{font-size:12.5px;color:var(--muted);margin-top:3px;}
+  .ic-motivo{margin-top:6px;font-size:13.5px;}
+  .ic-resp{margin-top:8px;background:#e8f6ee;border-radius:8px;padding:8px 10px;font-size:13px;}
+  .ic-epi{white-space:pre-wrap;font-size:12px;background:var(--cream-2);border-radius:8px;padding:10px;max-height:320px;overflow:auto;}
+  .ic-urg{font-size:10.5px;font-weight:700;border-radius:8px;padding:2px 7px;margin-left:4px;}
+  .ic-alta{background:#fde2e0;color:#b3261e;} .ic-media{background:#fff1d6;color:#8a5a00;} .ic-baja{background:#e8f0fa;color:var(--teal-deep);}
+  .ic-est{font-size:11px;color:var(--muted);margin-left:4px;}
   .pw-wrap input{padding-right:46px !important;}
   .pw-ojo{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:19px;cursor:pointer;padding:6px;line-height:1;}
   body.rol-recep .nav button[data-view="pacientes"], body.rol-recep .nav button[data-view="nuevo"], body.rol-recep .nav button[data-view="reportes"],
@@ -442,6 +466,7 @@
   </div>
   <div class="spacer"></div>
   <div class="mini" id="statLine">—</div>
+  <button class="salir campana hidden" id="btnAvisos" onclick="showView('avisos')">🔔</button>
   <button class="salir hidden" id="btnSalir" onclick="salir()">Salir</button>
 </div>
 
@@ -482,6 +507,7 @@
       <div class="actions">
         <button class="btn btn-primary" onclick="nuevoEncuentro()">+ Nueva evolución (SOAP)</button>
         <button class="btn btn-secondary" onclick="agendarPara(currentPatientId)">📅 Agendar cita</button>
+        <button class="btn btn-secondary" onclick="abrirInterconsulta()">🤝 Solicitar interconsulta</button>
         <button class="btn btn-secondary btn-sm" onclick="reporteCronologico()">Reporte cronológico</button>
         <button class="btn btn-ghost btn-sm" onclick="editarPaciente()">Editar datos del paciente</button>
         <button class="btn btn-danger btn-sm" onclick="eliminarPaciente()">Eliminar paciente</button>
@@ -592,6 +618,7 @@
         <textarea id="e_examen" style="display:none"></textarea>
       </div>
       <div id="telemedNota" class="alert alert-info hidden"><b>Atención a distancia / Telemedicina.</b> Examen físico omitido y documentado según la modalidad WhatsApp.</div>
+      <div id="espSeccion"></div>
 
       <div class="section-title">Análisis</div>
       <label>Análisis (resultados de laboratorio y exámenes, interpretación clínica, evolución)</label>
@@ -869,9 +896,16 @@
       <select id="m_rol" class="hidden" onchange="tipoAcceso(this.value)"><option value="medico">Médico</option><option value="recepcion">Recepcionista</option></select>
       <label>Nombre completo</label><input id="m_nombre" placeholder="Dra. … / nombre de la recepcionista">
       <div class="row2 solo-medico">
-        <div><label>Especialidad</label><input id="m_esp" placeholder="Medicina Interna y Geriatría"></div>
+        <div><label>Título</label><select id="m_tit"></select></div>
         <div><label>Código MINSA</label><input id="m_cod"></div>
       </div>
+      <div class="row2 solo-medico">
+        <div><label>Especialidad</label><select id="m_espSel" onchange="espSubOpciones('')"></select>
+          <input id="m_espOtra" class="hidden" placeholder="Escribí la especialidad" oninput="espComponer()" style="margin-top:6px"></div>
+        <div><label>Subespecialidad</label><select id="m_subSel" onchange="espSubOtra()"></select>
+          <input id="m_subOtra" class="hidden" placeholder="Escribí la subespecialidad" oninput="espComponer()" style="margin-top:6px"></div>
+      </div>
+      <input type="hidden" id="m_esp"><input type="hidden" id="m_sub">
       <div class="row2">
         <div><label>Correo (con este entra)</label><input id="m_correo" type="email" inputmode="email" autocapitalize="off" placeholder="correo@gmail.com"></div>
         <div><label>Teléfono</label><input id="m_tel" inputmode="tel"></div>
@@ -929,6 +963,35 @@
         <div style="align-self:end"><button class="btn btn-ghost btn-sm" onclick="restaurarPlantilla()">Volver al mensaje original</button></div>
       </div>
     </div>
+  </div>
+
+  <!-- ===== VISTA: SOLICITAR INTERCONSULTA ===== -->
+  <div class="view" id="view-interconsulta">
+    <button class="btn btn-ghost btn-sm" onclick="abrirDetalle(IC_PACIENTE)">‹ Volver al expediente</button>
+    <div class="card">
+      <h2>🤝 Solicitar interconsulta</h2>
+      <div class="sub" id="ic_paciente"></div>
+      <div class="row2">
+        <div><label>Especialidad</label><select id="ic_esp" onchange="icFiltrarMedicos()"></select></div>
+        <div><label>Doctor</label><select id="ic_med"></select></div>
+      </div>
+      <label>Urgencia</label>
+      <select id="ic_urg"><option>Rutina</option><option>Prioritaria</option><option>Urgente</option></select>
+      <label>Motivo: ¿qué necesitás que valore?</label>
+      <textarea id="ic_motivo" placeholder="Ej: paciente con DM2 y deterioro cognitivo reciente, solicito valoración geriátrica integral." onchange="icActualizarEpi()"></textarea>
+      <label class="chk"><input type="checkbox" id="ic_agendar" checked> Pedir a recepción que agende la cita con el especialista</label>
+      <label>Epicrisis (se armó sola con el expediente; podés corregirla)</label>
+      <textarea id="ic_epi" style="min-height:260px;font-size:12.5px"></textarea>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="enviarInterconsulta()">📨 Compartir expediente y enviar</button>
+        <button class="btn btn-ghost btn-sm" onclick="abrirDetalle(IC_PACIENTE)">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VISTA: AVISOS (interconsultas) ===== -->
+  <div class="view" id="view-avisos">
+    <div class="card" id="listaAvisos"></div>
   </div>
 
   <!-- ===== VISTA: ACTIVIDAD (administrador) ===== -->
@@ -1036,8 +1099,12 @@ function mergePat(cur, inc){
   (inc.citas||[]).forEach(function(c){ var x=cm[c.id]; if(!x || (c.mod||'')>(x.mod||'')) cm[c.id]=c; });
   var borrado=!!(cur.borrado||inc.borrado);
   if((Number(inc._upd)||0) > (Number(cur._upd)||0)){
-    for(k in inc){ if(k!=='encuentros' && k!=='citas' && k!=='_srv') cur[k]=inc[k]; }
+    for(k in inc){ if(k!=='encuentros' && k!=='citas' && k!=='interconsultas' && k!=='_srv') cur[k]=inc[k]; }
   }
+  var im={};
+  (cur.interconsultas||[]).forEach(function(x){ im[x.id]=x; });
+  (inc.interconsultas||[]).forEach(function(x){ var y=im[x.id]; if(!y || (x.mod||'')>(y.mod||'')) im[x.id]=y? Object.assign({}, y, x) : x; });
+  if(Object.keys(im).length) cur.interconsultas=Object.keys(im).map(function(i){ return im[i]; });
   cur.encuentros=Object.keys(em).map(function(i){ return em[i]; }).filter(function(e){ return borrE.indexOf(e.id)<0; });
   cur.citas=Object.keys(cm).map(function(i){ return cm[i]; }).filter(function(c){ return borrC.indexOf(c.id)<0; });
   if(borrE.length) cur._encBorr=borrE;
@@ -1106,7 +1173,7 @@ function anotarCambios(a, p){
   Object.keys(ea).forEach(id=>{ if(!ep[id]){ p._encBorr=(p._encBorr||[]).concat(id); registrar('Borró una consulta de', n); } });
   (p.citas||[]).forEach(c=>{ if(!ca[c.id]) registrar('Agendó cita a', n+' — '+(c.fecha||'')+(c.hora?' '+c.hora:'')+(c.medicoId?' con '+nombreMedico(c.medicoId):'')); });
   Object.keys(ca).forEach(id=>{ if(!cp[id]) p._citBorr=(p._citBorr||[]).concat(id); });
-  const cab=o=>{ const x=Object.assign({},o); ['encuentros','citas','_upd','_encBorr','_citBorr','modificado'].forEach(k=>delete x[k]); return JSON.stringify(x); };
+  const cab=o=>{ const x=Object.assign({},o); ['encuentros','citas','interconsultas','_upd','_encBorr','_citBorr','modificado'].forEach(k=>delete x[k]); return JSON.stringify(x); };
   if(cab(a)!==cab(p)) registrar('Actualizó los datos de', n);
 }
 function registrar(accion, detalle){
@@ -2403,6 +2470,7 @@ function pdfNota(){
   } else {
     bloque('EXAMEN FÍSICO', 'Atención a distancia / Telemedicina. Examen físico no realizado.');
   }
+  if(typeof espBloques==='function') espBloques(e).forEach(([t,x])=>bloque(t,x));
   bloque('ANÁLISIS', e.analisis);
   bloque('IMPRESIÓN DIAGNÓSTICA', e.dx);
   bloque('PLAN TERAPÉUTICO E INDICACIONES', e.plan);
@@ -3515,7 +3583,7 @@ function guardarMedico(M, m) {
   M.m[m.id] = m;
 }
 function publico(m) {
-  return { id: m.id, nombre: m.nombre, usuario: m.usuario, especialidad: m.especialidad || '', codigo: m.codigo || '',
+  return { id: m.id, nombre: m.nombre, usuario: m.usuario, especialidad: m.especialidad || '', subespecialidad: m.subespecialidad || '', titulo: m.titulo || '', codigo: m.codigo || '',
     tel: m.tel || '', correo: m.correo || '', admin: !!m.admin, rol: m.rol || 'medico', activo: m.activo !== false, pendiente: !!m.pendiente, firma: m.firma || null };
 }
 function porCorreo(M, c) {
@@ -3552,7 +3620,25 @@ function guardarPaciente(X, p) {
 /* La recepción solo maneja datos para agendar: nunca recibe ni cambia lo clínico */
 var CAMPOS_RECEP = ['id', 'expediente', 'nombre', 'cedula', 'fnac', 'edad', 'sexo', 'telefono', 'correo', 'direccion', 'procedencia',
   'medicoId', 'compartidos', 'citas', '_citBorr', '_upd', 'borrado', 'creado', 'modificado'];
-function soloRecep(p) { var o = {}; CAMPOS_RECEP.forEach(function (k) { if (p[k] !== undefined) o[k] = p[k]; }); o.encuentros = []; return o; }
+function soloRecep(p) { var o = {}; CAMPOS_RECEP.forEach(function (k) { if (p[k] !== undefined) o[k] = p[k]; }); o.encuentros = [];
+  // de las interconsultas, la recepción solo sabe con quién hay que agendar
+  if (p.interconsultas) o.interconsultas = p.interconsultas.map(function (x) { return { id: x.id, para: x.para, paraNombre: x.paraNombre, de: x.de, deNombre: x.deNombre, urgencia: x.urgencia, agendar: x.agendar, estado: x.estado, fecha: x.fecha, mod: x.mod }; });
+  return o; }
+function avisarInterconsultas(M, antes, p, yo) {
+  (p.interconsultas || []).forEach(function (ic) {
+    var a = antes[ic.id], para = M.m[ic.para], de = M.m[ic.de];
+    if (!a && ic.de === yo.id && para) {
+      correoA(para.correo, (ic.urgencia === 'Urgente' ? '🔴 URGENTE — ' : '') + yo.nombre + ' te pide interconsulta — Clínica Seniors',
+        'Hola ' + para.nombre + ',\n\n' + yo.nombre + ' te pide una interconsulta para el paciente ' + p.nombre + ' (Exp. ' + (p.expediente || '') + ').\n\nUrgencia: ' + (ic.urgencia || 'Rutina') +
+        '\nMotivo: ' + ic.motivo + '\n\n' + (ic.agendar ? 'Se le pidió a recepción que agende la cita con vos.\n\n' : '') + (ic.epicrisis || '') + '\n\nEntrá a ' + APP + ' → 🔔 para aceptarla y responder.');
+      if (ic.agendar) Object.keys(M.m).forEach(function (k) { var r = M.m[k]; if (r.rol === 'recepcion' && r.activo !== false && !r.eliminado)
+        correoA(r.correo, 'Agendar cita de interconsulta — ' + p.nombre, 'Hola ' + r.nombre + ',\n\nPor favor agendá una cita para ' + p.nombre + (p.telefono ? ' (tel. ' + p.telefono + ')' : '') + ' con ' + para.nombre + '.\nUrgencia: ' + (ic.urgencia || 'Rutina') + '\n\nEntrá a ' + APP + ' → 🔔.'); });
+    } else if (a && a !== ic.estado && (ic.estado === 'respondida' || ic.estado === 'rechazada') && de) {
+      correoA(de.correo, (ic.estado === 'respondida' ? 'Respuesta de interconsulta' : 'Interconsulta no aceptada') + ' — ' + p.nombre,
+        'Hola ' + de.nombre + ',\n\n' + (para ? para.nombre : 'El especialista') + (ic.estado === 'respondida' ? ' respondió' : ' no puede atender') + ' la interconsulta de ' + p.nombre + '.\n\n' + (ic.respuesta || '') + '\n\nEntrá a ' + APP + ' → 🔔.');
+    }
+  });
+}
 function esDoctor(M, id) { var m = M.m[id]; return !!m && m.rol !== 'recepcion'; }
 function ve(p, yo) { return !!p && (yo.admin || yo.rol === 'recepcion' || p.medicoId === yo.id || (p.compartidos || []).indexOf(yo.id) >= 0); }
 function expLibre(exps, anio) {
@@ -3585,8 +3671,12 @@ function mergePat(cur, inc){
   (inc.citas||[]).forEach(function(c){ var x=cm[c.id]; if(!x || (c.mod||'')>(x.mod||'')) cm[c.id]=c; });
   var borrado=!!(cur.borrado||inc.borrado);
   if((Number(inc._upd)||0) > (Number(cur._upd)||0)){
-    for(k in inc){ if(k!=='encuentros' && k!=='citas' && k!=='_srv') cur[k]=inc[k]; }
+    for(k in inc){ if(k!=='encuentros' && k!=='citas' && k!=='interconsultas' && k!=='_srv') cur[k]=inc[k]; }
   }
+  var im={};
+  (cur.interconsultas||[]).forEach(function(x){ im[x.id]=x; });
+  (inc.interconsultas||[]).forEach(function(x){ var y=im[x.id]; if(!y || (x.mod||'')>(y.mod||'')) im[x.id]=y? Object.assign({}, y, x) : x; });
+  if(Object.keys(im).length) cur.interconsultas=Object.keys(im).map(function(i){ return im[i]; });
   cur.encuentros=Object.keys(em).map(function(i){ return em[i]; }).filter(function(e){ return borrE.indexOf(e.id)<0; });
   cur.citas=Object.keys(cm).map(function(i){ return cm[i]; }).filter(function(c){ return borrC.indexOf(c.id)<0; });
   if(borrE.length) cur._encBorr=borrE;
@@ -3751,15 +3841,18 @@ function atender(d) {
   (d.cambios || []).forEach(function (c) {
     if (!c || !c.id) return;
     var recep = yo.rol === 'recepcion' && !yo.admin;
-    if (recep) { c = soloRecep(c); delete c.borrado; }
+    if (recep) { c = soloRecep(c); delete c.borrado; delete c.interconsultas; }
     var ant = X.porId[c.id];
     var citasAntes = {}; ((ant && ant.citas) || []).forEach(function (ci) { citasAntes[ci.id] = 1; });
+    var icAntes = {}; ((ant && ant.interconsultas) || []).forEach(function (x) { icAntes[x.id] = x.estado; });
     if (ant) {
       if (!ve(ant, yo)) return;
       if (c.borrado && !ant.borrado && !yo.admin && ant.medicoId !== yo.id) return;
       var dueno = ant.medicoId, comp = ant.compartidos;
       mergePat(ant, c);
       if (!yo.admin) { ant.medicoId = dueno; if (dueno !== yo.id) ant.compartidos = comp; }
+      // quien pide una interconsulta comparte el expediente con el especialista
+      (ant.interconsultas || []).forEach(function (x) { if (!icAntes[x.id] && x.de === yo.id && esDoctor(M, x.para) && x.para !== ant.medicoId) { ant.compartidos = (ant.compartidos || []).slice(); if (ant.compartidos.indexOf(x.para) < 0) ant.compartidos.push(x.para); } });
       if (recep) {   // si agenda con otro doctor, ese doctor también ve el expediente
         ant.compartidos = (comp || []).slice();
         (ant.citas || []).forEach(function (ci) { if (ci.medicoId && ci.medicoId !== dueno && esDoctor(M, ci.medicoId) && ant.compartidos.indexOf(ci.medicoId) < 0) ant.compartidos.push(ci.medicoId); });
@@ -3776,6 +3869,7 @@ function atender(d) {
     }
     if (!c.borrado && c.expediente) exps[c.expediente] = c.id;
     c._srv = reloj++;
+    if (!c.borrado && !recep) avisarInterconsultas(M, icAntes, c, yo);
     var hoy0 = hoyMas(0);
     if (!c.borrado && c.correo) (c.citas || []).forEach(function (ci) {
       if (!citasAntes[ci.id] && ci.estado === 'pend' && ci.fecha >= hoy0 && !P().getProperty('conf_' + ci.id)) {
@@ -3816,6 +3910,348 @@ function atender(d) {
 
 </script>
 <script>
+/* ================= ESPECIALIDADES DE LA CLÍNICA =================
+   Catálogo para el formulario de Médicos (título, especialidad, subespecialidad) y,
+   para cada especialidad, lo que se registra al final del examen físico.
+   La lectura de EKG está en TODAS las especialidades. */
+const TITULOS = ['Dr.', 'Dra.', 'Lic.', 'MSc.', 'Enf.', 'Téc.'];
+const ESPECIALIDADES = [
+  {n:'Medicina General', p:'general', sub:['Medicina General Integral','Medicina Familiar','Medicina del Trabajo','Medicina Estética','Medicina de Emergencias']},
+  {n:'Medicina Familiar', p:'general', sub:['Atención Primaria','Cuidados Paliativos']},
+  {n:'Medicina Interna', p:'interna', sub:['Geriatría','Endocrinología','Diabetología','Cardiología','Nefrología','Gastroenterología','Neumología','Reumatología','Infectología','Hematología','Oncología Médica','Medicina Crítica']},
+  {n:'Geriatría', p:'geriatria', sub:['Psicogeriatría','Cuidados Paliativos','Rehabilitación Geriátrica']},
+  {n:'Diabetología', p:'diabetes', sub:['Pie Diabético','Diabetes Gestacional','Obesidad y Metabolismo']},
+  {n:'Endocrinología', p:'diabetes', sub:['Diabetología','Tiroides','Obesidad','Endocrinología Pediátrica']},
+  {n:'Cardiología', p:'cardio', sub:['Ecocardiografía','Electrofisiología','Cardiología Intervencionista','Insuficiencia Cardíaca','Rehabilitación Cardíaca']},
+  {n:'Neumología', p:'neumo', sub:['Asma y EPOC','Sueño','Fibrosis Pulmonar']},
+  {n:'Gastroenterología', p:'gastro', sub:['Endoscopía','Hepatología','Enfermedad Inflamatoria Intestinal']},
+  {n:'Coloproctología', p:'colo', sub:['Cirugía Colorrectal','Piso Pélvico','Endoscopía Digestiva Baja']},
+  {n:'Nefrología', p:'nefro', sub:['Diálisis','Trasplante Renal','Nefrología Pediátrica']},
+  {n:'Urología', p:'uro', sub:['Andrología','Urología Oncológica','Urodinamia','Urología Pediátrica']},
+  {n:'Reumatología', p:'reuma', sub:['Osteoporosis','Enfermedades Autoinmunes']},
+  {n:'Infectología', p:'interna', sub:['VIH','Infecciones Tropicales']},
+  {n:'Hematología', p:'interna', sub:['Hemostasia','Hemato-oncología']},
+  {n:'Oncología', p:'interna', sub:['Oncología Médica','Radioterapia','Mastología']},
+  {n:'Neurología', p:'neuro', sub:['Epilepsia','Demencias y Memoria','Enfermedad Vascular Cerebral','Neurofisiología','Neurología Pediátrica']},
+  {n:'Neurocirugía', p:'neuro', sub:['Columna','Neurocirugía Funcional']},
+  {n:'Psiquiatría', p:'psiquiatria', sub:['Psiquiatría de Adultos','Psiquiatría Infanto-juvenil','Psicogeriatría','Adicciones','Psiquiatría de Enlace']},
+  {n:'Psicología', p:'psicologia', sub:['Psicología Clínica','Neuropsicología','Psicología Infantil','Psicología de Pareja y Familia','Psicogerontología','Psicología de la Salud']},
+  {n:'Ortopedia y Traumatología', p:'orto', sub:['Columna','Hombro y Codo','Mano','Cadera','Rodilla','Pie y Tobillo','Ortopedia Pediátrica','Medicina Deportiva','Traumatología']},
+  {n:'Medicina Física y Rehabilitación', p:'rehab', sub:['Fisioterapia','Terapia Ocupacional','Rehabilitación Neurológica','Rehabilitación Cardíaca']},
+  {n:'Fisioterapia', p:'rehab', sub:['Fisioterapia Deportiva','Fisioterapia Neurológica','Fisioterapia Respiratoria','Fisioterapia Geriátrica']},
+  {n:'Nutrición', p:'nutricion', sub:['Nutrición Clínica','Nutrición Deportiva','Nutrición Pediátrica','Nutrición Renal','Nutrición en Diabetes','Obesidad']},
+  {n:'Pediatría', p:'pedia', sub:['Neonatología','Gastroenterología Pediátrica','Neumología Pediátrica','Neurología Pediátrica','Endocrinología Pediátrica']},
+  {n:'Ginecología y Obstetricia', p:'gineco', sub:['Medicina Materno Fetal','Medicina Reproductiva','Oncología Ginecológica','Climaterio y Menopausia','Colposcopía','Uroginecología']},
+  {n:'Cirugía General', p:'cirugia', sub:['Cirugía Laparoscópica','Cirugía Bariátrica','Coloproctología','Cirugía Oncológica','Cirugía de Mama']},
+  {n:'Cirugía Vascular y Angiología', p:'vascular', sub:['Flebología','Pie Diabético','Cirugía Endovascular']},
+  {n:'Cirugía Plástica', p:'cirugia', sub:['Cirugía Reconstructiva','Cirugía Estética','Quemados']},
+  {n:'Dermatología', p:'derma', sub:['Dermatología Estética','Dermatología Pediátrica','Dermatoscopía','Tricología']},
+  {n:'Oftalmología', p:'oftalmo', sub:['Retina','Glaucoma','Córnea','Oftalmología Pediátrica']},
+  {n:'Otorrinolaringología', p:'orl', sub:['Audiología','Rinología','Laringología']},
+  {n:'Alergología e Inmunología', p:'alergia', sub:['Alergia Pediátrica','Inmunología Clínica']},
+  {n:'Anestesiología', p:'dolor', sub:['Medicina del Dolor','Cuidados Paliativos']},
+  {n:'Medicina del Dolor', p:'dolor', sub:['Dolor Crónico','Cuidados Paliativos']},
+  {n:'Medicina del Deporte', p:'orto', sub:['Rehabilitación Deportiva']},
+  {n:'Odontología', p:'odonto', sub:['Odontología General','Ortodoncia','Endodoncia','Periodoncia','Odontopediatría','Cirugía Maxilofacial','Prótesis']},
+  {n:'Radiología e Imagen', p:'general', sub:['Ultrasonido','Tomografía','Resonancia']},
+  {n:'Enfermería', p:'enfermeria', sub:['Cuidado de Heridas','Educación en Diabetes','Geriatría']}
+];
+/* subespecialidades que traen su propia valoración */
+const SUB_PLANTILLA = {'Geriatría':'geriatria','Psicogeriatría':'geriatria','Endocrinología':'diabetes','Diabetología':'diabetes','Cardiología':'cardio','Nefrología':'nefro',
+  'Gastroenterología':'gastro','Neumología':'neumo','Reumatología':'reuma','Coloproctología':'colo','Pie Diabético':'diabetes','Medicina Deportiva':'orto',
+  'Fisioterapia':'rehab','Obesidad':'nutricion','Obesidad y Metabolismo':'nutricion','Nutrición en Diabetes':'nutricion','Medicina del Dolor':'dolor','Neurología Pediátrica':'neuro',
+  'Columna':'orto','Demencias y Memoria':'neuro','Adicciones':'psiquiatria','Neuropsicología':'psicologia','Psicogerontología':'psicologia'};
+
+const MENTAL = [
+  {k:'apariencia', n:'Apariencia y conducta', t:'txt', ph:'Aseo, vestimenta, contacto visual, actitud'},
+  {k:'conciencia', n:'Conciencia y orientación', t:'txt', ph:'Alerta, orientado en tiempo, espacio y persona'},
+  {k:'atencion', n:'Atención y memoria', t:'txt'},
+  {k:'lenguaje', n:'Lenguaje', t:'txt', ph:'Fluido, coherente, velocidad, tono'},
+  {k:'animo', n:'Estado de ánimo / afecto', t:'txt', ph:'Eutímico, deprimido, ansioso, irritable; afecto congruente / aplanado'},
+  {k:'pensamiento', n:'Pensamiento (curso y contenido)', t:'txt', ph:'Ideas delirantes, obsesivas, de muerte, de culpa…'},
+  {k:'percepcion', n:'Sensopercepción', t:'txt', ph:'Alucinaciones auditivas/visuales, ilusiones'},
+  {k:'juicio', n:'Juicio e introspección (insight)', t:'txt'},
+  {k:'sueno', n:'Sueño y apetito', t:'txt'}
+];
+const RIESGO = [
+  {k:'suicida', n:'Riesgo suicida', t:'sel', o:['Sin riesgo','Bajo','Moderado','Alto']},
+  {k:'suicidaDet', n:'Detalle del riesgo (ideación, plan, intentos previos, factores protectores)', t:'area'},
+  {k:'hetero', n:'Riesgo de heteroagresión', t:'sel', o:['Sin riesgo','Bajo','Moderado','Alto']}
+];
+const PLANTILLAS = {
+  ekg: {n:'Lectura de EKG', i:'❤️', c:[
+    {k:'ritmo', n:'Ritmo', t:'sel', o:['Sinusal','Fibrilación auricular','Flutter auricular','Taquicardia supraventricular','Ritmo de la unión','Marcapasos','Otro']},
+    {k:'fc', n:'Frecuencia cardíaca (lpm)', t:'num'},
+    {k:'eje', n:'Eje', t:'sel', o:['Normal','Desviado a la izquierda','Desviado a la derecha','Indeterminado']},
+    {k:'pr', n:'PR (ms)', t:'num'}, {k:'qrs', n:'QRS (ms)', t:'num'}, {k:'qtc', n:'QTc (ms)', t:'num'},
+    {k:'onda_p', n:'Onda P', t:'txt', ph:'Normal / P pulmonar / P mitral'},
+    {k:'st', n:'Segmento ST', t:'sel', o:['Isoeléctrico','Elevación','Descenso']},
+    {k:'st_der', n:'Derivaciones con cambios de ST / T', t:'txt', ph:'Ej: V1–V4, DII-DIII-aVF'},
+    {k:'onda_t', n:'Onda T', t:'txt', ph:'Normal / invertida / picuda'},
+    {k:'bloqueo', n:'Bloqueos / trastornos de conducción', t:'sel', o:['Ninguno','BAV 1° grado','BAV 2° Mobitz I','BAV 2° Mobitz II','BAV 3° grado','BRDHH','BRIHH','Hemibloqueo anterior izquierdo','Hemibloqueo posterior izquierdo']},
+    {k:'hipertrofia', n:'Hipertrofia / crecimiento de cavidades', t:'txt'},
+    {k:'isquemia', n:'Isquemia / lesión / necrosis (ondas Q)', t:'txt'},
+    {k:'arritmias', n:'Extrasístoles / arritmias', t:'txt'},
+    {k:'conclusion', n:'Conclusión del EKG', t:'area'}]},
+  general: {n:'Medicina General', i:'🩺', c:[
+    {k:'riesgos', n:'Factores de riesgo', t:'txt', ph:'Tabaco, alcohol, sedentarismo, obesidad…'},
+    {k:'tamizajes', n:'Tamizajes al día', t:'txt', ph:'Glucosa, lípidos, Papanicolaou, mamografía, PSA, colon…'},
+    {k:'vacunas', n:'Vacunas', t:'txt', ph:'Influenza, neumococo, COVID, Td, hepatitis B…'},
+    {k:'cronicas', n:'Control de enfermedades crónicas', t:'area'},
+    {k:'referencias', n:'Referencias / seguimiento', t:'txt'}]},
+  interna: {n:'Medicina Interna', i:'🫀', c:[
+    {k:'sistemas', n:'Revisión por sistemas', t:'area'},
+    {k:'hta', n:'Hipertensión (control, metas, adherencia)', t:'txt'},
+    {k:'dm', n:'Diabetes (control, HbA1c, complicaciones)', t:'txt'},
+    {k:'lipidos', n:'Dislipidemia (perfil lipídico, meta LDL)', t:'txt'},
+    {k:'rcv', n:'Riesgo cardiovascular', t:'sel', o:['Bajo','Moderado','Alto','Muy alto']},
+    {k:'renal', n:'Función renal (creatinina, TFG)', t:'txt'},
+    {k:'polifarmacia', n:'Polifarmacia / interacciones revisadas', t:'txt'},
+    {k:'problemas', n:'Lista de problemas activos', t:'area'}]},
+  geriatria: {n:'Geriatría (valoración integral)', i:'👵', c:[
+    {k:'barthel', n:'Índice de Barthel (0–100)', t:'num'},
+    {k:'katz', n:'Katz (A–G)', t:'txt'},
+    {k:'lawton', n:'Lawton y Brody (0–8)', t:'num'},
+    {k:'cognicion', n:'Cognición: MMSE / MoCA (puntaje)', t:'txt'},
+    {k:'gds', n:'Depresión: GDS Yesavage (0–15)', t:'num'},
+    {k:'mna', n:'Nutrición: MNA (puntaje)', t:'txt'},
+    {k:'caidas', n:'Caídas en el último año / riesgo', t:'txt', ph:'Número de caídas, Tinetti, Timed Up & Go'},
+    {k:'fragilidad', n:'Fragilidad (FRAIL)', t:'sel', o:['Robusto','Prefrágil','Frágil']},
+    {k:'polifarmacia', n:'Polifarmacia (criterios Beers / STOPP-START)', t:'txt'},
+    {k:'continencia', n:'Continencia urinaria / fecal', t:'txt'},
+    {k:'sensorial', n:'Visión y audición', t:'txt'},
+    {k:'social', n:'Red de apoyo / cuidador', t:'txt'},
+    {k:'voluntades', n:'Voluntades anticipadas', t:'txt'}]},
+  diabetes: {n:'Diabetes y Endocrinología', i:'🩸', c:[
+    {k:'tipo', n:'Tipo de diabetes', t:'sel', o:['DM tipo 2','DM tipo 1','Prediabetes','Diabetes gestacional','LADA / MODY','Otra']},
+    {k:'evolucion', n:'Años de evolución', t:'num'},
+    {k:'hba1c', n:'HbA1c (%)', t:'num'},
+    {k:'gaj', n:'Glucosa en ayunas (mg/dL)', t:'num'},
+    {k:'automonitoreo', n:'Automonitoreo / CGM', t:'txt'},
+    {k:'hipos', n:'Hipoglucemias', t:'txt', ph:'Frecuencia, severidad, síntomas'},
+    {k:'insulina', n:'Esquema de insulina', t:'txt'},
+    {k:'monofilamento', n:'Pie: monofilamento / sensibilidad', t:'txt'},
+    {k:'pulsos', n:'Pie: pulsos pedio y tibial posterior', t:'txt'},
+    {k:'wagner', n:'Úlcera — clasificación de Wagner', t:'sel', o:['Sin úlcera','0','1','2','3','4','5']},
+    {k:'retina', n:'Fondo de ojo / retinopatía', t:'txt'},
+    {k:'renal', n:'Microalbuminuria / TFG', t:'txt'},
+    {k:'tiroides', n:'Tiroides (TSH, T4L, palpación)', t:'txt'},
+    {k:'metas', n:'Metas acordadas', t:'area'}]},
+  cardio: {n:'Cardiología', i:'💓', c:[
+    {k:'nyha', n:'Disnea — clase NYHA', t:'sel', o:['I','II','III','IV']},
+    {k:'ccs', n:'Angina — clase CCS', t:'sel', o:['Sin angina','I','II','III','IV']},
+    {k:'soplos', n:'Soplos / ruidos agregados', t:'txt'},
+    {k:'edema', n:'Edema / ingurgitación yugular', t:'txt'},
+    {k:'eco', n:'Ecocardiograma (FEVI %, hallazgos)', t:'txt'},
+    {k:'esfuerzo', n:'Prueba de esfuerzo / Holter / MAPA', t:'txt'},
+    {k:'riesgo', n:'Riesgo cardiovascular (score)', t:'txt'}]},
+  neumo: {n:'Neumología', i:'🫁', c:[
+    {k:'mmrc', n:'Disnea mMRC (0–4)', t:'num'},
+    {k:'cat', n:'CAT (EPOC)', t:'num'},
+    {k:'act', n:'ACT (control del asma)', t:'num'},
+    {k:'espirometria', n:'Espirometría (FEV1, FVC, FEV1/FVC)', t:'txt'},
+    {k:'sat', n:'SatO2 en reposo / esfuerzo', t:'txt'},
+    {k:'tabaco', n:'Índice tabáquico (paquetes-año)', t:'num'},
+    {k:'imagen', n:'Radiografía / TAC de tórax', t:'txt'}]},
+  gastro: {n:'Gastroenterología', i:'🫃', c:[
+    {k:'sintomas', n:'Síntomas digestivos', t:'txt', ph:'Pirosis, dispepsia, náuseas, dolor, distensión'},
+    {k:'bristol', n:'Heces — escala de Bristol (1–7)', t:'num'},
+    {k:'alarma', n:'Datos de alarma', t:'txt', ph:'Pérdida de peso, sangrado, disfagia, anemia'},
+    {k:'higado', n:'Hígado (pruebas hepáticas, USG)', t:'txt'},
+    {k:'endoscopia', n:'Endoscopía / colonoscopía', t:'area'}]},
+  colo: {n:'Coloproctología', i:'🩻', c:[
+    {k:'sintomas', n:'Síntomas', t:'txt', ph:'Sangrado, dolor anal, prurito, secreción, prolapso, cambio de hábito'},
+    {k:'bristol', n:'Escala de Bristol (1–7)', t:'num'},
+    {k:'inspeccion', n:'Inspección perianal', t:'txt'},
+    {k:'tacto', n:'Tacto rectal', t:'txt', ph:'Tono, masas, dolor, sangre'},
+    {k:'anoscopia', n:'Anoscopía / rectoscopía', t:'txt'},
+    {k:'hemorroides', n:'Hemorroides — grado', t:'sel', o:['No','I','II','III','IV','Externas']},
+    {k:'fisura', n:'Fisura / fístula / absceso', t:'txt'},
+    {k:'colonoscopia', n:'Colonoscopía (fecha y hallazgos)', t:'area'},
+    {k:'incontinencia', n:'Incontinencia (Wexner 0–20)', t:'num'}]},
+  nefro: {n:'Nefrología', i:'🫘', c:[
+    {k:'creatinina', n:'Creatinina (mg/dL)', t:'num'}, {k:'tfg', n:'TFG (mL/min)', t:'num'},
+    {k:'erc', n:'Estadio de ERC', t:'sel', o:['G1','G2','G3a','G3b','G4','G5','G5D (diálisis)']},
+    {k:'albuminuria', n:'Albuminuria (A1–A3)', t:'txt'},
+    {k:'electrolitos', n:'Potasio / sodio / fósforo', t:'txt'},
+    {k:'volumen', n:'Estado de volumen / edemas', t:'txt'},
+    {k:'dialisis', n:'Diálisis / acceso vascular', t:'txt'}]},
+  uro: {n:'Urología', i:'💧', c:[
+    {k:'ipss', n:'IPSS (0–35)', t:'num'},
+    {k:'chorro', n:'Síntomas urinarios', t:'txt', ph:'Chorro, nicturia, urgencia, hematuria, disuria'},
+    {k:'prostata', n:'Tacto prostático', t:'txt'},
+    {k:'psa', n:'PSA (ng/mL)', t:'num'},
+    {k:'genitales', n:'Genitales externos', t:'txt'},
+    {k:'usg', n:'Ultrasonido renal / vesical / prostático', t:'txt'}]},
+  reuma: {n:'Reumatología', i:'🦴', c:[
+    {k:'dolorosas', n:'Articulaciones dolorosas (n.º)', t:'num'},
+    {k:'inflamadas', n:'Articulaciones inflamadas (n.º)', t:'num'},
+    {k:'rigidez', n:'Rigidez matutina (minutos)', t:'num'},
+    {k:'das28', n:'DAS28 / actividad', t:'txt'},
+    {k:'labs', n:'FR, anti-CCP, VSG, PCR, ANA', t:'txt'},
+    {k:'extra', n:'Manifestaciones extraarticulares', t:'txt'}]},
+  neuro: {n:'Neurología', i:'🧠', c:[
+    {k:'glasgow', n:'Glasgow (3–15)', t:'num'},
+    {k:'pares', n:'Pares craneales', t:'txt'},
+    {k:'fuerza', n:'Fuerza (0–5 por segmento)', t:'txt'},
+    {k:'tono', n:'Tono y trofismo', t:'txt'},
+    {k:'reflejos', n:'Reflejos osteotendinosos / Babinski', t:'txt'},
+    {k:'sensibilidad', n:'Sensibilidad', t:'txt'},
+    {k:'coordinacion', n:'Coordinación (dedo-nariz, talón-rodilla)', t:'txt'},
+    {k:'marcha', n:'Marcha / Romberg', t:'txt'},
+    {k:'meningeos', n:'Signos meníngeos', t:'txt'},
+    {k:'cognitivo', n:'Pruebas cognitivas (MoCA, MMSE)', t:'txt'},
+    {k:'imagen', n:'TAC / RM / EEG', t:'area'}]},
+  psiquiatria: {n:'Psiquiatría', i:'🧩', c:[
+    {k:'antecedentes', n:'Antecedentes psiquiátricos y hospitalizaciones', t:'area'},
+    {k:'sustancias', n:'Consumo de sustancias', t:'txt', ph:'Alcohol, tabaco, cannabis, otras'}]
+    .concat(MENTAL, RIESGO, [
+    {k:'phq9', n:'PHQ-9 (0–27)', t:'num'}, {k:'gad7', n:'GAD-7 (0–21)', t:'num'},
+    {k:'otras_escalas', n:'Otras escalas (HAM-D, YMRS, PANSS…)', t:'txt'},
+    {k:'dsm', n:'Diagnóstico DSM-5 / CIE', t:'txt'},
+    {k:'psicofarmacos', n:'Psicofármacos: ajuste y efectos adversos', t:'area'},
+    {k:'psicoterapia', n:'Referencia a psicoterapia', t:'txt'}])},
+  psicologia: {n:'Psicología', i:'🧠', c:[
+    {k:'motivo', n:'Motivo de consulta (en palabras del paciente)', t:'area'},
+    {k:'historia', n:'Historia del problema y desencadenantes', t:'area'},
+    {k:'familia', n:'Familia, pareja y red de apoyo', t:'txt'},
+    {k:'laboral', n:'Área laboral / escolar', t:'txt'}]
+    .concat(MENTAL, RIESGO, [
+    {k:'pruebas', n:'Pruebas aplicadas (PHQ-9, GAD-7, Beck, MMSE…) y resultados', t:'area'},
+    {k:'impresion', n:'Impresión diagnóstica (DSM-5 / CIE)', t:'txt'},
+    {k:'enfoque', n:'Enfoque terapéutico', t:'sel', o:['Cognitivo-conductual','Sistémico','Humanista','Psicodinámico','Integrativo','Neuropsicológico','Otro']},
+    {k:'objetivos', n:'Objetivos terapéuticos', t:'area'},
+    {k:'sesion', n:'Resumen de la sesión', t:'area'},
+    {k:'tareas', n:'Tareas para la casa', t:'txt'},
+    {k:'frecuencia', n:'Frecuencia de sesiones', t:'sel', o:['Semanal','Quincenal','Mensual','Según necesidad']}])},
+  orto: {n:'Ortopedia y Traumatología', i:'🦴', c:[
+    {k:'region', n:'Región afectada', t:'txt', ph:'Rodilla, hombro, columna lumbar…'},
+    {k:'lado', n:'Lado', t:'sel', o:['Derecho','Izquierdo','Bilateral','No aplica']},
+    {k:'mecanismo', n:'Mecanismo de lesión', t:'txt'},
+    {k:'eva', n:'Dolor EVA (0–10)', t:'num'},
+    {k:'inspeccion', n:'Inspección (edema, deformidad, equimosis)', t:'txt'},
+    {k:'palpacion', n:'Palpación', t:'txt'},
+    {k:'arcos', n:'Arcos de movilidad', t:'txt'},
+    {k:'fuerza', n:'Fuerza muscular (0–5)', t:'txt'},
+    {k:'pruebas', n:'Pruebas especiales', t:'txt', ph:'Lachman, cajón, McMurray, Neer, Hawkins, Phalen, Tinel, Lasègue…'},
+    {k:'nv', n:'Estado neurovascular distal', t:'txt'},
+    {k:'marcha', n:'Marcha', t:'txt'},
+    {k:'imagen', n:'Rx / RM / TAC (hallazgos)', t:'area'},
+    {k:'clasificacion', n:'Clasificación de la fractura / lesión', t:'txt'},
+    {k:'procedimiento', n:'Inmovilización / infiltración / procedimiento', t:'txt'}]},
+  rehab: {n:'Rehabilitación y Fisioterapia', i:'🏃', c:[
+    {k:'eva', n:'Dolor EVA (0–10)', t:'num'},
+    {k:'arcos', n:'Arcos de movilidad', t:'txt'},
+    {k:'fuerza', n:'Fuerza muscular (Daniels 0–5)', t:'txt'},
+    {k:'funcion', n:'Funcionalidad (Barthel, marcha, equilibrio)', t:'txt'},
+    {k:'postura', n:'Postura', t:'txt'},
+    {k:'objetivos', n:'Objetivos de rehabilitación', t:'area'},
+    {k:'tecnicas', n:'Técnicas aplicadas', t:'txt', ph:'Terapia manual, electroterapia, ejercicio terapéutico…'},
+    {k:'sesiones', n:'Sesiones (realizadas / indicadas)', t:'txt'}]},
+  nutricion: {n:'Nutrición', i:'🥗', c:[
+    {k:'cintura', n:'Circunferencia de cintura (cm)', t:'num'},
+    {k:'cadera', n:'Circunferencia de cadera (cm)', t:'num'},
+    {k:'grasa', n:'% de grasa corporal', t:'num'},
+    {k:'musculo', n:'Masa muscular (kg)', t:'num'},
+    {k:'peso_meta', n:'Peso meta (kg)', t:'num'},
+    {k:'recordatorio', n:'Recordatorio de 24 horas', t:'area'},
+    {k:'frecuencia', n:'Frecuencia de consumo / hábitos', t:'area'},
+    {k:'actividad', n:'Actividad física', t:'txt'},
+    {k:'requerimiento', n:'Requerimiento calórico (kcal/día)', t:'num'},
+    {k:'dx_nut', n:'Diagnóstico nutricional', t:'txt'},
+    {k:'plan_alim', n:'Plan de alimentación', t:'area'},
+    {k:'metas', n:'Metas', t:'txt'}]},
+  pedia: {n:'Pediatría', i:'🧒', c:[
+    {k:'percentiles', n:'Peso / talla / IMC — percentiles', t:'txt'},
+    {k:'pc', n:'Perímetro cefálico (cm)', t:'num'},
+    {k:'desarrollo', n:'Desarrollo psicomotor', t:'txt'},
+    {k:'vacunas', n:'Esquema de vacunación', t:'txt'},
+    {k:'alimentacion', n:'Alimentación', t:'txt'},
+    {k:'escolar', n:'Escolaridad / conducta', t:'txt'}]},
+  gineco: {n:'Ginecología y Obstetricia', i:'🌸', c:[
+    {k:'fum', n:'FUM', t:'txt'},
+    {k:'gpca', n:'G / P / C / A', t:'txt'},
+    {k:'ciclos', n:'Ciclos menstruales', t:'txt'},
+    {k:'anticonceptivo', n:'Método anticonceptivo', t:'txt'},
+    {k:'pap', n:'Último Papanicolaou / VPH', t:'txt'},
+    {k:'mamas', n:'Examen de mamas / mamografía', t:'txt'},
+    {k:'especuloscopia', n:'Especuloscopía', t:'txt'},
+    {k:'bimanual', n:'Tacto bimanual', t:'txt'},
+    {k:'usg', n:'Ultrasonido', t:'txt'},
+    {k:'eg', n:'Embarazo: edad gestacional', t:'txt'},
+    {k:'fcf', n:'Embarazo: FCF / altura uterina / movimientos', t:'txt'},
+    {k:'climaterio', n:'Climaterio (síntomas, terapia hormonal)', t:'txt'}]},
+  cirugia: {n:'Cirugía', i:'🔪', c:[
+    {k:'abdomen', n:'Exploración quirúrgica / región', t:'area'},
+    {k:'herida', n:'Herida quirúrgica (aspecto, drenajes)', t:'txt'},
+    {k:'asa', n:'Riesgo anestésico ASA', t:'sel', o:['I','II','III','IV','V']},
+    {k:'procedimiento', n:'Procedimiento propuesto / realizado', t:'txt'},
+    {k:'preop', n:'Exámenes preoperatorios', t:'txt'},
+    {k:'postop', n:'Evolución posoperatoria', t:'area'}]},
+  vascular: {n:'Cirugía Vascular', i:'🩸', c:[
+    {k:'pulsos', n:'Pulsos periféricos', t:'txt'},
+    {k:'itb', n:'Índice tobillo-brazo', t:'txt'},
+    {k:'varices', n:'Várices (CEAP)', t:'txt'},
+    {k:'ulceras', n:'Úlceras / lesiones tróficas', t:'txt'},
+    {k:'doppler', n:'Doppler (hallazgos)', t:'area'}]},
+  derma: {n:'Dermatología', i:'🧴', c:[
+    {k:'primaria', n:'Lesión primaria', t:'sel', o:['Mácula','Pápula','Placa','Nódulo','Vesícula','Ampolla','Pústula','Habón','Tumor','Otra']},
+    {k:'secundaria', n:'Lesiones secundarias', t:'txt', ph:'Costra, escama, erosión, úlcera, liquenificación'},
+    {k:'distribucion', n:'Distribución y localización', t:'txt'},
+    {k:'morfologia', n:'Tamaño, color, bordes', t:'txt'},
+    {k:'abcde', n:'Lunares — ABCDE', t:'txt'},
+    {k:'dermatoscopia', n:'Dermatoscopía', t:'txt'},
+    {k:'anexos', n:'Pelo y uñas', t:'txt'}]},
+  oftalmo: {n:'Oftalmología', i:'👁', c:[
+    {k:'av_od', n:'Agudeza visual OD', t:'txt'}, {k:'av_oi', n:'Agudeza visual OI', t:'txt'},
+    {k:'pio', n:'Presión intraocular OD / OI (mmHg)', t:'txt'},
+    {k:'biomicroscopia', n:'Biomicroscopía (lámpara de hendidura)', t:'txt'},
+    {k:'fondo', n:'Fondo de ojo', t:'txt'},
+    {k:'refraccion', n:'Refracción', t:'txt'}]},
+  orl: {n:'Otorrinolaringología', i:'👂', c:[
+    {k:'otoscopia', n:'Otoscopía', t:'txt'},
+    {k:'rinoscopia', n:'Rinoscopía', t:'txt'},
+    {k:'orofaringe', n:'Orofaringe / laringe', t:'txt'},
+    {k:'cuello', n:'Cuello', t:'txt'},
+    {k:'audiometria', n:'Audiometría / acumetría', t:'txt'}]},
+  alergia: {n:'Alergología', i:'🤧', c:[
+    {k:'desencadenantes', n:'Desencadenantes', t:'txt'},
+    {k:'pruebas', n:'Pruebas cutáneas / IgE', t:'txt'},
+    {k:'anafilaxia', n:'Antecedente de anafilaxia', t:'sel', o:['No','Sí']},
+    {k:'inmunoterapia', n:'Inmunoterapia', t:'txt'}]},
+  dolor: {n:'Medicina del Dolor', i:'💊', c:[
+    {k:'eva', n:'Dolor EVA (0–10)', t:'num'},
+    {k:'tipo', n:'Tipo de dolor', t:'sel', o:['Nociceptivo','Neuropático','Mixto','Nociplástico']},
+    {k:'dn4', n:'DN4 (0–10)', t:'num'},
+    {k:'localizacion', n:'Localización e irradiación', t:'txt'},
+    {k:'interferencia', n:'Interferencia con sueño y actividades', t:'txt'},
+    {k:'opioides', n:'Uso de opioides / analgésicos', t:'txt'},
+    {k:'procedimiento', n:'Bloqueos / procedimientos', t:'txt'}]},
+  odonto: {n:'Odontología', i:'🦷', c:[
+    {k:'motivo', n:'Pieza(s) afectada(s)', t:'txt'},
+    {k:'odontograma', n:'Odontograma (hallazgos)', t:'area'},
+    {k:'higiene', n:'Higiene oral / índice de placa', t:'txt'},
+    {k:'periodonto', n:'Encías / periodonto', t:'txt'},
+    {k:'atm', n:'ATM / oclusión', t:'txt'},
+    {k:'tratamiento', n:'Tratamiento realizado', t:'area'}]},
+  enfermeria: {n:'Enfermería', i:'💉', c:[
+    {k:'procedimiento', n:'Procedimiento realizado', t:'txt'},
+    {k:'heridas', n:'Valoración de heridas', t:'area'},
+    {k:'educacion', n:'Educación brindada', t:'txt'},
+    {k:'glucometria', n:'Glucometría (mg/dL)', t:'num'}]}
+};
+
+/* ¿Qué valoraciones le tocan a este médico? (su especialidad, su subespecialidad y siempre EKG) */
+function plantillasDe(m){
+  const out=[], add=k=>{ if(k && PLANTILLAS[k] && out.indexOf(k)<0) out.push(k); };
+  const esp=norm((m&&m.especialidad)||''), sub=(m&&m.subespecialidad)||'';
+  ESPECIALIDADES.forEach(x=>{ if(esp && esp.indexOf(norm(x.n))>=0) add(x.p); });
+  add(SUB_PLANTILLA[sub]); ESPECIALIDADES.forEach(x=>{ if(sub && norm(sub)===norm(x.n)) add(x.p); });
+  if(!out.length) add('general');
+  add('ekg');
+  return out;
+}
+
 /* ================= CLÍNICA SENIORS: SESIÓN, MÉDICOS, ACTIVIDAD, GOOGLE ================= */
 const CL_SESION='clin_sesion';
 function $id(id){ return document.getElementById(id); }
@@ -4090,7 +4526,7 @@ function pintarMedicos(){
   $id('listaMedicos').innerHTML = meds.map(m=>`<div class="med-item ${m.activo===false?'apagado':''}" onclick="editarMedico('${m.id}')">
       <div class="avatar">${esc(String(m.nombre||'?').replace(/^(dr|dra)\.?\s+/i,'').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase())}</div>
       <div class="pinfo"><div class="pname">${esc(m.nombre)} ${m.admin?'<span class="tag-admin">Administrador</span>':''}${m.rol==='recepcion'?'<span class="tag-med">Recepción</span>':''} ${m.pendiente?'<span class="tag-off">Esperando aprobación — tocá para aprobar</span>':m.activo===false?'<span class="tag-off">Desactivado</span>':''}</div>
-      <div class="pmeta">${esc(m.especialidad||'')}${m.codigo?' · Cód. MINSA '+esc(m.codigo):''} · entra con: <b>${esc(correoDe(m)||usuarioDe(m))}</b></div></div>
+      <div class="pmeta">${esc(espDe(m))}${m.codigo?' · Cód. MINSA '+esc(m.codigo):''} · entra con: <b>${esc(correoDe(m)||usuarioDe(m))}</b></div></div>
       <div class="pexp">✏️</div></div>`).join('') || '<div class="muted">Todavía no hay médicos.</div>';
 }
 function tipoAcceso(rol){
@@ -4134,7 +4570,7 @@ async function guardarMedico(){
   const id=editMed || ('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const ant=FULL.medicos[id]||{};
   if(ant.admin && $id('m_admin').value!=='1' && id!==YO.id && !confirm(nombre+' es administrador(a). ¿Seguro que le querés QUITAR lo de administrador? (Si no, tocá Cancelar)')){ $id('m_admin').value='1'; return; }
-  const m=Object.assign({}, ant, {id, nombre, usuario, especialidad:$id('m_esp').value.trim(), codigo:$id('m_cod').value.trim(), tel:$id('m_tel').value.trim(), correo, admin:$id('m_admin').value==='1', rol:$id('m_rol').value, activo:ant.activo!==false});
+  const m=Object.assign({}, ant, {id, nombre, usuario, especialidad:$id('m_esp').value.trim(), subespecialidad:$id('m_sub').value.trim(), titulo:$id('m_tit').value, codigo:$id('m_cod').value.trim(), tel:$id('m_tel').value.trim(), correo, admin:$id('m_admin').value==='1', rol:$id('m_rol').value, activo:ant.activo!==false});
   if(m.rol==='recepcion'){ m.admin=false; if(id===YO.id) return alert('El administrador no puede ser recepcionista.'); }
   if(id===YO.id) m.admin=true;   // el administrador no se puede quitar a sí mismo
   if(pin) m.pinHash=await hashPin(id,pin);
@@ -4242,7 +4678,7 @@ function pintarResumen(){
     const u=ultimoAcceso(m.id);
     return `<div class="res-card" onclick="verPacientesDe('${m.id}')">
       <div class="res-n">${esc(m.nombre)}${m.activo===false?' <span class="tag-off">Desactivado</span>':''}</div>
-      <div class="res-e">${esc(m.especialidad||'')}</div>
+      <div class="res-e">${esc(espDe(m))}</div>
       <div class="res-nums"><div><b>${pac}</b>pacientes</div><div><b>${con}</b>consultas</div><div><b>${conHoy}</b>hoy</div></div>
       <div class="res-u">Última vez que entró: <b>${u?horaBonitaAct(u):'nunca'}</b></div></div>`;
   }).join('');
@@ -4512,6 +4948,281 @@ function ojitos(){
     w.appendChild(b);
   });
 }
+/* ================= ESPECIALIDAD EN LA CONSULTA, FORMULARIO DE MÉDICOS E INTERCONSULTAS ================= */
+
+/* ---------- formulario de Médicos: título, especialidad y subespecialidad ---------- */
+function espFormInit(){
+  const t=$id('m_tit'); if(!t || t.options.length) return;
+  t.innerHTML='<option value="">—</option>'+TITULOS.map(x=>`<option>${x}</option>`).join('');
+  $id('m_espSel').innerHTML='<option value="">— Elegí la especialidad —</option>'+ESPECIALIDADES.map(e=>`<option>${esc(e.n)}</option>`).join('')+'<option value="Otra">Otra…</option>';
+}
+function espSubOpciones(valor){
+  const e=ESPECIALIDADES.find(x=>x.n===$id('m_espSel').value);
+  $id('m_espOtra').classList.toggle('hidden', $id('m_espSel').value!=='Otra');
+  $id('m_subSel').innerHTML='<option value="">Ninguna</option>'+((e&&e.sub)||[]).map(s=>`<option>${esc(s)}</option>`).join('')+'<option value="Otra">Otra…</option>';
+  if(valor!==undefined){
+    if(!valor) $id('m_subSel').value='';
+    else if([...$id('m_subSel').options].some(o=>o.value===valor)) $id('m_subSel').value=valor;
+    else { $id('m_subSel').value='Otra'; $id('m_subOtra').value=valor; }
+  }
+  espSubOtra();
+}
+function espSubOtra(){ $id('m_subOtra').classList.toggle('hidden', $id('m_subSel').value!=='Otra'); espComponer(); }
+function espComponer(){
+  const s=$id('m_espSel').value, u=$id('m_subSel').value;
+  $id('m_esp').value = s==='Otra'? $id('m_espOtra').value.trim() : s;
+  $id('m_sub').value = u==='Otra'? $id('m_subOtra').value.trim() : u;
+}
+function espFormCargar(m){
+  espFormInit();
+  m=m||{};
+  let esp=m.especialidad||'', sub=m.subespecialidad||'';
+  let e=ESPECIALIDADES.find(x=>x.n===esp);
+  if(!e && esp){   // ej. "Medicina Interna y Geriatría" → Medicina Interna + Geriatría
+    e=ESPECIALIDADES.find(x=>norm(esp).indexOf(norm(x.n))===0) || ESPECIALIDADES.find(x=>norm(esp).indexOf(norm(x.n))>=0);
+    if(e && !sub){ const resto=norm(esp).replace(norm(e.n),''); sub=(e.sub.find(s=>resto.indexOf(norm(s))>=0))||''; }
+  }
+  $id('m_espSel').value = e? e.n : (esp? 'Otra' : ''); $id('m_espOtra').value = e? '' : esp;
+  $id('m_subOtra').value='';
+  espSubOpciones(sub);
+  const tit=(String(m.nombre||'').match(/^(Dr|Dra|Lic|MSc|Enf|Téc)\./)||[])[0]||m.titulo||'';
+  $id('m_tit').value=tit;
+  espComponer();
+}
+const _guardarMedicoOrig=guardarMedico;
+guardarMedico=async function(){
+  espComponer();
+  const t=$id('m_tit').value, n=$id('m_nombre').value.trim();
+  if(t && $id('m_rol').value!=='recepcion' && n && !/^(Dr|Dra|Lic|MSc|Enf|Téc)\.\s/.test(n)) $id('m_nombre').value=t+' '+n;
+  return _guardarMedicoOrig();
+};
+const _limpiarMedicoOrig=limpiarMedico;
+limpiarMedico=function(){ const r=_limpiarMedicoOrig(); try{ espFormCargar({}); }catch(e){} return r; };
+const _editarMedicoOrig=editarMedico;
+editarMedico=function(id){ const r=_editarMedicoOrig(id); const m=FULL.medicos[id]; if(m) espFormCargar(m); return r; };
+function espDe(m){ return [m.especialidad, m.subespecialidad].filter(Boolean).join(' · '); }
+
+/* ---------- valoración de la especialidad + EKG al final del examen físico ---------- */
+let ESP_ACTIVAS=[];
+function espCampo(k,c,v){
+  const id=`esp_${k}_${c.k}`, val=esc(v||'');
+  if(c.t==='sel') return `<div class="esp-f"><label>${esc(c.n)}</label><select id="${id}"><option value="">—</option>${c.o.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+  if(c.t==='area') return `<div class="esp-f esp-ancho"><label>${esc(c.n)}</label><textarea id="${id}" placeholder="${esc(c.ph||'')}">${val}</textarea></div>`;
+  return `<div class="esp-f"><label>${esc(c.n)}</label><input id="${id}" ${c.t==='num'?'inputmode="decimal"':''} placeholder="${esc(c.ph||'')}" value="${val}"></div>`;
+}
+function espRender(keys, datos){
+  const box=$id('espSeccion'); if(!box) return;
+  datos=datos||{}; ESP_ACTIVAS=keys.slice();
+  let h='';
+  ESP_ACTIVAS.forEach(k=>{
+    const P=PLANTILLAS[k]; if(!P) return;
+    const d=datos[k]||{}, lleno=Object.keys(d).length>0;
+    h+=`<details class="esp-card" ${(k!=='ekg'||lleno)?'open':''}><summary>${P.i} ${k==='ekg'?esc(P.n):'Valoración de '+esc(P.n)}${lleno?' <span class="esp-lleno">con datos</span>':''}</summary>
+      <div class="esp-grid">${P.c.map(c=>espCampo(k,c,d[c.k])).join('')}</div></details>`;
+  });
+  const otras=Object.keys(PLANTILLAS).filter(k=>ESP_ACTIVAS.indexOf(k)<0);
+  h+=`<div class="esp-mas"><select onchange="espAgregar(this.value)"><option value="">➕ Agregar valoración de otra especialidad…</option>${otras.map(k=>`<option value="${k}">${esc(PLANTILLAS[k].n)}</option>`).join('')}</select></div>`;
+  box.innerHTML=h;
+}
+function espAgregar(k){ if(!k) return; const d=espLeer(); ESP_ACTIVAS.splice(ESP_ACTIVAS.length-1,0,k); espRender(ESP_ACTIVAS, d); }
+function espLeer(){
+  const o={};
+  ESP_ACTIVAS.forEach(k=>{ const v={}; (PLANTILLAS[k]||{c:[]}).c.forEach(c=>{ const el=$id(`esp_${k}_${c.k}`); if(el && el.value.trim()) v[c.k]=el.value.trim(); }); if(Object.keys(v).length) o[k]=v; });
+  return o;
+}
+function espBloques(e){
+  const out=[]; const esp=(e&&e.esp)||{};
+  Object.keys(esp).forEach(k=>{ const P=PLANTILLAS[k]; if(!P) return;
+    const t=P.c.filter(c=>esp[k][c.k]).map(c=>c.n+': '+esp[k][c.k]).join('\n');
+    if(t) out.push([(k==='ekg'?'LECTURA DE EKG':'VALORACIÓN DE '+P.n.toUpperCase()), t]); });
+  return out;
+}
+function espTexto(e){ return espBloques(e).map(([t,x])=>t+'\n'+x).join('\n\n'); }
+const _nuevoEncOrig=nuevoEncuentro;
+nuevoEncuentro=function(){ const r=_nuevoEncOrig.apply(this, arguments); try{ espRender(plantillasDe(YO), {}); }catch(e){} return r; };
+const _editarEncOrig2=editarEncuentro;
+editarEncuentro=function(id){
+  const r=_editarEncOrig2(id);
+  const p=getPatient(currentPatientId), e=p && (p.encuentros||[]).find(x=>x.id===id);
+  if(e && editingEncId===id){ const keys=plantillasDe(YO); Object.keys(e.esp||{}).forEach(k=>{ if(keys.indexOf(k)<0) keys.splice(keys.length-1,0,k); }); espRender(keys, e.esp||{}); }
+  return r;
+};
+const _readEncOrig=readEncounter;
+readEncounter=function(){ const e=_readEncOrig(); e.esp=espLeer(); return e; };
+const _notaTextoOrig=notaTexto;
+notaTexto=function(p,e){
+  let t=_notaTextoOrig(p,e); const x=espTexto(e); if(!x) return t;
+  const i=t.search(/\n\n?(Análisis:|Impresión diagnóstica:)/);
+  return i>=0? t.slice(0,i)+'\n'+x+'\n'+t.slice(i) : t+'\n'+x+'\n';
+};
+
+/* ---------- INTERCONSULTAS ---------- */
+function icTodas(){ const out=[]; DB.patients.forEach(p=>(p.interconsultas||[]).forEach(ic=>out.push({p, ic}))); return out.sort((a,b)=>(b.ic.fecha||'').localeCompare(a.ic.fecha||'')); }
+function icCita(p, ic){ return (p.citas||[]).find(c=>(c.medicoId||p.medicoId)===ic.para && c.estado!=='borrar' && (c.mod||'')>=(ic.fecha||'')); }
+function icRecibidas(){ return icTodas().filter(x=>x.ic.para===YO.id); }
+function icPedidas(){ return icTodas().filter(x=>x.ic.de===YO.id); }
+function icPorAgendar(){ return icTodas().filter(x=>x.ic.agendar && x.ic.estado!=='rechazada' && !icCita(x.p, x.ic)); }
+function icNuevas(){ return esRecep()? icPorAgendar().length : icRecibidas().filter(x=>x.ic.estado==='pendiente').length + icPedidas().filter(x=>x.ic.estado==='respondida' && !x.ic.vista).length; }
+function actualizarCampana(){
+  const b=$id('btnAvisos'); if(!b) return;
+  if(!YO){ b.classList.add('hidden'); return; }
+  const n=icNuevas(); b.classList.remove('hidden');
+  b.innerHTML='🔔'+(n?`<span class="campana-n">${n}</span>`:'');
+  b.title=n? n+' aviso(s) de interconsulta' : 'Interconsultas';
+}
+function urgTag(u){ return `<span class="ic-urg ic-${u==='Urgente'?'alta':u==='Prioritaria'?'media':'baja'}">${esc(u||'Rutina')}</span>`; }
+function estTag(ic){ const m={pendiente:'⏳ Pendiente',aceptada:'✅ Aceptada',respondida:'📝 Respondida',rechazada:'✖ Rechazada'}; return `<span class="ic-est">${m[ic.estado]||ic.estado}</span>`; }
+
+function generarEpicrisis(p, motivo){
+  const enc=(p.encuentros||[]).slice().sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
+  const u=enc[enc.length-1]; const L=[];
+  L.push('EPICRISIS — RESUMEN DEL EXPEDIENTE CLÍNICO');
+  L.push(`Paciente: ${p.nombre}${p.edad?' · '+p.edad+' años':''}${p.sexo?' · '+p.sexo:''} · Exp. ${p.expediente||''}${p.cedula?' · Cédula '+p.cedula:''}`);
+  L.push(`Médico tratante: ${nombreMedico(p.medicoId)}`);
+  if(motivo) L.push(`\nMOTIVO DE LA INTERCONSULTA\n${motivo}`);
+  const ant=[p.app&&'Personales patológicos: '+p.app, p.apnp&&'No patológicos: '+p.apnp, p.aqx&&'Quirúrgicos: '+p.aqx, p.afam&&'Familiares: '+p.afam].filter(Boolean);
+  if(ant.length) L.push('\nANTECEDENTES\n'+ant.join('\n'));
+  L.push('Alergias: '+(p.alergias||'No registradas'));
+  const dx={}; enc.forEach(e=>{ String(e.dx||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(d=>{ if(!dx[d]) dx[d]=e.fecha; }); });
+  if(Object.keys(dx).length) L.push('\nDIAGNÓSTICOS REGISTRADOS\n'+Object.keys(dx).map(d=>`• ${d} (desde ${fmtDate(String(dx[d]).slice(0,10))})`).join('\n'));
+  if(u){
+    if(u.meds&&u.meds.length) L.push('\nMEDICAMENTOS ACTUALES\n'+u.meds.map(m=>`• ${m.nombre} ${m.dosis||''} — ${m.indicacion||''}`).join('\n'));
+    L.push(`\nÚLTIMA CONSULTA (${fmtDateTime(u.fecha)}${u.medicoNombre?' · '+u.medicoNombre:''})`);
+    if(u.mc) L.push('Motivo: '+u.mc);
+    const sv=[u.pa&&'PA '+u.pa,u.fc&&'FC '+u.fc,u.fr&&'FR '+u.fr,u.temp&&'T° '+u.temp,u.peso&&'Peso '+u.peso+' kg',u.imc&&'IMC '+u.imc].filter(Boolean).join(' · ');
+    if(sv) L.push('Signos vitales: '+sv);
+    if(u.examen) L.push('Examen físico:\n'+u.examen);
+    const x=espTexto(u); if(x) L.push(x);
+    if(u.analisis) L.push('Análisis: '+u.analisis);
+    if(u.dx) L.push('Impresión diagnóstica: '+u.dx);
+    if(u.plan) L.push('Plan: '+u.plan);
+    if(u.lab) L.push('Exámenes indicados: '+u.lab);
+  }
+  L.push(`\nTotal de consultas registradas: ${enc.length}`);
+  return L.join('\n');
+}
+let IC_PACIENTE=null;
+function abrirInterconsulta(){
+  const p=getPatient(currentPatientId); if(!p) return; IC_PACIENTE=p.id;
+  const docs=doctores().filter(m=>m.id!==YO.id);
+  if(!docs.length) return alert('Todavía no hay otros médicos en la clínica. Agregalos en Médicos.');
+  const esps=[...new Set(docs.map(m=>m.especialidad).filter(Boolean))].sort();
+  $id('ic_esp').innerHTML='<option value="">Todas las especialidades</option>'+esps.map(e=>`<option>${esc(e)}</option>`).join('');
+  icFiltrarMedicos();
+  $id('ic_paciente').textContent=p.nombre+' · Exp. '+(p.expediente||'');
+  $id('ic_motivo').value=''; $id('ic_urg').value='Rutina'; $id('ic_agendar').checked=true;
+  $id('ic_epi').value=generarEpicrisis(p,'');
+  showView('interconsulta');
+}
+function icFiltrarMedicos(){
+  const e=$id('ic_esp').value;
+  const docs=doctores().filter(m=>m.id!==YO.id && (!e || m.especialidad===e));
+  $id('ic_med').innerHTML='<option value="">— Elegí el doctor —</option>'+docs.map(m=>`<option value="${esc(m.id)}">${esc(m.nombre)}${espDe(m)?' · '+esc(espDe(m)):''}</option>`).join('');
+  if(docs.length===1) $id('ic_med').value=docs[0].id;
+}
+function icActualizarEpi(){
+  const p=getPatient(IC_PACIENTE); if(!p) return;
+  const t=$id('ic_epi').value; if(!t || /^EPICRISIS — RESUMEN DEL EXPEDIENTE CLÍNICO/.test(t)) $id('ic_epi').value=generarEpicrisis(p, $id('ic_motivo').value.trim());
+}
+function enviarInterconsulta(){
+  const p=getPatient(IC_PACIENTE); if(!p) return;
+  const para=$id('ic_med').value, motivo=$id('ic_motivo').value.trim();
+  if(!para) return alert('Elegí el doctor al que le pedís la interconsulta.');
+  if(!motivo) return alert('Escribí el motivo: qué necesitás que valore el especialista.');
+  icActualizarEpi();
+  const m=FULL.medicos[para], now=new Date().toISOString();
+  p.interconsultas=p.interconsultas||[];
+  p.interconsultas.push({id:'ic'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), de:YO.id, deNombre:YO.nombre, para, paraNombre:m.nombre,
+    motivo, urgencia:$id('ic_urg').value, epicrisis:$id('ic_epi').value, agendar:$id('ic_agendar').checked, fecha:now, estado:'pendiente', mod:now});
+  p.compartidos=p.compartidos||[]; if(para!==p.medicoId && p.compartidos.indexOf(para)<0) p.compartidos.push(para);
+  p.modificado=now;
+  saveDB(DB);
+  registrar('Solicitó interconsulta a', m.nombre+' para '+p.nombre+' — '+motivo.slice(0,80));
+  toast('Interconsulta enviada a '+m.nombre+' ✓');
+  abrirDetalle(p.id);
+}
+function icBuscar(pid, id){ const p=getPatient(pid); return {p, ic:p && (p.interconsultas||[]).find(x=>x.id===id)}; }
+function icCambiar(pid, id, cambios, accion){
+  const {p,ic}=icBuscar(pid,id); if(!ic) return;
+  Object.assign(ic, cambios, {mod:new Date().toISOString()}); p.modificado=ic.mod;
+  saveDB(DB); if(accion) registrar(accion, p.nombre); pintarAvisos(); actualizarCampana();
+}
+function icAceptar(pid,id){ icCambiar(pid,id,{estado:'aceptada', fechaAcepta:new Date().toISOString()}, 'Aceptó la interconsulta de'); toast('Interconsulta aceptada ✓'); }
+function icRechazar(pid,id){ const r=prompt('¿Por qué no podés atender esta interconsulta? (se le avisa al médico que la pidió)'); if(r===null) return; icCambiar(pid,id,{estado:'rechazada', respuesta:r, fechaResp:new Date().toISOString(), respondidoPor:YO.id}, 'Rechazó la interconsulta de'); }
+function icResponder(pid,id){
+  const t=($id('icr_'+id)||{}).value||''; if(!t.trim()) return alert('Escribí tu respuesta / recomendaciones para el médico que la pidió.');
+  icCambiar(pid,id,{estado:'respondida', respuesta:t.trim(), fechaResp:new Date().toISOString(), respondidoPor:YO.id}, 'Respondió la interconsulta de');
+  toast('Respuesta enviada ✓');
+}
+function icVista(pid,id){ icCambiar(pid,id,{vista:true}); }
+function icAgendar(pid,id){
+  const {ic}=icBuscar(pid,id); if(!ic) return;
+  agendarPara(pid); setTimeout(()=>{ const s=$id('cita_medico'); if(s) s.value=ic.para; const mo=$id('cita_motivo'); if(mo && !mo.value) mo.value='Interconsulta'+(ic.motivo? ': '+ic.motivo.slice(0,60) : ' con '+(ic.paraNombre||nombreMedico(ic.para))); }, 50);
+}
+function icItem(x, modo){
+  const {p,ic}=x, cita=icCita(p,ic);
+  const citaTxt=cita? `📅 Cita: <b>${esc(diaSemana(cita.fecha))} ${esc(fmtDate(cita.fecha))}${cita.hora?' '+esc(horaBonita(cita.hora)):''}</b>` : (ic.agendar? '📅 <b>Falta agendar la cita</b> (recepción ya fue avisada)' : '📅 Sin cita todavía');
+  let h=`<div class="ic-item ${ic.estado==='pendiente'&&modo==='rec'?'ic-nueva':''}">
+    <div class="ic-top"><b>${esc(p.nombre)}</b> ${urgTag(ic.urgencia)} ${modo!=='recep'?estTag(ic):''}</div>
+    <div class="ic-meta">${modo==='env'? 'Para <b>'+esc(ic.paraNombre||nombreMedico(ic.para))+'</b>' : 'De <b>'+esc(ic.deNombre||nombreMedico(ic.de))+'</b>'} · ${esc(fmtDateTime(ic.fecha))}</div>`;
+  if(modo==='recep'){
+    h+=`<div class="ic-meta">Con <b>${esc(ic.paraNombre||nombreMedico(ic.para))}</b>${p.telefono?' · 📞 '+esc(p.telefono):''}</div>
+      <div class="cita-btns"><button class="btn btn-primary btn-sm" onclick="icAgendar('${p.id}','${ic.id}')">📅 Agendar cita</button></div></div>`;
+    return h;
+  }
+  h+=`<div class="ic-motivo"><b>Motivo:</b> ${esc(ic.motivo)}</div><div class="ic-meta">${citaTxt}</div>
+    <details><summary>Ver epicrisis</summary><pre class="ic-epi">${esc(ic.epicrisis||'')}</pre></details>`;
+  if(ic.respuesta) h+=`<div class="ic-resp"><b>${ic.estado==='rechazada'?'Motivo del rechazo':'Respuesta'}:</b> ${esc(ic.respuesta)}</div>`;
+  h+='<div class="cita-btns">';
+  if(modo==='rec'){
+    if(ic.estado==='pendiente') h+=`<button class="btn btn-primary btn-sm" onclick="icAceptar('${p.id}','${ic.id}')">✅ Aceptar</button>`;
+    h+=`<button class="btn btn-secondary btn-sm" onclick="abrirDetalle('${p.id}')">📂 Abrir expediente</button>`;
+    if(!cita) h+=`<button class="btn btn-secondary btn-sm" onclick="icAgendar('${p.id}','${ic.id}')">📅 Agendar cita</button>`;
+    if(ic.estado!=='respondida' && ic.estado!=='rechazada') h+=`<button class="btn btn-ghost btn-sm" onclick="icRechazar('${p.id}','${ic.id}')">No puedo atenderla</button>`;
+  } else {
+    h+=`<button class="btn btn-secondary btn-sm" onclick="abrirDetalle('${p.id}')">📂 Abrir expediente</button>`;
+    if(ic.estado==='respondida' && !ic.vista) h+=`<button class="btn btn-ghost btn-sm" onclick="icVista('${p.id}','${ic.id}')">✓ Ya la leí</button>`;
+  }
+  h+='</div>';
+  if(modo==='rec' && (ic.estado==='pendiente'||ic.estado==='aceptada')) h+=`<label>Responder / recomendaciones</label><textarea id="icr_${ic.id}" placeholder="Valoración, diagnóstico y recomendaciones para el médico tratante"></textarea>
+    <button class="btn btn-primary btn-sm" style="margin-top:6px" onclick="icResponder('${p.id}','${ic.id}')">📨 Enviar respuesta</button>`;
+  return h+'</div>';
+}
+function pintarAvisos(){
+  const box=$id('listaAvisos'); if(!box || !YO) return;
+  if(esRecep()){
+    const l=icPorAgendar();
+    box.innerHTML='<h2>📅 Interconsultas por agendar</h2><div class="sub">Los médicos pidieron que se agende cita con el especialista.</div>'+(l.map(x=>icItem(x,'recep')).join('')||'<div class="muted">No hay citas pendientes por agendar. ✓</div>');
+    return;
+  }
+  const r=icRecibidas(), e=icPedidas();
+  box.innerHTML=`<h2>📥 Me pidieron interconsulta</h2>${r.map(x=>icItem(x,'rec')).join('')||'<div class="muted">No tenés interconsultas.</div>'}
+    <h2 style="margin-top:18px">📤 Interconsultas que pedí</h2>${e.map(x=>icItem(x,'env')).join('')||'<div class="muted">No has pedido interconsultas.</div>'}`;
+}
+/* en el expediente: interconsultas de este paciente */
+const _lineaMedicosOrig=lineaMedicos;
+lineaMedicos=function(p){
+  let h=_lineaMedicosOrig(p);
+  const l=(p.interconsultas||[]).filter(ic=>!esRecep());
+  if(l.length) h+=`<div class="kv">🤝 Interconsultas: ${l.map(ic=>esc((ic.paraNombre||nombreMedico(ic.para)))+' ('+({pendiente:'pendiente',aceptada:'aceptada',respondida:'respondida',rechazada:'rechazada'}[ic.estado]||ic.estado)+')').join(', ')} · <a href="#" onclick="showView('avisos');return false">ver</a></div>`;
+  return h;
+};
+/* vistas y aviso al entrar */
+const _showViewIC=showView;
+showView=function(v){
+  if(esRecep() && v==='avisos'){ _showViewOrig(v); pintarAvisos(); return; }
+  _showViewIC(v);
+  if(v==='avisos') pintarAvisos();
+};
+const _refreshStatsIC=refreshStats;
+refreshStats=function(){ const r=_refreshStatsIC.apply(this, arguments); try{ actualizarCampana(); }catch(e){} return r; };
+const _avisosAlEntrarIC=avisosAlEntrar;
+avisosAlEntrar=function(){
+  _avisosAlEntrarIC();
+  const n=icNuevas();
+  if(n) setTimeout(()=>toast(esRecep()? `🔔 ${n} interconsulta(s) por agendar` : `🔔 Tenés ${n} aviso(s) de interconsulta`), 1200);
+};
+
 ojitos();
 arrancar();
 
