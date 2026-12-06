@@ -3832,6 +3832,10 @@ function guardarSesion(){
   try{ sessionStorage.setItem(CL_SESION, s); if(RECORDAR) localStorage.setItem(CL_RECORDAR, s); }catch(e){}
 }
 /* Como Hotmail: después de la contraseña, pregunta si se queda la sesión abierta en este aparato */
+/* Le avisa a Chrome que el inicio de sesión salió bien, para que ofrezca "¿Guardar contraseña?" */
+function ofrecerGuardarClave(usuario, clave, nombre){
+  try{ if(window.PasswordCredential && navigator.credentials && navigator.credentials.store) navigator.credentials.store(new PasswordCredential({id:usuario, password:clave, name:nombre||usuario})).catch(()=>{}); }catch(e){}
+}
 function preguntarRecordar(){
   return new Promise(res=>{
     lgMsg(''); lgPanel('lgRecordar');
@@ -3914,7 +3918,7 @@ async function entrar(){
   const h=await hashPin(elegido.id, pin);
   if(!modoGoogle()){
     if(elegido.pinHash!==h) return lgMsg('Correo o contraseña equivocados.');
-    YO=Object.assign({}, elegido); await preguntarRecordar(); return empezarSesion();
+    YO=Object.assign({}, elegido); ofrecerGuardarClave(u, pin, elegido.nombre); await preguntarRecordar(); return empezarSesion();
   }
   lgMsg('Revisando…', true);
   try{
@@ -3922,6 +3926,7 @@ async function entrar(){
     if(!r.ok) return lgMsg(r.error==='pin'? 'Correo o contraseña equivocados.' : r.error==='clave'? 'La app no se pudo conectar con la base de datos de la clínica. Avisale al administrador.' : 'Google dijo: '+esc(r.error));
     YO=Object.assign({}, FULL.medicos[elegido.id]||elegido, {pinHash:h}); FULL.hashes[YO.id]=h;
     aplicarServidor(r);
+    ofrecerGuardarClave(u, pin, YO.nombre);
     await preguntarRecordar();
     empezarSesion();
   }catch(e){

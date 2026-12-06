@@ -1,5 +1,5 @@
 // Expediente Clínica Seniors — red primero; copia guardada si no hay internet. Solo borra su propio caché.
-const V='clinica-v12';
+const V='clinica-v13';
 self.addEventListener('install',e=>{self.skipWaiting();});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.indexOf('clinica-')===0&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
