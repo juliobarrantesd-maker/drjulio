@@ -697,6 +697,22 @@
       </div>
     </div>
     <div class="alert alert-info" id="avisoRecordatorios" style="font-size:12.5px"></div>
+    <div class="card hidden" id="smsCard">
+      <h2>📱 Mensajes de texto automáticos</h2>
+      <div class="sub">Los mensajes salen del <b>teléfono Android de la clínica</b>, solos. Se activa <b>una sola vez</b>; el teléfono solo tiene que quedar con internet y cargado.</div>
+      <div id="smsEstado"></div>
+      <ol class="auto-pasos">
+        <li>En el <b>Android de la clínica</b>, abrí <b>Play Store</b>, buscá <b>"SMS Gateway for Android"</b> e instalala (es gratis). Si no aparece, bajala de <a href="https://github.com/capcom6/android-sms-gateway/releases" target="_blank" rel="noopener">aquí</a>.</li>
+        <li>Abrila, dale permiso para mandar SMS, encendé <b>"Cloud server"</b> y tocá el botón de arriba para que quede <b>Online</b>. Ahí aparecen un <b>usuario</b> y una <b>contraseña</b>.</li>
+        <li>Escribilos aquí y tocá Guardar:
+          <div class="row2"><div><label>Usuario</label><input id="sms_u" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+          <div><label>Contraseña</label><input id="sms_p" autocapitalize="none" autocorrect="off" spellcheck="false"></div></div>
+          <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="guardarSMS()">💾 Guardar</button></li>
+      </ol>
+      <label>Probar: tu número de celular</label>
+      <div class="row2"><div><input id="sms_tel" inputmode="tel" placeholder="8888 8888"></div>
+      <div><button class="btn btn-secondary btn-sm" onclick="probarSMS2()">📤 Mandarme un mensaje de prueba</button></div></div>
+    </div>
     <div class="card"><select id="cita_filtro" onchange="renderCitas()"></select><div id="calCitas" style="margin-top:10px"></div></div>
     <div id="citasLista"></div>
     <div class="card hidden" id="autoCard">
@@ -1116,7 +1132,8 @@ async function sincronizar(){
     const act=FULL.actPend.slice(0,200);
     const medEnv=Object.assign({}, FULL.medPend||{});
     const medicos=Object.keys(medEnv).map(id=>FULL.medicos[id]).filter(Boolean);
-    const r=await llamar({accion:'sync', medico:YO.id, pin:YO.pinHash, since:FULL.since[YO.id]||0, medVer:FULL.medVer, cambios, actividad:act, medicos});
+    const smsEnv=FULL.smsPend||null, prueba=FULL.smsPruebaTel||'';
+    const r=await llamar({accion:'sync', medico:YO.id, pin:YO.pinHash, since:FULL.since[YO.id]||0, medVer:FULL.medVer, cambios, actividad:act, medicos, sms:smsEnv, smsPrueba:prueba});
     if(!r.ok){
       if(r.error==='pin'){ sincronizando=false; alert('Tu contraseña cambió o tu usuario fue desactivado. Volvé a entrar.'); salir(true); return false; }
       if(r.error==='clave') throw new Error('Google ya no reconoce el código de la clínica. Pedile al administrador el enlace nuevo.');
@@ -1124,6 +1141,8 @@ async function sincronizar(){
     }
     Object.keys(env).forEach(id=>{ if(FULL.pend[id]===env[id]) delete FULL.pend[id]; });
     FULL.actPend=FULL.actPend.slice(act.length);
+    if(smsEnv && FULL.smsPend===smsEnv) delete FULL.smsPend;
+    if(prueba && FULL.smsPruebaTel===prueba) delete FULL.smsPruebaTel;
     Object.keys(medEnv).forEach(id=>{
       if(FULL.medPend[id]===medEnv[id]){ delete FULL.medPend[id]; if(id===YO.id && FULL.medicos[id] && FULL.medicos[id].pinHash){ YO.pinHash=FULL.medicos[id].pinHash; FULL.hashes[YO.id]=YO.pinHash; guardarSesion(); } }
     });
@@ -1154,6 +1173,9 @@ function aplicarServidor(r){
   if(r.exps) FULL.exps=r.exps;
   if(r.actividad) FULL.actividad=FULL.actPend.slice().reverse().concat(r.actividad);
   if(r.accesos) FULL.accesos=r.accesos;
+  if(r.claveSms) FULL.claveSms=r.claveSms;
+  if(r.smsActivo!==undefined) FULL.smsActivo=r.smsActivo;
+  if(r.smsPrueba && typeof avisoPruebaSMS==='function') setTimeout(()=>avisoPruebaSMS(r.smsPrueba),50);
   if(r.ahora) FULL.since[YO.id]=r.ahora;
   const yo=FULL.medicos[YO.id];
   if(yo){ YO=Object.assign({}, yo, {pinHash:YO.pinHash}); actualizarMED(); pintarCabecera(); }
@@ -3372,12 +3394,25 @@ function instalar() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'recordatorios') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('recordatorios').timeBased().atHour(7).everyDays(1).inTimezone(ZONA).create();
   MailApp.getRemainingDailyQuota();
+  UrlFetchApp.getRequest('https://api.sms-gate.app/');   // pide el permiso para mandar SMS
 }
 function correoA(para, asunto, texto) {
   para = String(para || '').trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) return false;
   try { MailApp.sendEmail(para, asunto, texto + '\n\n— Clínica Seniors · Un nuevo concepto en salud\nTica Bus ½ c. al norte, Managua · Tel. (505) 2222-3467 · WhatsApp (505) 7742-1553', { name: 'Clínica Seniors' }); return true; }
   catch (e) { return false; }
+}
+/* SMS desde el teléfono Android de la clínica, con la app gratis "SMS Gateway for Android" (sms-gate.app) */
+function smsActivo() { return !!P().getProperty('smsUser'); }
+function enviarSMS(tel, texto) {
+  var pr = P(), u = pr.getProperty('smsUser'), c = pr.getProperty('smsPass');
+  tel = telSMS(tel); if (!u || !c || !tel) return { ok: false, code: 0 };
+  try {
+    var r = UrlFetchApp.fetch('https://api.sms-gate.app/3rdparty/v1/messages', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Basic ' + Utilities.base64Encode(u + ':' + c) },
+      payload: JSON.stringify({ textMessage: { text: texto }, phoneNumbers: [tel] }) });
+    var code = r.getResponseCode(); return { ok: code >= 200 && code < 300, code: code };
+  } catch (e) { return { ok: false, code: -1, error: String(e) }; }
 }
 function codigo6() { return String(Math.floor(100000 + Math.random() * 900000)); }
 function fechaBonita(iso) { var p = String(iso).split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12); return DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()]; }
@@ -3399,12 +3434,16 @@ function recordatorios() {
     var meta = {}; meta[hoyMas(7)] = 'Dentro de una semana'; meta[hoyMas(1)] = 'Mañana';
     var reloj = Math.max(Date.now(), Number(props.getProperty('ultimo') || 0) + 1), cambio = false;
     X.lista.forEach(function (p) {
-      if (p.borrado || !p.correo) return;
+      if (p.borrado) return;
       var tocado = false;
       (p.citas || []).forEach(function (c) {
         var cuando = meta[c.fecha]; if (c.estado !== 'pend' || !cuando) return;
+        var ks = 'sms_' + c.id + '_' + c.fecha + '_' + (cuando === 'Mañana' ? 1 : 7);
+        if (smsActivo() && telSMS(p.telefono) && !props.getProperty(ks) && enviarSMS(p.telefono, textoSMS(p, c, M, cuando === 'Mañana' ? 'mañana' : 'en una semana')).ok) {
+          props.setProperty(ks, '1'); c.recordado = 'auto:SMS ' + new Date().toISOString(); c.mod = new Date().toISOString(); tocado = true;
+        }
         var k = 'avi_' + c.id + '_' + c.fecha + '_' + (cuando === 'Mañana' ? 1 : 7);
-        if (props.getProperty(k)) return;
+        if (!p.correo || props.getProperty(k)) return;
         if (correoA(p.correo, 'Recordatorio de su cita — Clínica Seniors', textoCita(p, c, M, cuando))) {
           props.setProperty(k, '1');
           c.recordado = 'auto:correo ' + new Date().toISOString(); c.mod = new Date().toISOString(); tocado = true;
@@ -3530,7 +3569,41 @@ function mergePat(cur, inc){
 }
 
 function salida(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function doGet() { return salida({ ok: true, app: 'clinica-seniors', v: 2 }); }
+/* Mensajes de texto: el iPhone de la clínica pide cada mañana la lista y los manda (Atajos).
+   Usa una clave aparte que solo ven los administradores. */
+function telSMS(t) { var d = String(t || '').replace(/\D/g, ''); if (d.length === 8) d = '505' + d; return d.length >= 10 ? '+' + d : ''; }
+function textoSMS(p, c, M, cuando) {
+  var doc = M.m[c.medicoId || p.medicoId];
+  if (cuando === 'agendada') return 'Clínica Seniors: Hola ' + String(p.nombre).split(' ')[0] + ', su cita quedó agendada para el ' + fechaBonita(c.fecha) + (c.hora ? ' a las ' + hora12(c.hora) : '') + (doc ? ' con ' + doc.nombre : '') + '. Tel. 2222-3467';
+  return 'Clínica Seniors: Hola ' + String(p.nombre).split(' ')[0] + ', le recordamos su cita ' + cuando + ', ' + fechaBonita(c.fecha) + (c.hora ? ' a las ' + hora12(c.hora) : '') +
+    (doc ? ' con ' + doc.nombre : '') + '. Por favor confirme su asistencia. Tel. 2222-3467';
+}
+function doGet(e) {
+  var q = (e && e.parameter) || {};
+  if (q.accion !== 'sms') return salida({ ok: true, app: 'clinica-seniors', v: 3 });
+  var props = P();
+  if (!q.k || q.k !== props.getProperty('claveSms')) return salida({ ok: false, error: 'clave' });
+  var lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    var ss = libro(), M = leerMedicos(ss), X = leerPacientes(ss), out = [];
+    var meta = {}; meta[hoyMas(1)] = ['mañana', 1]; meta[hoyMas(7)] = ['en una semana', 7];
+    var reloj = Math.max(Date.now(), Number(props.getProperty('ultimo') || 0) + 1), cambio = false;
+    X.lista.forEach(function (p) {
+      var tel = telSMS(p.telefono); if (p.borrado || !tel) return;
+      var tocado = false;
+      (p.citas || []).forEach(function (c) {
+        var m = meta[c.fecha]; if (c.estado !== 'pend' || !m) return;
+        var k = 'sms_' + c.id + '_' + c.fecha + '_' + m[1];
+        if (props.getProperty(k)) return;
+        out.push({ tel: tel, msg: textoSMS(p, c, M, m[0]), nombre: p.nombre });
+        if (q.prueba !== '1') { props.setProperty(k, '1'); c.recordado = 'auto:SMS ' + new Date().toISOString(); c.mod = new Date().toISOString(); tocado = true; }
+      });
+      if (tocado) { p._srv = reloj++; guardarPaciente(X, p); cambio = true; }
+    });
+    if (cambio) props.setProperty('ultimo', String(reloj - 1));
+    return salida({ ok: true, total: out.length, citas: out });
+  } finally { lock.releaseLock(); }
+}
 function doPost(e) {
   var d; try { d = JSON.parse(e.postData.contents); } catch (x) { return salida({ ok: false, error: 'datos' }); }
   if (d.clave !== CLAVE) return salida({ ok: false, error: 'clave' });
@@ -3638,6 +3711,12 @@ function atender(d) {
     else if (ant && ant.pendiente && !n.pendiente && n.activo !== false) correoA(n.correo, 'Tu acceso fue aprobado — Clínica Seniors', 'Hola ' + n.nombre + ',\n\n¡Bienvenido! Tu acceso al expediente de la Clínica Seniors fue aprobado.' + entra);
   });
   if (medCambio) { medVer++; props.setProperty('medVer', String(medVer)); yo = M.m[yo.id]; }
+  var smsPrueba = null;
+  if (yo.admin && d.sms) {
+    if (d.sms.u && d.sms.p) { props.setProperty('smsUser', String(d.sms.u).trim()); props.setProperty('smsPass', String(d.sms.p).trim()); }
+    else if (d.sms.quitar) { props.deleteProperty('smsUser'); props.deleteProperty('smsPass'); }
+  }
+  if (yo.admin && d.smsPrueba) smsPrueba = enviarSMS(d.smsPrueba, 'Clínica Seniors: mensaje de prueba. Los recordatorios de citas por texto ya funcionan.');
 
   // pacientes
   var X = leerPacientes(ss), exps = {};
@@ -3676,6 +3755,11 @@ function atender(d) {
         if (correoA(c.correo, 'Su cita está agendada — Clínica Seniors', textoCita(c, ci, M, 'Le confirmamos que'))) P().setProperty('conf_' + ci.id, '1');
       }
     });
+    if (!c.borrado && smsActivo() && telSMS(c.telefono)) (c.citas || []).forEach(function (ci) {
+      if (!citasAntes[ci.id] && ci.estado === 'pend' && ci.fecha >= hoy0 && !P().getProperty('smsconf_' + ci.id)) {
+        if (enviarSMS(c.telefono, textoSMS(c, ci, M, 'agendada')).ok) P().setProperty('smsconf_' + ci.id, '1');
+      }
+    });
     guardarPaciente(X, c);
   });
   if (reloj - 1 > ultimo) { ultimo = reloj - 1; props.setProperty('ultimo', String(ultimo)); }
@@ -3692,6 +3776,10 @@ function atender(d) {
   var res = { ok: true, ahora: ultimo, pacientes: out, exps: Object.keys(exps) };
   if (Number(d.medVer) !== medVer) { res.medicos = listaMedicos(M); res.medVer = medVer; }
   if (yo.admin) {
+    if (!props.getProperty('claveSms')) props.setProperty('claveSms', Utilities.getUuid().replace(/-/g, ''));
+    res.claveSms = props.getProperty('claveSms');
+    res.smsActivo = smsActivo();
+    if (smsPrueba) res.smsPrueba = smsPrueba;
     res.actividad = ultimas(H, 400);
     res.accesos = {};
     Object.keys(M.m).forEach(function (id) { var v = props.getProperty('acceso_' + id); if (v) res.accesos[id] = Number(v); });
@@ -3837,7 +3925,7 @@ function pintarCabecera(){
 function borrarCopiaDelAparato(){
   if(!modoGoogle()) return;
   if(Object.keys(FULL.pend).length || FULL.actPend.length || Object.keys(FULL.medPend||{}).length) return;   // primero tiene que subir
-  FULL.patients=[]; FULL.since={}; FULL.actividad=[]; FULL.accesos={}; FULL.exps=[]; FULL.hashes={};
+  FULL.patients=[]; FULL.since={}; FULL.actividad=[]; FULL.claveSms=''; FULL.accesos={}; FULL.exps=[]; FULL.hashes={};
   guardarFull();
 }
 function salir(sinAnotar){
@@ -4240,9 +4328,32 @@ editarEncuentro=function(id){
 autoActivo=function(){ return !!(YO && (YO.admin || esRecep()) && DB.auto && DB.auto.url); };
 
 /* ================= CITAS DE LA CLÍNICA ================= */
+function guardarSMS(){
+  const u=$id('sms_u').value.trim(), p=$id('sms_p').value.trim();
+  if(!u||!p) return alert('Escribí el usuario y la contraseña que salen en la app SMS Gateway del teléfono de la clínica.');
+  FULL.smsPend={u,p}; guardarFull(); $id('sms_p').value='';
+  registrar('Activó los mensajes de texto automáticos'); toast('Guardando…'); sincronizar().then(()=>pintarSMS());
+}
+function quitarSMS(){ if(!confirm('¿Apagar los mensajes de texto automáticos?')) return; FULL.smsPend={quitar:true}; guardarFull(); sincronizar().then(()=>pintarSMS()); }
+function probarSMS2(){
+  const t=$id('sms_tel').value.trim(); if(!t) return alert('Escribí tu número para mandarte un mensaje de prueba.');
+  FULL.smsPruebaTel=t; guardarFull(); toast('Mandando mensaje de prueba…'); sincronizar();
+}
+function avisoPruebaSMS(r){
+  alert(r.ok? '✅ Listo: el mensaje de prueba salió del teléfono de la clínica. Revisá tu celular.' :
+    r.code===401? '❌ El usuario o la contraseña de SMS Gateway no son correctos. Copialos otra vez de la app del teléfono.' :
+    r.code===0? '❌ Primero guardá el usuario y la contraseña de SMS Gateway.' :
+    '❌ No salió (código '+r.code+'). Revisá que en el teléfono de la clínica la app SMS Gateway esté abierta, con "Cloud server" encendido y con internet.');
+}
+function pintarSMS(){
+  const el=$id('smsCard'); if(!el) return;
+  el.classList.toggle('hidden', !(YO && YO.admin && modoGoogle()));
+  const est=$id('smsEstado'); if(est) est.innerHTML = FULL.smsActivo? '<div class="alert alert-info" style="font-size:13px">✅ <b>Activado.</b> Los mensajes salen solos del teléfono de la clínica: al agendar, 7 días antes y 1 día antes. <a href="#" onclick="quitarSMS();return false">Apagar</a></div>' : '<div class="alert alert-warn" style="font-size:13px">Todavía no está activado. Seguí los 3 pasos (una sola vez).</div>';
+}
 function pintarAvisoRec(){
+  pintarSMS();
   $id('avisoRecordatorios').innerHTML = modoGoogle()
-    ? '📧 Los pacientes que tienen correo reciben solos un correo al agendar la cita, <b>7 días antes</b> y <b>1 día antes</b>. Por WhatsApp o SMS se manda con los botones de cada cita.'
+    ? '📧 Los pacientes con correo reciben solos un correo al agendar, <b>7 días antes</b> y <b>1 día antes</b>. 📱 Los que tienen teléfono reciben un <b>mensaje de texto</b> solo, al agendar, 7 días y 1 día antes, desde el teléfono de la clínica (cuando esté activado).'
     : 'Cuando la clínica se conecte a su base de datos, los pacientes con correo van a recibir recordatorios solos. Por ahora mandalos con los botones de WhatsApp o SMS de cada cita.';
 }
 function doctores(){ return medicosLista().filter(m=>m.rol!=='recepcion' && m.activo!==false && !m.pendiente).sort((a,b)=>a.nombre.localeCompare(b.nombre)); }
