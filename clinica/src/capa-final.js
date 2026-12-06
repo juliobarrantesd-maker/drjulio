@@ -255,16 +255,26 @@ function pintarMedicos(){
       <div class="pmeta">${esc(m.especialidad||'')}${m.codigo?' · Cód. MINSA '+esc(m.codigo):''} · entra con: <b>${esc(correoDe(m)||usuarioDe(m))}</b></div></div>
       <div class="pexp">✏️</div></div>`).join('') || '<div class="muted">Todavía no hay médicos.</div>';
 }
+function tipoAcceso(rol){
+  const rec=rol==='recepcion';
+  $id('m_rol').value=rec?'recepcion':'medico';
+  $id('cardMedicoForm').classList.toggle('es-recep', rec);
+  $id('tipoMed').classList.toggle('on', !rec); $id('tipoRec').classList.toggle('on', rec);
+  if(rec) $id('m_admin').value='0';
+  $id('tipoAyuda').textContent = rec? 'La recepcionista entra con su correo y solo ve Citas: registra pacientes y les agenda cita con el doctor. No ve expedientes ni tiene pacientes a su cargo.' : 'El médico entra con su correo y ve sus pacientes y expedientes.';
+  $id('m_guardar').textContent = rec? '💾 Guardar recepcionista' : '💾 Guardar médico';
+  if(!editMed) $id('mTitulo').textContent = rec? 'Agregar recepcionista' : 'Agregar médico';
+}
 function limpiarMedico(){
   editMed=null; ['nombre','esp','cod','usuario','pin','tel','correo'].forEach(k=>$id('m_'+k).value=''); $id('m_admin').value='0'; $id('m_rol').value='medico';
-  $id('mTitulo').textContent='Agregar médico'; $id('m_pinLbl').textContent='Contraseña (mínimo 4)';
+  $id('mTitulo').textContent='Agregar médico'; $id('m_pinLbl').textContent='Contraseña (mínimo 4)'; tipoAcceso('medico');
   $id('m_cancelar').classList.add('hidden'); $id('m_activo').classList.add('hidden');
 }
 function editarMedico(id){
   const m=FULL.medicos[id]; if(!m) return; editMed=id;
   $id('m_nombre').value=m.nombre||''; $id('m_esp').value=m.especialidad||''; $id('m_cod').value=m.codigo||''; $id('m_usuario').value=usuarioDe(m);
   $id('m_tel').value=m.tel||''; $id('m_correo').value=m.correo||''; $id('m_pin').value=''; $id('m_admin').value=m.admin?'1':'0'; $id('m_rol').value=m.rol==='recepcion'?'recepcion':'medico';
-  $id('mTitulo').textContent='Cambiar datos de '+m.nombre; $id('m_pinLbl').textContent='Contraseña nueva (dejar vacío para no cambiarla)';
+  $id('mTitulo').textContent='Cambiar datos de '+m.nombre; $id('m_pinLbl').textContent='Contraseña nueva (dejar vacío para no cambiarla)'; tipoAcceso(m.rol);
   $id('m_cancelar').classList.remove('hidden');
   const b=$id('m_activo'); b.classList.toggle('hidden', id===YO.id); b.textContent = m.pendiente? '✅ Aprobar su acceso' : m.activo===false? '✅ Volver a activar' : '⛔ Desactivar (ya no puede entrar)';
   $id('cardMedicoForm').scrollIntoView({behavior:'smooth'});
