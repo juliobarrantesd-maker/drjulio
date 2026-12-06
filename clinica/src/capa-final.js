@@ -9,7 +9,20 @@ async function hashPin(id,pin){
 function pinValido(p){ return String(p||'').length>=4; }
 function medicosLista(){ return Object.values(FULL.medicos||{}).filter(m=>!m.eliminado); }
 function usuarioLibre(u, menosId){ return !medicosLista().some(m=>m.id!==menosId && usuarioDe(m)===u); }
-function guardarSesion(){ try{ sessionStorage.setItem(CL_SESION, JSON.stringify({id:YO.id, h:YO.pinHash})); }catch(e){} }
+const CL_RECORDAR='clin_sesion_recordada';
+let RECORDAR=false;   // "¿Mantener la sesión iniciada?" → Sí
+function guardarSesion(){
+  const s=JSON.stringify({id:YO.id, h:YO.pinHash, t:Date.now()});
+  try{ sessionStorage.setItem(CL_SESION, s); if(RECORDAR) localStorage.setItem(CL_RECORDAR, s); }catch(e){}
+}
+/* Como Hotmail: después de la contraseña, pregunta si se queda la sesión abierta en este aparato */
+function preguntarRecordar(){
+  return new Promise(res=>{
+    lgMsg(''); lgPanel('lgRecordar');
+    $id('rec_si').onclick=()=>{ RECORDAR=true; res(); };
+    $id('rec_no').onclick=()=>{ RECORDAR=false; try{ localStorage.removeItem(CL_RECORDAR); }catch(e){} res(); };
+  });
+}
 
 /* ---------- datos del médico en los PDF ---------- */
 function actualizarMED(){
@@ -25,7 +38,7 @@ function firmaMed(){
 }
 
 /* ---------- pantalla de entrada ---------- */
-function lgPanel(cual){ lgMsg(''); ['lgEntrar','lgInicio','lgConectar','lgOlvido','lgNuevo'].forEach(x=>$id(x).classList.toggle('hidden', x!==cual)); }
+function lgPanel(cual){ lgMsg(''); ['lgEntrar','lgInicio','lgConectar','lgOlvido','lgNuevo','lgRecordar'].forEach(x=>$id(x).classList.toggle('hidden', x!==cual)); }
 function correoDe(m){ return String((m&&m.correo)||'').trim().toLowerCase(); }
 function correoValido(c){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c); }
 function correoLibre(c, menosId){ return !medicosLista().some(m=>m.id!==menosId && correoDe(m)===c); }
@@ -47,7 +60,8 @@ async function arrancar(){
   // ¿ya había entrado en esta pestaña?
   let sesionOk=false;
   try{
-    const s=JSON.parse(sessionStorage.getItem(CL_SESION)||'null');
+    let s=JSON.parse(sessionStorage.getItem(CL_SESION)||'null');
+    if(!s){ s=JSON.parse(localStorage.getItem(CL_RECORDAR)||'null'); if(s && Date.now()-(s.t||0) < 30*86400000) RECORDAR=true; else s=null; }
     const m2=s && FULL.medicos[s.id];
     if(m2 && m2.activo!==false && (modoGoogle()? FULL.hashes[s.id]===s.h : m2.pinHash===s.h)){
       YO=Object.assign({}, m2, {pinHash:s.h}); empezarSesion(true); return;
@@ -84,7 +98,7 @@ async function entrar(){
   const h=await hashPin(elegido.id, pin);
   if(!modoGoogle()){
     if(elegido.pinHash!==h) return lgMsg('Correo o contraseña equivocados.');
-    YO=Object.assign({}, elegido); return empezarSesion();
+    YO=Object.assign({}, elegido); await preguntarRecordar(); return empezarSesion();
   }
   lgMsg('Revisando…', true);
   try{
@@ -92,6 +106,7 @@ async function entrar(){
     if(!r.ok) return lgMsg(r.error==='pin'? 'Correo o contraseña equivocados.' : r.error==='clave'? 'La app no se pudo conectar con la base de datos de la clínica. Avisale al administrador.' : 'Google dijo: '+esc(r.error));
     YO=Object.assign({}, FULL.medicos[elegido.id]||elegido, {pinHash:h}); FULL.hashes[YO.id]=h;
     aplicarServidor(r);
+    await preguntarRecordar();
     empezarSesion();
   }catch(e){
     if(FULL.hashes[elegido.id]===h){ YO=Object.assign({}, elegido, {pinHash:h}); empezarSesion(); toast('Sin internet: trabajás aquí y se sube después'); }
@@ -140,7 +155,7 @@ function borrarCopiaDelAparato(){
 function salir(sinAnotar){
   if(YO && !sinAnotar) registrar('Salió');
   guardarFull();
-  try{ sessionStorage.removeItem(CL_SESION); }catch(e){}
+  try{ sessionStorage.removeItem(CL_SESION); localStorage.removeItem(CL_RECORDAR); }catch(e){}
   const subir = YO && modoGoogle() && (Object.keys(FULL.pend).length || FULL.actPend.length);
   const fin=()=>{ YO=null; borrarCopiaDelAparato(); location.replace(location.pathname); };
   if(subir && !sinAnotar){ sincronizar().finally(fin); setTimeout(fin, 4000); } else fin();
@@ -148,7 +163,7 @@ function salir(sinAnotar){
 // Se cierra sola si nadie la toca
 let ultimaAct=Date.now();
 ['click','keydown','touchstart','scroll','input'].forEach(e=>document.addEventListener(e, ()=>{ ultimaAct=Date.now(); }, {passive:true}));
-setInterval(()=>{ if(YO && Date.now()-ultimaAct > MINUTOS_BLOQUEO*60000){ toast('Se cerró la sesión por seguridad'); salir(); } }, 20000);
+setInterval(()=>{ if(YO && !RECORDAR && Date.now()-ultimaAct > MINUTOS_BLOQUEO*60000){ toast('Se cerró la sesión por seguridad'); salir(); } }, 20000);
 
 /* ---------- primera vez: crear al administrador ---------- */
 async function crearAdmin(){
