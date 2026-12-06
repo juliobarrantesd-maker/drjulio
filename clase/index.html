@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d4d55">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Clase">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Mi Clase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, warm, steady: a friend who holds your notes and whispers the next line
+   IDEA: the teacher's index card, one card at a time, like a teleprompter in your hand
+   PICTURE: the current card itself, big, filling the screen
+   COLOUR and TYPE: deep teal ground, paper cards, coral for "decí", sun yellow for the Bible, Nunito
+   LAYOUT: top bar, the card, helper buttons, big Atrás / Siguiente at the thumb */
+:root{color-scheme:light dark;
+--bg:light-dark(#0d4d55,#082f34);--bg2:light-dark(#0a3d44,#06252a);
+--card:light-dark(#fffdf8,#fbf7ee);--ink:#1d2326;--mut:#5d676b;--line:#e7e0d2;
+--coral:#ff6a3d;--sun:#ffc94d;--sky:#2f9bd6;--leaf:#2e9d6a;--on:#ffffff;--onm:#bfe0e3;--fs:1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:17px/1.5 Nunito,system-ui,-apple-system,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:10px 16px;font-weight:800;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:calc(clamp(18px,4vw,40px) + env(safe-area-inset-top,0px)) 16px 120px}
+.step{display:flex;gap:12px;align-items:flex-start;margin:6px 0 4px}.step span{flex:none;width:34px;height:34px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:900}.step p{margin:4px 0 0;font-weight:700}
+.btn2{width:100%;margin-top:10px;background:var(--sky);color:#fff;font-size:18px;min-height:54px}
+.sep{border:0;border-top:2px dashed var(--line);margin:22px 0 10px}
+.top{padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
+h1{font-size:clamp(34px,7vw,50px);line-height:1.05;margin:0 0 8px;font-weight:900;text-wrap:balance}
+.sub{color:var(--onm);margin:0 0 22px;font-size:18px}
+.panel{background:var(--card);color:var(--ink);border-radius:22px;padding:22px;box-shadow:0 14px 40px #0004}
+label{display:block;font-weight:800;margin:14px 0 6px}
+label small{font-weight:600;color:var(--mut)}
+input,select,textarea{width:100%;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.go{width:100%;margin-top:18px;background:var(--coral);color:#fff;font-size:20px;min-height:58px}
+.go:disabled{opacity:.6}
+.msg{margin-top:12px;font-weight:700;color:var(--mut);min-height:1.5em}
+.msg.err{color:#c0392b}
+h2{font-size:24px;margin:34px 0 12px}
+.list{display:grid;gap:10px}
+.item{display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:16px;padding:12px 12px 12px 18px}
+.item b{flex:1;font-size:18px}.item small{display:block;color:var(--onm);font-weight:600}
+.item .open{background:var(--sun);color:#3a2a00}.item .del{background:transparent;color:var(--onm);min-width:46px}
+.how{margin-top:26px;color:var(--onm);font-size:16px}.how b{color:var(--on)}
+/* modo clase */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:10px 12px;flex-wrap:wrap}
+.top .t{flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:120px}
+.ghost{background:var(--bg2);color:var(--on);min-height:42px;padding:8px 12px}
+.clock{font-variant-numeric:tabular-nums;font-weight:800;color:var(--sun);padding:0 6px;white-space:nowrap}
+.bar{height:6px;background:var(--bg2);margin:0 12px;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sun);transition:width .3s}
+.stage{max-width:820px;margin:0 auto;padding:14px 14px 190px}
+.sec{color:var(--onm);font-weight:800;margin:4px 4px 10px}
+.card{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(20px,4vw,34px);box-shadow:0 18px 50px #0005;font-size:calc(22px*var(--fs));line-height:1.45}
+@media (prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+.chip{display:inline-block;font-size:15px;font-weight:900;padding:5px 12px;border-radius:999px;margin-bottom:14px;color:#fff}
+.k-decir{background:var(--coral)}.k-leer{background:#b8860b}.k-preguntar{background:var(--sky)}.k-historia{background:#8a5cc2}.k-actividad{background:var(--leaf)}
+.card p{margin:0 0 .55em}
+.cita{font-weight:900;font-size:1.15em}
+.verse{background:#fff4d1;border-left:6px solid var(--sun);border-radius:12px;padding:14px 16px;margin:10px 0;font-weight:600}
+.ask{font-size:1.25em;font-weight:900;line-height:1.3;margin-bottom:16px}
+.box{border-radius:14px;padding:12px 16px;margin-top:10px;font-size:.88em}
+.box b{display:block;font-size:14px;text-transform:none;color:var(--mut)}
+.b1{background:#e8f4fb}.b2{background:#fdecea}.b3{background:#eef6ee}
+.say{font-size:.8em;color:var(--mut);margin-top:12px}
+.helpers{position:fixed;left:0;right:0;bottom:78px;display:flex;gap:8px;padding:8px 12px;overflow-x:auto;background:linear-gradient(transparent,var(--bg) 30%);z-index:4}
+.helpers button{flex:none;background:var(--bg2);color:var(--on);border:2px solid #ffffff22;min-height:44px;font-size:15px}
+.helpers .sos{background:var(--sun);color:#3a2a00;border:0}
+.nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr auto 1.6fr;gap:10px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg2);z-index:5}
+.nav button{min-height:58px;font-size:19px}.prev{background:#ffffff18;color:var(--on)}.next{background:var(--coral);color:#fff}
+.nav .n{font-weight:800;color:var(--onm);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheet{position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet .in{background:var(--card);color:var(--ink);width:100%;max-width:760px;max-height:86vh;overflow:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px))}
+.sheet h3{margin:0 0 10px;font-size:24px}
+.sheet .out{font-size:calc(21px*var(--fs));line-height:1.45;white-space:pre-wrap}
+.sheet .close{background:var(--ink);color:#fff;width:100%;margin-top:16px}
+.phr{display:grid;gap:8px}.phr div{background:#f3efe6;border-radius:12px;padding:12px 14px;font-size:calc(19px*var(--fs));font-weight:700}
+.phr i{display:block;font-style:normal;font-size:14px;color:var(--mut);font-weight:600}
+.all{display:grid;gap:8px}.all button{text-align:left;background:#f3efe6;color:var(--ink);font-weight:700;font-size:16px}
+.all button.cur{background:var(--sun)}
+.all .s{font-size:13px;color:var(--mut);display:block}
+.copy{background:var(--leaf);color:#fff;width:100%;margin-top:12px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+[hidden]{display:none!important}
+@media(max-width:600px){.row{grid-template-columns:1fr}.card{font-size:calc(20px*var(--fs))}.nav button{font-size:17px}}
+</style>
+</head>
+<body>
+
+<div id="home" class="wrap">
+  <h1>Mi Clase</h1>
+  <p class="sub">Tu clase de corrido, convertida en tarjetas para darla con el grupo, con tus mismas palabras.</p>
+  <form id="f" class="panel">
+    <div class="step"><span>1</span><p>Pegá aquí tu clase de corrido, tal como la ibas a leer.</p></div>
+    <textarea id="apuntes" style="min-height:200px" aria-label="Tu clase" placeholder="Pegá aquí todo el texto de la clase."></textarea>
+    <div class="row">
+      <div><label for="tema">Título <small>(opcional)</small></label>
+        <input id="tema" placeholder="Si lo dejás vacío, se pone solo" autocomplete="off"></div>
+      <div><label for="ver">Biblia</label>
+        <select id="ver"><option>Reina-Valera 1960</option><option>Nueva Versión Internacional</option><option>Traducción en Lenguaje Actual</option><option>Dios Habla Hoy</option></select></div>
+    </div>
+    <hr class="sep">
+    <div class="step"><span>2</span><p>Tocá este botón. Se copia tu clase y se abre Claude. Allá pegala y enviala.</p></div>
+    <button class="btn2" id="copyP" type="button">Copiar y abrir Claude</button>
+    <div class="msg" id="msg1" role="status"></div>
+    <hr class="sep">
+    <div class="step"><span>3</span><p>Cuando Claude termine, tocá «Copy» debajo de su respuesta. Volvé aquí y pegala abajo.</p></div>
+    <textarea id="resp" aria-label="Respuesta de Claude" placeholder="Pegá aquí la respuesta de Claude."></textarea>
+    <button class="go" id="gen" type="submit">Hacer mis tarjetas</button>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+
+  <h2>Mis clases</h2>
+  <div class="list" id="list"></div>
+
+  <p class="how"><b>Cómo se usa en la clase:</b> después de hacer las tarjetas, abrís la clase en el teléfono y vas tocando <b>Siguiente</b>. Cada tarjeta te dice qué hacer: leer una frase, pedir que alguien lea un versículo o hacer una pregunta, con lo que decís cuando contestan y cuando nadie contesta. Si te quedás en blanco o te preguntan algo, abajo están los botones de ayuda.</p>
+</div>
+
+<div id="cls" hidden>
+  <div class="top">
+    <button class="ghost" id="back">‹ Mis clases</button>
+    <span class="t" id="ct"></span>
+    <span class="clock" id="clock" title="Tiempo de clase">0:00</span>
+    <button class="ghost" id="smaller" aria-label="Letra más pequeña">A−</button>
+    <button class="ghost" id="bigger" aria-label="Letra más grande">A+</button>
+    <button class="ghost" id="allBtn">Ver todo</button>
+    <button class="ghost" id="hojaBtn">Hoja para ellos</button>
+  </div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="stage">
+    <div class="sec" id="sec"></div>
+    <div class="card" id="card"></div>
+  </div>
+  <div class="helpers">
+    <button class="sos" id="sos">Me quedé en blanco</button>
+    <button data-help="otra">Decilo de otra forma</button>
+    <button data-help="ejemplo">Dame un ejemplo</button>
+    <button id="askBtn">Me preguntaron algo</button>
+  </div>
+  <div class="nav">
+    <button class="prev" id="prev">‹ Atrás</button>
+    <span class="n" id="num"></span>
+    <button class="next" id="next">Siguiente ›</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="sh">
+  <h3 id="sh"></h3>
+  <div id="sb"></div>
+  <button class="close" id="shClose">Cerrar</button>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='miclase-v1';
+const EJEMPLO={id:'ejemplo',titulo:'¿Quién soy yo? Mi identidad en Cristo',version:'Reina-Valera 1960',ejemplo:true,pasos:[
+{tipo:'preguntar',seccion:'Para empezar',pregunta:'Si tuvieran que describirse en tres palabras, ¿cuáles serían?',siContestan:'Gracias. Fíjense que casi siempre nos describimos por lo que hacemos o por cómo nos vemos. Hoy vamos a ver cómo nos describe Dios.',siNadie:'Les digo las mías primero: yo diría… (decí tres palabras tuyas). Ahora ustedes, una sola palabra cada uno.'},
+{tipo:'decir',seccion:'Para empezar',lineas:['Todos los días alguien nos dice quiénes somos.','Las redes, los amigos, la escuela, a veces nuestra propia familia.','Y muchas veces lo que nos dicen nos duele.','Hoy quiero que veamos qué dice Dios de ustedes.'],otraForma:['Mucha gente opina sobre quiénes somos.','Pero la opinión que más importa es la de Dios.','Hoy vamos a ver qué piensa Él de ustedes.'],ejemplo:['Imagínense que suben una foto y nadie le da «me gusta».','Muchos se sienten menos por eso.','¿Les ha pasado algo así?']},
+{tipo:'leer',seccion:'1. Dios no mira como mira la gente',cita:'1 Samuel 16:7',texto:'Y Jehová respondió a Samuel: No mires a su parecer, ni a lo grande de su estatura, porque yo lo desecho; porque Jehová no mira lo que mira el hombre; pues el hombre mira lo que está delante de sus ojos, pero Jehová mira el corazón.'},
+{tipo:'decir',seccion:'1. Dios no mira como mira la gente',lineas:['Samuel buscaba un rey y se fijó en el más alto y el más fuerte.','Pero Dios escogió a David, el más pequeño, el que estaba cuidando ovejas.','Nadie lo había invitado. Ni su propio papá pensó en él.','Dios no se fijó en su apariencia. Se fijó en su corazón.'],otraForma:['La gente escoge por lo de afuera.','Dios escoge por lo de adentro.','A David nadie lo tomó en cuenta, pero Dios sí.'],ejemplo:['Cuando hacen equipos de fútbol, a algunos los escogen de último.','Dios no escoge así.','¿Alguna vez los escogieron de último?']},
+{tipo:'preguntar',seccion:'1. Dios no mira como mira la gente',pregunta:'¿En qué se fija la gente hoy para decir que alguien vale?',siContestan:'Exacto. Y nada de eso es lo que Dios mira. A Dios le importa tu corazón.',siNadie:'Les ayudo: la ropa, el teléfono, los seguidores, si sos bonito o si sos bueno para algo. ¿Cuál de esas pesa más aquí entre ustedes?'},
+{tipo:'leer',seccion:'2. Dios te hizo con cuidado',cita:'Salmos 139:14',texto:'Te alabaré; porque formidables, maravillosas son tus obras; estoy maravillado, y mi alma lo sabe muy bien.'},
+{tipo:'historia',seccion:'2. Dios te hizo con cuidado',lineas:['Imagínense un artesano que hace una sola guitarra en todo un año.','Escoge la madera, la lija, la afina con paciencia.','Nadie le diría a ese artesano que su guitarra es basura.','David dice que nosotros somos obras maravillosas.','Si Dios te hizo con ese cuidado, no sos un error.']},
+{tipo:'preguntar',seccion:'2. Dios te hizo con cuidado',pregunta:'¿Por qué creen que nos cuesta creer que somos una obra maravillosa?',siContestan:'Es cierto. Por eso necesitamos leer lo que Dios dice, más que lo que dice la gente.',siNadie:'Yo creo que es porque nos comparamos. ¿A alguien le ha pasado que se compara con otro y se siente menos?'},
+{tipo:'leer',seccion:'3. En Cristo sos alguien nuevo',cita:'2 Corintios 5:17',texto:'De modo que si alguno está en Cristo, nueva criatura es; las cosas viejas pasaron; he aquí todas son hechas nuevas.'},
+{tipo:'decir',seccion:'3. En Cristo sos alguien nuevo',lineas:['Tal vez alguien aquí piensa: es que yo he fallado mucho.','Dios no te define por tu pasado.','Si estás en Cristo, sos nueva criatura.','Lo viejo pasó. Dios te da un nombre nuevo.']},
+{tipo:'leer',seccion:'3. En Cristo sos alguien nuevo',cita:'Efesios 2:10',texto:'Porque somos hechura suya, creados en Cristo Jesús para buenas obras, las cuales Dios preparó de antemano para que anduviésemos en ellas.'},
+{tipo:'preguntar',seccion:'3. En Cristo sos alguien nuevo',pregunta:'Según este versículo, ¿para qué nos hizo Dios?',siContestan:'Así es: para buenas obras. Dios tiene un propósito para tu vida, ya lo preparó.',siNadie:'Fíjense en la palabra «para». Somos hechura suya, ¿para qué? Léanlo otra vez conmigo.'},
+{tipo:'actividad',seccion:'Para cerrar',lineas:['Den a cada uno un papel.','Arriba escriban: «Dios dice que yo soy…».','Escriban tres cosas que vimos hoy.','Doblen el papel y guárdenlo en la Biblia o en la billetera.']},
+{tipo:'decir',seccion:'Para cerrar',lineas:['El reto de esta semana:','cada vez que algo o alguien les diga que no valen,','saquen ese papel y léanlo.','Vamos a orar.','Señor, gracias porque no nos miras por fuera sino el corazón.','Ayúdanos a creer lo que tú dices de nosotros. En el nombre de Jesús, amén.']}
+],dif:[
+{pregunta:'¿Y si yo no siento que Dios me ama?',respuesta:['Los sentimientos suben y bajan.','Lo que Dios dice no cambia.','Romanos 5:8 dice que Cristo murió por nosotros siendo aún pecadores.','Su amor no depende de lo que sentimos hoy.']},
+{pregunta:'Si Dios me hizo maravilloso, ¿por qué no me gusta cómo soy?',respuesta:['Porque nos comparamos con otros todo el tiempo.','Dios no te hizo para ser copia de nadie.','Pedile que te ayude a verte como Él te ve.']},
+{pregunta:'¿Dios me sigue queriendo si vuelvo a fallar?',respuesta:['Sí.','1 Juan 1:9 dice que si confesamos, Él es fiel para perdonar.','Fallar no te quita el ser hijo de Dios.','Levantate y seguí caminando con Él.']}
+]};
+
+let clases=[],cur=null,idx=0,t0=0,tick=null,fs=1;
+try{const s=JSON.parse(localStorage.getItem(LS)||'{}');clases=s.clases||[];fs=s.fs||1}catch(e){}
+document.documentElement.style.setProperty('--fs',fs);
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({clases,fs}))}catch(e){}};
+
+function renderList(){
+  const all=[...clases].sort((a,b)=>(b.creada||0)-(a.creada||0)).concat([EJEMPLO]);
+  $('#list').innerHTML=all.map(c=>`<div class="item"><b>${esc(c.titulo)}<small>${c.ejemplo?'Ejemplo para ver cómo funciona':esc((c.pasos||[]).length+' pasos · '+(c.version||''))}</small></b>
+    <button class="open" data-open="${esc(c.id)}">Abrir</button>${c.ejemplo?'':`<button class="del" data-del="${esc(c.id)}" aria-label="Borrar">✕</button>`}</div>`).join('');
+}
+const find=id=>id==='ejemplo'?EJEMPLO:clases.find(c=>c.id===id);
+
+function remove(id){clases=clases.filter(c=>c.id!==id);saveLocal();renderList()}
+
+/* ---------- preparar con Claude ---------- */
+function prompt(texto,titulo,ver){
+  return `Necesito tu ayuda. Un maestro de jóvenes de una iglesia evangélica de Nicaragua escribió su clase «de corrido», como un discurso para leer. Pero va a darla a un grupo pequeño, de cerca, y NO es orador ni sabe improvisar. Convertí su texto en una clase en tarjetas, paso por paso, para leer en el teléfono sin que se note que lee.
+
+ESTA ES SU CLASE:
+"""${texto.slice(0,40000)}"""
+${titulo?`Título que él le puso: «${titulo}».`:''}
+
+Reglas:
+- Respetá su clase: usá SUS palabras, SUS ideas, SUS ejemplos y SUS versículos, en el mismo orden. No agregues temas nuevos ni cambies lo que enseña.
+- No dejes nada importante afuera: todo lo que él iba a decir tiene que estar en las tarjetas.
+- Partí sus párrafos en frases cortas: cada línea de máximo 15 palabras, que se pueda leer de un vistazo. Podés simplificar un poco la redacción para que suene a conversación.
+- Cada versículo que menciona va en su propia tarjeta «leer», para que un joven lo lea. Copiá el texto completo de la ${ver}, con exactitud.
+- Donde él explica una idea, agregá una pregunta al grupo sobre ESA idea, antes o después de explicarla. Cada pregunta trae qué decir cuando contestan (que sirva para cualquier respuesta razonable y lleve a lo que él enseña después) y qué decir si nadie contesta (una pista, o su propia respuesta tomada de su texto).
+- Nunca más de 2 tarjetas «decir» seguidas.
+- Si su texto no tiene inicio para romper el hielo, agregá una pregunta fácil al principio sobre su tema. Si no tiene cierre, terminá con un reto corto y una oración breve basados en lo que enseñó.
+- Español sencillo de Nicaragua. Al grupo, «ustedes»; a un joven, «vos».
+- En cada tarjeta «decir» agregá también "otraForma" (la misma idea dicha más sencillo, 2 a 4 líneas cortas) y "ejemplo" (un ejemplo corto de la vida de un joven, 2 a 4 líneas, que termine con una pregunta al grupo).
+- Agregá "preguntasDificiles": 5 preguntas difíciles que los jóvenes podrían hacer sobre este tema, cada una con una respuesta bíblica, amable y corta (3 a 5 frases cortas) para leer. Si un tema divide a las iglesias, decilo con humildad y proponé estudiarlo juntos.
+
+Respondé SOLO con el JSON dentro de un bloque de código (no hagas un artefacto, no escribas nada antes ni después), con esta forma:
+{"titulo":"…","pasos":[
+ {"tipo":"preguntar","seccion":"Para empezar","pregunta":"…","siContestan":"…","siNadie":"…"},
+ {"tipo":"decir","seccion":"1. …","lineas":["…","…"],"otraForma":["…"],"ejemplo":["…"]},
+ {"tipo":"leer","seccion":"1. …","cita":"Libro 1:2-3","texto":"…"},
+ {"tipo":"historia","seccion":"…","lineas":["…"]},
+ {"tipo":"actividad","seccion":"…","lineas":["…"]}
+],"preguntasDificiles":[{"pregunta":"…","respuesta":["…","…"]}]}
+En «seccion» poné el nombre corto de cada parte de su clase (Para empezar, 1. …, 2. …, Para cerrar). Usá «historia» para sus ilustraciones o anécdotas y «actividad» solo si él propone algo para hacer.`;
+}
+function parseClase(txt){
+  const a=txt.indexOf('{'),b=txt.lastIndexOf('}');
+  const o=JSON.parse(txt.slice(a,b+1));
+  const T=['decir','leer','preguntar','historia','actividad'];
+  const pasos=(o.pasos||[]).filter(p=>p&&T.includes(p.tipo)).map(p=>({
+    tipo:p.tipo,seccion:String(p.seccion||''),lineas:Array.isArray(p.lineas)?p.lineas.map(String):undefined,
+    cita:p.cita?String(p.cita):undefined,texto:p.texto?String(p.texto):undefined,pregunta:p.pregunta?String(p.pregunta):undefined,
+    siContestan:p.siContestan?String(p.siContestan):undefined,siNadie:p.siNadie?String(p.siNadie):undefined,
+    otraForma:Array.isArray(p.otraForma)?p.otraForma.map(String):undefined,ejemplo:Array.isArray(p.ejemplo)?p.ejemplo.map(String):undefined}));
+  if(pasos.length<4)throw new Error('corta');
+  const dif=(Array.isArray(o.preguntasDificiles)?o.preguntasDificiles:[]).filter(q=>q&&q.pregunta).map(q=>({pregunta:String(q.pregunta),respuesta:Array.isArray(q.respuesta)?q.respuesta.map(String):[String(q.respuesta||'')]}));
+  return{titulo:String(o.titulo||'Mi clase'),pasos,dif};
+}
+$('#copyP').onclick=async()=>{
+  const apuntes=$('#apuntes').value.trim(),m=$('#msg1');m.className='msg';
+  if(apuntes.length<80){m.textContent='Primero pegá el texto de tu clase en el paso 1.';m.classList.add('err');$('#apuntes').focus();return}
+  const txt=prompt(apuntes,$('#tema').value.trim(),$('#ver').value);
+  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  if(!ok){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(e){}t.remove()}
+  m.textContent=ok?'Copiado ✓ En Claude, tocá el cuadro de escribir, pegá (Paste) y enviá.':'No se pudo copiar. Probá otra vez.';
+  if(ok)window.open('https://claude.ai/new','_blank');
+};
+$('#f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const msg=$('#msg');msg.className='msg';
+  const r=$('#resp').value.trim();
+  if(!r){msg.textContent='Pegá primero la respuesta de Claude (paso 3).';msg.classList.add('err');$('#resp').focus();return}
+  try{
+    const c=parseClase(r);
+    const tema=$('#tema').value.trim();
+    c.id='c'+Date.now();c.creada=Date.now();c.version=$('#ver').value;if(tema)c.titulo=tema;
+    clases.push(c);saveLocal();renderList();
+    $('#tema').value='';$('#apuntes').value='';$('#resp').value='';$('#msg1').textContent='';msg.textContent='';
+    openClase(c.id);
+  }catch(err){msg.classList.add('err');msg.textContent='Esa respuesta no se pudo leer. Asegurate de copiar toda la respuesta de Claude con el botón «Copy».'}
+});
+
+/* ---------- dar la clase ---------- */
+function openClase(id){
+  cur=find(id);if(!cur)return;idx=0;
+  $('#home').hidden=true;$('#cls').hidden=false;$('#ct').textContent=cur.titulo;
+  t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);clock();
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+  show();scrollTo(0,0);
+}
+function clock(){const s=Math.floor((Date.now()-t0)/1000);$('#clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+const lines=a=>(a||[]).map(l=>`<p>${esc(l)}</p>`).join('');
+function cardHTML(p){
+  switch(p.tipo){
+    case 'decir':return `<span class="chip k-decir">Decí</span>${lines(p.lineas)}`;
+    case 'historia':return `<span class="chip k-historia">Contá esta historia</span>${lines(p.lineas)}`;
+    case 'actividad':return `<span class="chip k-actividad">Hagan esto</span>${lines(p.lineas)}`;
+    case 'leer':return `<span class="chip k-leer">Que alguien lea</span><div class="say">Decí: «¿Quién me ayuda leyendo ${esc(p.cita)}?»</div>
+      <div class="cita">${esc(p.cita)}</div><div class="verse">${esc(p.texto)}</div><div class="say">Después decí: «Gracias. Fíjense en esto…» y pasá a la siguiente tarjeta.</div>`;
+    case 'preguntar':return `<span class="chip k-preguntar">Preguntá</span><div class="ask">${esc(p.pregunta)}</div>
+      <div class="say">Esperá en silencio unos segundos. Está bien.</div>
+      <div class="box b1"><b>Cuando contesten, decí:</b>${esc(p.siContestan)}</div>
+      <div class="box b2"><b>Si nadie contesta, decí:</b>${esc(p.siNadie)}</div>`;
+  }
+  return '';
+}
+function show(){
+  const P=cur.pasos,p=P[idx];
+  $('#sec').textContent=p.seccion||'';
+  $('#card').innerHTML=cardHTML(p);
+  $('#num').textContent=(idx+1)+' de '+P.length;
+  $('#prog').style.width=((idx+1)/P.length*100)+'%';
+  $('#prev').disabled=idx===0;
+  $('#next').textContent=idx===P.length-1?'Terminar':'Siguiente ›';
+}
+const go=d=>{const n=idx+d;if(n<0)return;if(n>=cur.pasos.length){exitClase();return}idx=n;show();scrollTo(0,0)};
+function exitClase(){$('#cls').hidden=true;$('#home').hidden=false;clearInterval(tick);closeSheet();renderList()}
+$('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);$('#back').onclick=exitClase;
+document.addEventListener('keydown',e=>{if($('#cls').hidden||!$('#sheet').hidden||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+let tx=null;
+$('.stage').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('.stage').addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>70)go(d<0?1:-1)});
+const setFs=v=>{fs=Math.max(.8,Math.min(1.6,v));document.documentElement.style.setProperty('--fs',fs);saveLocal()};
+$('#smaller').onclick=()=>setFs(fs-.1);$('#bigger').onclick=()=>setFs(fs+.1);
+
+/* ---------- hojas de ayuda ---------- */
+function openSheet(title,html){$('#sh').textContent=title;$('#sb').innerHTML=html;$('#sheet').hidden=false}
+function closeSheet(){$('#sheet').hidden=true}
+$('#shClose').onclick=closeSheet;$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+
+$('#sos').onclick=()=>{
+  const p=cur.pasos[idx];
+  const F=[['Respirá. Mirá la tarjeta y leé la frase que sigue.','Nadie se da cuenta. Un silencio corto es normal.'],
+    ['«¿Qué piensan ustedes de esto?»','Para que el grupo hable mientras te ubicás.'],
+    ['«Leamos otra vez el versículo, despacio.»','Ganás tiempo y vuelven al texto.'],
+    ['«¿A alguien le ha pasado algo parecido?»','Las historias de ellos llenan el tiempo.'],
+    ['«Buena pregunta. La voy a estudiar bien y la próxima clase les cuento.»','Cuando no sabés la respuesta. Es lo más honesto.'],
+    ['«¿Qué dirían los demás?»','Cuando alguien pregunta o dice algo raro: se lo pasás al grupo.'],
+    ['«Volvamos a lo principal: '+(p.seccion||'el tema de hoy').replace(/^\d+\.\s*/,'')+'.»','Para retomar el hilo.']];
+  openSheet('Frases de rescate','<div class="phr">'+F.map(f=>`<div>${esc(f[0])}<i>${esc(f[1])}</i></div>`).join('')+'</div>');
+};
+
+let ctl=null;
+const sinAyuda='<p>Esta tarjeta no trae ayuda extra. Usá «Me quedé en blanco».</p>';
+document.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>{
+  const p=cur.pasos[idx],otra=b.dataset.help==='otra';
+  const L=otra?p.otraForma:p.ejemplo;
+  if(L&&L.length){openSheet(otra?'Otra forma de decirlo':'Un ejemplo','<div class="out">'+esc(L.join('\n'))+'</div>');return}
+  const near=cur.pasos.slice(idx).concat(cur.pasos.slice(0,idx).reverse()).find(q=>(otra?q.otraForma:q.ejemplo)&&(otra?q.otraForma:q.ejemplo).length);
+  openSheet(otra?'Otra forma de decirlo':'Un ejemplo',near?'<p class="note">De la tarjeta más cercana que tiene uno:</p><div class="out">'+esc((otra?near.otraForma:near.ejemplo).join('\n'))+'</div>':sinAyuda);
+});
+$('#askBtn').onclick=()=>{
+  const D=cur.dif||[];
+  openSheet('Me preguntaron algo','<div class="phr"><div>«Buena pregunta. Dejame pensarla un momento. ¿Alguien más quiere opinar?»<i>Decí esto primero, mientras buscás abajo.</i></div></div>'+
+    (D.length?'<p class="note">Preguntas que podrían hacerte, con su respuesta. Tocá la que se parece:</p><div class="all">'+D.map((q,i)=>`<button data-q="${i}">${esc(q.pregunta)}</button>`).join('')+'</div><div class="out" id="qa" style="margin-top:12px"></div>'
+      :'<div class="phr" style="margin-top:8px"><div>«La voy a estudiar bien y la próxima clase les cuento.»<i>Cuando no sabés la respuesta. Es lo más honesto.</i></div></div>'));
+  $('#sb').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('#qa').textContent=D[+b.dataset.q].respuesta.join('\n');$('#qa').scrollIntoView({behavior:'smooth',block:'nearest'})});
+};
+
+$('#allBtn').onclick=()=>{
+  openSheet('Toda la clase','<div class="all">'+cur.pasos.map((p,i)=>{
+    const t=p.tipo==='preguntar'?'Preguntá: '+p.pregunta:p.tipo==='leer'?'Lean: '+p.cita:(p.lineas||[])[0]||'';
+    return `<button data-go="${i}" class="${i===idx?'cur':''}"><span class="s">${esc(p.seccion)}</span>${i+1}. ${esc(t)}</button>`}).join('')+'</div>');
+  $('#sb').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{idx=+b.dataset.go;closeSheet();show();scrollTo(0,0)});
+};
+function hojaText(){
+  const L=[cur.titulo,''];let n=1;
+  cur.pasos.forEach(p=>{if(p.tipo==='leer'){L.push(p.cita+': '+p.texto,'')}});
+  L.push('Para pensar:');
+  cur.pasos.forEach(p=>{if(p.tipo==='preguntar')L.push((n++)+'. '+p.pregunta)});
+  return L.join('\n');
+}
+$('#hojaBtn').onclick=()=>{
+  const t=hojaText();
+  openSheet('Hoja para los jóvenes',`<p class="note">Mandásela por WhatsApp o imprimila. Si todos tienen su hoja, que vos mirés tu teléfono se ve normal.</p>
+    <div class="out" style="font-size:17px">${esc(t)}</div><button class="copy" id="cp">Copiar la hoja</button>`);
+  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(t);$('#cp').textContent='Copiada ✓'}catch(e){$('#cp').textContent='No se pudo copiar: seleccioná el texto'}};
+};
+
+$('#list').addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
+  if(o)openClase(o.dataset.open);
+  if(d){if(d.dataset.sure){remove(d.dataset.del)}else{d.dataset.sure='1';d.textContent='¿Borrar?';d.style.color='#ffb4a8';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='✕';d.style.color=''}},3000)}}
+});
+
+renderList();
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
