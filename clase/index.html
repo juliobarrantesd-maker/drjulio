@@ -454,6 +454,24 @@ async function ponerVersos(c,codes){
   quitarPasajes(c.pasos,rv);
   return ok;
 }
+/* las clases y prédicas que ya tenías guardadas también se limpian */
+function limpiarPredica(P,rvOf){
+  for(let i=0;i<P.length;i++){const p=P[i];if(!p.v)continue;
+    const set=new Set(WW(p.v.map(x=>x.texto).join(' ')+' '+(rvOf(p.cita)||''))),tot=WW(p.v[0].texto).length||1,hits=[];
+    for(let j=Math.max(0,i-2);j<Math.min(P.length,i+5);j++){if(!P[j].t)continue;sents(P[j].t).forEach(f=>{if(findRefs(f).length)return;if(esPasaje(f,set))hits.push([j,f])})}
+    if(hits.reduce((a,h)=>a+WW(h[1]).length,0)>=Math.max(4,tot*0.5))hits.forEach(([j,f])=>{P[j].t=P[j].t.replace(f,'').replace(/\s{2,}/g,' ').trim()})}
+  for(let i=P.length-1;i>=0;i--)if('t' in P[i]&&!P[i].t.replace(/[«»"“”.,;:\s]/g,''))P.splice(i,1);
+}
+async function arreglarViejas(){
+  const viejas=clases.filter(c=>!c.limpia);if(!viejas.length)return;
+  let rvd=null;try{rvd=await biblia('rv1960')}catch(e){}
+  const rvOf=cita=>{if(!rvd||!cita)return'';const r=findRefs(cita)[0];if(!r)return'';const cap=rvd[r.b]&&rvd[r.b][r.c-1];return cap?cap.slice(r.v-1,r.v2).join(' '):''};
+  viejas.forEach(c=>{try{
+    if(c.modo==='predica')limpiarPredica(c.partes||[],rvOf);
+    else if(c.pasos){const rv={};c.pasos.forEach((p,i)=>{if(p.tipo==='leer')rv[i]=rvOf(p.cita)});quitarPasajes(c.pasos,rv)}
+    c.limpia=1}catch(e){}});
+  saveLocal();renderList();
+}
 $('#f').addEventListener('submit',async e=>{
   e.preventDefault();
   const msg=$('#msg');msg.className='msg';
@@ -468,7 +486,7 @@ $('#f').addEventListener('submit',async e=>{
     else{c=convertir(texto);if(c.pasos.length<2)throw new Error('corta');const ok=await ponerVersos(c,codes);if(!ok)alertMsg='Sin internet no se pudieron traer algunos versículos.'}
     const tema=$('#tema').value.trim();
     c.id='c'+Date.now();c.creada=Date.now();c.version=/^#V/m.test(texto)?'versículos de tu documento':codes.map(x=>VNAME[x]).join(', ');c.titulo=tema||c.titulo||nombreDoc||(c.modo==='predica'?'Mi prédica':'Mi clase');nombreDoc='';
-    clases.push(c);saveLocal();renderList();
+    c.limpia=1;clases.push(c);saveLocal();renderList();
     $('#tema').value='';$('#apuntes').value='';$('#msgF').textContent='';msg.textContent=alertMsg;alertMsg='';
     openClase(c.id);
   }catch(err){msg.classList.add('err');msg.textContent='No se pudo hacer las tarjetas con ese texto. Revisá que pegaste la clase completa.'}
@@ -676,7 +694,7 @@ $('#list').addEventListener('click',e=>{
   if(d){if(d.dataset.sure){remove(d.dataset.del)}else{d.dataset.sure='1';d.textContent='¿Borrar?';d.style.color='#ffb4a8';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='✕';d.style.color=''}},3000)}}
 });
 
-renderList();
+renderList();arreglarViejas();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
