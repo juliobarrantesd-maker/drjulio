@@ -626,9 +626,15 @@ function netPieces(t){ // máximo ~190 letras por pedazo
 }
 /* ---- voz de Google (natural, como Speechify): la clave la pega el usuario en ⚙️, queda solo en este aparato ---- */
 const GCACHE=new Map();
+/* tope gratis: Google regala 1 millón de letras por mes; paramos antes para que nunca cobre */
+const GLIMIT=950000;
+function gUse(){const m=new Date().toISOString().slice(0,7);let u={m,n:0};try{const x=JSON.parse(localStorage.getItem('lector-google-uso')||'{}');if(x.m===m)u=x}catch(e){}return u}
+function gAdd(n){const u=gUse();u.n+=n;try{localStorage.setItem('lector-google-uso',JSON.stringify(u))}catch(e){}}
 function gSynth(text,kind,voiceName){
   const key=(voiceName||GVOICE[kind])+'|'+text;
   if(GCACHE.has(key))return GCACHE.get(key);
+  if(gUse().n+text.length>GLIMIT){const e=new Error('tope');return Promise.reject(e)}
+  gAdd(text.length);
   const name=voiceName||('es-US-Chirp3-HD-'+GVOICE[kind]);
   const pr=fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+encodeURIComponent(S.gkey),{
     method:'POST',referrerPolicy:'strict-origin-when-cross-origin',headers:{'Content-Type':'application/json'},
@@ -647,6 +653,7 @@ const useGoogle=()=>!!S.gkey&&!SP.gbad&&S.engine!=='phone'&&navigator.onLine!==f
 function gErr(e){
   SP.gbad=true;
   const m=String(e&&e.message||'');
+  if(m==='tope'){toast('🛑 Llegaste al tope gratis de Google de este mes. Sigo con la otra voz. El mes que viene vuelve sola la voz de Google, sin cobrarte nada.',9000);return}
   toast(/API key not valid|API_KEY_INVALID/i.test(m)?'🔑 La clave de Google no es válida. Revisala en ⚙️.':/billing/i.test(m)?'💳 Google pide activar la facturación (tarjeta) en el proyecto.':/disabled|not been used/i.test(m)?'Falta activar «Cloud Text-to-Speech API» en Google.':/referer|referrer/i.test(m)?'La clave no permite esta página. Revisá la restricción de sitio web.':'La voz de Google no respondió. Sigo con la otra voz.',8000);
 }
 function unlockAudio(){ // en el mismo toque del dedo, para que el iPhone deje sonar el audio después
@@ -789,7 +796,7 @@ $('#btnSet').onclick=()=>{
   <label class="lb">Tamaño de la letra</label>
   <div class="opts">${[16,18,20,23,26,30].map(f=>`<button data-fs="${f}"${f===S.fs?' class="cur"':''} style="font-size:${Math.min(f,22)}px">A</button>`).join('')}</div>
   <label class="lb">🎙️ Voz natural de Google (como Speechify)</label>
-  ${S.gkey?`<p class="small">✅ Activada. Novela y estudio: voz de mujer. Biblia y medicina: voz de hombre.</p><div class="opts"><button data-gtest>▶ Probar</button><button data-gdel>Quitar la clave</button></div>`:
+  ${S.gkey?`<p class="small">🛑 Tope para que no te cobren: este mes van <b>${gUse().n.toLocaleString('es')}</b> de ${GLIMIT.toLocaleString('es')} letras gratis (en este aparato). Al llegar, sigue con la voz gratis.</p><p class="small">✅ Activada. Novela y estudio: voz de mujer. Biblia y medicina: voz de hombre.</p><div class="opts"><button data-gtest>▶ Probar</button><button data-gdel>Quitar la clave</button></div>`:
   `<input id="gkey" placeholder="Pegá aquí la clave de Google (empieza con AIza…)" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px"><div class="opts" style="margin-top:8px"><button data-gsave>Guardar clave</button></div>`}
   <label class="lb">🎵 Música al mismo tiempo</label>
   <div class="opts"><button data-mix="0"${!S.mix?' class="cur"':''}>Solo el libro</button><button data-mix="1"${S.mix?' class="cur"':''}>Junto con mi música</button></div>
