@@ -80,6 +80,73 @@
   {
    "tipo": "bloque",
    "seccion": "Apertura",
+   "titulo": "Nada es gratis",
+   "puntos": [
+    {
+     "k": "Ahí empiezan los problemas",
+     "f": "Ahí empiezan los problemas: **queremos cosas, siempre, muchas**. Querer no tiene nada de malo. El problema: **casi nunca miramos cuánto cuesta** cada una."
+    },
+    {
+     "k": "Costo de oportunidad",
+     "f": "Tiene nombre: **costo de oportunidad**. Suena complicado, pero es simple."
+    },
+    {
+     "k": "Lo que dejé de escoger",
+     "f": "Todo lo que escojo me cuesta **lo que dejé de escoger**. Nada es gratis, aunque **no veamos la factura**.",
+     "x": true
+    }
+   ],
+   "completo": "Y ahí es donde empiezan los problemas. Porque nosotros queremos cosas. Siempre. Muchas cosas. Y querer no tiene nada de malo. El problema es que casi nunca miramos cuánto cuesta cada una. Esto tiene nombre: costo de oportunidad. Suena complicado, pero es simple. Todo lo que escojo me cuesta lo que dejé de escoger. Nada es gratis, aunque no veamos la factura."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Apertura",
+   "titulo": "Todos estamos pagando algo",
+   "puntos": [
+    {
+     "k": "Soltero: libertad, paga soledad",
+     "f": "El **soltero** tiene libertad: hace lo que quiere, a la hora que quiere. Pero paga con **soledad**."
+    },
+    {
+     "k": "Casado: compañía, paga libertad",
+     "f": "El **casado** tiene compañía, alguien con quien compartir la carga. Pero paga con **libertad**: ya no decide solo."
+    },
+    {
+     "k": "Ninguno se salva",
+     "f": "**Ninguno de los dos se salva. Los dos están pagando algo.**",
+     "x": true
+    }
+   ],
+   "completo": "Vean. El que está soltero tiene libertad: hace lo que quiere, a la hora que quiere. Pero paga con soledad. El que está casado tiene compañía, alguien con quien compartir la carga. Pero paga con libertad: ya no decide solo. Ninguno de los dos se salva. Los dos están pagando algo."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Apertura",
+   "titulo": "Cada «sí» lleva un «no»",
+   "puntos": [
+    {
+     "k": "Un hijo: viaje, celular, salidas",
+     "f": "El que tiene un **hijo** gasta en el hijo: el viaje, el celular nuevo, la salida con los amigos. Lo disfruta, pero **de otra manera**."
+    },
+    {
+     "k": "Trabajo que paga más",
+     "f": "El **trabajo que paga más**: ganás más, pero llegás más tarde a la casa."
+    },
+    {
+     "k": "Hasta el domingo tiene precio",
+     "f": "Hasta el **domingo** tiene precio: el que se queda durmiendo **gana descanso y pierde el culto**."
+    },
+    {
+     "k": "Cada «sí» lleva un «no»",
+     "f": "Así funciona todo. **Cada «sí» lleva escondido un «no».** Por eso Jesús quiere que **hagamos las cuentas antes de empezar**.",
+     "x": true
+    }
+   ],
+   "completo": "El que tiene un hijo gasta en el hijo. Y lo que gastó en el hijo ya no lo gastó en él: el viaje, el celular nuevo, la salida con los amigos. Lo disfruta, pero de otra manera. El que acepta un trabajo que paga más, gana más, pero llega más tarde a la casa. Hasta el domingo tiene precio: el que se queda durmiendo gana descanso y pierde el culto. Así funciona todo. Cada «sí» lleva escondido un «no». Por eso Jesús quiere que nos sentemos a hacer las cuentas antes de empezar."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Apertura",
    "titulo": "Querer es fácil, aguantar cuesta",
    "puntos": [
     {
