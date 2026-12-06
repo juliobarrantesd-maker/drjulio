@@ -28,6 +28,7 @@
   .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none;}
   .chips::-webkit-scrollbar{display:none;}
   .chip{flex:none;border:1px solid var(--borde);background:#fff;color:var(--verde);border-radius:16px;padding:5px 11px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .ins-chip{margin-bottom:2px;background:var(--crema)}
   .chip.on{background:var(--verde);color:#fff;border-color:var(--verde);}
   .chip .pt{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle;}
   input,textarea,select{width:100%;font:inherit;padding:10px 11px;border:1px solid var(--borde);border-radius:10px;background:#fff;color:var(--texto);}
@@ -97,7 +98,7 @@
     <button class="ib ghost" onclick="abrirAjustes()" title="Ajustes">⚙️</button>
     <button class="ib" onclick="redactar()">✏️ Nuevo</button>
   </div>
-  <div class="chips" id="chips"></div>
+  <div class="fila" id="filaChips" style="gap:6px;align-items:flex-end"><div class="chips" id="chips" style="flex:1;min-width:0"></div></div>
   <input class="buscar" id="q" type="search" placeholder="🔎 Buscar (nombre, asunto, palabra…)" autocomplete="off" onkeydown="if(event.key==='Enter'){this.blur();cargar(true);}">
 </header>
 
@@ -341,18 +342,16 @@ function pintarLista(){
   if(!conectado()){
     el.innerHTML = `<div class="vacio">📬<br><b>Todos tus correos en un solo lugar</b><br>Tu Gmail con avisos al teléfono.<br><br>
       <button class="ib" onclick="escanear()" style="padding:13px 18px;font-size:16px">📷 Escanear el cuadrito de la computadora</button><br>
-      <small>En la computadora: Mi Correo → ⚙️ → 📱 Pasar a mi iPhone</small><br><br>
+<br>
       <button class="ib ghost" onclick="pegarLlave()">📋 Pegar llave</button>
       <button class="ib ghost" onclick="abrirAjustes()">Configurar desde cero</button></div>`;
     return;
   }
   const enNavegadorIPhone = (/iPhone|iPad|Android/.test(navigator.userAgent) || navigator.maxTouchPoints > 1) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && !lsGet('drjulio_correo_sinaviso', false);
-  const avisoInstalar = enNavegadorIPhone ? `<details class="card" style="margin:10px 12px;padding:10px 14px">
-    <summary style="cursor:pointer;font-weight:700">📲 Instrucciones: ponerla como app en el iPhone</summary>
-    <ol class="pasos" style="margin:6px 0 0"><li>Tocá <button class="ib" style="padding:5px 10px;font-size:13px" onclick="copiarLlave()">📋 Copiar llave</button></li>
-    <li>En tu navegador tocá el botón de <b>compartir</b> (cuadrito con flecha ⬆️, a veces dentro de <b>•••</b>) → <b>Add to Home Screen</b> → <b>Add</b>.</li>
-    <li>Abrí <b>Mi Correo</b> desde la pantalla de inicio y tocá <b>📋 Pegar llave</b>.</li></ol>
-    <div class="sub">O más fácil: abrí la app del inicio y tocá <b>📷 Escanear</b> frente al cuadrito de la computadora. · <a href="#" onclick="lsSet('drjulio_correo_sinaviso', true); pintarLista(); return false;">No mostrar más</a></div></details>` : '';
+  const avisoInstalar = enNavegadorIPhone ? `<div class="card" style="margin:10px 12px;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span style="flex:1;min-width:180px">📲 <b>Ponela como app en el iPhone</b></span>
+    <button class="ib" onclick="abrirInstrucciones()">📖 Ver cómo</button>
+    <a href="#" class="sub" onclick="lsSet('drjulio_correo_sinaviso', true); pintarLista(); return false;">No mostrar más</a></div>` : '';
   const avisoGoogle = googleViejo ? `<div class="estado mal" style="margin:10px 12px">⚠️ <b>Falta actualizar el código en Google</b> (por eso no salen bien los adjuntos ni los avisos). En la computadora: ⚙️ → 📋 Copiar código → pegarlo en script.google.com → 💾 → Implementar → Gestionar implementaciones → ✏️ → Nueva versión → Implementar.</div>` : '';
   let lista = bandeja;
   if(!lista.length){ el.innerHTML = avisoGoogle + avisoInstalar + (cargandoB ? '<div class="cargando">Cargando correos…</div>' : '<div class="vacio">🎉 No hay correos aquí.</div>'); return; }
@@ -1099,6 +1098,36 @@ function avisar(titulo, texto, click, hiloId, prueba) {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<template id="instrucciones">
+  <p class="ins-intro">Mi Correo junta todo tu correo en un solo lugar y te avisa en el teléfono cuando llega uno nuevo.</p>
+  <h3>Usar el correo</h3>
+  <ul>
+    <li>Tocá un correo, o <b>📖 Leer</b>, para abrirlo.</li>
+    <li><b>📥 Archivar</b> lo quita de la bandeja sin borrarlo. <b>🗑 Eliminar</b> lo borra.</li>
+    <li><b>✏️ Nuevo</b> escribe un correo nuevo.</li>
+    <li>Arriba elegís qué ver: <b>Todos</b>, <b>No leídos</b>, <b>⭐</b> destacados, <b>📥 Archivados</b> o <b>Enviados</b>.</li>
+    <li><b>🔄</b> busca correos nuevos ahora mismo. <b>⚙️</b> abre los ajustes.</li>
+    <li>Al responder salen tus <b>plantillas</b> como botones. Se cambian en ⚙️ → <b>✎ Editar plantillas de correo</b>.</li>
+  </ul>
+  <h3>Conectar el iPhone (una sola vez)</h3>
+  <ol>
+    <li>En la computadora abrí Mi Correo → <b>⚙️</b> → <b>📱 Pasar a mi iPhone</b>. Sale un cuadrito.</li>
+    <li>En el iPhone abrí Mi Correo y tocá <b>📷 Escanear el cuadrito de la computadora</b>.</li>
+    <li>Apuntá al cuadrito. Queda conectada sola, sin escribir nada.</li>
+  </ol>
+  <p class="ins-nota">🔒 Ese cuadrito es la llave de tu correo: no le saques foto ni lo compartas.</p>
+  <h3>Ponerla como app en el iPhone</h3>
+  <ol>
+    <li>Abrí Mi Correo en el navegador del iPhone y tocá <button class="ib" style="padding:5px 10px;font-size:13px" onclick="copiarLlave()">📋 Copiar llave</button></li>
+    <li>Tocá el botón de <b>compartir</b> (cuadrito con flecha ⬆️, a veces dentro de <b>•••</b>) → <b>Add to Home Screen</b> → <b>Add</b>.</li>
+    <li>Abrí <b>Mi Correo</b> desde la pantalla de inicio y tocá <b>📋 Pegar llave</b>.</li>
+  </ol>
+  <h3>Configurar desde cero</h3>
+  <ul>
+    <li>Tocá <b>⚙️</b> y seguí los pasos de <b>Paso 1 · Conectar Gmail</b>. Es más fácil en la computadora.</li>
+  </ul>
+</template>
+<script src="../shared/instrucciones.js" data-en="#filaChips" data-clase="chip ins-chip"></script>
 <script src="../shared/actualizar.js" data-cache="mi-correo-"></script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body></html>

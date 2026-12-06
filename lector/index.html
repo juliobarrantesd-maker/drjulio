@@ -80,29 +80,11 @@ label.lb{display:block;font-weight:700;margin:6px 0 8px}
 
 <!-- BIBLIOTECA -->
 <section id="vLib">
-  <header><h1>🎧 Mis Audiolibros</h1></header>
+  <header id="libHdr"><h1>🎧 Mis Audiolibros</h1></header>
   <main>
     <button class="btn big" id="btnAdd">➕ Agregar libro</button>
     <input type="file" id="file" accept=".epub,.pdf,.txt,application/epub+zip,application/pdf,text/plain" class="hide">
     <div id="books" class="books"></div>
-    <details class="help card" id="help">
-      <summary>📖 Instrucciones</summary>
-      <p><b>¿Cómo paso mis libros de Apple Books?</b></p>
-      <p><b>En el iPhone o iPad:</b></p>
-      <ol>
-        <li>Abrí <b>Books</b> (Apple Books) y buscá el libro.</li>
-        <li>Mantené el dedo sobre la portada → <b>Share</b> → <b>Save to Files</b>.</li>
-        <li>Volvé aquí, tocá <b>➕ Agregar libro</b> y elegí ese archivo.</li>
-      </ol>
-      <p><b>En la Mac:</b> en la app Books, arrastrá el libro al Escritorio. Después agregalo aquí.</p>
-      <p><b>⚠️ Libros comprados en la tienda de Apple:</b> vienen con candado (protección de Apple) y ninguna app los puede abrir; Apple no deja ni siquiera compartirlos. Para esos, el iPhone mismo te los puede leer:</p>
-      <ol>
-        <li>Una sola vez: <b>Settings → Accessibility → Spoken Content</b> y activá <b>Speak Screen</b>.</li>
-        <li>Abrí el libro en Apple Books y <b>deslizá dos dedos desde arriba hacia abajo</b>. El iPhone lee y pasa las páginas solo.</li>
-      </ol>
-      <p><b>📚 Cada libro se lee a su manera:</b> cuando agregás un libro, la app lo analiza y decide si es novela, de estudio, de medicina o de Biblia (homilética, hermenéutica). La novela la lee natural y con emoción; los de estudio y medicina más despacio y claro, leyendo bien las dosis y abreviaturas; los bíblicos leen bien las citas como «Jn 3:16». Si se equivoca, adentro del libro tocá el botón de arriba y elegí otro tipo.</p>
-      <p class="small">Funciona con libros EPUB y PDF que vos mismo agregaste a Apple Books, o que descargaste de internet, y con archivos de texto (.txt). Los libros quedan guardados solo en este aparato.</p>
-    </details>
   </main>
 </section>
 
@@ -849,6 +831,40 @@ $('#btnSet').onclick=()=>{
 renderLib();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<template id="instrucciones">
+  <p class="ins-intro">Mis Audiolibros te lee en voz alta tus libros EPUB, PDF o de texto. Los libros quedan guardados solo en este aparato.</p>
+  <h3>Agregar un libro desde el iPhone o iPad</h3>
+  <ol>
+    <li>Abrí <b>Books</b> (Apple Books) y buscá el libro.</li>
+    <li>Mantené el dedo sobre la portada → <b>Share</b> → <b>Save to Files</b>.</li>
+    <li>Volvé aquí, tocá <b>➕ Agregar libro</b> y elegí ese archivo.</li>
+  </ol>
+  <h3>Agregar un libro desde la Mac</h3>
+  <ol>
+    <li>En la app <b>Books</b>, arrastrá el libro al Escritorio.</li>
+    <li>Abrí esta app, tocá <b>➕ Agregar libro</b> y elegí ese archivo.</li>
+  </ol>
+  <h3>Libros comprados en la tienda de Apple</h3>
+  <p class="ins-nota">Vienen con candado (protección de Apple): ninguna app los puede abrir, y Apple no deja ni compartirlos. Para esos, el iPhone mismo te los puede leer.</p>
+  <ol>
+    <li>Una sola vez: <b>Settings → Accessibility → Spoken Content</b> y activá <b>Speak Screen</b>.</li>
+    <li>Abrí el libro en Apple Books y <b>deslizá dos dedos desde arriba hacia abajo</b>. El iPhone lee y pasa las páginas solo.</li>
+  </ol>
+  <h3>Cada libro se lee a su manera</h3>
+  <ul>
+    <li>Cuando agregás un libro, la app decide si es novela, de estudio, de medicina o de Biblia (homilética, hermenéutica).</li>
+    <li><b>Novela:</b> la lee natural y con emoción.</li>
+    <li><b>Estudio y medicina:</b> más despacio y claro, leyendo bien las dosis y abreviaturas.</li>
+    <li><b>Biblia:</b> lee bien las citas como «Jn 3:16».</li>
+    <li>Si se equivoca, adentro del libro tocá el botón de arriba y elegí otro tipo.</li>
+  </ul>
+  <h3>Qué libros sirven</h3>
+  <ul>
+    <li>EPUB y PDF que vos mismo agregaste a Apple Books o que descargaste de internet.</li>
+    <li>Archivos de texto (.txt).</li>
+  </ul>
+</template>
+<script src="../shared/instrucciones.js" data-en="#libHdr"></script>
 <script src="../shared/actualizar.js" data-cache="lector-" data-en="#vLib main"></script>
 </body>
 </html>

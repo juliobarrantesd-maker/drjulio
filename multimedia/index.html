@@ -44,6 +44,8 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(env(sa
 header h1{font-size:19px;margin:0;white-space:nowrap;display:flex;align-items:center;gap:8px}
 header h1 img{width:28px;height:28px;border-radius:7px}
 #q{flex:1;max-width:420px;margin-left:auto}
+#btnInstrucciones{order:3}
+@media(max-width:600px){header{flex-wrap:wrap}#btnInstrucciones{order:2;margin-left:auto}#q{order:3;flex-basis:100%;max-width:none;margin-left:0}}
 main{padding:14px 16px calc(var(--nav-h) + var(--mini-h) + 24px + env(safe-area-inset-bottom,0px));max-width:1200px;margin:0 auto}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border-top:1px solid var(--line)}
 nav.tabs button{border:0;background:transparent;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;color:var(--mut);padding:4px 0}
@@ -186,7 +188,7 @@ details.panel summary{cursor:pointer;font-weight:700;font-size:16px}
 </style>
 </head>
 <body>
-<header>
+<header id="mmHdr">
   <h1><img src="icon-192.png" alt="">Mi Multimedia</h1>
   <input id="q" type="search" placeholder="Buscar…" aria-label="Buscar en la biblioteca" autocomplete="off">
 </header>
@@ -654,7 +656,7 @@ function addBox(){
   return `<div class="drop" id="drop">
     <div style="font-size:34px">📥</div>
     <b>Agrega tus videos, películas, series y música</b>
-    <p class="mut" style="margin:6px 0 12px">${isIOS?'Elige desde la app Archivos (iCloud Drive, En mi iPhone o una memoria USB) o desde Fotos.':'Arrastra archivos o una carpeta aquí, o elígelos.'} También acepta subtítulos .srt/.vtt con el mismo nombre del video.</p>
+    <div style="height:12px"></div>
     <div class="row" style="justify-content:center"><button class="pri" data-add="1">+ Agregar archivos</button>${isIOS?'':'<button data-adddir="1">+ Agregar carpeta</button>'}</div>
     <label><input type="checkbox" id="saveCopy" ${LS.get('save-copy',isIOS)?'checked':''}><span>Guardar una copia dentro de la app${isIOS?' (recomendado en iPhone: así funcionan sin conexión y sin volver a elegirlos)':' (si no, la próxima vez solo tendrás que volver a elegir el archivo; el progreso se conserva)'}</span></label>
   </div>`;
@@ -667,13 +669,13 @@ function vInicio(){
   const lastA=all.filter(it=>it.kind==='audio'&&it.lastPlayed).sort((a,b)=>b.lastPlayed-a.lastPlayed).slice(0,8);
   const n={v:all.filter(i=>i.kind==='video').length,a:all.filter(i=>i.kind==='audio').length,s:new Set(all.filter(i=>i.cat==='serie').map(i=>i.show)).size};
   const shelf=(arr)=>{const k=ctxId(arr.map(i=>i.id));return `<div class="shelf">${arr.map(i=>vCard(i,k)).join('')}</div>`};
-  return `${!all.length&&!S.q?`<p class="note">👋 Toca cualquier portada para verla o escucharla <b>gratis y de forma legal</b>, sin cuentas ni suscripciones. En <b>Ver gratis</b> hay mucho más.</p>`:''}${cont.length?`<h2>Continuar viendo</h2>${shelf(cont)}`:''}
+  return `${cont.length?`<h2>Continuar viendo</h2>${shelf(cont)}`:''}
   ${lastA.length?`<h2>Escuchado recientemente</h2>${shelf(lastA)}`:''}
   ${favs.length?`<h2>Favoritos</h2>${shelf(favs)}`:''}
   ${rec.length?`<h2>Agregado recientemente</h2>${shelf(rec)}`:''}
   ${!S.q?`<section><div class="sec-h"><h2>📻 Radio en vivo</h2><button class="sm" data-goradio="1">Ver emisoras</button></div></section>`+['populares','libros_es','nasa'].map(rowHTML).join(''):''}
   ${all.length?`<div class="stats"><div class="stat"><b>${n.v}</b><span class="mut">videos</span></div><div class="stat"><b>${n.s}</b><span class="mut">series</span></div><div class="stat"><b>${n.a}</b><span class="mut">canciones y audios</span></div></div>`:''}
-  <h2>Tus propios archivos (opcional)</h2><p class="mut">¿Tienes películas o música guardadas en el iPhone o la laptop? Agrégalas una sola vez y quedan aquí junto con todo lo demás.</p>${addBox()}`;
+  <h2>Tus propios archivos (opcional)</h2>${addBox()}`;
 }
 function vVideos(){
   const chips=[['todo','Todo'],['pelicula','Películas'],['serie','Series'],['documental','Documentales'],['video','Videos personales'],['fav','★ Favoritos'],['listas','Listas']];
@@ -788,7 +790,7 @@ function vExplorar(){
   const all=CATALOG.map(x=>({...x,id:x.u})).concat(S.myLinks.map(x=>({...x,id:x.u,mine:1})));
   const list=all.filter(x=>(f.c==='todo'||(f.c==='mios'?x.mine:x.c===f.c))&&(f.lang==='todo'||x.l===f.lang)&&(f.fmt==='todo'||x.f===f.fmt)&&(f.dur==='todo'||x.d===f.dur)&&(!f.fav||S.catFav.has(x.id))&&(!S.q||norm(x.n+' '+x.t).includes(norm(S.q))));
   const sel=(id,obj,v)=>`<select id="${id}"><option value="todo">${{cLang:'Idioma: todos',cFmt:'Formato: todos',cDur:'Duración: todas'}[id]}</option>${Object.entries(obj).map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('')}</select>`;
-  return `<p class="mut" style="margin-top:0">Recursos gratuitos y legales. Toca ☆ para guardarlos en favoritos. La disponibilidad puede cambiar según tu país.</p>
+  return `<p class="mut" style="margin-top:0">Recursos gratuitos y legales. La disponibilidad puede cambiar según tu país.</p>
   <div class="chips"><button class="chip${f.c==='todo'?' on':''}" data-ccat="todo">Todo</button>${Object.entries(CCAT).map(([k,l])=>`<button class="chip${f.c===k?' on':''}" data-ccat="${k}">${l}</button>`).join('')}</div>
   <div class="filters">${sel('cLang',CLANG,f.lang)}${sel('cFmt',CFMT,f.fmt)}${sel('cDur',CDUR,f.dur)}<button id="cFav" class="${f.fav?'pri':''}">${f.fav?'★ Solo favoritos':'☆ Solo favoritos'}</button></div>
   ${list.length?`<div class="cat">${list.map(x=>`<div class="res"><div class="rh"><b>${esc(x.n)}</b><button class="star${S.catFav.has(x.id)?' on':''}" data-cfav="${esc(x.id)}" aria-label="Favorito">${S.catFav.has(x.id)?'★':'☆'}</button></div><div class="mut">${esc(x.t||'')}</div><div class="pills"><span class="pill a">${esc(CCAT[x.c]||'Mis enlaces')}</span>${x.l?`<span class="pill">${CLANG[x.l]||esc(x.l)}</span>`:''}${x.f?`<span class="pill">${CFMT[x.f]}</span>`:''}${x.d?`<span class="pill">${CDUR[x.d].split(' (')[0]}</span>`:''}${x.r?'<span class="pill">Requiere registro</span>':''}</div><div class="row"><a class="go" href="${esc(x.u)}" target="_blank" rel="noopener">Abrir ↗</a>${x.mine?`<button class="sm ghost" data-mydel="${esc(x.u)}">Quitar</button>`:''}</div></div>`).join('')}</div>`:empty('🔎','No hay resultados con esos filtros.')}
@@ -824,7 +826,6 @@ async function vMas(){
   return `<details class="panel" open><summary>📺 Plataformas gratis y legales</summary>${vPlats()}</details>
   <details class="panel"><summary>🗂️ Mantenimiento de la biblioteca</summary>
     <p class="mut">${all.length} elementos · ${all.filter(i=>i.saved).length} con copia guardada en la app${est?'<br>'+est:''}${DB?'':'<br>⚠️ Este navegador no permite guardar datos (¿modo privado?). La biblioteca solo dura esta sesión.'}</p>
-    ${pers?'':'<p class="mut">Consejo: en iPhone, instala la app en la pantalla de inicio para que Safari no borre las copias guardadas.</p>'}
     <h3>Posibles duplicados (${dups.length})</h3>
     ${dups.length?`<p class="mut">Mismo título en archivos distintos. Nada se borra automáticamente: revisa y decide tú.</p><div class="list">${dups.flat().map(i=>`<div class="li"><button class="lb" data-edit="${i.id}">${artHTML(i)}<span class="tx"><span class="t1" style="display:block">${esc(i.title)}</span><span class="t2" style="display:block">${esc(i.name)} · ${fmtSize(i.size)}</span></span></button></div>`).join('')}</div>`:'<p class="mut">No se encontraron duplicados.</p>'}
     <h3>Archivos por reconectar (${missing.length})</h3>
@@ -952,7 +953,7 @@ function vGratis(){
   }
   if(c==='radio')return html+vRadio();
   if(c==='sitios')return html+vExplorar();
-  return html+`<p class="note">Todo esto es <b>gratis y legal</b>: obras de dominio público del Internet Archive, LibriVox y la NASA, y emisoras de radio en vivo. Toca cualquier portada para verla o escucharla aquí mismo. Usa el buscador de arriba para encontrar un título.</p>`+GROUPS[c].map(rowHTML).join('');
+  return html+GROUPS[c].map(rowHTML).join('');
 }
 async function openG(id){
   const d=DOCS.get(id);if(!d)return;
@@ -1014,8 +1015,7 @@ function stItem(st){
 const RADIO={};
 function vRadio(){
   const cc=S.radioCC||(S.radioCC=defCountry());
-  return `<p class="note">Emisoras de radio en vivo de todo el mundo. Siguen sonando con la pantalla del iPhone bloqueada.</p>
-  <div class="row" style="margin-bottom:12px;flex-wrap:nowrap"><select id="radioCC" aria-label="País"><option value="ES_LANG" ${cc==='ES_LANG'?'selected':''}>Más escuchadas en español</option>${Object.entries(COUNTRIES).map(([k,v])=>`<option value="${k}" ${cc===k?'selected':''}>${v}</option>`).join('')}</select><input id="radioQ" placeholder="Buscar emisora o estilo" style="max-width:220px"></div>
+  return `  <div class="row" style="margin-bottom:12px;flex-wrap:nowrap"><select id="radioCC" aria-label="País"><option value="ES_LANG" ${cc==='ES_LANG'?'selected':''}>Más escuchadas en español</option>${Object.entries(COUNTRIES).map(([k,v])=>`<option value="${k}" ${cc===k?'selected':''}>${v}</option>`).join('')}</select><input id="radioQ" placeholder="Buscar emisora o estilo" style="max-width:220px"></div>
   <div id="radioList"><div class="list">${skel(3)}</div></div>`;
 }
 async function loadRadio(){
@@ -1145,6 +1145,36 @@ async function wipeLib(){
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
+<template id="instrucciones">
+  <p class="ins-intro">Mi Multimedia junta en un solo lugar películas, documentales, música y radio gratis y legales, y también tus propios videos y música.</p>
+  <h3>Ver o escuchar</h3>
+  <ol>
+    <li>Tocá cualquier portada para verla o escucharla aquí mismo, <b>gratis y de forma legal</b>, sin cuentas ni suscripciones.</li>
+    <li>Usá el buscador de arriba para encontrar un título.</li>
+    <li>Abajo cambiás de sección: <b>🏠 Inicio</b>, <b>🍿 Ver gratis</b>, <b>🎬 Mis videos</b>, <b>🎵 Música</b> y <b>☰ Más</b>.</li>
+  </ol>
+  <h3>Ver gratis</h3>
+  <ul>
+    <li>Son obras de dominio público del Internet Archive, LibriVox y la NASA, y radio en vivo.</li>
+    <li>La <b>radio</b> sigue sonando con la pantalla del iPhone bloqueada.</li>
+    <li>Tocá <b>☆</b> para guardar algo en favoritos.</li>
+  </ul>
+  <h3>Agregar tus propios videos y música</h3>
+  <ol>
+    <li>En <b>Inicio</b>, abajo, tocá <b>+ Agregar archivos</b>. Se agregan una sola vez y quedan junto con todo lo demás.</li>
+    <li>En el iPhone, elegilos desde la app <b>Archivos</b> (iCloud Drive, En mi iPhone o una memoria USB) o desde <b>Fotos</b>. En la computadora podés arrastrarlos o agregar una carpeta entera.</li>
+    <li>Dejá marcado <b>Guardar una copia dentro de la app</b> para verlos sin internet.</li>
+  </ol>
+  <ul>
+    <li>Para subtítulos, agregá el archivo <b>.srt</b> o <b>.vtt</b> con el mismo nombre del video.</li>
+  </ul>
+  <p class="ins-nota">En el iPhone, poné la app en la pantalla de inicio (compartir ⬆️ → <b>Add to Home Screen</b>) para que no se borren las copias guardadas.</p>
+  <h3>Más</h3>
+  <ul>
+    <li>En <b>☰ Más</b> están las plataformas gratis, el mantenimiento de la biblioteca y el respaldo para pasar tu lista a otro aparato.</li>
+  </ul>
+</template>
+<script src="../shared/instrucciones.js" data-en="#mmHdr"></script>
 <script src="../shared/actualizar.js" data-cache="mi-multimedia-" data-en="#updMM"></script>
 </body>
 </html>
