@@ -81,6 +81,12 @@ textarea{min-height:110px;resize:vertical}
 .msg.err{color:#c0392b}
 h2{font-size:24px;margin:34px 0 12px}
 .list{display:grid;gap:10px}
+.carpetas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:28px 0 12px}
+.carpetas button{min-height:54px;border-radius:16px;background:var(--bg2);color:var(--onm);font-size:18px;font-weight:800;border:2px solid transparent}
+.carpetas button span{display:inline-block;min-width:26px;padding:1px 8px;border-radius:999px;background:#0003;font-size:14px;margin-left:4px}
+.carpetas button[aria-selected=true]{background:var(--card);color:var(--ink);border-color:var(--sun)}
+.item .fecha{display:block;font-weight:800;color:var(--sun)}
+.vacio{padding:22px 16px;border-radius:16px;background:var(--bg2);color:var(--onm);text-align:center;font-weight:600}
 .item{display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:16px;padding:12px 12px 12px 18px}
 .item b{flex:1;font-size:18px}.item small{display:block;color:var(--onm);font-weight:600}
 .item .open{background:var(--sun);color:#3a2a00}.item .del{background:transparent;color:var(--onm);min-width:46px}
@@ -188,7 +194,7 @@ h2{font-size:24px;margin:34px 0 12px}
     <div class="msg" id="msg" role="status"></div>
   </form>
 
-  <h2>Mis clases</h2>
+  <div class="carpetas" role="tablist" aria-label="Carpetas"><button role="tab" data-carp="clase">📚 Clases <span id="nC"></span></button><button role="tab" data-carp="predica">🎤 Prédicas <span id="nP"></span></button></div>
   <div class="list" id="list"></div>
 
 </div>
@@ -282,13 +288,24 @@ document.documentElement.style.setProperty('--fs',fs);
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({clases,fs,lvl}))}catch(e){}};
 const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 
+let carp='clase';try{carp=localStorage.getItem('miclase-carpeta')||'clase'}catch(e){}
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fecha=t=>{if(!t)return'';const d=new Date(t);return d.getDate()+' '+MES[d.getMonth()]+' '+d.getFullYear()};
+function ponerCarpeta(k){carp=k;try{localStorage.setItem('miclase-carpeta',k)}catch(e){}renderList()}
 function renderList(){
-  const all=fijas.concat([...clases].sort((a,b)=>(b.creada||0)-(a.creada||0)),[EJEMPLO]);
+  const orden=[...clases].sort((a,b)=>(b.creada||0)-(a.creada||0));
+  const pred=orden.filter(c=>c.modo==='predica'),cls=orden.filter(c=>c.modo!=='predica');
+  $('#nC').textContent=cls.length+fijas.length;$('#nP').textContent=pred.length;
+  document.querySelectorAll('[data-carp]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.carp===carp)));
+  const all=carp==='predica'?pred:fijas.concat(cls,[EJEMPLO]);
+  if(!all.length){$('#list').innerHTML='<div class="vacio">Todavía no hay prédicas guardadas.</div>';return}
   $('#list').innerHTML=all.map(c=>{const bl=(c.pasos||[]).filter(p=>p.tipo==='bloque').length;
-    const sub=c.modo==='predica'?'<span class="tag p">Prédica</span>Teleprompter':(c.ejemplo||c.fija?'':'<span class="tag c">Clase</span>')+(c.ejemplo?'Ejemplo para ver cómo funciona':c.fija?'Guion de charla · '+(c.pasos||[]).length+' tarjetas':esc((c.pasos||[]).length+(bl?' tarjetas · ':' pasos · ')+(c.version||'')));
+    const f=c.creada&&!c.fija&&!c.ejemplo?`<span class="fecha">📅 ${fecha(c.creada)}</span>`:'';
+    const sub=f+(c.modo==='predica'?'Teleprompter':c.ejemplo?'Ejemplo para ver cómo funciona':c.fija?'Guion de charla · '+(c.pasos||[]).length+' tarjetas':esc((c.pasos||[]).length+(bl?' tarjetas':' pasos')+(c.version?' · '+c.version:'')));
     return `<div class="item"><b>${esc(c.titulo)}<small>${sub}</small></b>
     <button class="open" data-open="${esc(c.id)}">Abrir</button>${c.ejemplo||c.fija?'':`<button class="del" data-del="${esc(c.id)}" aria-label="Borrar">✕</button>`}</div>`}).join('');
 }
+document.querySelector('.carpetas').addEventListener('click',e=>{const b=e.target.closest('[data-carp]');if(b)ponerCarpeta(b.dataset.carp)});
 const find=id=>id==='ejemplo'?EJEMPLO:fijas.find(c=>c.id===id)||clases.find(c=>c.id===id);
 /* guiones ya armados (clases/index.json) */
 fetch('clases/index.json').then(r=>r.ok?r.json():[]).then(async L=>{
@@ -498,7 +515,7 @@ $('#f').addEventListener('submit',async e=>{
     else{c=convertir(texto);if(c.pasos.length<2)throw new Error('corta');const ok=await ponerVersos(c,codes);if(!ok)alertMsg='Sin internet no se pudieron traer algunos versículos.'}
     const tema=$('#tema').value.trim();
     c.id='c'+Date.now();c.creada=Date.now();c.version=/^#V/m.test(texto)?'versículos de tu documento':codes.map(x=>VNAME[x]).join(', ');c.titulo=tema||c.titulo||nombreDoc||(c.modo==='predica'?'Mi prédica':'Mi clase');nombreDoc='';
-    c.limpia=1;c.mod=Date.now();clases.push(c);saveLocal();renderList();sincronizar();
+    c.limpia=1;c.mod=Date.now();clases.push(c);carp=c.modo==='predica'?'predica':'clase';try{localStorage.setItem('miclase-carpeta',carp)}catch(e){}saveLocal();renderList();sincronizar();
     $('#tema').value='';$('#apuntes').value='';$('#msgF').textContent='';msg.textContent=alertMsg;alertMsg='';
     openClase(c.id);
   }catch(err){msg.classList.add('err');msg.textContent='No se pudo hacer las tarjetas con ese texto. Revisá que pegaste la clase completa.'}
@@ -881,11 +898,11 @@ function salida_(o) {
     <li>Elegí <b>Clase</b> (conversación con el grupo, en tarjetas) o <b>Prédica</b> (para leer de corrido, tipo teleprompter).</li>
     <li>Tocá <b>Subir documento</b> (Word, PDF o texto), o pegá el texto en el cuadro.</li>
     <li>Si tu documento no trae los versículos escritos, marcá las <b>Biblias</b> que querés ver. Podés marcar varias.</li>
-    <li>Tocá el botón naranja. La clase queda guardada en <b>Mis clases</b>, en este aparato.</li>
+    <li>Tocá el botón naranja. Queda guardada con la fecha de hoy en su carpeta: <b>📚 Clases</b> o <b>🎤 Prédicas</b>.</li>
   </ol>
   <h3>Dar la clase</h3>
   <ol>
-    <li>Abrí la clase desde <b>Mis clases</b>. La pantalla se queda fija: no hay que bajar.</li>
+    <li>Abrí la clase desde la carpeta <b>📚 Clases</b> (las prédicas están en <b>🎤 Prédicas</b>), cada una con su fecha. La pantalla se queda fija: no hay que bajar.</li>
     <li>Arriba elegís cuánto ver: <b>Ideas</b> (solo palabras clave; tocá la tarjeta para ver las frases), <b>Frases</b> (lo normal) o <b>Texto completo</b> (tu documento tal cual).</li>
     <li>Pasá con <b>Siguiente ›</b> y <b>‹ Atrás</b>.</li>
   </ol>
