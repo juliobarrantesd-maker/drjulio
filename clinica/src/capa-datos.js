@@ -231,7 +231,7 @@ function aplicarServidor(r){
 function pintarEstado(subiendo){
   const el=document.getElementById('estadoBar'); if(!el) return;
   if(!YO){ el.className='estado hidden'; return; }
-  if(!modoGoogle()){ el.className='estado off'; el.textContent='📱 Guardado solo en este aparato'+(YO.admin?' · conectá Google en Respaldo para usarlo en varios aparatos':''); return; }
+  if(!modoGoogle()){ el.className='estado off'; el.textContent='📱 Guardado solo en este aparato'+(YO.admin?' · conectá la base de datos en Respaldo para usarlo en varios aparatos':''); return; }
   const n=Object.keys(FULL.pend).length;
   if(subiendo){ el.className='estado pend'; el.textContent='🔄 Guardando en la base de datos de la clínica…'; return; }
   if(errorSync){ el.className='estado pend'; el.textContent='⏳ '+(n?n+' cambio(s) esperando para guardarse · ':'')+errorSync.slice(0,120); return; }
