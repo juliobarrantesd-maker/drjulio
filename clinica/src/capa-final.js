@@ -7,7 +7,7 @@ async function hashPin(id,pin){
   return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
 }
 function pinValido(p){ return String(p||'').length>=4; }
-function medicosLista(){ return Object.values(FULL.medicos||{}).filter(m=>!m.eliminado); }
+function medicosLista(){ return Object.values(FULL.medicos||{}).filter(m=>!m.eliminado && m.rol!=='eliminado'); }
 function usuarioLibre(u, menosId){ return !medicosLista().some(m=>m.id!==menosId && usuarioDe(m)===u); }
 const CL_RECORDAR='clin_sesion_recordada';
 let RECORDAR=false;   // "¿Mantener la sesión iniciada?" → Sí
@@ -330,7 +330,7 @@ async function guardarMedico(){
 function borrarMedico(){
   const m=FULL.medicos[editMed]; if(!m || m.id===YO.id) return;
   if(!confirm('¿BORRAR a '+m.nombre+'?\n\nYa no va a aparecer en la lista ni va a poder entrar.\nSus pacientes, consultas y citas NO se borran: quedan para los administradores.')) return;
-  m.eliminado=true; m.activo=false; m.pendiente=false; FULL.medPend[m.id]=Date.now();
+  m.eliminado=true; m.rol='eliminado'; m.activo=false; m.pendiente=false; m.admin=false; FULL.medPend[m.id]=Date.now();   // rol 'eliminado': también lo entiende el servidor viejo
   registrar('Borró a', m.nombre); guardarFull(); if(modoGoogle()) sincronizar();
   toast(m.nombre+' borrado'); limpiarMedico(); pintarMedicos();
 }
