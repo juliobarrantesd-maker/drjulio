@@ -118,7 +118,7 @@ function porCorreo(M, c) {
   for (var k in M.m) if (!M.m[k].eliminado && String(M.m[k].correo || '').trim().toLowerCase() === c) return M.m[k];
   return null;
 }
-function listaMedicos(M) { return Object.keys(M.m).filter(function (k) { return !M.m[k].eliminado; }).map(function (k) { return publico(M.m[k]); }); }
+function listaMedicos(M) { return Object.keys(M.m).filter(function (k) { return !M.m[k].eliminado && M.m[k].rol !== 'eliminado'; }).map(function (k) { return publico(M.m[k]); }); }
 
 /* ---- pacientes (el expediente completo va en trozos de texto) ---- */
 function leerPacientes(ss) {
