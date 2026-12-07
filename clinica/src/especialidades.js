@@ -41,7 +41,9 @@ const ESPECIALIDADES = [
   {n:'Medicina del Dolor', p:'dolor', sub:['Dolor Crónico','Cuidados Paliativos']},
   {n:'Medicina del Deporte', p:'orto', sub:['Rehabilitación Deportiva']},
   {n:'Odontología', p:'odonto', sub:['Odontología General','Ortodoncia','Endodoncia','Periodoncia','Odontopediatría','Cirugía Maxilofacial','Prótesis']},
-  {n:'Radiología e Imagen', p:'general', sub:['Ultrasonido','Tomografía','Resonancia']},
+  {n:'Radiología', p:'radiologia', sub:['Radiología Pediátrica','Ultrasonido','Tomografía','Resonancia','Mamografía','Radiología Intervencionista']},
+  {n:'Fisiatría', p:'rehab', sub:['Rehabilitación Neurológica','Rehabilitación Musculoesquelética','Medicina Deportiva','Dolor']},
+  {n:'Medicina Natural', p:'nutricion', sub:['Nutrición Clínica','Fitoterapia','Medicina Integrativa']},
   {n:'Enfermería', p:'enfermeria', sub:['Cuidado de Heridas','Educación en Diabetes','Geriatría']}
 ];
 /* subespecialidades que traen su propia valoración */
@@ -322,6 +324,16 @@ const PLANTILLAS = {
     {k:'periodonto', n:'Encías / periodonto', t:'txt'},
     {k:'atm', n:'ATM / oclusión', t:'txt'},
     {k:'tratamiento', n:'Tratamiento realizado', t:'area'}]},
+  radiologia: {n:'Radiología e Imagen', i:'🩻', c:[
+    {k:'estudio', n:'Estudio realizado', t:'sel', o:['Radiografía','Ultrasonido','Doppler','Tomografía','Resonancia','Mamografía','Densitometría','Fluoroscopía','Otro']},
+    {k:'region', n:'Región / órgano', t:'txt'},
+    {k:'indicacion', n:'Indicación clínica', t:'txt'},
+    {k:'tecnica', n:'Técnica y contraste', t:'txt'},
+    {k:'comparacion', n:'Comparación con estudios previos', t:'txt'},
+    {k:'hallazgos', n:'Hallazgos', t:'area'},
+    {k:'impresion', n:'Impresión diagnóstica', t:'area'},
+    {k:'birads', n:'Clasificación (BI-RADS, TI-RADS, LI-RADS…)', t:'txt'},
+    {k:'recomendaciones', n:'Recomendaciones', t:'txt'}]},
   enfermeria: {n:'Enfermería', i:'💉', c:[
     {k:'procedimiento', n:'Procedimiento realizado', t:'txt'},
     {k:'heridas', n:'Valoración de heridas', t:'area'},
