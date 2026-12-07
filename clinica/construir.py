@@ -18,7 +18,7 @@ src = leer(RAIZ, 'apps', 'expediente.html')
 datos = leer(AQUI, 'src', 'capa-datos.js')
 final = leer(AQUI, 'src', 'capa-final.js')
 _esp = leer(AQUI, 'src', 'especialidades.js')
-_ic = leer(AQUI, 'src', 'capa-especialidad-interconsulta.js')
+_ic = leer(AQUI, 'src', 'capa-especialidad-interconsulta.js') + '\n' + leer(AQUI, 'src', 'escalas.js') + '\n' + leer(AQUI, 'src', 'capa-herramientas.js')
 assert final.count('ojitos();\narrancar();') == 1
 final = _esp + '\n' + final.replace('ojitos();\narrancar();', _ic + '\nojitos();\narrancar();')
 gas = leer(AQUI, 'src', 'servidor-google.js')
@@ -92,6 +92,16 @@ CSS = r'''
   .es-recep .solo-medico{display:none;}
   .pw-wrap{position:relative;display:block;}
   .campana{position:relative;font-size:16px;}
+  .barra-herr{display:flex;gap:6px;overflow-x:auto;padding:7px 10px;background:#fff;border-bottom:1px solid var(--line);}
+  .barra-herr button{flex:none;border:1px solid var(--line);background:var(--cream-2);border-radius:18px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap;}
+  #toolOverlay{position:fixed;inset:0;z-index:800;background:var(--cream-2);display:flex;flex-direction:column;}
+  .tool-top{display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#fff;border-bottom:1px solid var(--line);}
+  #toolFrames{flex:1;position:relative;} .tool-frame{position:absolute;inset:0;width:100%;height:100%;border:0;}
+  .esc-q{padding:8px 0;border-bottom:1px solid var(--line);} .esc-t{font-size:14px;margin-bottom:5px;}
+  .esc-o{display:flex;flex-wrap:wrap;gap:6px 14px;} .esc-o label{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--ink);text-transform:none;letter-spacing:0;margin:0;}
+  .esc-o input{width:auto;margin:0;}
+  .esc-res{margin:10px 0;padding:10px 12px;background:#e8f0fa;border-radius:10px;font-size:14px;}
+  body.modo-psico #examenFisico, body.modo-psico #telemedNota, body.modo-psico #bloqueMedLab, body.modo-psico #cop_root, body.modo-psico #vsToggle{display:none !important;}
   @media (max-width:560px){
     .topbar .mini{display:none;}
     .topbar .salir{padding:6px 8px;margin-left:6px;font-size:12px;}
@@ -247,7 +257,19 @@ cambiar('''  <button data-view="ajustes">Respaldo</button>
   <button data-view="actividad" id="navActividad" class="hidden">Actividad</button>
   <button data-view="mensajes" id="navMensajes" class="hidden">Mensajes</button>
 </nav>
-<div id="estadoBar" class="estado hidden"></div>''')
+<div id="estadoBar" class="estado hidden"></div>
+<div id="barraHerr" class="barra-herr hidden">
+  <button onclick="abrirHerramienta('receta.html','📝 Receta')">📝 Receta</button>
+  <button onclick="abrirHerramienta('laboratorio.html','🧪 Laboratorio')">🧪 Laboratorio</button>
+  <button onclick="abrirHerramienta('ecg.html','💓 ECG')">💓 ECG</button>
+  <button onclick="abrirHerramienta('recomendaciones.html','🥗 Recomendaciones')">🥗 Recomendaciones</button>
+  <button onclick="abrirHerramienta('constancia.html','📄 Constancia')">📄 Constancia</button>
+  <button onclick="abrirEscalas()">📊 Escalas</button>
+</div>
+<div id="toolOverlay" class="hidden">
+  <div class="tool-top"><button class="btn btn-ghost btn-sm" onclick="cerrarHerramienta()">‹ Volver al expediente</button><b id="toolTitulo"></b></div>
+  <div id="toolFrames"></div>
+</div>''')
 
 # ---------- lista de pacientes: el administrador filtra por médico ----------
 cambiar('''    <div id="citasBanner"></div>
@@ -306,6 +328,10 @@ cambiar("  bloque('ANÁLISIS', e.analisis);", "  if(typeof espBloques==='functio
 cambiar('''        <button class="btn btn-secondary" onclick="agendarPara(currentPatientId)">📅 Agendar cita</button>''',
         '''        <button class="btn btn-secondary" onclick="agendarPara(currentPatientId)">📅 Agendar cita</button>
         <button class="btn btn-secondary" onclick="abrirInterconsulta()">🤝 Solicitar interconsulta</button>''')
+
+# ---------- psicología no receta ni pide laboratorio: ese bloque se puede ocultar ----------
+cambiar('<div class="sub-title">2 · Medicamentos (prescripción)</div>', '<div id="bloqueMedLab"><div class="sub-title">2 · Medicamentos (prescripción)</div>')
+cambiar('<div class="sub-title">4 · Plan educacional / consejería</div>', '</div><div class="sub-title">4 · Plan educacional / consejería</div>')
 
 # ---------- sin receta por ahora ----------
 cambiar('        <button class="btn btn-primary btn-sm" onclick="pdfReceta()">PDF Receta</button>\n', '')
@@ -458,6 +484,16 @@ VISTAS = '''
     </div>
   </div>
 
+  <!-- ===== VISTA: ESCALAS Y CUESTIONARIOS ===== -->
+  <div class="view" id="view-escalas">
+    <button class="btn btn-ghost btn-sm hidden" id="escVolver" onclick="showView('encuentro')">‹ Volver a la consulta</button>
+    <div class="card">
+      <div class="card-cab"><h2>📊 Escalas y cuestionarios</h2>
+        <select id="escFiltro" onchange="pintarEscalas()" style="width:auto"><option value="mias">De mi especialidad</option><option value="todas">Todas</option></select></div>
+      <div id="listaEscalas"></div>
+    </div>
+  </div>
+
   <!-- ===== VISTA: AVISOS (interconsultas) ===== -->
   <div class="view" id="view-avisos">
     <div class="card" id="listaAvisos"></div>
@@ -528,6 +564,9 @@ for verde, azul in [('#0f4c4c','#0b3a6e'), ('#1c7373','#1f5fa8'), ('#5fa8a3','#6
     h = h.replace(verde, azul)
 
 open(os.path.join(AQUI, 'index.html'), 'w', encoding='utf-8').write(h)
+import importlib.util as _iu
+_sp = _iu.spec_from_file_location('herr', os.path.join(AQUI, 'construir_herramientas.py')); _herr = _iu.module_from_spec(_sp); _sp.loader.exec_module(_herr)
+_herr.construir([AQUI] + ([sys.argv[sys.argv.index('--destino') + 1]] if '--destino' in sys.argv else []))
 print('Listo: clinica/index.html', len(h)//1024, 'KB')
 
 # ---------- copia para la página propia de la clínica (clinicaseniors.github.io) ----------

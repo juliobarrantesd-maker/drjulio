@@ -335,6 +335,16 @@
   .es-recep .solo-medico{display:none;}
   .pw-wrap{position:relative;display:block;}
   .campana{position:relative;font-size:16px;}
+  .barra-herr{display:flex;gap:6px;overflow-x:auto;padding:7px 10px;background:#fff;border-bottom:1px solid var(--line);}
+  .barra-herr button{flex:none;border:1px solid var(--line);background:var(--cream-2);border-radius:18px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap;}
+  #toolOverlay{position:fixed;inset:0;z-index:800;background:var(--cream-2);display:flex;flex-direction:column;}
+  .tool-top{display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#fff;border-bottom:1px solid var(--line);}
+  #toolFrames{flex:1;position:relative;} .tool-frame{position:absolute;inset:0;width:100%;height:100%;border:0;}
+  .esc-q{padding:8px 0;border-bottom:1px solid var(--line);} .esc-t{font-size:14px;margin-bottom:5px;}
+  .esc-o{display:flex;flex-wrap:wrap;gap:6px 14px;} .esc-o label{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--ink);text-transform:none;letter-spacing:0;margin:0;}
+  .esc-o input{width:auto;margin:0;}
+  .esc-res{margin:10px 0;padding:10px 12px;background:#e8f0fa;border-radius:10px;font-size:14px;}
+  body.modo-psico #examenFisico, body.modo-psico #telemedNota, body.modo-psico #bloqueMedLab, body.modo-psico #cop_root, body.modo-psico #vsToggle{display:none !important;}
   @media (max-width:560px){
     .topbar .mini{display:none;}
     .topbar .salir{padding:6px 8px;margin-left:6px;font-size:12px;}
@@ -489,6 +499,18 @@
   <button data-view="mensajes" id="navMensajes" class="hidden">Mensajes</button>
 </nav>
 <div id="estadoBar" class="estado hidden"></div>
+<div id="barraHerr" class="barra-herr hidden">
+  <button onclick="abrirHerramienta('receta.html','📝 Receta')">📝 Receta</button>
+  <button onclick="abrirHerramienta('laboratorio.html','🧪 Laboratorio')">🧪 Laboratorio</button>
+  <button onclick="abrirHerramienta('ecg.html','💓 ECG')">💓 ECG</button>
+  <button onclick="abrirHerramienta('recomendaciones.html','🥗 Recomendaciones')">🥗 Recomendaciones</button>
+  <button onclick="abrirHerramienta('constancia.html','📄 Constancia')">📄 Constancia</button>
+  <button onclick="abrirEscalas()">📊 Escalas</button>
+</div>
+<div id="toolOverlay" class="hidden">
+  <div class="tool-top"><button class="btn btn-ghost btn-sm" onclick="cerrarHerramienta()">‹ Volver al expediente</button><b id="toolTitulo"></b></div>
+  <div id="toolFrames"></div>
+</div>
 
 <div class="wrap">
 
@@ -646,7 +668,7 @@
       <label>Indicaciones (dieta, actividad, medidas generales, tratamiento)</label>
       <textarea id="e_plan"></textarea>
 
-      <div class="sub-title">2 · Medicamentos (prescripción)</div>
+      <div id="bloqueMedLab"><div class="sub-title">2 · Medicamentos (prescripción)</div>
       <div id="medList"></div>
       <button class="btn btn-secondary btn-sm" onclick="addMed()">+ Agregar medicamento</button>
       <div id="alertBox"></div>
@@ -675,7 +697,7 @@
       <div class="lab-presets"><button type="button" class="lab-preset" onclick="labLugar('Clínica EcoDiagnóstica (imagenología)')">EcoDiagnóstica</button><button type="button" class="lab-preset" onclick="labLugar('Centro de Diagnóstico por Imágenes Linda Vista')">Imágenes Linda Vista</button><button type="button" class="lab-preset" onclick="labLugar('Radioimagen YM')">Radioimagen YM</button><button type="button" class="lab-preset" onclick="labLugar('Ultradiagnóstico')">Ultradiagnóstico</button><button type="button" class="lab-preset" onclick="labLugar('Imagenología Hospital Vivian Pellas')">Vivian Pellas (Imagen)</button><button type="button" class="lab-preset" onclick="labLugar('Imagenología Hospital Bautista')">Bautista (Imagen)</button><button type="button" class="lab-preset" onclick="labLugar('Imagenología Hospital Militar')">Militar (Imagen)</button></div>
       <input id="e_lab_lugar" class="cop-inp" style="width:100%;margin-top:6px" placeholder="Lugar indicado (podés escribirlo o editarlo)" oninput="labSync()">
 
-      <div class="sub-title">4 · Plan educacional / consejería</div>
+      </div><div class="sub-title">4 · Plan educacional / consejería</div>
       <textarea id="e_educ" placeholder="Ej: se explica enfermedad, signos de alarma, técnica de insulina, adherencia, dieta…"></textarea>
 
       <div class="sub-title">5 · Seguimiento — próxima cita (opcional)</div>
@@ -984,6 +1006,16 @@
         <button class="btn btn-primary" onclick="enviarInterconsulta()">📨 Compartir expediente y enviar</button>
         <button class="btn btn-ghost btn-sm" onclick="abrirDetalle(IC_PACIENTE)">Cancelar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ===== VISTA: ESCALAS Y CUESTIONARIOS ===== -->
+  <div class="view" id="view-escalas">
+    <button class="btn btn-ghost btn-sm hidden" id="escVolver" onclick="showView('encuentro')">‹ Volver a la consulta</button>
+    <div class="card">
+      <div class="card-cab"><h2>📊 Escalas y cuestionarios</h2>
+        <select id="escFiltro" onchange="pintarEscalas()" style="width:auto"><option value="mias">De mi especialidad</option><option value="todas">Todas</option></select></div>
+      <div id="listaEscalas"></div>
     </div>
   </div>
 
@@ -3952,7 +3984,9 @@ const ESPECIALIDADES = [
   {n:'Medicina del Dolor', p:'dolor', sub:['Dolor Crónico','Cuidados Paliativos']},
   {n:'Medicina del Deporte', p:'orto', sub:['Rehabilitación Deportiva']},
   {n:'Odontología', p:'odonto', sub:['Odontología General','Ortodoncia','Endodoncia','Periodoncia','Odontopediatría','Cirugía Maxilofacial','Prótesis']},
-  {n:'Radiología e Imagen', p:'general', sub:['Ultrasonido','Tomografía','Resonancia']},
+  {n:'Radiología', p:'radiologia', sub:['Radiología Pediátrica','Ultrasonido','Tomografía','Resonancia','Mamografía','Radiología Intervencionista']},
+  {n:'Fisiatría', p:'rehab', sub:['Rehabilitación Neurológica','Rehabilitación Musculoesquelética','Medicina Deportiva','Dolor']},
+  {n:'Medicina Natural', p:'nutricion', sub:['Nutrición Clínica','Fitoterapia','Medicina Integrativa']},
   {n:'Enfermería', p:'enfermeria', sub:['Cuidado de Heridas','Educación en Diabetes','Geriatría']}
 ];
 /* subespecialidades que traen su propia valoración */
@@ -4233,6 +4267,16 @@ const PLANTILLAS = {
     {k:'periodonto', n:'Encías / periodonto', t:'txt'},
     {k:'atm', n:'ATM / oclusión', t:'txt'},
     {k:'tratamiento', n:'Tratamiento realizado', t:'area'}]},
+  radiologia: {n:'Radiología e Imagen', i:'🩻', c:[
+    {k:'estudio', n:'Estudio realizado', t:'sel', o:['Radiografía','Ultrasonido','Doppler','Tomografía','Resonancia','Mamografía','Densitometría','Fluoroscopía','Otro']},
+    {k:'region', n:'Región / órgano', t:'txt'},
+    {k:'indicacion', n:'Indicación clínica', t:'txt'},
+    {k:'tecnica', n:'Técnica y contraste', t:'txt'},
+    {k:'comparacion', n:'Comparación con estudios previos', t:'txt'},
+    {k:'hallazgos', n:'Hallazgos', t:'area'},
+    {k:'impresion', n:'Impresión diagnóstica', t:'area'},
+    {k:'birads', n:'Clasificación (BI-RADS, TI-RADS, LI-RADS…)', t:'txt'},
+    {k:'recomendaciones', n:'Recomendaciones', t:'txt'}]},
   enfermeria: {n:'Enfermería', i:'💉', c:[
     {k:'procedimiento', n:'Procedimiento realizado', t:'txt'},
     {k:'heridas', n:'Valoración de heridas', t:'area'},
@@ -5218,6 +5262,247 @@ avisosAlEntrar=function(){
   const n=icNuevas();
   if(n) setTimeout(()=>toast(esRecep()? `🔔 ${n} interconsulta(s) por agendar` : `🔔 Tenés ${n} aviso(s) de interconsulta`), 1200);
 };
+
+/* ================= ESCALAS Y CUESTIONARIOS POR ESPECIALIDAD =================
+   Cada escala calcula su puntaje sola y se puede agregar a la consulta abierta.
+   e: especialidades (claves de PLANTILLAS) donde aparece primero. */
+const FREC4=[['Nunca',0],['Varios días',1],['Más de la mitad de los días',2],['Casi todos los días',3]];
+const SINO=[['No',0],['Sí',1]];
+const ESCALAS=[
+ {id:'phq9', n:'PHQ-9 — Depresión', e:['psicologia','psiquiatria','general','interna','geriatria'], d:'En las últimas 2 semanas, ¿con qué frecuencia le han molestado…?', o:FREC4, q:[
+  'Poco interés o placer en hacer cosas','Se ha sentido decaído(a), deprimido(a) o sin esperanzas','Dificultad para dormir o permanecer dormido(a), o ha dormido demasiado',
+  'Se ha sentido cansado(a) o con poca energía','Sin apetito o ha comido en exceso','Se ha sentido mal consigo mismo(a), que es un fracaso o que ha quedado mal con su familia',
+  'Dificultad para concentrarse (leer, ver televisión)','Se ha movido o hablado tan lento que otros lo notaron, o lo contrario: muy inquieto(a)',
+  'Pensamientos de que estaría mejor muerto(a) o de lastimarse de alguna manera'],
+  r:(t,v)=>(t<5?'Depresión mínima':t<10?'Depresión leve':t<15?'Depresión moderada':t<20?'Depresión moderadamente severa':'Depresión severa')+(v[8]>0?' · ⚠ Ítem 9 positivo: evaluar riesgo suicida (C-SSRS)':'')},
+ {id:'gad7', n:'GAD-7 — Ansiedad', e:['psicologia','psiquiatria','general','interna'], d:'En las últimas 2 semanas, ¿con qué frecuencia le han molestado…?', o:FREC4, q:[
+  'Sentirse nervioso(a), ansioso(a) o con los nervios de punta','No poder parar o controlar la preocupación','Preocuparse demasiado por diferentes cosas',
+  'Dificultad para relajarse','Estar tan inquieto(a) que es difícil quedarse quieto(a)','Molestarse o irritarse fácilmente','Sentir miedo de que algo terrible pueda pasar'],
+  r:t=>t<5?'Ansiedad mínima':t<10?'Ansiedad leve':t<15?'Ansiedad moderada':'Ansiedad severa'},
+ {id:'asrs', n:'ASRS v1.1 — TDAH en adultos (cribado OMS)', e:['psiquiatria','psicologia'], d:'En los últimos 6 meses, ¿con qué frecuencia…?',
+  o:[['Nunca',0],['Rara vez',1],['Algunas veces',2],['Con frecuencia',3],['Muy frecuentemente',4]], q:[
+  'Tiene dificultad para acabar los detalles finales de un proyecto, una vez hechas las partes difíciles','Tiene dificultad para tener las cosas en orden en una tarea que requiere organización',
+  'Tiene problemas para recordar citas u obligaciones','Evita o retrasa empezar una tarea que requiere mucha concentración',
+  'Mueve o retuerce manos o pies cuando tiene que estar sentado mucho tiempo','Se siente demasiado activo(a), impulsado(a) a hacer cosas, como si lo moviera un motor'],
+  total:v=>v.filter((x,i)=>x>=(i<3?2:3)).length, unidad:'respuestas en zona de riesgo (de 6)',
+  r:t=>t>=4?'Cribado POSITIVO: síntomas muy consistentes con TDAH del adulto. Completar evaluación diagnóstica (DSM-5).':'Cribado negativo'},
+ {id:'snap', n:'SNAP-IV — TDAH en niños y adolescentes (padres / maestros)', e:['psiquiatria','psicologia','pedia','neuro'],
+  o:[['Nada',0],['Un poco',1],['Bastante',2],['Mucho',3]], q:[
+  'No presta atención a los detalles o comete errores por descuido','Tiene dificultad para mantener la atención en tareas o juegos','Parece no escuchar cuando se le habla directamente',
+  'No sigue instrucciones y no termina tareas','Tiene dificultad para organizar tareas y actividades','Evita tareas que requieren esfuerzo mental sostenido',
+  'Pierde cosas necesarias para sus tareas','Se distrae fácilmente con estímulos externos','Es olvidadizo(a) en las actividades diarias',
+  'Mueve en exceso manos o pies o se retuerce en el asiento','Se levanta del asiento cuando debería estar sentado(a)','Corre o trepa en situaciones inapropiadas',
+  'Tiene dificultad para jugar o hacer actividades en silencio','Está "en marcha", como impulsado(a) por un motor','Habla en exceso',
+  'Responde antes de que se termine la pregunta','Tiene dificultad para esperar su turno','Interrumpe o se entromete en conversaciones o juegos'],
+  total:v=>v.filter(x=>x>=2).length, unidad:'síntomas presentes (Bastante o Mucho)',
+  r:(t,v)=>{ const ina=v.slice(0,9).filter(x=>x>=2).length, hip=v.slice(9).filter(x=>x>=2).length;
+    const p=[ina>=6&&'inatento', hip>=6&&'hiperactivo-impulsivo'].filter(Boolean);
+    return `Inatención: ${ina}/9 · Hiperactividad-impulsividad: ${hip}/9 → `+(p.length===2?'compatible con presentación COMBINADA':p.length?'compatible con presentación predominantemente '+p[0]:'no alcanza 6 síntomas en ningún dominio')+' (corte 6 síntomas; 5 si tiene 17 años o más). Confirmar con criterios DSM-5 en 2 ambientes.'; }},
+ {id:'cssrs', n:'C-SSRS — Riesgo suicida (cribado Columbia)', e:['psiquiatria','psicologia','general'], o:SINO, q:[
+  '¿Ha deseado estar muerto(a) o poder dormirse y no despertar? (último mes)','¿Ha tenido realmente pensamientos de suicidarse? (último mes)',
+  '¿Ha pensado en cómo podría hacerlo? (último mes)','¿Ha tenido alguna intención de actuar sobre esos pensamientos? (último mes)',
+  '¿Ha planeado los detalles de cómo suicidarse y tiene intención de llevarlo a cabo? (último mes)','¿Ha hecho, empezado a hacer o preparado algo para terminar con su vida? (últimos 3 meses)'],
+  r:(t,v)=>(v[3]||v[4]||v[5])?'🔴 RIESGO ALTO: no dejar solo(a), valoración psiquiátrica inmediata / emergencia':v[2]?'🟠 Riesgo MODERADO: valoración psiquiátrica pronta y plan de seguridad':(v[0]||v[1])?'🟡 Riesgo BAJO: plan de seguridad y seguimiento':'Sin riesgo identificado'},
+ {id:'auditc', n:'AUDIT-C — Consumo de alcohol', e:['psiquiatria','psicologia','general','interna'], q2:[
+  ['¿Con qué frecuencia consume alguna bebida alcohólica?',[['Nunca',0],['1 vez al mes o menos',1],['2 a 4 veces al mes',2],['2 a 3 veces por semana',3],['4 o más veces por semana',4]]],
+  ['¿Cuántas bebidas toma en un día típico de consumo?',[['1 o 2',0],['3 o 4',1],['5 o 6',2],['7 a 9',3],['10 o más',4]]],
+  ['¿Con qué frecuencia toma 6 o más bebidas en una sola ocasión?',[['Nunca',0],['Menos de 1 vez al mes',1],['Mensualmente',2],['Semanalmente',3],['A diario o casi',4]]]],
+  r:t=>t>=4?'POSITIVO (≥4 hombres / ≥3 mujeres): consumo de riesgo, aplicar AUDIT completo e intervención breve':t===3?'Positivo en mujeres (≥3): consumo de riesgo':'Negativo'},
+ {id:'gds', n:'GDS-15 Yesavage — Depresión geriátrica', e:['geriatria','psiquiatria','psicologia','interna'], o:[['Sí',1],['No',0]], inv:[0,4,6,10,12], q:[
+  '¿Está básicamente satisfecho(a) con su vida?','¿Ha renunciado a muchas de sus actividades e intereses?','¿Siente que su vida está vacía?','¿Se aburre a menudo?',
+  '¿Está de buen humor la mayor parte del tiempo?','¿Tiene miedo de que algo malo le vaya a pasar?','¿Se siente feliz la mayor parte del tiempo?','¿Se siente a menudo desamparado(a)?',
+  '¿Prefiere quedarse en casa en vez de salir y hacer cosas nuevas?','¿Siente que tiene más problemas de memoria que la mayoría?','¿Piensa que es maravilloso estar vivo(a)?',
+  '¿Se siente inútil tal como está ahora?','¿Se siente lleno(a) de energía?','¿Siente que su situación es desesperada?','¿Cree que la mayoría de la gente está mejor que usted?'],
+  r:t=>t<5?'Normal':t<9?'Depresión leve':t<12?'Depresión moderada':'Depresión severa'},
+ {id:'minicog', n:'Mini-Cog — Deterioro cognitivo', e:['geriatria','neuro','interna'], q2:[
+  ['Palabras recordadas (de 3)',[['0',0],['1',1],['2',2],['3',3]]],['Dibujo del reloj',[['Anormal',0],['Normal (números y manecillas correctas)',2]]]],
+  r:t=>t<3?'Cribado POSITIVO para deterioro cognitivo: evaluar con MoCA y estudio de demencia':'Cribado negativo'},
+ {id:'barthel', n:'Índice de Barthel — Actividades básicas', e:['geriatria','rehab','neuro','orto'], q2:[
+  ['Comer',[['Independiente',10],['Necesita ayuda',5],['Dependiente',0]]],['Bañarse',[['Independiente',5],['Dependiente',0]]],
+  ['Vestirse',[['Independiente',10],['Necesita ayuda',5],['Dependiente',0]]],['Arreglarse (aseo personal)',[['Independiente',5],['Dependiente',0]]],
+  ['Deposiciones',[['Continente',10],['Accidente ocasional',5],['Incontinente',0]]],['Micción',[['Continente',10],['Accidente ocasional',5],['Incontinente',0]]],
+  ['Uso del inodoro',[['Independiente',10],['Necesita ayuda',5],['Dependiente',0]]],['Trasladarse sillón–cama',[['Independiente',15],['Mínima ayuda',10],['Gran ayuda',5],['Dependiente',0]]],
+  ['Deambular',[['Independiente 50 m',15],['Con ayuda 50 m',10],['Independiente en silla de ruedas',5],['Inmóvil',0]]],['Subir y bajar escaleras',[['Independiente',10],['Necesita ayuda',5],['Incapaz',0]]]],
+  r:t=>t===100?'Independiente':t>=60?'Dependencia leve':t>=40?'Dependencia moderada':t>=20?'Dependencia severa':'Dependencia total'},
+ {id:'lawton', n:'Lawton y Brody — Actividades instrumentales', e:['geriatria','rehab'], o:[['Lo hace solo(a)',1],['Necesita ayuda / no lo hace',0]], q:[
+  'Usar el teléfono','Hacer compras','Preparar la comida','Cuidado de la casa','Lavar la ropa','Usar transporte','Manejar sus medicamentos','Manejar su dinero'],
+  r:t=>t===8?'Independiente en actividades instrumentales':t>=6?'Dependencia leve':t>=4?'Dependencia moderada':'Dependencia severa'},
+ {id:'mnasf', n:'MNA-SF — Estado nutricional (adulto mayor)', e:['geriatria','nutricion'], q2:[
+  ['¿Perdió el apetito o comió menos en los últimos 3 meses?',[['Disminución severa',0],['Disminución moderada',1],['Sin disminución',2]]],
+  ['Pérdida de peso en los últimos 3 meses',[['Más de 3 kg',0],['No sabe',1],['Entre 1 y 3 kg',2],['Sin pérdida',3]]],
+  ['Movilidad',[['En cama o sillón',0],['Se levanta pero no sale de casa',1],['Sale de casa',2]]],
+  ['Estrés psicológico o enfermedad aguda en 3 meses',[['Sí',0],['No',2]]],
+  ['Problemas neuropsicológicos',[['Demencia o depresión grave',0],['Demencia leve',1],['Sin problemas',2]]],
+  ['IMC',[['Menor de 19',0],['19 a 21',1],['21 a 23',2],['23 o más',3]]]],
+  r:t=>t>=12?'Estado nutricional normal':t>=8?'En riesgo de malnutrición':'Malnutrición'},
+ {id:'frail', n:'FRAIL — Fragilidad', e:['geriatria','interna'], o:SINO, q:[
+  'Fatiga: se siente cansado(a) la mayor parte del tiempo','Resistencia: no puede subir 10 escalones sin descansar','Deambulación: no puede caminar una cuadra',
+  'Enfermedades: tiene más de 5','Pérdida de peso mayor de 5 % en el último año'],
+  r:t=>t===0?'Robusto':t<3?'Prefrágil':'Frágil'},
+ {id:'findrisc', n:'FINDRISC — Riesgo de diabetes a 10 años', e:['diabetes','interna','general','nutricion'], q2:[
+  ['Edad',[['Menos de 45',0],['45 a 54',2],['55 a 64',3],['Más de 64',4]]],['IMC',[['Menos de 25',0],['25 a 30',1],['Más de 30',3]]],
+  ['Cintura',[['H <94 / M <80 cm',0],['H 94–102 / M 80–88 cm',3],['H >102 / M >88 cm',4]]],['30 min de actividad física diaria',[['Sí',0],['No',2]]],
+  ['Come frutas o verduras todos los días',[['Sí',0],['No',1]]],['Toma medicamentos para la presión',[['No',0],['Sí',2]]],
+  ['Alguna vez le encontraron la glucosa alta',[['No',0],['Sí',5]]],['Familiares con diabetes',[['No',0],['Abuelos, tíos o primos',3],['Padres, hermanos o hijos',5]]]],
+  r:t=>t<7?'Riesgo bajo (≈1 %)':t<12?'Ligeramente elevado (≈4 %)':t<15?'Moderado (≈17 %)':t<=20?'Alto (≈33 %)':'Muy alto (≈50 %)'},
+ {id:'chads', n:'CHA₂DS₂-VASc — Riesgo de ACV en fibrilación auricular', e:['cardio','interna','general','neuro'], q2:[
+  ['Insuficiencia cardíaca',[['No',0],['Sí',1]]],['Hipertensión',[['No',0],['Sí',1]]],['Edad',[['Menos de 65',0],['65 a 74',1],['75 o más',2]]],
+  ['Diabetes',[['No',0],['Sí',1]]],['ACV, AIT o tromboembolia previa',[['No',0],['Sí',2]]],['Enfermedad vascular (infarto, arteriopatía, placa aórtica)',[['No',0],['Sí',1]]],['Sexo',[['Masculino',0],['Femenino',1]]]],
+  r:(t,v)=>{ const m=v[6]===1, s=t-(m?1:0); return s===0?'Riesgo bajo: no anticoagular':s===1?'Considerar anticoagulación (individualizar)':'Anticoagulación oral recomendada'; }},
+ {id:'hasbled', n:'HAS-BLED — Riesgo de sangrado con anticoagulantes', e:['cardio','interna'], o:SINO, q:[
+  'Hipertensión no controlada (sistólica >160)','Función renal anormal (diálisis, trasplante, creatinina ≥2.26)','Función hepática anormal (cirrosis, bilirrubina/transaminasas elevadas)',
+  'ACV previo','Sangrado mayor previo o predisposición','INR lábil','Edad mayor de 65','Fármacos: antiagregantes o AINE','Alcohol (8 o más bebidas por semana)'],
+  r:t=>t>=3?'Riesgo de sangrado ALTO: corregir factores modificables y vigilar de cerca':'Riesgo de sangrado bajo a moderado'},
+ {id:'ottawaT', n:'Reglas de Ottawa — Tobillo y pie', e:['orto','rehab','general'], o:SINO, q:[
+  'Dolor en el borde posterior o punta del maléolo lateral (últimos 6 cm)','Dolor en el borde posterior o punta del maléolo medial (últimos 6 cm)',
+  'Dolor en la base del 5.º metatarsiano','Dolor en el hueso navicular','Incapaz de apoyar y dar 4 pasos (inmediatamente y en la consulta)'],
+  r:(t,v)=>(v[0]||v[1]||v[4])&&(v[2]||v[3])?'Indicada radiografía de TOBILLO y de PIE':(v[0]||v[1]||(v[4]&&!(v[2]||v[3])))?'Indicada radiografía de TOBILLO':(v[2]||v[3])?'Indicada radiografía de PIE':'No requiere radiografía (sensibilidad ~98 %)'},
+ {id:'ottawaR', n:'Reglas de Ottawa — Rodilla', e:['orto','rehab','general'], o:SINO, q:[
+  'Edad 55 años o más','Dolor aislado en la rótula','Dolor en la cabeza del peroné','Incapaz de flexionar la rodilla a 90°','Incapaz de apoyar y dar 4 pasos'],
+  r:t=>t?'Indicada radiografía de rodilla':'No requiere radiografía'},
+ {id:'acrRodilla', n:'Criterios ACR — Artrosis de rodilla (clínicos)', e:['orto','reuma','rehab','geriatria'], o:SINO, q:[
+  'Dolor de rodilla la mayoría de los días (requisito)','Edad mayor de 50 años','Rigidez matutina menor de 30 minutos','Crepitación con el movimiento activo',
+  'Sensibilidad ósea a la palpación','Ensanchamiento óseo','Sin calor local palpable'],
+  r:(t,v)=>v[0]&&(t-v[0])>=3?'Cumple criterios clínicos de ARTROSIS de rodilla (sensibilidad 95 %)':'No cumple criterios (requiere dolor + 3 de 6)'},
+ {id:'oswestry', n:'Oswestry — Discapacidad por dolor lumbar', e:['orto','rehab','dolor','neuro'],
+  o:[['0 · Sin limitación',0],['1 · Leve',1],['2 · Moderada',2],['3 · Importante',3],['4 · Muy importante',4],['5 · Imposible / máxima',5]], q:[
+  'Intensidad del dolor','Cuidados personales (lavarse, vestirse)','Levantar peso','Caminar','Estar sentado(a)','Estar de pie','Dormir','Actividad sexual','Vida social','Viajar'],
+  total:v=>Math.round(v.reduce((a,b)=>a+b,0)/50*100), unidad:'% de discapacidad',
+  r:t=>t<=20?'Limitación mínima':t<=40?'Limitación moderada':t<=60?'Limitación severa':t<=80?'Discapacidad':'Postrado(a) o exagera síntomas'},
+ {id:'banderas', n:'Banderas rojas en dolor lumbar', e:['orto','rehab','general','neuro','dolor'], o:SINO, q:[
+  'Edad menor de 20 o mayor de 50 años al inicio','Traumatismo importante','Antecedente de cáncer','Pérdida de peso sin explicación','Fiebre o infección reciente',
+  'Inmunosupresión o uso de drogas IV / esteroides','Dolor nocturno o en reposo que no cede','Déficit neurológico progresivo',
+  'Retención urinaria, incontinencia o anestesia en silla de montar (cauda equina)'],
+  r:(t,v)=>v[8]?'🔴 SOSPECHA DE CAUDA EQUINA: referir a emergencia de inmediato':t?'⚠ Hay banderas rojas: solicitar estudios (Rx/RM, laboratorio) y valorar referencia':'Sin banderas rojas: manejo conservador'},
+ {id:'ar2010', n:'Criterios ACR/EULAR 2010 — Artritis reumatoide', e:['reuma','interna','orto'], q2:[
+  ['Articulaciones afectadas',[['1 grande',0],['2 a 10 grandes',1],['1 a 3 pequeñas',2],['4 a 10 pequeñas',3],['Más de 10 (al menos 1 pequeña)',5]]],
+  ['Serología (FR / anti-CCP)',[['Ambos negativos',0],['Alguno positivo bajo',2],['Alguno positivo alto (>3 veces lo normal)',3]]],
+  ['Reactantes de fase aguda (PCR / VSG)',[['Normales',0],['Alguno anormal',1]]],['Duración de los síntomas',[['Menos de 6 semanas',0],['6 semanas o más',1]]]],
+  r:t=>t>=6?'Clasifica como ARTRITIS REUMATOIDE definida (≥6/10)':'No clasifica como AR (<6/10); reevaluar en el tiempo'},
+ {id:'wexner', n:'Wexner — Incontinencia fecal', e:['colo','gastro','gineco','geriatria'],
+  o:[['Nunca',0],['Rara vez (<1/mes)',1],['A veces (<1/sem)',2],['Usualmente (<1/día)',3],['Siempre (≥1/día)',4]], q:[
+  'Incontinencia a heces sólidas','Incontinencia a heces líquidas','Incontinencia a gases','Usa toalla o protector','Altera su estilo de vida'],
+  r:t=>t===0?'Continencia perfecta':t<=8?'Incontinencia leve':t<=14?'Incontinencia moderada':'Incontinencia severa'},
+ {id:'romaE', n:'Roma IV — Estreñimiento funcional', e:['colo','gastro','general','geriatria'], o:SINO, q:[
+  'Esfuerzo en más del 25 % de las evacuaciones','Heces duras o caprinas (Bristol 1–2) en más del 25 %','Sensación de evacuación incompleta en más del 25 %',
+  'Sensación de obstrucción anorrectal en más del 25 %','Maniobras manuales para evacuar en más del 25 %','Menos de 3 evacuaciones espontáneas por semana'],
+  r:t=>t>=2?'Cumple criterios de ESTREÑIMIENTO FUNCIONAL (si síntomas ≥3 meses, inicio ≥6 meses, rara vez heces blandas sin laxantes y no cumple SII)':'No cumple criterios (requiere 2 o más)'},
+ {id:'romaS', n:'Roma IV — Síndrome de intestino irritable', e:['colo','gastro','general'], o:SINO, q:[
+  'Dolor abdominal recurrente, al menos 1 día por semana en los últimos 3 meses (requisito)','El dolor se relaciona con la defecación',
+  'Se asocia a cambio en la frecuencia de las evacuaciones','Se asocia a cambio en la forma (aspecto) de las heces'],
+  r:(t,v)=>v[0]&&(t-v[0])>=2?'Cumple criterios de SÍNDROME DE INTESTINO IRRITABLE (descartar datos de alarma)':'No cumple criterios'},
+ {id:'must', n:'MUST — Riesgo de malnutrición', e:['nutricion','interna','cirugia','geriatria'], q2:[
+  ['IMC',[['Mayor de 20',0],['18.5 a 20',1],['Menor de 18.5',2]]],['Pérdida de peso involuntaria en 3–6 meses',[['Menos de 5 %',0],['5 a 10 %',1],['Más de 10 %',2]]],
+  ['Enfermedad aguda sin ingesta por más de 5 días',[['No',0],['Sí',2]]]],
+  r:t=>t===0?'Riesgo bajo: repetir tamizaje periódicamente':t===1?'Riesgo medio: observar y registrar ingesta 3 días':'Riesgo ALTO: intervención nutricional'},
+ {id:'mifflin', n:'Mifflin-St Jeor — Requerimiento calórico', e:['nutricion','diabetes'], calc:[
+  {k:'sexo', n:'Sexo', o:[['Masculino',5],['Femenino',-161]]},{k:'peso', n:'Peso (kg)'},{k:'talla', n:'Talla (cm)'},{k:'edad', n:'Edad (años)'},
+  {k:'act', n:'Actividad', o:[['Sedentario',1.2],['Ligera',1.375],['Moderada',1.55],['Intensa',1.725],['Muy intensa',1.9]]}],
+  f:x=>{ if(!x.peso||!x.talla||!x.edad) return null; const b=10*x.peso+6.25*x.talla-5*x.edad+x.sexo; return {t:Math.round(b*x.act), txt:`Gasto basal ${Math.round(b)} kcal · Requerimiento total ≈ ${Math.round(b*x.act)} kcal/día (para bajar de peso: −500 kcal/día)`}; }, unidad:'kcal/día'},
+ {id:'abcde', n:'ABCDE — Lunares sospechosos de melanoma', e:['derma','general'], o:SINO, q:[
+  'Asimetría','Bordes irregulares o mal definidos','Color variado (varios tonos)','Diámetro mayor de 6 mm','Evolución: cambio de tamaño, forma o color, o sangrado'],
+  r:t=>t?'⚠ Lesión sospechosa: dermatoscopía y considerar biopsia':'Sin criterios de alarma'}
+];
+
+/* ---- dibujar y calcular ---- */
+function escPuntos(E){
+  if(E.calc){ const x={}; E.calc.forEach(c=>{ const el=$id('esc_'+E.id+'_'+c.k); if(el) x[c.k]=parseFloat(el.value); }); return {x}; }
+  const items=E.q2? E.q2.length : E.q.length, v=[];
+  for(let i=0;i<items;i++){ const el=document.querySelector(`input[name="esc_${E.id}_${i}"]:checked`); v.push(el? Number(el.value) : null); }
+  return {v};
+}
+function escCalcular(id){
+  const E=ESCALAS.find(x=>x.id===id); const out=$id('escRes_'+id); if(!E||!out) return null;
+  const P=escPuntos(E);
+  if(E.calc){ const r=E.f(P.x); out.innerHTML=r? `<b>${esc(r.txt)}</b>` : '<span class="muted">Llená los datos.</span>'; return r? `${E.n}: ${r.txt}` : null; }
+  let v=P.v.slice(); const faltan=v.filter(x=>x===null).length; v=v.map(x=>x||0);
+  if(E.inv) v=v.map((x,i)=>E.inv.indexOf(i)>=0? 1-x : x);   // preguntas positivas: puntúa el "No"
+  const t=E.total? E.total(v) : v.reduce((a,b)=>a+b,0);
+  const txt=`${t} ${E.unidad||'puntos'} — ${E.r(t,v)}`;
+  out.innerHTML=(faltan? `<span class="muted">Faltan ${faltan} respuesta(s). </span>` : '')+`<b>${esc(txt)}</b>`;
+  return faltan===((E.q2||E.q).length)? null : `${E.n}: ${txt}`;
+}
+function escHTML(E){
+  let h=`<details class="esp-card" id="escCard_${E.id}"><summary>📊 ${esc(E.n)}</summary><div style="padding:0 14px 12px">${E.d?`<div class="sub">${esc(E.d)}</div>`:''}`;
+  if(E.calc){
+    h+='<div class="esp-grid" style="padding:0">'+E.calc.map(c=>`<div class="esp-f"><label>${esc(c.n)}</label>${c.o? `<select id="esc_${E.id}_${c.k}" onchange="escCalcular('${E.id}')">${c.o.map(([l,v])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select>` : `<input id="esc_${E.id}_${c.k}" inputmode="decimal" oninput="escCalcular('${E.id}')">`}</div>`).join('')+'</div>';
+  } else {
+    const lista=E.q2? E.q2 : E.q.map(q=>[q,E.o]);
+    h+=lista.map(([q,o],i)=>`<div class="esc-q"><div class="esc-t">${i+1}. ${esc(q)}</div><div class="esc-o">${o.map(([l,v])=>`<label><input type="radio" name="esc_${E.id}_${i}" value="${v}" onchange="escCalcular('${E.id}')"> ${esc(l)}</label>`).join('')}</div></div>`).join('');
+  }
+  h+=`<div class="esc-res" id="escRes_${E.id}"><span class="muted">Respondé para ver el resultado.</span></div>
+    <button class="btn btn-primary btn-sm" onclick="escAgregar('${E.id}')">➕ Agregar a la consulta</button>
+    <button class="btn btn-ghost btn-sm" onclick="escLimpiar('${E.id}')">Borrar respuestas</button></div></details>`;
+  return h;
+}
+let ESC_VOLVER='pacientes';
+function pintarEscalas(){
+  const box=$id('listaEscalas'); if(!box) return;
+  const mias=plantillasDe(YO), filtro=$id('escFiltro').value||'mias';
+  const lista= filtro==='todas'? ESCALAS : ESCALAS.filter(E=>E.e.some(k=>mias.indexOf(k)>=0));
+  box.innerHTML=(lista.length? lista : ESCALAS).map(escHTML).join('');
+  $id('escVolver').classList.toggle('hidden', ESC_VOLVER!=='encuentro');
+}
+function abrirEscalas(){
+  const act=(document.querySelector('.view.active')||{}).id||'';
+  ESC_VOLVER = act==='view-encuentro'? 'encuentro' : act==='view-escalas'? ESC_VOLVER : 'pacientes';
+  showView('escalas');
+}
+function escLimpiar(id){ document.querySelectorAll(`#escCard_${id} input`).forEach(i=>{ if(i.type==='radio') i.checked=false; else i.value=''; }); escCalcular(id); }
+function escAgregar(id){
+  const txt=escCalcular(id); if(!txt) return toast('Primero respondé la escala');
+  if(ESC_VOLVER==='encuentro' && $id('e_analisis')){
+    const a=$id('e_analisis'); a.value=(a.value.trim()? a.value.trim()+'\n' : '')+txt;
+    showView('encuentro'); a.scrollIntoView({behavior:'smooth', block:'center'}); toast('Agregado al Análisis de la consulta ✓');
+  } else { copiarTexto(txt, 'Resultado copiado ✓ (abrí una consulta para pegarlo)'); }
+}
+
+/* ================= HERRAMIENTAS DEL MÉDICO (como en el consultorio) + MODO PSICOLOGÍA ================= */
+const HERR_ABIERTAS={};
+/* las herramientas (en su marco) preguntan por el médico y el paciente abiertos */
+function clinYo(){ return YO; }
+function clinPacienteActual(){ return currentPatientId? getPatient(currentPatientId) : null; }
+function abrirHerramienta(archivo, titulo){
+  if(!YO || esRecep()) return;
+  const cont=$id('toolFrames');
+  Object.keys(HERR_ABIERTAS).forEach(k=>HERR_ABIERTAS[k].classList.toggle('hidden', k!==archivo));
+  let fr=HERR_ABIERTAS[archivo];
+  if(!fr){
+    fr=document.createElement('iframe'); fr.className='tool-frame'; fr.src=archivo+'?v='+Date.now();
+    fr.onload=()=>{ try{ fr.contentWindow.cmPrefill && fr.contentWindow.cmPrefill(); }catch(e){} };
+    cont.appendChild(fr); HERR_ABIERTAS[archivo]=fr;
+  } else { try{ fr.contentWindow.cmPrefill && fr.contentWindow.cmPrefill(); }catch(e){} }
+  $id('toolTitulo').textContent=titulo;
+  $id('toolOverlay').classList.remove('hidden'); document.body.classList.add('con-herramienta');
+  registrar('Abrió la herramienta', titulo+(currentPatientId&&getPatient(currentPatientId)?' — '+getPatient(currentPatientId).nombre:''));
+}
+function cerrarHerramienta(){ $id('toolOverlay').classList.add('hidden'); document.body.classList.remove('con-herramienta'); }
+
+/* ---------- psicología: nota de sesión en lugar de SOAP ---------- */
+function esPsicologo(){ const k=plantillasDe(YO); return k.indexOf('psicologia')>=0 && k.indexOf('psiquiatria')<0; }
+const ETIQ_PSICO={e_mc:'Motivo / objetivo de esta sesión', e_hea:'Desarrollo de la sesión (temas trabajados, técnicas aplicadas, respuesta del paciente)',
+  e_analisis:'Análisis clínico y avances respecto a los objetivos', e_dx:'Impresión diagnóstica (DSM-5 / CIE)', e_plan:'Plan terapéutico, tareas para la casa y foco de la próxima sesión',
+  e_educ:'Psicoeducación brindada'};
+const ETIQ_ORIG={};
+function modoPsico(activo){
+  document.body.classList.toggle('modo-psico', !!activo);
+  Object.keys(ETIQ_PSICO).forEach(id=>{
+    const el=$id(id); if(!el) return; let lb=el.previousElementSibling;
+    while(lb && lb.tagName!=='LABEL' && !(lb.classList && lb.classList.contains('sub-title'))){ if(lb.tagName==='TEXTAREA'||lb.id==='bloqueMedLab'){ lb=null; break; } lb=lb.previousElementSibling; }
+    if(!lb) return;
+    if(!(id in ETIQ_ORIG)) ETIQ_ORIG[id]=lb.textContent;
+    lb.textContent = activo? ETIQ_PSICO[id] : ETIQ_ORIG[id];
+  });
+  const t=$id('encSub'); if(t && activo) t.textContent='Nota de sesión psicológica: motivo, desarrollo, examen mental, pruebas, análisis y plan terapéutico.';
+}
+const _nuevoEncPsico=nuevoEncuentro;
+nuevoEncuentro=function(){ const r=_nuevoEncPsico.apply(this, arguments); modoPsico(esPsicologo()); if(esPsicologo()){ const t=$id('encTitle'); if(t && !editingEncId) t.textContent='Nota de sesión psicológica'; } return r; };
+
+/* ---------- barra de herramientas visible solo para médicos ---------- */
+const _empezarSesionH=empezarSesion;
+empezarSesion=function(s){ const r=_empezarSesionH(s); const b=$id('barraHerr'); if(b) b.classList.toggle('hidden', !YO || esRecep()); return r; };
+const _showViewH=showView;
+showView=function(v){ if(v==='escalas' && esRecep()) v='citas'; cerrarHerramienta(); _showViewH(v); if(v==='escalas') pintarEscalas(); };
 
 ojitos();
 arrancar();
