@@ -1,0 +1,609 @@
+{
+ "titulo": "¿Qué estamos dispuestos a soportar? (nueva)",
+ "version": "NVI",
+ "pasos": [
+  {
+   "tipo": "nota",
+   "seccion": "Introducción",
+   "completo": "Saludá normal, sin prisa, como saludás a cualquiera. No hace falta frase de arranque ni anunciar el tema. La historia de la mina dura unos cinco minutos: contala despacio, con pausas, mirando a la gente. Todavía no digás de qué trata la prédica; eso cae solo al final de la historia. Los tres pasajes son del mismo capítulo, Hebreos 12, y los leés vos para no cortar el hilo."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Introducción",
+   "titulo": "Chile, 5 de agosto del 2010",
+   "puntos": [
+    {
+     "k": "Hace dieciséis años, Chile",
+     "f": "Antes de abrir la Biblia les quiero contar algo que pasó hace **dieciséis años** en el norte de **Chile**.",
+     "x": true
+    },
+    {
+     "k": "Mina San José, Atacama",
+     "f": "El **5 de agosto del 2010**, en una mina de cobre y oro llamada **San José**, en el **desierto de Atacama**, se vino abajo un pedazo de la montaña.",
+     "x": false
+    },
+    {
+     "k": "33 hombres, 700 metros",
+     "f": "Una roca gigantesca tapó la única salida. Adentro quedaron **treinta y tres hombres**, a unos **setecientos metros** bajo tierra.",
+     "x": false
+    },
+    {
+     "k": "Siete cuadras para abajo",
+     "f": "Para hacerse una idea: **siete cuadras**, pero **para abajo**.",
+     "x": false
+    }
+   ],
+   "completo": "Antes de abrir la Biblia les quiero contar algo que pasó hace dieciséis años en el norte de Chile. Algunos de ustedes estaban chiquitos, otros ni habían nacido, pero seguro lo han oído mencionar. El 5 de agosto del 2010, como a las dos de la tarde, en una mina de cobre y oro que se llama San José, en pleno desierto de Atacama, se vino abajo un pedazo de la montaña. Una roca gigantesca tapó la única salida. Adentro quedaron treinta y tres hombres, a unos setecientos metros bajo tierra. Para hacerse una idea: siete cuadras, pero para abajo."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Introducción",
+   "titulo": "El refugio",
+   "puntos": [
+    {
+     "k": "Un cuarto como un aula",
+     "f": "Llegaron a un **refugio de emergencia**: un cuarto del tamaño de un **aula de colegio**.",
+     "x": false
+    },
+    {
+     "k": "Calor y agua de máquinas",
+     "f": "Más de **treinta grados**, la ropa no secaba. Tomaban **agua de los tanques de las máquinas**.",
+     "x": false
+    },
+    {
+     "k": "Comida para un par de días",
+     "f": "Había un armario con **comida de emergencia**, pensada para **un par de días**.",
+     "x": false
+    },
+    {
+     "k": "Urzúa: no se toca",
+     "f": "El jefe de turno, **Luis Urzúa**, la primera noche, con todos muertos de hambre y miedo, dijo lo que nadie quería oír: **esto no se come, se reparte**.",
+     "x": true
+    },
+    {
+     "k": "Dos cucharadas cada dos días",
+     "f": "Cada **dos días**, cada hombre recibía **dos cucharadas de jurel** en lata y **media taza de leche**.",
+     "x": true
+    }
+   ],
+   "completo": "Como pudieron, llegaron a un refugio de emergencia, un cuarto más o menos del tamaño de un aula de colegio. Ahí hacía más de treinta grados y la ropa no secaba nunca. Tomaban agua de los tanques de las máquinas, agua que no era para tomar. Y había un armario con comida de emergencia, pensada para un par de días. El jefe de turno se llamaba Luis Urzúa. Esa primera noche, con todos muertos de hambre y de miedo, dijo lo que nadie quería oír: esto no se come, se reparte. Y lo que terminaron haciendo fue esto: cada dos días, cada hombre recibía dos cucharadas de jurel en lata y media taza de leche. Cada dos días."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Introducción",
+   "titulo": "Los diecisiete días que nadie cuenta",
+   "puntos": [
+    {
+     "k": "Todos recuerdan el final",
+     "f": "Todo el mundo se acuerda del final: la cápsula, las banderas, los abrazos. **Casi nadie se acuerda del principio.**",
+     "x": true
+    },
+    {
+     "k": "17 días sin saber",
+     "f": "Durante **diecisiete días** nadie afuera sabía si estaban vivos. Muchos ya los daban por **muertos**.",
+     "x": false
+    },
+    {
+     "k": "Máquinas que pasaban de largo",
+     "f": "Abajo oían las perforadoras **acercarse… y pasar de largo**. Una y otra vez.",
+     "x": false
+    },
+    {
+     "k": "José Henríquez",
+     "f": "Uno de ellos, **José Henríquez**, evangélico, los juntaba **dos veces al día a orar**. Arriba le terminaron diciendo **«el pastor»**.",
+     "x": false
+    },
+    {
+     "k": "Una pesadilla",
+     "f": "Otro de ellos, **Juan Illanes**, dijo después: **«Los primeros diecisiete días fueron una pesadilla.»**",
+     "x": true
+    }
+   ],
+   "completo": "Y aquí está la parte que casi nadie cuenta. Todo el mundo se acuerda del final: la cápsula, las banderas, los abrazos. Casi nadie se acuerda del principio. Durante diecisiete días nadie afuera sabía si esos hombres estaban vivos. Arriba perforaban para buscarlos, y abajo ellos oían las máquinas acercarse y pasar de largo. Una y otra vez. Afuera mucha gente ya los daba por muertos. Abajo, uno de ellos, José Henríquez, que era evangélico, empezó a juntar a los demás dos veces al día para orar. Arriba, cuando se supo, le terminaron diciendo «el pastor». Otro de los mineros, Juan Illanes, lo resumió después en una frase: «Los primeros diecisiete días fueron una pesadilla.»"
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Introducción",
+   "titulo": "«Estamos bien en el refugio los 33»",
+   "puntos": [
+    {
+     "k": "22 de agosto, día 17",
+     "f": "El **22 de agosto**, el día **diecisiete**, una broca llegó hasta donde estaban.",
+     "x": false
+    },
+    {
+     "k": "Le amarraron papeles",
+     "f": "Golpearon el metal y le **amarraron papeles**. Uno decía, en letras rojas: **«Estamos bien en el refugio los 33.»**",
+     "x": true
+    },
+    {
+     "k": "Ese día nadie los sacó",
+     "f": "Pero ese día **nadie los sacó**. Les faltaban **cincuenta y dos días** más. **Más del triple.**",
+     "x": true
+    },
+    {
+     "k": "Lo único que cambió",
+     "f": "El mismo calor, el mismo hueco, la misma oscuridad. Lo único distinto: ahora sabían que **alguien venía por ellos**, y que arriba los esperaban.",
+     "x": false
+    },
+    {
+     "k": "Campamento Esperanza",
+     "f": "Las familias acamparon afuera de la mina. Le pusieron **Campamento Esperanza**.",
+     "x": false
+    }
+   ],
+   "completo": "El 22 de agosto, el día diecisiete, una de esas brocas llegó hasta donde ellos estaban. La golpearon con lo que tenían y le amarraron unos papeles. Cuando la sacaron arriba, uno de esos papeles decía, en letras rojas: «Estamos bien en el refugio los 33». El presidente de Chile lo enseñó en televisión, y ese papelito le dio la vuelta al mundo. Pero ese día nadie los sacó. Les faltaban todavía cincuenta y dos días allá abajo. Más del triple de lo que ya habían aguantado. El mismo calor, el mismo hueco, la misma oscuridad. Lo único que había cambiado es que ahora sabían que alguien venía por ellos, y que arriba los estaban esperando. Las familias habían armado carpas afuera de la mina, y a ese lugar le pusieron Campamento Esperanza."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Introducción",
+   "titulo": "Le entrego el turno",
+   "puntos": [
+    {
+     "k": "13 de octubre, día 69",
+     "f": "El **13 de octubre**, **sesenta y nueve días** después, los subieron uno por uno en una cápsula de metal donde apenas cabía un hombre.",
+     "x": false
+    },
+    {
+     "k": "El último: Urzúa",
+     "f": "El último en salir fue **Luis Urzúa**, el mismo de la primera noche. Esperó a que subieran **todos** sus hombres.",
+     "x": false
+    },
+    {
+     "k": "«Le entrego el turno»",
+     "f": "Arriba le dijo al presidente: **«Le entrego el turno.»**",
+     "x": true
+    }
+   ],
+   "completo": "El 13 de octubre, sesenta y nueve días después del derrumbe, los fueron subiendo uno por uno en una cápsula de metal donde apenas cabía un hombre. Lo vieron en vivo cientos de millones de personas. Salieron los treinta y tres. El último en salir fue Luis Urzúa, el jefe de turno, el mismo que la primera noche había dicho que la comida no se tocaba. Esperó a que subieran todos sus hombres, subió él, y le dijo al presidente: «Le entrego el turno»."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Introducción",
+   "titulo": "Todos querían lo mismo",
+   "puntos": [
+    {
+     "k": "Propósitos del 2027",
+     "f": "Les cuento esto porque me pidieron hablarles de los **propósitos para el 2027**.",
+     "x": false
+    },
+    {
+     "k": "Todos quieren algo",
+     "f": "Todos aquí quieren algo para el otro año: una carrera, un trabajo, plata, una relación, **dejar algo**. **Querer no es el problema.**",
+     "x": false
+    },
+    {
+     "k": "Los 33 querían salir",
+     "f": "Esos treinta y tres hombres querían lo mismo: **salir**. Ninguno quería otra cosa.",
+     "x": false
+    },
+    {
+     "k": "La pregunta de verdad",
+     "f": "Lo que los separaba de la muerte no era qué querían. Era **qué estaban dispuestos a aguantar, y por qué.**",
+     "x": true
+    },
+    {
+     "k": "Hebreos 12",
+     "f": "De eso habla un capítulo de la Biblia escrito para **gente cansada**: **Hebreos 12**.",
+     "x": false
+    }
+   ],
+   "completo": "Les cuento todo esto porque me pidieron hablarles de los propósitos para el 2027. Y me puse a pensar que todos aquí quieren algo para el otro año: una carrera, un trabajo, plata, una relación, dejar algo que les está haciendo daño. Querer no es el problema. Esos treinta y tres hombres querían lo mismo: salir. Ninguno quería otra cosa. Lo que los separaba de la muerte no era qué querían. Era qué estaban dispuestos a aguantar, y por qué. Y de eso habla un capítulo de la Biblia que fue escrito para gente cansada: Hebreos 12."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Soltar el lastre",
+   "titulo": "Una carta para gente cansada",
+   "puntos": [
+    {
+     "k": "A quién se escribió",
+     "f": "La carta a los Hebreos se escribió a **cristianos que la estaban pasando mal**.",
+     "x": false
+    },
+    {
+     "k": "Lo que habían perdido",
+     "f": "Los habían **humillado en público**, les habían **quitado sus cosas**, algunos conocían la **cárcel** por dentro.",
+     "x": false
+    },
+    {
+     "k": "Pensaban regresarse",
+     "f": "Y muchos estaban pensando en **dejarlo todo** y volver a la vida de antes.",
+     "x": false
+    }
+   ],
+   "completo": "La carta a los Hebreos se escribió a cristianos que la estaban pasando mal. Al principio de su fe los habían humillado en público, les habían quitado sus cosas, y algunos conocían la cárcel por dentro. Ya habían aguantado bastante. Y ahora, años después, muchos estaban cansados y pensaban en dejarlo todo y volver a la vida de antes. A esa gente le escriben esto."
+  },
+  {
+   "tipo": "leer",
+   "seccion": "Soltar el lastre",
+   "cita": "Hebreos 12:1-3",
+   "quien": "vos",
+   "intro": "Hebreos 12, del versículo 1 al 3:",
+   "texto": "Por tanto, también nosotros, que estamos rodeados de una multitud tan grande de testigos, despojémonos del lastre que nos estorba, en especial del pecado que nos asedia, y corramos con perseverancia la carrera que tenemos por delante. Fijemos la mirada en Jesús, el iniciador y perfeccionador de nuestra fe, quien por el gozo que le esperaba, soportó la cruz, menospreciando la vergüenza que ella significaba, y ahora está sentado a la derecha del trono de Dios. Así, pues, consideren a aquel que perseveró frente a tanta oposición por parte de los pecadores, para que no se cansen ni pierdan el ánimo."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Soltar el lastre",
+   "titulo": "El lastre",
+   "puntos": [
+    {
+     "k": "Lastre",
+     "f": "**«Despojémonos del lastre que nos estorba.»** Lastre es el peso que uno lleva y **no sirve para el viaje**.",
+     "x": true
+    },
+    {
+     "k": "Nadie corre con mochila",
+     "f": "Está pensando en un **corredor**. Nadie corre una carrera larga **con mochila**.",
+     "x": false
+    },
+    {
+     "k": "Lo que se suelta no siempre es malo",
+     "f": "Lo que uno suelta **no siempre es malo**. A veces es bueno, pero **estorba** para lo que uno quiere.",
+     "x": false
+    },
+    {
+     "k": "Cada sí lleva un no",
+     "f": "Todo lo que escogés te cuesta **lo que dejás de escoger**. Estudiar de noche: soltás la serie, la salida, el sueño. Casarte: soltás parte de tu libertad. El trabajo que paga más: soltás horas en tu casa.",
+     "x": false
+    },
+    {
+     "k": "Nada sale gratis",
+     "f": "**Cada sí lleva escondido un no.** Nada sale gratis, aunque la factura todavía no llegue.",
+     "x": true
+    }
+   ],
+   "completo": "«Despojémonos del lastre que nos estorba.» Lastre es el peso que uno lleva encima y que no sirve para el viaje. El que escribe está pensando en un corredor, y nadie corre una carrera larga con mochila. Antes de correr, uno suelta cosas. Y ahí empieza a costar, porque lo que uno suelta no siempre es malo. A veces es algo bueno, pero que estorba para lo que uno quiere. Todo lo que escogés te cuesta lo que dejás de escoger. Si te ponés a estudiar de noche, soltás la serie, la salida con los amigos, horas de sueño. Si te casás, soltás parte de tu libertad. Si aceptás el trabajo que paga más, soltás horas en tu casa. Cada sí lleva escondido un no. Nada sale gratis, aunque la factura todavía no haya llegado."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Soltar el lastre",
+   "titulo": "El pecado no se carga con cuidado",
+   "puntos": [
+    {
+     "k": "Peso y trampa",
+     "f": "Y añade: **«en especial del pecado que nos asedia»**. Hay cosas que no son solo peso: son **trampa**.",
+     "x": false
+    },
+    {
+     "k": "Ejemplos",
+     "f": "Mentir para salir del apuro, engañar, ir haciendo a Dios a un lado **de poquito en poquito**.",
+     "x": false
+    },
+    {
+     "k": "Eso se suelta",
+     "f": "Eso no se carga con cuidado. **Eso se suelta.**",
+     "x": true
+    }
+   ],
+   "completo": "Y añade algo: «en especial del pecado que nos asedia». Hay cosas que no son solo peso. Son trampa. Mentir para salir del apuro, engañar, ir haciendo a Dios a un lado de poquito en poquito. Eso no se carga con cuidado, a ver si no estorba mucho. Eso se suelta."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Soltar el lastre",
+   "titulo": "El hombre que no aguantó una tarde",
+   "puntos": [
+    {
+     "k": "El ejemplo contrario",
+     "f": "Más adelante, en este mismo capítulo, el autor pone a alguien que hizo **exactamente lo contrario** que Urzúa.",
+     "x": false
+    }
+   ],
+   "completo": "Más adelante, en este mismo capítulo, el autor pone el ejemplo de alguien que hizo exactamente lo contrario de lo que hizo Urzúa la primera noche en la mina."
+  },
+  {
+   "tipo": "leer",
+   "seccion": "Soltar el lastre",
+   "cita": "Hebreos 12:16-17",
+   "quien": "vos",
+   "intro": "Versículos 16 y 17:",
+   "texto": "y de que nadie sea inmoral ni profano como Esaú, quien por un solo plato de comida vendió sus derechos de hijo mayor. Después, como ya saben, cuando quiso heredar esa bendición, fue rechazado: No se le dio lugar para el arrepentimiento, aunque con lágrimas buscó la bendición."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Soltar el lastre",
+   "titulo": "Un plato de comida",
+   "puntos": [
+    {
+     "k": "Esaú y el guiso",
+     "f": "**Esaú** venía del campo muerto de hambre. Su hermano tenía un **guiso** hecho.",
+     "x": false
+    },
+    {
+     "k": "Cambió la herencia",
+     "f": "Cambió su **primogenitura** —la herencia, el lugar de hijo mayor— **por un plato de comida**.",
+     "x": false
+    },
+    {
+     "k": "La tarde contra los años",
+     "f": "La herencia era para **años**. El hambre era de **esa tarde**. Y escogió **la tarde**.",
+     "x": true
+    },
+    {
+     "k": "Si se lo hubieran comido",
+     "f": "Los mineros también tenían hambre y un armario con comida. Si se la comen la primera noche: **llenos una noche** y con el armario **vacío las otras sesenta y ocho**.",
+     "x": false
+    },
+    {
+     "k": "Con lágrimas, y ya no",
+     "f": "Lo más duro del texto: después la quiso recuperar, **con lágrimas**, y **ya no pudo**.",
+     "x": true
+    }
+   ],
+   "completo": "Esaú venía del campo muerto de hambre, y su hermano tenía un guiso hecho. Y Esaú cambió su primogenitura —la herencia, el lugar de hijo mayor, todo lo que iba a recibir de su papá— por un plato de comida. La herencia era para años. El hambre era de esa tarde. Y escogió la tarde. Los mineros también tenían hambre, y tenían un armario con comida a la mano. Si se la hubieran comido la primera noche, habrían quedado llenos una noche y con el armario vacío las otras sesenta y ocho. Y lo más duro del texto está al final: después Esaú quiso recuperar lo que había vendido, con lágrimas, y ya no pudo."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Soltar el lastre",
+   "titulo": "Lo que vendemos nosotros",
+   "puntos": [
+    {
+     "k": "No vendemos herencias",
+     "f": "Ninguno de nosotros vende una herencia por un guiso. Pero la cambiamos por **cosas que se le parecen bastante**.",
+     "x": false
+    },
+    {
+     "k": "Ejemplos",
+     "f": "Un rato en el **teléfono** por una noche de estudio. Una **mentira chiquita** por la confianza de alguien. Una relación que **sabemos que no conviene** por la paz.",
+     "x": false
+    },
+    {
+     "k": "Hambre de hoy",
+     "f": "**El hambre es de hoy. La herencia es para años.**",
+     "x": true
+    }
+   ],
+   "completo": "Ninguno de nosotros vende una herencia por un guiso. Pero la cambiamos por cosas que se le parecen bastante. Un rato en el teléfono por una noche de estudio. Una mentira chiquita por la confianza de alguien. Una relación que sabemos que no conviene por la paz. El hambre es de hoy. La herencia es para años."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Lo que tenemos delante",
+   "titulo": "Aguantar no basta",
+   "puntos": [
+    {
+     "k": "Aguantar por nada",
+     "f": "Ahora, **soltar y aguantar no basta**. Uno puede aguantar muchísimo **por algo que no vale la pena**.",
+     "x": false
+    },
+    {
+     "k": "Llega y sigue igual",
+     "f": "Gente que se mata años por una casa, un título, un carro. Llega… y el problema que creía que se le iba a quitar **sigue ahí**.",
+     "x": false
+    },
+    {
+     "k": "El «cuando» escondido",
+     "f": "Casi todos tenemos un **«cuando»**: cuando me gradúe, cuando tenga mi plata, cuando me case, **ahí sí voy a estar bien**.",
+     "x": false
+    },
+    {
+     "k": "Aparece otro",
+     "f": "Y cuando llega el cuando, **aparece otro**.",
+     "x": true
+    }
+   ],
+   "completo": "Ahora, soltar cosas y aguantar no basta. Uno puede aguantar muchísimo por algo que no vale la pena. Hay gente que se mata trabajando años por una casa, un título o un carro, y cuando por fin llega, descubre que el problema que creía que se le iba a quitar sigue ahí. Casi todos tenemos un «cuando» escondido: cuando me gradúe, cuando tenga mi plata, cuando me case, ahí sí voy a estar bien. Y cuando llega el cuando, aparece otro."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Lo que tenemos delante",
+   "titulo": "Por el gozo que le esperaba",
+   "puntos": [
+    {
+     "k": "No dice «aguanten»",
+     "f": "Por eso el versículo 2 no dice «aguanten». Dice **«Fijemos la mirada en Jesús»**.",
+     "x": false
+    },
+    {
+     "k": "Soportó la cruz",
+     "f": "**«Quien por el gozo que le esperaba, soportó la cruz.»**",
+     "x": true
+    },
+    {
+     "k": "No aguantó por aguantar",
+     "f": "Jesús no aguantó por aguantar. Tenía delante algo que **valía más que la cruz**: volver al Padre **llevando consigo a los que vino a rescatar**.",
+     "x": false
+    },
+    {
+     "k": "El día 17",
+     "f": "Eso fue lo que cambió el **día diecisiete**. No cambió el hueco ni el calor. Cambió **lo que tenían delante**.",
+     "x": false
+    },
+    {
+     "k": "Lo que uno tiene delante",
+     "f": "**Lo que uno tiene delante decide cuánto puede aguantar.**",
+     "x": true
+    }
+   ],
+   "completo": "Por eso el versículo 2 no dice «aguanten». Dice: «Fijemos la mirada en Jesús… quien por el gozo que le esperaba, soportó la cruz». Jesús no aguantó por aguantar. Tenía delante algo que valía más que la cruz: volver al Padre llevando consigo a los que había venido a rescatar. Eso es lo mismo que cambió el día diecisiete en la mina. No cambió el hueco. No cambió el calor. Cambió lo que tenían delante. Antes aguantaban sin saber para qué. Después sabían que arriba alguien los esperaba, y aguantaron cincuenta y dos días más. Lo que uno tiene delante decide cuánto puede aguantar."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Lo que tenemos delante",
+   "titulo": "No nos salvamos aguantando",
+   "puntos": [
+    {
+     "k": "Ya está pagado",
+     "f": "Ojo: esto **no es para ganarnos la salvación** aguantando. Lo que Jesús soportó, lo soportó **por nosotros**. Eso **ya está pagado**.",
+     "x": true
+    },
+    {
+     "k": "Nadie se salva por fuerte",
+     "f": "Nadie se salva por ser fuerte. Esto es para vivir como gente que **ya fue rescatada**.",
+     "x": false
+    },
+    {
+     "k": "Consideren a aquel",
+     "f": "Por eso dice: **«consideren a aquel que perseveró… para que no se cansen ni pierdan el ánimo»**.",
+     "x": false
+    },
+    {
+     "k": "Mirar de cerca",
+     "f": "No dice «apretá los dientes». Dice que lo miremos a él. **El que lo mira de cerca se cansa menos.**",
+     "x": true
+    }
+   ],
+   "completo": "Ahora, hay que tener cuidado con una cosa. Esto no es para ganarnos la salvación aguantando. Lo que Jesús soportó en la cruz, lo soportó por nosotros, y eso ya está pagado. Nadie se salva por ser fuerte. Lo que el autor les pide a estos cristianos cansados es que vivan como gente que ya fue rescatada. Y les dice cómo no rendirse: «consideren a aquel que perseveró frente a tanta oposición… para que no se cansen ni pierdan el ánimo». No les dice que aprieten los dientes. Les dice que lo miren a él. El que mira a Jesús de cerca se cansa menos."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Entrenados",
+   "titulo": "La parte menos agradable",
+   "puntos": [
+    {
+     "k": "Lo menos agradable",
+     "f": "El capítulo trae algo más, y es **lo menos agradable de todo**.",
+     "x": false
+    }
+   ],
+   "completo": "Este capítulo trae una cosa más, y es la menos agradable de todas."
+  },
+  {
+   "tipo": "leer",
+   "seccion": "Entrenados",
+   "cita": "Hebreos 12:11-13",
+   "quien": "vos",
+   "intro": "Versículos 11 al 13:",
+   "texto": "Ciertamente, ninguna disciplina, en el momento de recibirla, parece agradable, sino más bien penosa; sin embargo, después produce una cosecha de justicia y paz para quienes han sido entrenados por ella. Por tanto, renueven las fuerzas de sus manos cansadas y de sus rodillas debilitadas. \"Hagan sendas derechas para sus pies\", para que la pierna coja no se disloque sino que se sane."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Entrenados",
+   "titulo": "Duele en el momento",
+   "puntos": [
+    {
+     "k": "No se siente bonito",
+     "f": "**«En el momento de recibirla, parece… penosa.»** La Biblia no nos vende que esto se siente bonito.",
+     "x": false
+    },
+    {
+     "k": "Después",
+     "f": "Lo bueno viene **después**, y viene **«para quienes han sido entrenados por ella»**.",
+     "x": false
+    },
+    {
+     "k": "Palabra de gimnasio",
+     "f": "**Entrenado** es palabra de gimnasio. Nadie se entrena **una vez**. Se entrena **todos los días**, en cosas pequeñas, y no se nota de un día para otro.",
+     "x": false
+    }
+   ],
+   "completo": "«Ninguna disciplina, en el momento de recibirla, parece agradable, sino más bien penosa.» La Biblia no nos vende que esto se siente bonito. Duele en el momento. Lo bueno viene después, y viene «para quienes han sido entrenados por ella». Entrenado es palabra de gimnasio. Nadie se entrena una vez. Uno se entrena todos los días, en cosas pequeñas, y el resultado no se nota de un día para otro."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Entrenados",
+   "titulo": "El primero de enero no tiene nada",
+   "puntos": [
+    {
+     "k": "No me interesa el 2027",
+     "f": "Por eso, sinceramente, **no me interesa el 2027**. El primero de enero es **un número del calendario**.",
+     "x": true
+    },
+    {
+     "k": "¿Para qué esperar?",
+     "f": "Si lo que querés de verdad lo querés, **¿para qué esperar a enero?**",
+     "x": false
+    },
+    {
+     "k": "Te forma o te deforma",
+     "f": "Lo que hacés hoy **te está formando o te está deformando**, aunque todavía no se note.",
+     "x": true
+    },
+    {
+     "k": "Lleva la cuenta",
+     "f": "El cuerpo lleva la cuenta. La cabeza lleva la cuenta. El alma también. **Y un día cobra.**",
+     "x": false
+    }
+   ],
+   "completo": "Por eso, sinceramente, a mí no me interesa el 2027. El primero de enero no tiene nada de especial: es un número del calendario. Si lo que querés de verdad lo querés, ¿para qué esperar a enero? Lo que hacés hoy te está formando o te está deformando, aunque todavía no se note. El cuerpo lleva la cuenta. La cabeza lleva la cuenta. El alma también. Y un día cobra."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Entrenados",
+   "titulo": "Nadie sobrevivió solo",
+   "puntos": [
+    {
+     "k": "Está en plural",
+     "f": "Lo último que dice **no es para uno solo**: **«renueven las fuerzas de sus manos cansadas… para que la pierna coja no se disloque sino que se sane»**.",
+     "x": false
+    },
+    {
+     "k": "Alguien cojea",
+     "f": "En una carrera larga **siempre hay alguien que va cojeando**. La instrucción es **enderezar el camino** para que ese no termine de caerse.",
+     "x": false
+    },
+    {
+     "k": "Votaban y repartían igual",
+     "f": "En la mina **decidían votando**. La comida se repartía **igual para todos**.",
+     "x": false
+    },
+    {
+     "k": "Nadie solo",
+     "f": "Cuando uno se venía abajo, otro lo levantaba. **Nadie sobrevivió solo.**",
+     "x": true
+    },
+    {
+     "k": "Les toca a ustedes",
+     "f": "Ninguno de ustedes va a llegar solo. Van a necesitar quien les enderece el camino, **y les va a tocar enderezárselo a otro**.",
+     "x": false
+    }
+   ],
+   "completo": "Y lo último que dice no es para uno solo: «renueven las fuerzas de sus manos cansadas y de sus rodillas debilitadas… para que la pierna coja no se disloque sino que se sane». Está hablando en plural. En una carrera larga siempre hay alguien que va cojeando, y la instrucción es enderezar el camino para que ese no termine de caerse. En la mina pasó eso. Treinta y tres hombres con hambre y con miedo. Decidían las cosas votando, y la comida se repartía igual para todos. Cuando alguno se venía abajo, otro lo levantaba. Nadie sobrevivió solo. Y ninguno de ustedes va a llegar solo a lo que quiere. Van a necesitar gente que les enderece el camino, y les va a tocar enderezárselo a otro."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Cierre",
+   "titulo": "Alguien ya vino",
+   "puntos": [
+    {
+     "k": "Iniciador y perfeccionador",
+     "f": "El versículo 2 llama a Jesús **«el iniciador y perfeccionador de nuestra fe»**: el que **empieza** la carrera y el que la **termina**.",
+     "x": false
+    },
+    {
+     "k": "Bajó",
+     "f": "Urzúa esperó de último a que salieran todos. Jesús hizo algo más raro: **bajó**. Se metió al hueco donde estábamos nosotros y **aguantó lo que nos tocaba**.",
+     "x": true
+    },
+    {
+     "k": "Sentado a la derecha",
+     "f": "Y ahora **«está sentado a la derecha del trono de Dios»**.",
+     "x": false
+    },
+    {
+     "k": "Alguien venía / Alguien vino",
+     "f": "Los mineros aguantaron porque **alguien venía por ellos**. Nosotros aguantamos porque **alguien ya vino**.",
+     "x": true
+    }
+   ],
+   "completo": "Hace un rato les conté que el último en salir de la mina fue el jefe de turno, que esperó a que subieran todos. El versículo 2 llama a Jesús «el iniciador y perfeccionador de nuestra fe»: el que empieza la carrera y el que la termina. Pero Jesús no se quedó esperando de último. Hizo algo más raro: bajó. Se metió al hueco donde estábamos nosotros, aguantó lo que nos tocaba a nosotros, y ahora «está sentado a la derecha del trono de Dios». Los mineros aguantaron porque sabían que alguien venía por ellos. Nosotros aguantamos porque alguien ya vino."
+  },
+  {
+   "tipo": "bloque",
+   "seccion": "Cierre",
+   "titulo": "Dos preguntas en silencio",
+   "puntos": [
+    {
+     "k": "En silencio",
+     "f": "Antes de irnos, **dos preguntas**. Piénsenlas en silencio, delante de Dios.",
+     "x": false
+    },
+    {
+     "k": "Plato de comida",
+     "f": "**¿Qué estoy cambiando por un plato de comida?**",
+     "x": true
+    },
+    {
+     "k": "Qué tengo delante",
+     "f": "**¿Qué tengo delante que me haga aguantar?**",
+     "x": true
+    },
+    {
+     "k": "52 días",
+     "f": "Si lo que tienen delante es solo plata, un título o el 2027, eso no aguanta **cincuenta y dos días**. Si lo que tienen delante es **él**, sí.",
+     "x": true
+    }
+   ],
+   "completo": "Antes de irnos, les dejo dos preguntas. Piénsenlas en silencio, delante de Dios. La primera: ¿qué estoy cambiando por un plato de comida? La segunda: ¿qué tengo delante que me haga aguantar? Si lo que tienen delante es solo plata, un título o el 2027, eso no aguanta cincuenta y dos días en un hueco. Si lo que tienen delante es él, sí."
+  }
+ ],
+ "dif": []
+}
