@@ -325,6 +325,10 @@
   .act-t{color:var(--muted);font-size:12px;margin-right:4px;}
   .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0;color:var(--ink);text-transform:none;letter-spacing:0;}
   .chk input{width:auto;margin:0;}
+  .card-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .card-cab h2{margin:0;}
+  .est-linea{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;}
+  .est-linea:last-child{border-bottom:0;}
   .tipo-acceso{display:flex;gap:8px;margin:4px 0 8px;}
   .tipo-acceso button{flex:1;padding:12px 8px;border:2px solid var(--line);background:#fff;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;color:var(--ink);}
   .tipo-acceso button.on{border-color:var(--teal);background:#e8f0fa;color:var(--teal-deep);}
@@ -933,36 +937,24 @@
     </div>
   </div>
 
-  <!-- ===== VISTA: MENSAJES A PACIENTES (administrador) ===== -->
+  <!-- ===== VISTA: MENSAJES A PACIENTES (recepción y administradores) ===== -->
   <div class="view" id="view-mensajes">
     <div class="card">
-      <h2>📨 Mensajes a los pacientes</h2>
-      <div class="sub">Todo lo que les llega a los pacientes por sus citas, en un solo lugar. Lo manda el servidor de la clínica solo: <b>no hace falta tener ninguna computadora abierta</b>.</div>
-      <div class="section-title">📧 Correos</div>
-      <div class="sub">Funcionan solos para los pacientes que tienen correo: al agendar, 7 días antes y 1 día antes.</div>
-      <div class="section-title">📱 Mensajes de texto</div>
-      <div class="sub">Se activan una sola vez, desde el teléfono Android de la clínica (podés hacerlo entrando a esta app desde ese mismo teléfono).</div>
+      <div class="card-cab"><h2>📨 Mensajes a los pacientes</h2><button class="btn btn-ghost btn-sm" onclick="abrirInstrucciones()">📖 Instrucciones</button></div>
+      <div id="estadoMensajes"></div>
     </div>
-    <div class="alert alert-info" id="avisoRecordatorios" style="font-size:12.5px"></div>
     <div class="card hidden" id="smsCard">
       <h2>📱 Mensajes de texto automáticos</h2>
-      <div class="sub">Los mensajes salen del <b>teléfono Android de la clínica</b>, solos. Se activa <b>una sola vez</b>; el teléfono solo tiene que quedar con internet y cargado.</div>
       <div id="smsEstado"></div>
-      <ol class="auto-pasos">
-        <li>En el <b>Android de la clínica</b>, abrí <b>Play Store</b>, buscá <b>"SMS Gateway for Android"</b> e instalala (es gratis). Si no aparece, bajala de <a href="https://github.com/capcom6/android-sms-gateway/releases" target="_blank" rel="noopener">aquí</a>.</li>
-        <li>Abrila, dale permiso para mandar SMS, encendé <b>"Cloud server"</b> y tocá el botón de arriba para que quede <b>Online</b>. Ahí aparecen un <b>usuario</b> y una <b>contraseña</b>.</li>
-        <li>Escribilos aquí y tocá Guardar:
-          <div class="row2"><div><label>Usuario</label><input id="sms_u" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
-          <div><label>Contraseña</label><input id="sms_p" autocapitalize="none" autocorrect="off" spellcheck="false"></div></div>
-          <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="guardarSMS()">💾 Guardar</button></li>
-      </ol>
-      <label>Probar: tu número de celular</label>
+      <div class="row2"><div><label>Usuario de SMS Gateway</label><input id="sms_u" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+      <div><label>Contraseña de SMS Gateway</label><input id="sms_p" autocapitalize="none" autocorrect="off" spellcheck="false"></div></div>
+      <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="guardarSMS()">💾 Guardar</button>
+      <label>Probar con tu celular</label>
       <div class="row2"><div><input id="sms_tel" inputmode="tel" placeholder="8888 8888"></div>
       <div><button class="btn btn-secondary btn-sm" onclick="probarSMS2()">📤 Mandarme un mensaje de prueba</button></div></div>
     </div>
     <div class="card">
-      <h2>✍️ Texto para WhatsApp y SMS a mano</h2>
-      <div class="sub">Es el texto que se abre cuando tocás los botones <b>WhatsApp</b> o <b>SMS</b> de una cita. Podés cambiarlo. Se reemplazan solos: <b>{nombre}</b>, <b>{cuando}</b>, <b>{dia}</b>, <b>{fecha}</b>, <b>{hora}</b>, <b>{motivo}</b>.</div>
+      <h2>✍️ Texto de WhatsApp y SMS a mano</h2>
       <textarea id="cita_plantilla" style="min-height:110px" oninput="guardarPlantilla()"></textarea>
       <div class="row2">
         <div><label>Código de país para WhatsApp</label><input id="cita_pais" inputmode="numeric" placeholder="505" oninput="guardarPlantilla()"></div>
@@ -1284,7 +1276,7 @@ function aplicarServidor(r){
 function pintarEstado(subiendo){
   const el=document.getElementById('estadoBar'); if(!el) return;
   if(!YO){ el.className='estado hidden'; return; }
-  if(!modoGoogle()){ el.className='estado off'; el.textContent='📱 Guardado solo en este aparato'+(YO.admin?' · conectá Google en Respaldo para usarlo en varios aparatos':''); return; }
+  if(!modoGoogle()){ el.className='estado off'; el.textContent='📱 Guardado solo en este aparato'+(YO.admin?' · conectá la base de datos en Respaldo para usarlo en varios aparatos':''); return; }
   const n=Object.keys(FULL.pend).length;
   if(subiendo){ el.className='estado pend'; el.textContent='🔄 Guardando en la base de datos de la clínica…'; return; }
   if(errorSync){ el.className='estado pend'; el.textContent='⏳ '+(n?n+' cambio(s) esperando para guardarse · ':'')+errorSync.slice(0,120); return; }
@@ -3835,11 +3827,11 @@ function atender(d) {
   });
   if (medCambio) { medVer++; props.setProperty('medVer', String(medVer)); yo = M.m[yo.id]; }
   var smsPrueba = null;
-  if (yo.admin && d.sms) {
+  if ((yo.admin || yo.rol === 'recepcion') && d.sms) {
     if (d.sms.u && d.sms.p) { props.setProperty('smsUser', String(d.sms.u).trim()); props.setProperty('smsPass', String(d.sms.p).trim()); }
     else if (d.sms.quitar) { props.deleteProperty('smsUser'); props.deleteProperty('smsPass'); }
   }
-  if (yo.admin && d.smsPrueba) smsPrueba = enviarSMS(d.smsPrueba, 'Clínica Seniors: mensaje de prueba. Los recordatorios de citas por texto ya funcionan.');
+  if ((yo.admin || yo.rol === 'recepcion') && d.smsPrueba) smsPrueba = enviarSMS(d.smsPrueba, 'Clínica Seniors: mensaje de prueba. Los recordatorios de citas por texto ya funcionan.');
 
   // pacientes
   var X = leerPacientes(ss), exps = {};
@@ -3902,6 +3894,7 @@ function atender(d) {
   });
   var res = { ok: true, ahora: ultimo, pacientes: out, exps: Object.keys(exps) };
   if (Number(d.medVer) !== medVer) { res.medicos = listaMedicos(M); res.medVer = medVer; }
+  if (yo.admin || yo.rol === 'recepcion') res.smsActivo = smsActivo();
   if (yo.admin) {
     if (!props.getProperty('claveSms')) props.setProperty('claveSms', Utilities.getUuid().replace(/-/g, ''));
     res.claveSms = props.getProperty('claveSms');
@@ -4385,7 +4378,8 @@ function empezarSesion(silencioso){
   if(!silencioso) registrar('Entró a la app');
   if(!silencioso) setTimeout(avisosAlEntrar, 600);
   actualizarMED(); pintarCabecera();
-  ['navMedicos','navActividad','navMensajes','filtroMedBox'].forEach(id=>{ const el=$id(id); if(el) el.classList.toggle('hidden', !YO.admin); });
+  ['navMedicos','navActividad','filtroMedBox'].forEach(id=>{ const el=$id(id); if(el) el.classList.toggle('hidden', !YO.admin); });
+  $id('navMensajes').classList.toggle('hidden', !(YO.admin || esRecep()));
   $id('autoCard').classList.add('hidden');   // los recordatorios los manda el servidor de la clínica
   pintarAvisoRec();
   document.body.classList.toggle('rol-recep', esRecep());
@@ -4721,15 +4715,8 @@ function codigoGoogleClinica(clave){ return $id('gasClinica').textContent.replac
 function pintarGoogle(){
   const el=$id('googleClinica'); if(!el || !YO) return;
   if(modoGoogle()){
-    el.innerHTML = `<div class="alert alert-info" style="font-size:13px">✅ <b>Conectada.</b> Los expedientes de la clínica se guardan en Google y se ven en cualquier aparato.</div>`
-      + (YO.admin? `<div class="paso"><div class="paso-t">Último paso (una sola vez)</div>
-        <div class="paso-d">Tocá este botón y pegale el texto a Claude. Claude lo deja fijo en la app y desde ahí <b>cualquier doctor o la recepcionista abre la dirección de la app y entra con su correo</b>, sin pegar nada.</div>
-        <button class="btn btn-primary btn-sm" onclick="copiarTexto(enlaceConexion(),'Copiado ✓ Pegáselo a Claude')">📋 Copiar para Claude</button>
-        <div class="paso-d" style="margin-top:10px">Si copiar no funciona, este es el mismo texto:</div>
-        <textarea id="textoParaClaude" readonly onclick="this.select()" style="font-family:monospace;font-size:12px;min-height:70px">${esc(enlaceConexion())}</textarea></div>` : '')
-      + (YO.admin? `<div class="paso"><div class="paso-t">Actualizar el servidor (solo cuando Claude te lo pida)</div>
-        <div class="paso-d">Copiá el código, pegalo en el proyecto "Servidor Clínica Seniors" de script.google.com reemplazando todo, guardá, ejecutá <b>instalar</b> y después <b>Implementar → Gestionar implementaciones → ✏️ → Versión: Nueva versión → Implementar</b>. La dirección no cambia.</div>
-        <button class="btn btn-secondary btn-sm" onclick="copiarTexto(codigoGoogleClinica(CFG.clave),'Código copiado ✓')">📋 Copiar código del servidor</button></div>` : '')
+    el.innerHTML = `<div class="alert alert-info" style="font-size:13px">✅ <b>Conectada.</b> Todo se guarda en la base de datos de la clínica.</div>`
+      + (YO.admin? `<button class="btn btn-secondary btn-sm" onclick="copiarTexto(codigoGoogleClinica(CFG.clave),'Código copiado ✓')">📋 Copiar código del servidor</button> ` : '')
       + `<button class="btn btn-ghost btn-sm" onclick="sincronizar().then(ok=>toast(ok?'Todo al día ✓':'No se pudo conectar'))">🔄 Revisar ahora</button>`
       + (YO.admin? ` <button class="btn btn-ghost btn-sm" onclick="desconectarClinica()">Desconectar este aparato</button>` : '');
     return;
@@ -4774,8 +4761,9 @@ function desconectarClinica(){
 const _showViewOrig=showView;
 showView=function(v){
   if(!YO) return;
-  if((v==='medicos'||v==='actividad'||v==='mensajes') && !YO.admin) v='pacientes';
-  if(esRecep() && v!=='citas' && v!=='ajustes') v='citas';
+  if((v==='medicos'||v==='actividad') && !YO.admin) v='pacientes';
+  if(v==='mensajes' && !YO.admin && !esRecep()) v='pacientes';
+  if(esRecep() && v!=='citas' && v!=='ajustes' && v!=='mensajes' && v!=='avisos') v='citas';
   _showViewOrig(v);
   if(v==='medicos'){ pintarMedicos(); limpiarMedico(); }
   if(v==='actividad'){ pintarResumen(); pintarActividad(); if(modoGoogle()) sincronizar(); }
@@ -4851,14 +4839,16 @@ function avisoPruebaSMS(r){
 }
 function pintarSMS(){
   const el=$id('smsCard'); if(!el) return;
-  el.classList.toggle('hidden', !(YO && YO.admin && modoGoogle()));
+  el.classList.toggle('hidden', !(YO && (YO.admin || esRecep()) && modoGoogle()));
   const est=$id('smsEstado'); if(est) est.innerHTML = FULL.smsActivo? '<div class="alert alert-info" style="font-size:13px">✅ <b>Activado.</b> Los mensajes salen solos del teléfono de la clínica: al agendar, 7 días antes y 1 día antes. <a href="#" onclick="quitarSMS();return false">Apagar</a></div>' : '<div class="alert alert-warn" style="font-size:13px">Todavía no está activado. Seguí los 3 pasos (una sola vez).</div>';
 }
 function pintarAvisoRec(){
   pintarSMS();
-  $id('avisoRecordatorios').innerHTML = modoGoogle()
-    ? '📧 Los pacientes con correo reciben solos un correo al agendar, <b>7 días antes</b> y <b>1 día antes</b>. 📱 Los que tienen teléfono reciben un <b>mensaje de texto</b> solo, al agendar, 7 días y 1 día antes, desde el teléfono de la clínica (cuando esté activado).'
-    : 'Cuando la clínica se conecte a su base de datos, los pacientes con correo van a recibir recordatorios solos. Por ahora mandalos con los botones de WhatsApp o SMS de cada cita.';
+  const el=$id('estadoMensajes'); if(!el) return;
+  const g=modoGoogle();
+  el.innerHTML=`<div class="est-linea">📧 <span><b>Correos a pacientes:</b> ${g?'✅ funcionando solos':'⏳ se activan con la base de datos de la clínica'}</span></div>
+    <div class="est-linea">📱 <span><b>Mensajes de texto:</b> ${FULL.smsActivo?'✅ funcionando solos':'⏳ todavía no activados (falta el teléfono Android)'}</span></div>
+    <div class="est-linea">💬 <span><b>WhatsApp / SMS a mano:</b> ✅ botones en cada cita</span></div>`;
 }
 function doctores(){ return medicosLista().filter(m=>m.rol!=='recepcion' && m.activo!==false && !m.pendiente).sort((a,b)=>a.nombre.localeCompare(b.nombre)); }
 function medicoDeCita(x){ return x.c.medicoId || x.p.medicoId; }
@@ -5233,6 +5223,32 @@ ojitos();
 arrancar();
 
 </script>
+<template id="instrucciones">
+  <p class="ins-intro">Expediente clínico de la Clínica Seniors: cada persona entra con su correo y su contraseña, y todo se guarda en la base de datos de la clínica.</p>
+  <h3>📨 Mensajes a los pacientes</h3>
+  <ul>
+    <li><b>Correos:</b> salen solos al agendar la cita, 7 días antes y 1 día antes, a los pacientes que tienen correo.</li>
+    <li><b>Mensajes de texto:</b> salen solos del teléfono Android de la clínica, al agendar, 7 días antes y 1 día antes. No hace falta ninguna computadora abierta.</li>
+    <li><b>WhatsApp o SMS a mano:</b> en cada cita hay botones; se abre el mensaje ya escrito con el texto de "Texto de WhatsApp y SMS a mano".</li>
+  </ul>
+  <h3>📱 Activar los mensajes de texto (una sola vez)</h3>
+  <ol>
+    <li>En el Android de la clínica, abrí Play Store, buscá <b>SMS Gateway for Android</b> e instalala (gratis).</li>
+    <li>Abrila, dale permiso para mandar SMS, encendé <b>Cloud server</b> y dejala <b>Online</b>.</li>
+    <li>Copiá el <b>usuario</b> y la <b>contraseña</b> que aparecen ahí en <b>Mensajes → Mensajes de texto automáticos</b> y tocá Guardar.</li>
+    <li>Poné tu celular y tocá <b>Mandarme un mensaje de prueba</b>.</li>
+  </ol>
+  <p class="ins-nota">El teléfono tiene que quedar con chip, internet y cargado.</p>
+  <h3>🤝 Interconsultas</h3>
+  <ol>
+    <li>En el expediente tocá <b>Solicitar interconsulta</b>, elegí el doctor, la urgencia y el motivo.</li>
+    <li>La epicrisis se arma sola; revisala y tocá <b>Compartir expediente y enviar</b>.</li>
+    <li>Al especialista le llega aviso en la 🔔 y por correo; recepción agenda la cita.</li>
+  </ol>
+  <h3>📊 Escalas</h3>
+  <ul><li>Dentro de una consulta tocá <b>📊 Escalas</b>, respondé la escala y tocá <b>Agregar a la consulta</b>: el resultado se escribe en el Análisis.</li></ul>
+</template>
+<script src="../shared/instrucciones.js" data-en="ninguno"></script>
 <script src="../shared/actualizar.js" data-cache="clinica-"></script>
 </body>
 </html>

@@ -333,11 +333,11 @@ function atender(d) {
   });
   if (medCambio) { medVer++; props.setProperty('medVer', String(medVer)); yo = M.m[yo.id]; }
   var smsPrueba = null;
-  if (yo.admin && d.sms) {
+  if ((yo.admin || yo.rol === 'recepcion') && d.sms) {
     if (d.sms.u && d.sms.p) { props.setProperty('smsUser', String(d.sms.u).trim()); props.setProperty('smsPass', String(d.sms.p).trim()); }
     else if (d.sms.quitar) { props.deleteProperty('smsUser'); props.deleteProperty('smsPass'); }
   }
-  if (yo.admin && d.smsPrueba) smsPrueba = enviarSMS(d.smsPrueba, 'Clínica Seniors: mensaje de prueba. Los recordatorios de citas por texto ya funcionan.');
+  if ((yo.admin || yo.rol === 'recepcion') && d.smsPrueba) smsPrueba = enviarSMS(d.smsPrueba, 'Clínica Seniors: mensaje de prueba. Los recordatorios de citas por texto ya funcionan.');
 
   // pacientes
   var X = leerPacientes(ss), exps = {};
@@ -400,6 +400,7 @@ function atender(d) {
   });
   var res = { ok: true, ahora: ultimo, pacientes: out, exps: Object.keys(exps) };
   if (Number(d.medVer) !== medVer) { res.medicos = listaMedicos(M); res.medVer = medVer; }
+  if (yo.admin || yo.rol === 'recepcion') res.smsActivo = smsActivo();
   if (yo.admin) {
     if (!props.getProperty('claveSms')) props.setProperty('claveSms', Utilities.getUuid().replace(/-/g, ''));
     res.claveSms = props.getProperty('claveSms');

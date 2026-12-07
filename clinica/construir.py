@@ -82,6 +82,10 @@ CSS = r'''
   .act-t{color:var(--muted);font-size:12px;margin-right:4px;}
   .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0;color:var(--ink);text-transform:none;letter-spacing:0;}
   .chk input{width:auto;margin:0;}
+  .card-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .card-cab h2{margin:0;}
+  .est-linea{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;}
+  .est-linea:last-child{border-bottom:0;}
   .tipo-acceso{display:flex;gap:8px;margin:4px 0 8px;}
   .tipo-acceso button{flex:1;padding:12px 8px;border:2px solid var(--line);background:#fff;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;color:var(--ink);}
   .tipo-acceso button.on{border-color:var(--teal);background:#e8f0fa;color:var(--teal-deep);}
@@ -404,36 +408,24 @@ VISTAS = '''
     </div>
   </div>
 
-  <!-- ===== VISTA: MENSAJES A PACIENTES (administrador) ===== -->
+  <!-- ===== VISTA: MENSAJES A PACIENTES (recepción y administradores) ===== -->
   <div class="view" id="view-mensajes">
     <div class="card">
-      <h2>📨 Mensajes a los pacientes</h2>
-      <div class="sub">Todo lo que les llega a los pacientes por sus citas, en un solo lugar. Lo manda el servidor de la clínica solo: <b>no hace falta tener ninguna computadora abierta</b>.</div>
-      <div class="section-title">📧 Correos</div>
-      <div class="sub">Funcionan solos para los pacientes que tienen correo: al agendar, 7 días antes y 1 día antes.</div>
-      <div class="section-title">📱 Mensajes de texto</div>
-      <div class="sub">Se activan una sola vez, desde el teléfono Android de la clínica (podés hacerlo entrando a esta app desde ese mismo teléfono).</div>
+      <div class="card-cab"><h2>📨 Mensajes a los pacientes</h2><button class="btn btn-ghost btn-sm" onclick="abrirInstrucciones()">📖 Instrucciones</button></div>
+      <div id="estadoMensajes"></div>
     </div>
-    <div class="alert alert-info" id="avisoRecordatorios" style="font-size:12.5px"></div>
     <div class="card hidden" id="smsCard">
       <h2>📱 Mensajes de texto automáticos</h2>
-      <div class="sub">Los mensajes salen del <b>teléfono Android de la clínica</b>, solos. Se activa <b>una sola vez</b>; el teléfono solo tiene que quedar con internet y cargado.</div>
       <div id="smsEstado"></div>
-      <ol class="auto-pasos">
-        <li>En el <b>Android de la clínica</b>, abrí <b>Play Store</b>, buscá <b>"SMS Gateway for Android"</b> e instalala (es gratis). Si no aparece, bajala de <a href="https://github.com/capcom6/android-sms-gateway/releases" target="_blank" rel="noopener">aquí</a>.</li>
-        <li>Abrila, dale permiso para mandar SMS, encendé <b>"Cloud server"</b> y tocá el botón de arriba para que quede <b>Online</b>. Ahí aparecen un <b>usuario</b> y una <b>contraseña</b>.</li>
-        <li>Escribilos aquí y tocá Guardar:
-          <div class="row2"><div><label>Usuario</label><input id="sms_u" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
-          <div><label>Contraseña</label><input id="sms_p" autocapitalize="none" autocorrect="off" spellcheck="false"></div></div>
-          <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="guardarSMS()">💾 Guardar</button></li>
-      </ol>
-      <label>Probar: tu número de celular</label>
+      <div class="row2"><div><label>Usuario de SMS Gateway</label><input id="sms_u" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+      <div><label>Contraseña de SMS Gateway</label><input id="sms_p" autocapitalize="none" autocorrect="off" spellcheck="false"></div></div>
+      <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="guardarSMS()">💾 Guardar</button>
+      <label>Probar con tu celular</label>
       <div class="row2"><div><input id="sms_tel" inputmode="tel" placeholder="8888 8888"></div>
       <div><button class="btn btn-secondary btn-sm" onclick="probarSMS2()">📤 Mandarme un mensaje de prueba</button></div></div>
     </div>
     <div class="card">
-      <h2>✍️ Texto para WhatsApp y SMS a mano</h2>
-      <div class="sub">Es el texto que se abre cuando tocás los botones <b>WhatsApp</b> o <b>SMS</b> de una cita. Podés cambiarlo. Se reemplazan solos: <b>{nombre}</b>, <b>{cuando}</b>, <b>{dia}</b>, <b>{fecha}</b>, <b>{hora}</b>, <b>{motivo}</b>.</div>
+      <h2>✍️ Texto de WhatsApp y SMS a mano</h2>
       <textarea id="cita_plantilla" style="min-height:110px" oninput="guardarPlantilla()"></textarea>
       <div class="row2">
         <div><label>Código de país para WhatsApp</label><input id="cita_pais" inputmode="numeric" placeholder="505" oninput="guardarPlantilla()"></div>
@@ -524,6 +516,8 @@ cambiar('<script src="../shared/actualizar.js" data-cache="drjulio-"></script>',
 # ---------- servidor de Google de la clínica + capa final ----------
 cambiar('<script src="../shared/actualizar.js"', '<script type="text/plain" id="gasClinica">\n' + gas + '\n</script>\n<script>\n' + final + '\n</script>\n<script src="../shared/actualizar.js"')
 
+h = h.replace('<script src="../shared/actualizar.js"', '<template id="instrucciones">\n  <p class="ins-intro">Expediente clínico de la Clínica Seniors: cada persona entra con su correo y su contraseña, y todo se guarda en la base de datos de la clínica.</p>\n  <h3>📨 Mensajes a los pacientes</h3>\n  <ul>\n    <li><b>Correos:</b> salen solos al agendar la cita, 7 días antes y 1 día antes, a los pacientes que tienen correo.</li>\n    <li><b>Mensajes de texto:</b> salen solos del teléfono Android de la clínica, al agendar, 7 días antes y 1 día antes. No hace falta ninguna computadora abierta.</li>\n    <li><b>WhatsApp o SMS a mano:</b> en cada cita hay botones; se abre el mensaje ya escrito con el texto de "Texto de WhatsApp y SMS a mano".</li>\n  </ul>\n  <h3>📱 Activar los mensajes de texto (una sola vez)</h3>\n  <ol>\n    <li>En el Android de la clínica, abrí Play Store, buscá <b>SMS Gateway for Android</b> e instalala (gratis).</li>\n    <li>Abrila, dale permiso para mandar SMS, encendé <b>Cloud server</b> y dejala <b>Online</b>.</li>\n    <li>Copiá el <b>usuario</b> y la <b>contraseña</b> que aparecen ahí en <b>Mensajes → Mensajes de texto automáticos</b> y tocá Guardar.</li>\n    <li>Poné tu celular y tocá <b>Mandarme un mensaje de prueba</b>.</li>\n  </ol>\n  <p class="ins-nota">El teléfono tiene que quedar con chip, internet y cargado.</p>\n  <h3>🤝 Interconsultas</h3>\n  <ol>\n    <li>En el expediente tocá <b>Solicitar interconsulta</b>, elegí el doctor, la urgencia y el motivo.</li>\n    <li>La epicrisis se arma sola; revisala y tocá <b>Compartir expediente y enviar</b>.</li>\n    <li>Al especialista le llega aviso en la 🔔 y por correo; recepción agenda la cita.</li>\n  </ol>\n  <h3>📊 Escalas</h3>\n  <ul><li>Dentro de una consulta tocá <b>📊 Escalas</b>, respondé la escala y tocá <b>Agregar a la consulta</b>: el resultado se escribe en el Análisis.</li></ul>\n</template>\n<script src="../shared/instrucciones.js" data-en="ninguno"></script>\n' + '<script src="../shared/actualizar.js"', 1)
+
 for resto in ['Dr. Julio Barrantes', 'emr_julio', '74679']:
     for ln in h.splitlines():
         if resto in ln and 'julio barrantes/i' not in ln and 'i_nombre' not in ln and 'i_cod' not in ln and 'consultorio del Dr' not in ln:
@@ -546,7 +540,7 @@ if '--destino' in sys.argv:
     for a in ['logo.jpg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest', 'sw.js', 'conexion.json']:
         if os.path.exists(os.path.join(AQUI, a)):
             shutil.copy(os.path.join(AQUI, a), os.path.join(dest, a))
-    for a in ['jspdf.js', 'assets.js', 'actualizar.js']:
+    for a in ['jspdf.js', 'assets.js', 'actualizar.js', 'instrucciones.js']:
         shutil.copy(os.path.join(RAIZ, 'shared', a), os.path.join(dest, 'shared', a))
     open(os.path.join(dest, '.nojekyll'), 'w').close()
     print('Copiada también a', dest)

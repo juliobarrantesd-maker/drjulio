@@ -125,7 +125,8 @@ function empezarSesion(silencioso){
   if(!silencioso) registrar('Entró a la app');
   if(!silencioso) setTimeout(avisosAlEntrar, 600);
   actualizarMED(); pintarCabecera();
-  ['navMedicos','navActividad','navMensajes','filtroMedBox'].forEach(id=>{ const el=$id(id); if(el) el.classList.toggle('hidden', !YO.admin); });
+  ['navMedicos','navActividad','filtroMedBox'].forEach(id=>{ const el=$id(id); if(el) el.classList.toggle('hidden', !YO.admin); });
+  $id('navMensajes').classList.toggle('hidden', !(YO.admin || esRecep()));
   $id('autoCard').classList.add('hidden');   // los recordatorios los manda el servidor de la clínica
   pintarAvisoRec();
   document.body.classList.toggle('rol-recep', esRecep());
@@ -461,15 +462,8 @@ function codigoGoogleClinica(clave){ return $id('gasClinica').textContent.replac
 function pintarGoogle(){
   const el=$id('googleClinica'); if(!el || !YO) return;
   if(modoGoogle()){
-    el.innerHTML = `<div class="alert alert-info" style="font-size:13px">✅ <b>Conectada.</b> Los expedientes de la clínica se guardan en Google y se ven en cualquier aparato.</div>`
-      + (YO.admin? `<div class="paso"><div class="paso-t">Último paso (una sola vez)</div>
-        <div class="paso-d">Tocá este botón y pegale el texto a Claude. Claude lo deja fijo en la app y desde ahí <b>cualquier doctor o la recepcionista abre la dirección de la app y entra con su correo</b>, sin pegar nada.</div>
-        <button class="btn btn-primary btn-sm" onclick="copiarTexto(enlaceConexion(),'Copiado ✓ Pegáselo a Claude')">📋 Copiar para Claude</button>
-        <div class="paso-d" style="margin-top:10px">Si copiar no funciona, este es el mismo texto:</div>
-        <textarea id="textoParaClaude" readonly onclick="this.select()" style="font-family:monospace;font-size:12px;min-height:70px">${esc(enlaceConexion())}</textarea></div>` : '')
-      + (YO.admin? `<div class="paso"><div class="paso-t">Actualizar el servidor (solo cuando Claude te lo pida)</div>
-        <div class="paso-d">Copiá el código, pegalo en el proyecto "Servidor Clínica Seniors" de script.google.com reemplazando todo, guardá, ejecutá <b>instalar</b> y después <b>Implementar → Gestionar implementaciones → ✏️ → Versión: Nueva versión → Implementar</b>. La dirección no cambia.</div>
-        <button class="btn btn-secondary btn-sm" onclick="copiarTexto(codigoGoogleClinica(CFG.clave),'Código copiado ✓')">📋 Copiar código del servidor</button></div>` : '')
+    el.innerHTML = `<div class="alert alert-info" style="font-size:13px">✅ <b>Conectada.</b> Todo se guarda en la base de datos de la clínica.</div>`
+      + (YO.admin? `<button class="btn btn-secondary btn-sm" onclick="copiarTexto(codigoGoogleClinica(CFG.clave),'Código copiado ✓')">📋 Copiar código del servidor</button> ` : '')
       + `<button class="btn btn-ghost btn-sm" onclick="sincronizar().then(ok=>toast(ok?'Todo al día ✓':'No se pudo conectar'))">🔄 Revisar ahora</button>`
       + (YO.admin? ` <button class="btn btn-ghost btn-sm" onclick="desconectarClinica()">Desconectar este aparato</button>` : '');
     return;
@@ -514,8 +508,9 @@ function desconectarClinica(){
 const _showViewOrig=showView;
 showView=function(v){
   if(!YO) return;
-  if((v==='medicos'||v==='actividad'||v==='mensajes') && !YO.admin) v='pacientes';
-  if(esRecep() && v!=='citas' && v!=='ajustes') v='citas';
+  if((v==='medicos'||v==='actividad') && !YO.admin) v='pacientes';
+  if(v==='mensajes' && !YO.admin && !esRecep()) v='pacientes';
+  if(esRecep() && v!=='citas' && v!=='ajustes' && v!=='mensajes' && v!=='avisos') v='citas';
   _showViewOrig(v);
   if(v==='medicos'){ pintarMedicos(); limpiarMedico(); }
   if(v==='actividad'){ pintarResumen(); pintarActividad(); if(modoGoogle()) sincronizar(); }
@@ -591,14 +586,16 @@ function avisoPruebaSMS(r){
 }
 function pintarSMS(){
   const el=$id('smsCard'); if(!el) return;
-  el.classList.toggle('hidden', !(YO && YO.admin && modoGoogle()));
+  el.classList.toggle('hidden', !(YO && (YO.admin || esRecep()) && modoGoogle()));
   const est=$id('smsEstado'); if(est) est.innerHTML = FULL.smsActivo? '<div class="alert alert-info" style="font-size:13px">✅ <b>Activado.</b> Los mensajes salen solos del teléfono de la clínica: al agendar, 7 días antes y 1 día antes. <a href="#" onclick="quitarSMS();return false">Apagar</a></div>' : '<div class="alert alert-warn" style="font-size:13px">Todavía no está activado. Seguí los 3 pasos (una sola vez).</div>';
 }
 function pintarAvisoRec(){
   pintarSMS();
-  $id('avisoRecordatorios').innerHTML = modoGoogle()
-    ? '📧 Los pacientes con correo reciben solos un correo al agendar, <b>7 días antes</b> y <b>1 día antes</b>. 📱 Los que tienen teléfono reciben un <b>mensaje de texto</b> solo, al agendar, 7 días y 1 día antes, desde el teléfono de la clínica (cuando esté activado).'
-    : 'Cuando la clínica se conecte a su base de datos, los pacientes con correo van a recibir recordatorios solos. Por ahora mandalos con los botones de WhatsApp o SMS de cada cita.';
+  const el=$id('estadoMensajes'); if(!el) return;
+  const g=modoGoogle();
+  el.innerHTML=`<div class="est-linea">📧 <span><b>Correos a pacientes:</b> ${g?'✅ funcionando solos':'⏳ se activan con la base de datos de la clínica'}</span></div>
+    <div class="est-linea">📱 <span><b>Mensajes de texto:</b> ${FULL.smsActivo?'✅ funcionando solos':'⏳ todavía no activados (falta el teléfono Android)'}</span></div>
+    <div class="est-linea">💬 <span><b>WhatsApp / SMS a mano:</b> ✅ botones en cada cita</span></div>`;
 }
 function doctores(){ return medicosLista().filter(m=>m.rol!=='recepcion' && m.activo!==false && !m.pendiente).sort((a,b)=>a.nombre.localeCompare(b.nombre)); }
 function medicoDeCita(x){ return x.c.medicoId || x.p.medicoId; }
