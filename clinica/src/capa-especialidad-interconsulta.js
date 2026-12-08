@@ -148,6 +148,8 @@ function generarEpicrisis(p, motivo){
     if(u.plan) L.push('Plan: '+u.plan);
     if(u.lab) L.push('Exámenes indicados: '+u.lab);
   }
+  const es=(p.escalas||[]).slice(-8); if(es.length) L.push('\nESCALAS APLICADAS\n'+es.map(x=>`• ${x.nombre}: ${x.resultado} (${fmtDate(String(x.fecha).slice(0,10))})`).join('\n'));
+  const ad=(p.adjuntos||[]); if(ad.length) L.push('\nESTUDIOS E IMÁGENES EN EL EXPEDIENTE\n'+ad.map(x=>`• ${x.desc||x.nombre} (${fmtDate(String(x.fecha).slice(0,10))})`).join('\n'));
   L.push(`\nTotal de consultas registradas: ${enc.length}`);
   return L.join('\n');
 }

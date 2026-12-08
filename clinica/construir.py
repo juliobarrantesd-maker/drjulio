@@ -18,7 +18,7 @@ src = leer(RAIZ, 'apps', 'expediente.html')
 datos = leer(AQUI, 'src', 'capa-datos.js')
 final = leer(AQUI, 'src', 'capa-final.js')
 _esp = leer(AQUI, 'src', 'especialidades.js')
-_ic = leer(AQUI, 'src', 'capa-especialidad-interconsulta.js') + '\n' + leer(AQUI, 'src', 'escalas.js') + '\n' + leer(AQUI, 'src', 'capa-herramientas.js')
+_ic = leer(AQUI, 'src', 'capa-especialidad-interconsulta.js') + '\n' + leer(AQUI, 'src', 'escalas.js') + '\n' + leer(AQUI, 'src', 'escalas2.js') + '\n' + leer(AQUI, 'src', 'capa-herramientas.js') + '\n' + leer(AQUI, 'src', 'capa-adjuntos.js')
 assert final.count('ojitos();\narrancar();') == 1
 final = _esp + '\n' + final.replace('ojitos();\narrancar();', _ic + '\nojitos();\narrancar();')
 gas = leer(AQUI, 'src', 'servidor-google.js')
@@ -100,6 +100,13 @@ CSS = r'''
   .esc-q{padding:8px 0;border-bottom:1px solid var(--line);} .esc-t{font-size:14px;margin-bottom:5px;}
   .esc-o{display:flex;flex-wrap:wrap;gap:6px 14px;} .esc-o label{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--ink);text-transform:none;letter-spacing:0;margin:0;}
   .esc-o input{width:auto;margin:0;}
+  .esc-cl label{display:block;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink);text-transform:none;letter-spacing:0;margin:0;cursor:pointer;}
+  .esc-cl input{width:auto;margin:0 6px 0 0;}
+  .esc-hist{margin-top:8px;} .esc-hist summary{cursor:pointer;font-weight:600;color:var(--teal-deep);}
+  .esc-h{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;}
+  .adj-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;}
+  .adj-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+  .adj-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);} .adj-ico{font-size:22px;} .adj-txt{flex:1;font-size:13.5px;}
   .esc-res{margin:10px 0;padding:10px 12px;background:#e8f0fa;border-radius:10px;font-size:14px;}
   body.modo-psico #examenFisico, body.modo-psico #telemedNota, body.modo-psico #bloqueMedLab, body.modo-psico #cop_root, body.modo-psico #vsToggle{display:none !important;}
   @media (max-width:560px){
@@ -486,10 +493,12 @@ VISTAS = '''
 
   <!-- ===== VISTA: ESCALAS Y CUESTIONARIOS ===== -->
   <div class="view" id="view-escalas">
-    <button class="btn btn-ghost btn-sm hidden" id="escVolver" onclick="showView('encuentro')">‹ Volver a la consulta</button>
+    <button class="btn btn-ghost btn-sm hidden" id="escVolver" onclick="escVolver()">‹ Volver a la consulta</button>
     <div class="card">
       <div class="card-cab"><h2>📊 Escalas y cuestionarios</h2>
-        <select id="escFiltro" onchange="pintarEscalas()" style="width:auto"><option value="mias">De mi especialidad</option><option value="todas">Todas</option></select></div>
+        <select id="escFiltro" onchange="$id('escBuscar').value='';pintarEscalas()" style="width:auto"><option value="mias">De mi especialidad</option><option value="todas">Todas</option></select></div>
+      <div class="sub" id="escPaciente"></div>
+      <input id="escBuscar" placeholder="🔍 Buscar escala (ej. Apgar, BI-RADS, PHQ-9, Glasgow)…" oninput="pintarEscalas()">
       <div id="listaEscalas"></div>
     </div>
   </div>

@@ -52,12 +52,14 @@ function mergePat(cur, inc){
   (inc.citas||[]).forEach(function(c){ var x=cm[c.id]; if(!x || (c.mod||'')>(x.mod||'')) cm[c.id]=c; });
   var borrado=!!(cur.borrado||inc.borrado);
   if((Number(inc._upd)||0) > (Number(cur._upd)||0)){
-    for(k in inc){ if(k!=='encuentros' && k!=='citas' && k!=='interconsultas' && k!=='_srv') cur[k]=inc[k]; }
+    for(k in inc){ if(k!=='encuentros' && k!=='citas' && k!=='interconsultas' && k!=='escalas' && k!=='adjuntos' && k!=='_srv') cur[k]=inc[k]; }
   }
-  var im={};
-  (cur.interconsultas||[]).forEach(function(x){ im[x.id]=x; });
-  (inc.interconsultas||[]).forEach(function(x){ var y=im[x.id]; if(!y || (x.mod||'')>(y.mod||'')) im[x.id]=y? Object.assign({}, y, x) : x; });
-  if(Object.keys(im).length) cur.interconsultas=Object.keys(im).map(function(i){ return im[i]; });
+  ['interconsultas','escalas','adjuntos'].forEach(function(lista){
+    var im={};
+    (cur[lista]||[]).forEach(function(x){ im[x.id]=x; });
+    (inc[lista]||[]).forEach(function(x){ var y=im[x.id]; if(!y || (x.mod||'')>(y.mod||'')) im[x.id]=y? Object.assign({}, y, x) : x; });
+    if(Object.keys(im).length) cur[lista]=Object.keys(im).map(function(i){ return im[i]; });
+  });
   cur.encuentros=Object.keys(em).map(function(i){ return em[i]; }).filter(function(e){ return borrE.indexOf(e.id)<0; });
   cur.citas=Object.keys(cm).map(function(i){ return cm[i]; }).filter(function(c){ return borrC.indexOf(c.id)<0; });
   if(borrE.length) cur._encBorr=borrE;
@@ -126,7 +128,7 @@ function anotarCambios(a, p){
   Object.keys(ea).forEach(id=>{ if(!ep[id]){ p._encBorr=(p._encBorr||[]).concat(id); registrar('Borró una consulta de', n); } });
   (p.citas||[]).forEach(c=>{ if(!ca[c.id]) registrar('Agendó cita a', n+' — '+(c.fecha||'')+(c.hora?' '+c.hora:'')+(c.medicoId?' con '+nombreMedico(c.medicoId):'')); });
   Object.keys(ca).forEach(id=>{ if(!cp[id]) p._citBorr=(p._citBorr||[]).concat(id); });
-  const cab=o=>{ const x=Object.assign({},o); ['encuentros','citas','interconsultas','_upd','_encBorr','_citBorr','modificado'].forEach(k=>delete x[k]); return JSON.stringify(x); };
+  const cab=o=>{ const x=Object.assign({},o); ['encuentros','citas','interconsultas','escalas','adjuntos','_upd','_encBorr','_citBorr','modificado'].forEach(k=>delete x[k]); return JSON.stringify(x); };
   if(cab(a)!==cab(p)) registrar('Actualizó los datos de', n);
 }
 function registrar(accion, detalle){

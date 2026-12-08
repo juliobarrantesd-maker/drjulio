@@ -139,10 +139,11 @@ const ESCALAS=[
   r:t=>t?'⚠ Lesión sospechosa: dermatoscopía y considerar biopsia':'Sin criterios de alarma'}
 ];
 
-/* ---- dibujar y calcular ---- */
+/* ---- dibujar y calcular ----
+   Tipos: q (mismas opciones para todas), q2 (cada pregunta con sus opciones), calc (fórmula con datos), cl (clasificación: se elige una). */
 function escPuntos(E){
   if(E.calc){ const x={}; E.calc.forEach(c=>{ const el=$id('esc_'+E.id+'_'+c.k); if(el) x[c.k]=parseFloat(el.value); }); return {x}; }
-  const items=E.q2? E.q2.length : E.q.length, v=[];
+  const items=E.cl? 1 : E.q2? E.q2.length : E.q.length, v=[];
   for(let i=0;i<items;i++){ const el=document.querySelector(`input[name="esc_${E.id}_${i}"]:checked`); v.push(el? Number(el.value) : null); }
   return {v};
 }
@@ -150,6 +151,8 @@ function escCalcular(id){
   const E=ESCALAS.find(x=>x.id===id); const out=$id('escRes_'+id); if(!E||!out) return null;
   const P=escPuntos(E);
   if(E.calc){ const r=E.f(P.x); out.innerHTML=r? `<b>${esc(r.txt)}</b>` : '<span class="muted">Llená los datos.</span>'; return r? `${E.n}: ${r.txt}` : null; }
+  if(E.cl){ const k=P.v[0]; if(k===null){ out.innerHTML='<span class="muted">Elegí una opción.</span>'; return null; }
+    const [l,d]=E.cl[k]; const txt=l+(d?' — '+d:''); out.innerHTML=`<b>${esc(txt)}</b>`; return `${E.n}: ${txt}`; }
   let v=P.v.slice(); const faltan=v.filter(x=>x===null).length; v=v.map(x=>x||0);
   if(E.inv) v=v.map((x,i)=>E.inv.indexOf(i)>=0? 1-x : x);   // preguntas positivas: puntúa el "No"
   const t=E.total? E.total(v) : v.reduce((a,b)=>a+b,0);
@@ -161,33 +164,61 @@ function escHTML(E){
   let h=`<details class="esp-card" id="escCard_${E.id}"><summary>📊 ${esc(E.n)}</summary><div style="padding:0 14px 12px">${E.d?`<div class="sub">${esc(E.d)}</div>`:''}`;
   if(E.calc){
     h+='<div class="esp-grid" style="padding:0">'+E.calc.map(c=>`<div class="esp-f"><label>${esc(c.n)}</label>${c.o? `<select id="esc_${E.id}_${c.k}" onchange="escCalcular('${E.id}')">${c.o.map(([l,v])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select>` : `<input id="esc_${E.id}_${c.k}" inputmode="decimal" oninput="escCalcular('${E.id}')">`}</div>`).join('')+'</div>';
+  } else if(E.cl){
+    h+='<div class="esc-cl">'+E.cl.map(([l,d],i)=>`<label><input type="radio" name="esc_${E.id}_0" value="${i}" onchange="escCalcular('${E.id}')"> <b>${esc(l)}</b>${d?' — '+esc(d):''}</label>`).join('')+'</div>';
   } else {
     const lista=E.q2? E.q2 : E.q.map(q=>[q,E.o]);
     h+=lista.map(([q,o],i)=>`<div class="esc-q"><div class="esc-t">${i+1}. ${esc(q)}</div><div class="esc-o">${o.map(([l,v])=>`<label><input type="radio" name="esc_${E.id}_${i}" value="${v}" onchange="escCalcular('${E.id}')"> ${esc(l)}</label>`).join('')}</div></div>`).join('');
   }
   h+=`<div class="esc-res" id="escRes_${E.id}"><span class="muted">Respondé para ver el resultado.</span></div>
-    <button class="btn btn-primary btn-sm" onclick="escAgregar('${E.id}')">➕ Agregar a la consulta</button>
+    <button class="btn btn-primary btn-sm" onclick="escGuardar('${E.id}')">💾 Guardar en el expediente</button>
     <button class="btn btn-ghost btn-sm" onclick="escLimpiar('${E.id}')">Borrar respuestas</button></div></details>`;
   return h;
 }
 let ESC_VOLVER='pacientes';
+const ESC_GRUPOS={mias:'De mi especialidad', todas:'Todas'};
 function pintarEscalas(){
   const box=$id('listaEscalas'); if(!box) return;
-  const mias=plantillasDe(YO), filtro=$id('escFiltro').value||'mias';
-  const lista= filtro==='todas'? ESCALAS : ESCALAS.filter(E=>E.e.some(k=>mias.indexOf(k)>=0));
-  box.innerHTML=(lista.length? lista : ESCALAS).map(escHTML).join('');
-  $id('escVolver').classList.toggle('hidden', ESC_VOLVER!=='encuentro');
+  const sel=$id('escFiltro'), val=sel.value||'mias';
+  if(sel.options.length<3){
+    const grupos={}; ESCALAS.forEach(E=>E.e.forEach(k=>{ if(PLANTILLAS[k]) grupos[k]=PLANTILLAS[k].n; }));
+    sel.innerHTML='<option value="mias">De mi especialidad</option><option value="todas">Todas</option>'+Object.keys(grupos).sort((a,b)=>grupos[a].localeCompare(grupos[b])).map(k=>`<option value="${k}">${esc(grupos[k])}</option>`).join('');
+    sel.value=val;
+  }
+  const mias=plantillasDe(YO), f=sel.value||'mias', q=norm(($id('escBuscar')||{}).value||'');
+  let lista= f==='todas'? ESCALAS : f==='mias'? ESCALAS.filter(E=>E.e.some(k=>mias.indexOf(k)>=0)) : ESCALAS.filter(E=>E.e.indexOf(f)>=0);
+  if(q) lista=ESCALAS.filter(E=>norm(E.n+' '+(E.d||'')).indexOf(q)>=0);
+  box.innerHTML=(lista.length? lista.map(escHTML).join('') : '<div class="muted">No hay escalas con ese nombre.</div>');
+  const p=currentPatientId && getPatient(currentPatientId);
+  $id('escPaciente').innerHTML= p? `Paciente: <b>${esc(p.nombre)}</b> · Exp. ${esc(p.expediente||'')}` : '⚠ Abrí un paciente para poder guardar las escalas en su expediente.';
+  $id('escVolver').classList.toggle('hidden', ESC_VOLVER!=='encuentro' && ESC_VOLVER!=='detalle');
+  $id('escVolver').textContent = ESC_VOLVER==='encuentro'? '‹ Volver a la consulta' : '‹ Volver al expediente';
 }
 function abrirEscalas(){
   const act=(document.querySelector('.view.active')||{}).id||'';
-  ESC_VOLVER = act==='view-encuentro'? 'encuentro' : act==='view-escalas'? ESC_VOLVER : 'pacientes';
+  ESC_VOLVER = act==='view-encuentro'? 'encuentro' : act==='view-detalle'? 'detalle' : act==='view-escalas'? ESC_VOLVER : 'pacientes';
   showView('escalas');
 }
+function escVolver(){ if(ESC_VOLVER==='encuentro') showView('encuentro'); else if(currentPatientId) abrirDetalle(currentPatientId); else showView('pacientes'); }
 function escLimpiar(id){ document.querySelectorAll(`#escCard_${id} input`).forEach(i=>{ if(i.type==='radio') i.checked=false; else i.value=''; }); escCalcular(id); }
-function escAgregar(id){
+/* guarda el resultado en el expediente del paciente (y si hay consulta abierta, también en su Análisis) */
+function escGuardar(id){
   const txt=escCalcular(id); if(!txt) return toast('Primero respondé la escala');
+  const p=currentPatientId && getPatient(currentPatientId);
+  if(!p){ copiarTexto(txt, 'Resultado copiado ✓ (abrí un paciente para guardarlo en su expediente)'); return; }
+  const E=ESCALAS.find(x=>x.id===id), now=new Date().toISOString();
+  p.escalas=p.escalas||[];
+  p.escalas.push({id:'es'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), escala:id, nombre:E.n, resultado:txt.slice(E.n.length+2), fecha:now, medicoId:YO.id, medicoNombre:YO.nombre, mod:now});
+  p.modificado=now; saveDB(DB);
+  registrar('Aplicó la escala '+E.n+' a', p.nombre);
   if(ESC_VOLVER==='encuentro' && $id('e_analisis')){
     const a=$id('e_analisis'); a.value=(a.value.trim()? a.value.trim()+'\n' : '')+txt;
-    showView('encuentro'); a.scrollIntoView({behavior:'smooth', block:'center'}); toast('Agregado al Análisis de la consulta ✓');
-  } else { copiarTexto(txt, 'Resultado copiado ✓ (abrí una consulta para pegarlo)'); }
+    showView('encuentro'); a.scrollIntoView({behavior:'smooth', block:'center'}); toast('Guardado en el expediente y en el Análisis de la consulta ✓');
+  } else toast('Guardado en el expediente de '+p.nombre+' ✓');
+}
+/* en el expediente: las escalas aplicadas */
+function escalasDelPaciente(p){
+  const l=(p.escalas||[]).slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+  if(!l.length || esRecep()) return '';
+  return `<details class="kv esc-hist"><summary>📊 Escalas aplicadas (${l.length})</summary>${l.map(x=>`<div class="esc-h"><b>${esc(x.nombre)}</b>: ${esc(x.resultado)}<br><small class="muted">${esc(fmtDateTime(x.fecha))} · ${esc(x.medicoNombre||'')}</small></div>`).join('')}</details>`;
 }

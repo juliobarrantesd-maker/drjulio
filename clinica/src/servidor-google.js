@@ -17,6 +17,7 @@ function instalar() {
   ScriptApp.newTrigger('recordatorios').timeBased().atHour(7).everyDays(1).inTimezone(ZONA).create();
   MailApp.getRemainingDailyQuota();
   UrlFetchApp.getRequest('https://api.sms-gate.app/');   // pide el permiso para mandar SMS
+  carpetaAdjuntos();   // pide el permiso de Drive y crea la carpeta de estudios
 }
 function correoA(para, asunto, texto) {
   para = String(para || '').trim();
@@ -35,6 +36,13 @@ function enviarSMS(tel, texto) {
       payload: JSON.stringify({ textMessage: { text: texto }, phoneNumbers: [tel] }) });
     var code = r.getResponseCode(); return { ok: code >= 200 && code < 300, code: code };
   } catch (e) { return { ok: false, code: -1, error: String(e) }; }
+}
+/* Estudios e imágenes de los pacientes: carpeta propia en el Drive de la clínica */
+function carpetaAdjuntos() {
+  var pr = P(), id = pr.getProperty('carpetaAdj');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  var f = DriveApp.createFolder('Clínica Seniors — Estudios e imágenes (no borrar)');
+  pr.setProperty('carpetaAdj', f.getId()); return f;
 }
 function codigo6() { return String(Math.floor(100000 + Math.random() * 900000)); }
 function fechaBonita(iso) { var p = String(iso).split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12); return DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()]; }
@@ -305,6 +313,23 @@ function atender(d) {
     var H0 = hojaAct(ss);
     (d.actividad || []).forEach(function (a) { anotar(H0, M, a.m, a.a, a.d, a.t); });
     return { ok: true };
+  }
+  if (d.accion === 'adjunto' || d.accion === 'verAdjunto') {
+    var yoA = M.m[d.medico];
+    if (!yoA || yoA.pinHash !== d.pin || yoA.activo === false) return { ok: false, error: 'pin' };
+    if (yoA.rol === 'recepcion' && !yoA.admin) return { ok: false, error: 'permiso' };
+    var pa = leerPacientes(ss).porId[d.pacienteId];
+    if (!pa || !ve(pa, yoA)) return { ok: false, error: 'permiso' };
+    if (d.accion === 'adjunto') {
+      var archivo = carpetaAdjuntos().createFile(Utilities.newBlob(Utilities.base64Decode(d.datos), d.tipo || 'application/octet-stream', d.nombre || 'estudio'));
+      archivo.setDescription((pa.nombre || '') + ' · Exp. ' + (pa.expediente || '') + ' · ' + (d.desc || '') + ' · ' + yoA.nombre);
+      props.setProperty('adj_' + archivo.getId(), pa.id);
+      anotar(hojaAct(ss), M, yoA.id, 'Subió un estudio de', pa.nombre + ' — ' + (d.desc || ''));
+      return { ok: true, fileId: archivo.getId() };
+    }
+    if (props.getProperty('adj_' + d.fileId) !== pa.id) return { ok: false, error: 'permiso' };
+    var bl = DriveApp.getFileById(d.fileId).getBlob();
+    return { ok: true, tipo: bl.getContentType(), datos: Utilities.base64Encode(bl.getBytes()) };
   }
   if (d.accion !== 'sync') return { ok: false, error: 'accion' };
 
