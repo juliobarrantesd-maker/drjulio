@@ -154,7 +154,9 @@ function filtroMedicoOk(p){
 function etiquetaMedico(p){
   if(!YO) return '';
   if(p.medicoId===YO.id && !(p.compartidos||[]).length) return '';
-  return ' · <span class="tag-med">'+esc(p.medicoId===YO.id? 'compartido' : nombreMedico(p.medicoId))+'</span>';
+  const nm=p.medicoId===YO.id? 'compartido' : nombreMedico(p.medicoId);
+  if(nm==='—') return '';
+  return ' · <span class="tag-med">'+esc(nm)+'</span>';
 }
 function lineaMedicos(p){
   const comp=(p.compartidos||[]).map(nombreMedico).filter(x=>x!=='—');

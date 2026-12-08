@@ -96,6 +96,11 @@ CSS = r'''
   .barra-herr button{flex:none;border:1px solid var(--line);background:var(--cream-2);border-radius:18px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap;}
   #toolOverlay{position:fixed;inset:0;z-index:800;background:var(--cream-2);display:flex;flex-direction:column;}
   .tool-top{display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#fff;border-bottom:1px solid var(--line);}
+  .tool-top{flex-wrap:wrap;}
+  .tool-pac{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto;}
+  #toolPacNom{font-size:13.5px;} .tool-busca{position:relative;} .tool-busca input{width:220px;margin:0;padding:7px 10px;}
+  .tool-busca .cita-res{position:absolute;top:100%;left:0;right:0;z-index:5;background:#fff;}
+  .tool-chk{margin:0;font-size:12.5px;}
   #toolFrames{flex:1;position:relative;} .tool-frame{position:absolute;inset:0;width:100%;height:100%;border:0;}
   .esc-q{padding:8px 0;border-bottom:1px solid var(--line);} .esc-t{font-size:14px;margin-bottom:5px;}
   .esc-o{display:flex;flex-wrap:wrap;gap:6px 14px;} .esc-o label{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--ink);text-transform:none;letter-spacing:0;margin:0;}
@@ -274,7 +279,10 @@ cambiar('''  <button data-view="ajustes">Respaldo</button>
   <button onclick="abrirEscalas()">📊 Escalas</button>
 </div>
 <div id="toolOverlay" class="hidden">
-  <div class="tool-top"><button class="btn btn-ghost btn-sm" onclick="cerrarHerramienta()">‹ Volver al expediente</button><b id="toolTitulo"></b></div>
+  <div class="tool-top"><button class="btn btn-ghost btn-sm" onclick="cerrarHerramienta()">‹ Volver</button><b id="toolTitulo"></b>
+    <div class="tool-pac"><span id="toolPacNom"></span>
+      <div class="tool-busca"><input id="toolBuscar" placeholder="🔍 Buscar paciente…" autocomplete="off" oninput="toolBuscarPac(this.value)"><div id="toolRes" class="cita-res"></div></div>
+      <label class="chk tool-chk"><input type="checkbox" id="toolGuardar" checked> Guardar el PDF en su expediente</label></div></div>
   <div id="toolFrames"></div>
 </div>''')
 

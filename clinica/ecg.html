@@ -23,24 +23,33 @@ function CM_FIRMA(){ return CM.firma? CM.firma.src : (CM.esJulio && typeof SIG_B
 function CM_FIRMA_T(){ var s=CM_FIRMA(); return s.indexOf('image/png')>0? 'PNG' : 'JPEG'; }
 function CM_FIRMA_AR(){ return CM.firma? (CM.firma.h/CM.firma.w) : (383/1170); }
 function CM_SUB(){ return (CM.esp||'Clínica Seniors')+(CM.minsa?' · Cód. MINSA: '+CM.minsa:''); }
-function CM_LINEA(sep){ return [CM.correo, 'Tel: '+CM.tel, CM.minsa&&('Cod. MINSA: '+CM.minsa)].filter(Boolean).join(sep); }
-function CM_LINEA2(){ return CM.nombre+(CM.minsa?' · Cód. MINSA '+CM.minsa:''); }
+function CM_LINEA(sep){ return [!CM.esJulio&&CM.esp, CM.correo, 'Tel: '+CM.tel, CM.minsa&&('Cod. MINSA: '+CM.minsa)].filter(Boolean).join(sep); }
+function CM_LINEA2(){ return CM.nombre+(CM.esp&&!CM.esJulio?' · '+CM.esp:'')+(CM.minsa?' · Cód. MINSA '+CM.minsa:''); }
 document.addEventListener('DOMContentLoaded',function(){
   document.querySelectorAll('[data-cm=nombre]').forEach(function(e){ e.textContent=CM.nombre; });
   document.querySelectorAll('[data-cm=linea2]').forEach(function(e){ e.textContent=CM_LINEA2(); });
-  document.querySelectorAll('[data-cm=sub]').forEach(function(e){ e.textContent=CM.lema; });
+  document.querySelectorAll('[data-cm=sub]').forEach(function(e){ e.textContent=CM.esJulio? CM.lema : [CM.esp, CM.lema].filter(Boolean).join(' · '); });
   document.querySelectorAll('img[data-cm=logo]').forEach(function(e){ if(CM_PROPIO()) e.src='data:image/png;base64,'+LOGO_IMG_B64; });
 });
 /* el expediente abierto llena solo los datos del paciente */
-window.cmPrefill=function(){
+window.cmPrefill=function(forzar){
   var p=null; try{ var w=window.parent; if(w && w!==window && w.clinPacienteActual) p=w.clinPacienteActual(); }catch(e){}
   if(!p) return;
-  var poner=function(ids,v){ if(!v) return; ids.forEach(function(id){ var el=document.getElementById(id); if(el && !el.value){ el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); } }); };
+  var poner=function(ids,v){ if(!v) return; ids.forEach(function(id){ var el=document.getElementById(id); if(el && (forzar || !el.value)){ el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); } }); };
   poner(['pName','eName','rName','p_nombre'], p.nombre);
   poner(['pAgeType','p_edad'], p.edad); poner(['eEdad'], p.edad? p.edad+' años' : '');
   poner(['p_cedula'], p.cedula);
 };
 document.addEventListener('DOMContentLoaded',function(){ setTimeout(window.cmPrefill,300); });
+/* cada PDF que se genera también se guarda en el expediente del paciente elegido */
+document.addEventListener('DOMContentLoaded',function(){
+  try{ var J=window.jspdf&&window.jspdf.jsPDF; if(J && !J.__cm){
+    var envolver=function(){ var d=Object.create(J.prototype); var r=J.apply(d, arguments); d=(r&&typeof r==='object')? r : d; var s=d.save;
+      d.save=function(n){ try{ var w=window.parent; if(w && w!==window && w.clinGuardarDocumento) w.clinGuardarDocumento(d.output('datauristring'), n||'documento.pdf', document.title.split(' — ')[0]); }catch(e){} return s.apply(d, arguments); };
+      return d; };
+    Object.keys(J).forEach(function(k){ envolver[k]=J[k]; }); envolver.prototype=J.prototype; envolver.API=J.API; envolver.__cm=1;
+    window.jspdf.jsPDF=envolver; } }catch(e){}
+});
 </script>
 
 <meta charset="UTF-8">

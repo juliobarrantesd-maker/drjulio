@@ -13,9 +13,33 @@ function abrirHerramienta(archivo, titulo){
     fr.onload=()=>{ try{ fr.contentWindow.cmPrefill && fr.contentWindow.cmPrefill(); }catch(e){} };
     cont.appendChild(fr); HERR_ABIERTAS[archivo]=fr;
   } else { try{ fr.contentWindow.cmPrefill && fr.contentWindow.cmPrefill(); }catch(e){} }
-  $id('toolTitulo').textContent=titulo;
+  $id('toolTitulo').textContent=titulo; pintarToolPac();
   $id('toolOverlay').classList.remove('hidden'); document.body.classList.add('con-herramienta');
   registrar('Abrió la herramienta', titulo+(currentPatientId&&getPatient(currentPatientId)?' — '+getPatient(currentPatientId).nombre:''));
+}
+/* ---------- en la herramienta: buscar al paciente y guardar el PDF en su expediente ---------- */
+function pintarToolPac(){
+  const p=currentPatientId && getPatient(currentPatientId);
+  $id('toolPacNom').innerHTML = p? `Paciente: <b>${esc(p.nombre)}</b>` : '<span class="muted">Sin paciente elegido</span>';
+}
+function toolBuscarPac(q){
+  const box=$id('toolRes'), f=norm(q);
+  if(!f){ box.innerHTML=''; return; }
+  const l=DB.patients.filter(p=>norm(p.nombre).includes(f)||norm(p.cedula).includes(f)||norm(p.expediente).includes(f)).slice(0,8);
+  box.innerHTML=l.length? l.map(p=>`<div class="opt" onclick="toolElegirPac('${p.id}')">${esc(p.nombre)}<small>Exp. ${esc(p.expediente||'')}</small></div>`).join('') : '<div class="muted" style="font-size:12.5px;padding:6px">No se encontró.</div>';
+}
+function toolElegirPac(id){
+  currentPatientId=id; $id('toolBuscar').value=''; $id('toolRes').innerHTML=''; pintarToolPac();
+  Object.values(HERR_ABIERTAS).forEach(fr=>{ try{ fr.contentWindow.cmPrefill && fr.contentWindow.cmPrefill(true); }catch(e){} });
+}
+/* las herramientas llaman esto cuando generan un PDF */
+async function clinGuardarDocumento(dataUri, nombre, herramienta){
+  if(!$id('toolGuardar').checked || !YO) return;
+  const p=currentPatientId && getPatient(currentPatientId);
+  if(!p){ toast('Para guardarlo en un expediente, elegí el paciente arriba'); return; }
+  const fecha=new Date().toLocaleDateString('es-NI',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const ok=await subirDatos(p, String(dataUri).split(',')[1], 'application/pdf', nombre, (herramienta||'Documento')+' · '+fecha);
+  toast(ok? '📄 PDF guardado en el expediente de '+p.nombre+' ✓' : '📄 Guardado en el expediente de '+p.nombre+' (el archivo se sube cuando el servidor esté actualizado)');
 }
 function cerrarHerramienta(){ $id('toolOverlay').classList.add('hidden'); document.body.classList.remove('con-herramienta'); }
 
