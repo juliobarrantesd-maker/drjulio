@@ -23,6 +23,12 @@ CABECERA = r'''<script>
 })();
 var CL_LOGO='data:image/jpeg;base64,__LOGO__';
 var CM_BLANCO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=';
+/* Logo y frase: los del Dr. Julio Barrantes SOLO en su usuario; los demás, logo Seniors y "Un nuevo concepto en salud" */
+CM.lema = CM.esJulio? 'Medicina sencilla para tu salud y tu azúcar.' : 'Un nuevo concepto en salud';
+function CM_PROPIO(){ return CM.esJulio && typeof LOGO_IMG_B64!=='undefined'; }
+function CM_LOGO(){ return CM_PROPIO()? LOGO_IMG_B64 : CL_LOGO; }
+function CM_LOGO_T(){ return CM_PROPIO()? 'PNG' : 'JPEG'; }
+function CM_LOGO_AR(){ return CM_PROPIO()? (324/854) : (260/700); }
 function CM_FIRMA(){ return CM.firma? CM.firma.src : (CM.esJulio && typeof SIG_B64!=='undefined')? SIG_B64 : CM_BLANCO; }
 function CM_FIRMA_T(){ var s=CM_FIRMA(); return s.indexOf('image/png')>0? 'PNG' : 'JPEG'; }
 function CM_FIRMA_AR(){ return CM.firma? (CM.firma.h/CM.firma.w) : (383/1170); }
@@ -32,6 +38,8 @@ function CM_LINEA2(){ return CM.nombre+(CM.minsa?' · Cód. MINSA '+CM.minsa:'')
 document.addEventListener('DOMContentLoaded',function(){
   document.querySelectorAll('[data-cm=nombre]').forEach(function(e){ e.textContent=CM.nombre; });
   document.querySelectorAll('[data-cm=linea2]').forEach(function(e){ e.textContent=CM_LINEA2(); });
+  document.querySelectorAll('[data-cm=sub]').forEach(function(e){ e.textContent=CM.lema; });
+  document.querySelectorAll('img[data-cm=logo]').forEach(function(e){ if(CM_PROPIO()) e.src='data:image/png;base64,'+LOGO_IMG_B64; });
 });
 /* el expediente abierto llena solo los datos del paciente */
 window.cmPrefill=function(){
@@ -57,38 +65,44 @@ def construir_una(origen, destino, logo_b64):
     # nombre de la página y manifiestos del consultorio personal
     h = re.sub(r'<title>([^<]*?) — Dr\. Julio Barrantes</title>', r'<title>\1 — Clínica Seniors</title>', h)
     h = re.sub(r'<script>\s*\(function\(\)\{\s*var path = location\.pathname.*?</script>\n?', '', h, flags=re.S)
-    h = h.replace('<head>', '<head>\n' + CABECERA.replace('__LOGO__', logo_b64), 1)
     # textos del médico en los PDF
     r("'drjuliobarrantesduarte@gmail.com   •   Tel: 8588-2998   •   Cod. MINSA: 74679'", "CM_LINEA('   •   ')", 0)
     r("'drjuliobarrantesduarte@gmail.com  ·  Tel: 8588-2998  ·  Cod. MINSA: 74679'", "CM_LINEA('  ·  ')", 0)
     r("'Médico General · Cód. MINSA: 74679'", 'CM_SUB()', 0)
     r("'Tel: 8588-2998'", "('Tel: '+CM.tel)", 0)
     h = re.sub(r"const MED = \{ email:'[^']*', tel:'[^']*', minsa:'[^']*',\s*nombre:'[^']*', tagline:'[^']*' \};",
-               "const MED = { email:CM.correo, tel:CM.tel, minsa:CM.minsa, nombre:CM.nombre, tagline:CM.esp||'Clínica Seniors' };", h)
+               "const MED = { email:CM.correo, tel:CM.tel, minsa:CM.minsa, nombre:CM.nombre, tagline:CM.lema };", h)
     r("'Firma y sello · Cód. MINSA 74679'", "('Firma y sello'+(CM.minsa?' · Cód. MINSA '+CM.minsa:''))", 0)
     r("\\nDr. Julio Barrantes\\nCód. MINSA 74679</div>`", "\\n${esc(CM.nombre)}${CM.minsa?'\\nCód. MINSA '+esc(CM.minsa):''}</div>`", 0)
     r("'Dr. Julio Barrantes'", 'CM.nombre', 0)
     r("const PREAMBULO = 'El suscrito, Dr. Julio Barrantes, Médico y Cirujano, con Código Sanitario MINSA No. 74679, por este medio HACE CONSTAR que:';",
       "const PREAMBULO = 'El/la suscrito(a), '+CM.nombre+', '+(CM.esp||'Médico y Cirujano')+(CM.minsa?', con Código Sanitario MINSA No. '+CM.minsa:'')+', por este medio HACE CONSTAR que:';", 0)
     h = re.sub(r"const MED = \{ email:'[^']*', tel:'[^']*', minsa:'[^']*',\s*nombre:'[^']*', tagline:'[^']*' \};",
-               "const MED = { email:CM.correo, tel:CM.tel, minsa:CM.minsa, nombre:CM.nombre, tagline:CM.esp||'Clínica Seniors' };", h)
+               "const MED = { email:CM.correo, tel:CM.tel, minsa:CM.minsa, nombre:CM.nombre, tagline:CM.lema };", h)
     # textos en pantalla
     h = h.replace('<h1>Dr. Julio Barrantes</h1>', '<h1 data-cm="nombre">Clínica Seniors</h1>')
     h = re.sub(r'<(p|small)>Dr\. Julio Barrantes · Cód\. MINSA 74679</\1>', r'<\1 data-cm="linea2"></\1>', h)
     # logo de la clínica y firma del médico
-    h = re.sub(r"LOGO_IMG_B64\s*,\s*'PNG'", "CL_LOGO,'JPEG'", h)
-    h = h.replace('(324/854)', '(260/700)')
-    h = h.replace("document.getElementById('brandLogo').src = LOGO_IMG_B64;", "document.getElementById('brandLogo').src = 'logo.jpg';")
+    h = re.sub(r"LOGO_IMG_B64\s*,\s*'PNG'", "CM_LOGO(),CM_LOGO_T()", h)
+    h = h.replace('(324/854)', 'CM_LOGO_AR()')
+    # logo del consultorio personal pegado en el encabezado de la página → logo de la clínica
+    h = re.sub(r'<img src="(?:data:image/png;base64,)?iVBOR[A-Za-z0-9+/=]{20000,}"', '<img src="logo.jpg" data-cm="logo"', h)
+    # frase del consultorio personal → especialidad del médico que entró
+    h = h.replace('<p>Medicina sencilla para tu salud y tu azúcar.</p>', '<p data-cm="sub">Clínica Seniors</p>')
+    h = h.replace("'Medicina sencilla para tu salud y tu azúcar.'", "CM.lema")
+    h = h.replace("document.getElementById('brandLogo').src = LOGO_IMG_B64;", "document.getElementById('brandLogo').src = CM_PROPIO()? 'data:image/png;base64,'+LOGO_IMG_B64 : 'logo.jpg';")
     h = re.sub(r"SIG_B64\s*,\s*'PNG'", 'CM_FIRMA(),CM_FIRMA_T()', h)
     h = h.replace('(383/1170)', 'CM_FIRMA_AR()')
     # botón actualizar y colores de la clínica
     h = h.replace('data-cache="drjulio-"', 'data-cache="clinica-"')
     for verde, azul in [('#0f4c4c','#0b3a6e'), ('#1c7373','#1f5fa8'), ('#5fa8a3','#6a9fd4'), ('15,76,76','11,58,110'), ('28,115,115','31,95,168')]:
         h = h.replace(verde, azul)
+    # los datos del médico se agregan AL FINAL, para que los reemplazos de arriba no los toquen
+    h = h.replace('<head>', '<head>\n' + CABECERA.replace('__LOGO__', logo_b64), 1)
     # ¿quedó algo del consultorio personal?
-    for resto in ['Julio Barrantes', '74679', '8588-2998', 'drjuliobarrantes']:
+    for resto in ['Julio Barrantes', '74679', '8588-2998', 'drjuliobarrantes', 'Medicina sencilla']:
         for ln in h.splitlines():
-            if resto in ln and 'julio barrantes/i' not in ln and len(ln) < 2000:
+            if resto in ln and 'julio barrantes/i' not in ln and 'CM.lema' not in ln and len(ln) < 2000:
                 avisos.append(f'{origen}: quedó {resto!r} → {ln.strip()[:110]}')
     open(os.path.join(destino, destino_nombre(origen)), 'w', encoding='utf-8').write(h)
     return avisos

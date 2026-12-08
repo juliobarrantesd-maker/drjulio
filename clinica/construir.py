@@ -536,7 +536,7 @@ cambiar("  DB.patients.forEach(p=>{\n    const m = /^(\\d{3})-(\\d{4})$/.exec(p.
 cambiar("document.getElementById('brandLogo').src = LOGO_IMG_B64;", "document.getElementById('brandLogo').src = 'logo.jpg';")
 cambiar_re(r"const MED = \{ email:'[^']*', tel:'[^']*', minsa:'[^']*',\n  nombre:'[^']*', tagline:'[^']*' \};",
            "const MED = { email:'', tel:'', minsa:'', nombre:'', tagline:'Clínica Seniors' };\nconst CL_LOGO = 'data:image/jpeg;base64," + logo_b64 + "';")
-cambiar("try{ doc.addImage(LOGO_IMG_B64,'PNG',14,10,44,44*(324/854)); }catch(e){}", "try{ doc.addImage(CL_LOGO,'JPEG',14,10,50,50*(260/700)); }catch(e){}")
+cambiar("try{ doc.addImage(LOGO_IMG_B64,'PNG',14,10,44,44*(324/854)); }catch(e){}", "try{ if(esJulioMED()) doc.addImage(LOGO_IMG_B64,'PNG',14,10,44,44*(324/854)); else doc.addImage(CL_LOGO,'JPEG',14,10,50,50*(260/700)); }catch(e){}")
 cambiar("doc.text('Cód. MINSA '+MED.minsa+'  ·  Tel. '+MED.tel, 196, 25, {align:'right'});", "doc.text(medLinea(), 196, 25, {align:'right'});")
 cambiar("try{ doc.addImage(SIG_B64,'PNG',130,y-8,60,60*(383/1170)); }catch(e){}", "try{ const f=firmaMed(); if(f) doc.addImage(f.src,f.tipo,130,y-8,60,Math.min(24,60*(f.h/f.w))); }catch(e){}")
 cambiar("doc.text('Firma y sello  ·  Cód. MINSA '+MED.minsa, 160, y+23.5, {align:'center'});", "doc.text('Firma y sello'+(MED.minsa?'  ·  Cód. MINSA '+MED.minsa:''), 160, y+23.5, {align:'center'});")

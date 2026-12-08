@@ -32,9 +32,12 @@ function preguntarRecordar(){
 function actualizarMED(){
   if(!YO) return;
   MED.nombre=YO.nombre||''; MED.minsa=YO.codigo||''; MED.tel=YO.tel||'(505) 2222-3467'; MED.email=YO.correo||'';
-  MED.tagline=(YO.especialidad? YO.especialidad+' · ':'')+'Clínica Seniors';
+  MED.tagline=esJulioMED()? 'Medicina sencilla para tu salud y tu azúcar.' : 'Un nuevo concepto en salud';
+  MED.esp=[YO.especialidad, YO.subespecialidad].filter(Boolean).join(' · ');
 }
-function medLinea(){ return [MED.minsa&&('Cód. MINSA '+MED.minsa), MED.tel&&('Tel. '+MED.tel)].filter(Boolean).join('  ·  '); }
+/* logo y frase del consultorio personal SOLO en el usuario del Dr. Julio Barrantes */
+function esJulioMED(){ return /julio barrantes/i.test(MED.nombre||'') && typeof LOGO_IMG_B64!=='undefined'; }
+function medLinea(){ return [!esJulioMED()&&MED.esp, MED.minsa&&('Cód. MINSA '+MED.minsa), MED.tel&&('Tel. '+MED.tel)].filter(Boolean).join('  ·  '); }
 function firmaMed(){
   if(YO && YO.firma && YO.firma.src) return {src:YO.firma.src, tipo:YO.firma.src.indexOf('image/png')>0?'PNG':'JPEG', w:YO.firma.w, h:YO.firma.h};
   if(YO && /julio barrantes/i.test(YO.nombre||'') && typeof SIG_B64!=='undefined') return {src:SIG_B64, tipo:'PNG', w:1170, h:383};
