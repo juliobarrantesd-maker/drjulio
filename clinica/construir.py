@@ -18,7 +18,7 @@ src = leer(RAIZ, 'apps', 'expediente.html')
 datos = leer(AQUI, 'src', 'capa-datos.js')
 final = leer(AQUI, 'src', 'capa-final.js')
 _esp = leer(AQUI, 'src', 'especialidades.js')
-_ic = leer(AQUI, 'src', 'capa-especialidad-interconsulta.js') + '\n' + leer(AQUI, 'src', 'escalas.js') + '\n' + leer(AQUI, 'src', 'escalas2.js') + '\n' + leer(AQUI, 'src', 'capa-herramientas.js') + '\n' + leer(AQUI, 'src', 'capa-adjuntos.js')
+_ic = leer(AQUI, 'src', 'capa-especialidad-interconsulta.js') + '\n' + leer(AQUI, 'src', 'escalas.js') + '\n' + leer(AQUI, 'src', 'escalas2.js') + '\n' + leer(AQUI, 'src', 'capa-herramientas.js') + '\n' + leer(AQUI, 'src', 'capa-adjuntos.js') + '\n' + leer(AQUI, 'src', 'capa-perfil.js')
 assert final.count('ojitos();\narrancar();') == 1
 final = _esp + '\n' + final.replace('ojitos();\narrancar();', _ic + '\nojitos();\narrancar();')
 gas = leer(AQUI, 'src', 'servidor-google.js')
@@ -92,6 +92,12 @@ CSS = r'''
   .es-recep .solo-medico{display:none;}
   .pw-wrap{position:relative;display:block;}
   .campana{position:relative;font-size:16px;}
+  .btn-perfil{background:none;border:0;padding:0;margin-left:10px;cursor:pointer;}
+  .av-mini{width:34px;height:34px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.6);}
+  .av-grande{width:92px;height:92px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-size:30px;}
+  .av-ini{background:#dfeaf7;color:var(--teal-deep);font-weight:700;font-family:'Helvetica Neue',Arial,sans-serif;}
+  .av-mini.av-ini{font-size:13px;background:rgba(255,255,255,.2);color:#fff;}
+  .perfil-cab{display:flex;gap:16px;align-items:center;margin-bottom:6px;}
   .barra-herr{display:flex;gap:6px;overflow-x:auto;padding:7px 10px;background:#fff;border-bottom:1px solid var(--line);}
   .barra-herr button{flex:none;border:1px solid var(--line);background:var(--cream-2);border-radius:18px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap;}
   #toolOverlay{position:fixed;inset:0;z-index:800;background:var(--cream-2);display:flex;flex-direction:column;}
@@ -114,6 +120,7 @@ CSS = r'''
   .adj-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);} .adj-ico{font-size:22px;} .adj-txt{flex:1;font-size:13.5px;}
   .esc-res{margin:10px 0;padding:10px 12px;background:#e8f0fa;border-radius:10px;font-size:14px;}
   body.modo-psico #examenFisico, body.modo-psico #telemedNota, body.modo-psico #bloqueMedLab, body.modo-psico #cop_root, body.modo-psico #vsToggle{display:none !important;}
+  .topbar .brand{min-width:0;flex:1 1 auto;} .topbar .brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   @media (max-width:560px){
     .topbar .mini{display:none;}
     .topbar .salir{padding:6px 8px;margin-left:6px;font-size:12px;}
@@ -227,7 +234,7 @@ LOGIN = '''<body class="sin-sesion">
       <input id="i_nombre" value="Dr. Julio Barrantes">
       <div class="row2">
         <div><label>Especialidad</label><input id="i_esp" value="Diabetología"></div>
-        <div><label>Código MINSA</label><input id="i_cod" value="74679"></div>
+        <div><label>Código MINSA (opcional)</label><input id="i_cod"></div>
       </div>
       <label>Tu correo (con este entrás y recuperás la contraseña)</label>
       <input id="i_correo" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="tucorreo@gmail.com">
@@ -261,6 +268,7 @@ cambiar('''  <div class="brand">Expediente Clínico
   </div>
   <div class="spacer"></div>
   <div class="mini" id="statLine">—</div>
+  <button class="btn-perfil hidden" id="btnPerfil" onclick="showView('perfil')" title="Mi perfil"></button>
   <button class="salir campana hidden" id="btnAvisos" onclick="showView('avisos')">🔔</button>
   <button class="salir hidden" id="btnSalir" onclick="salir()">Salir</button>''')
 cambiar('''  <button data-view="ajustes">Respaldo</button>
@@ -372,27 +380,7 @@ cambiar('cuenta <b>del consultorio (Dr. Julio Barrantes Duarte)</b>', 'cuenta <b
 # ---------- Respaldo: mi perfil y Google de la clínica ----------
 cambiar('''  <div class="view" id="view-ajustes">
 ''', '''  <div class="view" id="view-ajustes">
-    <div class="card para-recep">
-      <h2>Mi perfil</h2>
-      <div class="sub" id="perfilNombre"></div>
-      <div class="row2">
-        <div><label>Teléfono (sale en tus PDF)</label><input id="pf_tel" inputmode="tel"></div>
-        <div><label>Correo (sale en tus PDF)</label><input id="pf_correo" type="email" autocapitalize="off"></div>
-      </div>
-      <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="guardarMisDatos()">Guardar mis datos</button>
-      <div class="section-title">Mi firma para los PDF</div>
-      <div id="pf_firmaVer"></div>
-      <label class="btn btn-secondary btn-sm" style="display:inline-block;cursor:pointer;margin-top:8px">📷 Subir foto de mi firma
-        <input type="file" accept="image/*" onchange="subirFirma(event)" style="display:none">
-      </label>
-      <button class="btn btn-ghost btn-sm" onclick="quitarFirma()">Quitar firma</button>
-      <div class="section-title">Cambiar mi contraseña</div>
-      <div class="row2">
-        <div><label>Contraseña nueva</label><input id="pf_pin" type="password" autocomplete="new-password"></div>
-        <div><label>Repetir</label><input id="pf_pin2" type="password" autocomplete="new-password"></div>
-      </div>
-      <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="cambiarMiClave()">Cambiar mi contraseña</button>
-    </div>
+    <div class="card para-recep"><button class="btn btn-secondary" onclick="showView('perfil')">👤 Mi perfil (nombre, foto, código, firma, contraseña)</button></div>
     <div class="card para-recep">
       <h2>☁️ Base de datos de la clínica (varios aparatos y varios doctores)</h2>
       <div id="googleClinica"></div>
@@ -416,7 +404,9 @@ VISTAS = '''
       </div>
       <div class="sub" id="tipoAyuda"></div>
       <select id="m_rol" class="hidden" onchange="tipoAcceso(this.value)"><option value="medico">Médico</option><option value="recepcion">Recepcionista</option></select>
-      <label>Nombre completo</label><input id="m_nombre" placeholder="Dra. … / nombre de la recepcionista">
+      <div class="row2"><div><label>Primer nombre</label><input id="m_pn"></div><div><label>Segundo nombre</label><input id="m_sn"></div></div>
+      <div class="row2"><div><label>Primer apellido</label><input id="m_pa"></div><div><label>Segundo apellido</label><input id="m_sa"></div></div>
+      <input type="hidden" id="m_nombre">
       <div class="row2 solo-medico">
         <div><label>Título</label><select id="m_tit"></select></div>
         <div><label>Código MINSA</label><input id="m_cod"></div>
@@ -499,6 +489,41 @@ VISTAS = '''
     </div>
   </div>
 
+  <!-- ===== VISTA: MI PERFIL ===== -->
+  <div class="view" id="view-perfil">
+    <div class="card">
+      <div class="perfil-cab"><div id="pf_fotoVer"></div>
+        <div><h2 style="margin:0">Mi perfil</h2><div class="sub" id="perfilRol" style="margin:2px 0 8px"></div>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;margin:0">📷 Subir foto de perfil<input type="file" accept="image/*" onchange="subirFotoPerfil(event)" style="display:none"></label>
+          <button class="btn btn-ghost btn-sm hidden" id="pf_quitarFoto" onclick="quitarFotoPerfil()">Quitar foto</button></div></div>
+      <div class="section-title">Nombre</div>
+      <div class="row2 pf-medico"><div><label>Título</label><select id="pf_tit"></select></div><div></div></div>
+      <div class="row2"><div><label>Primer nombre</label><input id="pf_pn"></div><div><label>Segundo nombre</label><input id="pf_sn"></div></div>
+      <div class="row2"><div><label>Primer apellido</label><input id="pf_pa"></div><div><label>Segundo apellido</label><input id="pf_sa"></div></div>
+      <div class="pf-medico">
+        <div class="section-title">Datos profesionales (salen en tus PDF)</div>
+        <div class="row2"><div><label>Especialidad</label><input id="pf_esp"></div><div><label>Subespecialidad</label><input id="pf_sub"></div></div>
+        <label>Código MINSA (dejalo vacío si no querés que salga)</label><input id="pf_cod">
+      </div>
+      <div class="section-title">Contacto</div>
+      <div class="row2"><div><label>Teléfono</label><input id="pf_tel" inputmode="tel"></div><div><label>Correo (con este entrás)</label><input id="pf_correo" type="email" autocapitalize="off"></div></div>
+      <button class="btn btn-primary" style="margin-top:12px" onclick="guardarMisDatos()">💾 Guardar información</button>
+    </div>
+    <div class="card pf-medico">
+      <h2>Mi firma para los PDF</h2>
+      <div id="pf_firmaVer"></div>
+      <label class="btn btn-secondary btn-sm" style="display:inline-block;cursor:pointer;margin-top:8px">📷 Subir foto de mi firma
+        <input type="file" accept="image/*" onchange="subirFirma(event)" style="display:none"></label>
+      <button class="btn btn-ghost btn-sm" onclick="quitarFirma()">Quitar firma</button>
+    </div>
+    <div class="card">
+      <h2>Cambiar mi contraseña</h2>
+      <div class="row2"><div><label>Contraseña nueva</label><input id="pf_pin" type="password" autocomplete="new-password"></div>
+        <div><label>Repetir</label><input id="pf_pin2" type="password" autocomplete="new-password"></div></div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="cambiarMiClave()">Cambiar mi contraseña</button>
+    </div>
+  </div>
+
   <!-- ===== VISTA: ESCALAS Y CUESTIONARIOS ===== -->
   <div class="view" id="view-escalas">
     <button class="btn btn-ghost btn-sm hidden" id="escVolver" onclick="escVolver()">‹ Volver a la consulta</button>
@@ -549,7 +574,7 @@ cambiar("doc.text('Cód. MINSA '+MED.minsa+'  ·  Tel. '+MED.tel, 196, 25, {alig
 cambiar("try{ doc.addImage(SIG_B64,'PNG',130,y-8,60,60*(383/1170)); }catch(e){}", "try{ const f=firmaMed(); if(f) doc.addImage(f.src,f.tipo,130,y-8,60,Math.min(24,60*(f.h/f.w))); }catch(e){}")
 cambiar("doc.text('Firma y sello  ·  Cód. MINSA '+MED.minsa, 160, y+23.5, {align:'center'});", "doc.text('Firma y sello'+(MED.minsa?'  ·  Cód. MINSA '+MED.minsa:''), 160, y+23.5, {align:'center'});")
 cambiar("doc.text(MED.nombre+'  ·  Cód. MINSA '+MED.minsa+'  ·  Tel. '+MED.tel, 105, 294.5, {align:'center'});", "doc.text('Clínica Seniors  ·  '+MED.nombre+'  ·  '+medLinea(), 105, 294.5, {align:'center'});")
-cambiar('Dr. Julio Barrantes · Cód. MINSA 74679\\n`;', '${MED.nombre} · Cód. MINSA ${MED.minsa} · Clínica Seniors\\n`;')
+cambiar('Dr. Julio Barrantes · Cód. MINSA 74679\\n`;', '${MED.nombre}${MED.minsa?\' · Cód. MINSA \'+MED.minsa:\'\'} · Clínica Seniors\\n`;')
 
 # ---------- textos de citas con el nombre de la clínica ----------
 cambiar("le saluda el Dr. Julio Barrantes. Le recordamos", "le saludamos de la Clínica Seniors. Le recordamos", 2)
@@ -577,7 +602,7 @@ for resto in ['Dr. Julio Barrantes', 'emr_julio', '74679']:
             print('AVISO: quedó', repr(resto), '→', ln.strip()[:120])
 
 # ---------- color azul de la clínica (en vez del verde del expediente personal) ----------
-for verde, azul in [('#0f4c4c','#0b3a6e'), ('#1c7373','#1f5fa8'), ('#5fa8a3','#6a9fd4'), ('15,76,76','11,58,110'), ('28,115,115','31,95,168')]:
+for verde, azul in [('#0c3d3d','#082c55'), ('#0f4c4c','#0b3a6e'), ('#1c7373','#1f5fa8'), ('#5fa8a3','#6a9fd4'), ('15,76,76','11,58,110'), ('28,115,115','31,95,168')]:
     h = h.replace(verde, azul)
 
 open(os.path.join(AQUI, 'index.html'), 'w', encoding='utf-8').write(h)

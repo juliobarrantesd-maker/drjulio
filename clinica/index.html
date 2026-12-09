@@ -103,7 +103,7 @@
     padding:11px 18px;border-radius:9px;border:none;cursor:pointer;margin:4px 6px 4px 0;
   }
   .btn-primary{background:var(--teal-deep);color:#fff;}
-  .btn-primary:hover{background:#0c3d3d;}
+  .btn-primary:hover{background:#082c55;}
   .btn-secondary{background:var(--cream);color:var(--teal-deep);border:1.5px solid var(--teal-light);}
   .btn-secondary:hover{background:#f2e9dc;}
   .btn-danger{background:#fff;color:var(--danger);border:1.5px solid var(--danger);}
@@ -335,6 +335,12 @@
   .es-recep .solo-medico{display:none;}
   .pw-wrap{position:relative;display:block;}
   .campana{position:relative;font-size:16px;}
+  .btn-perfil{background:none;border:0;padding:0;margin-left:10px;cursor:pointer;}
+  .av-mini{width:34px;height:34px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.6);}
+  .av-grande{width:92px;height:92px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-size:30px;}
+  .av-ini{background:#dfeaf7;color:var(--teal-deep);font-weight:700;font-family:'Helvetica Neue',Arial,sans-serif;}
+  .av-mini.av-ini{font-size:13px;background:rgba(255,255,255,.2);color:#fff;}
+  .perfil-cab{display:flex;gap:16px;align-items:center;margin-bottom:6px;}
   .barra-herr{display:flex;gap:6px;overflow-x:auto;padding:7px 10px;background:#fff;border-bottom:1px solid var(--line);}
   .barra-herr button{flex:none;border:1px solid var(--line);background:var(--cream-2);border-radius:18px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap;}
   #toolOverlay{position:fixed;inset:0;z-index:800;background:var(--cream-2);display:flex;flex-direction:column;}
@@ -357,6 +363,7 @@
   .adj-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);} .adj-ico{font-size:22px;} .adj-txt{flex:1;font-size:13.5px;}
   .esc-res{margin:10px 0;padding:10px 12px;background:#e8f0fa;border-radius:10px;font-size:14px;}
   body.modo-psico #examenFisico, body.modo-psico #telemedNota, body.modo-psico #bloqueMedLab, body.modo-psico #cop_root, body.modo-psico #vsToggle{display:none !important;}
+  .topbar .brand{min-width:0;flex:1 1 auto;} .topbar .brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   @media (max-width:560px){
     .topbar .mini{display:none;}
     .topbar .salir{padding:6px 8px;margin-left:6px;font-size:12px;}
@@ -468,7 +475,7 @@
       <input id="i_nombre" value="Dr. Julio Barrantes">
       <div class="row2">
         <div><label>Especialidad</label><input id="i_esp" value="Diabetología"></div>
-        <div><label>Código MINSA</label><input id="i_cod" value="74679"></div>
+        <div><label>Código MINSA (opcional)</label><input id="i_cod"></div>
       </div>
       <label>Tu correo (con este entrás y recuperás la contraseña)</label>
       <input id="i_correo" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="tucorreo@gmail.com">
@@ -496,6 +503,7 @@
   </div>
   <div class="spacer"></div>
   <div class="mini" id="statLine">—</div>
+  <button class="btn-perfil hidden" id="btnPerfil" onclick="showView('perfil')" title="Mi perfil"></button>
   <button class="salir campana hidden" id="btnAvisos" onclick="showView('avisos')">🔔</button>
   <button class="salir hidden" id="btnSalir" onclick="salir()">Salir</button>
 </div>
@@ -857,27 +865,7 @@
 
   <!-- ===== VISTA: RESPALDO ===== -->
   <div class="view" id="view-ajustes">
-    <div class="card para-recep">
-      <h2>Mi perfil</h2>
-      <div class="sub" id="perfilNombre"></div>
-      <div class="row2">
-        <div><label>Teléfono (sale en tus PDF)</label><input id="pf_tel" inputmode="tel"></div>
-        <div><label>Correo (sale en tus PDF)</label><input id="pf_correo" type="email" autocapitalize="off"></div>
-      </div>
-      <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="guardarMisDatos()">Guardar mis datos</button>
-      <div class="section-title">Mi firma para los PDF</div>
-      <div id="pf_firmaVer"></div>
-      <label class="btn btn-secondary btn-sm" style="display:inline-block;cursor:pointer;margin-top:8px">📷 Subir foto de mi firma
-        <input type="file" accept="image/*" onchange="subirFirma(event)" style="display:none">
-      </label>
-      <button class="btn btn-ghost btn-sm" onclick="quitarFirma()">Quitar firma</button>
-      <div class="section-title">Cambiar mi contraseña</div>
-      <div class="row2">
-        <div><label>Contraseña nueva</label><input id="pf_pin" type="password" autocomplete="new-password"></div>
-        <div><label>Repetir</label><input id="pf_pin2" type="password" autocomplete="new-password"></div>
-      </div>
-      <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="cambiarMiClave()">Cambiar mi contraseña</button>
-    </div>
+    <div class="card para-recep"><button class="btn btn-secondary" onclick="showView('perfil')">👤 Mi perfil (nombre, foto, código, firma, contraseña)</button></div>
     <div class="card para-recep">
       <h2>☁️ Base de datos de la clínica (varios aparatos y varios doctores)</h2>
       <div id="googleClinica"></div>
@@ -941,7 +929,9 @@
       </div>
       <div class="sub" id="tipoAyuda"></div>
       <select id="m_rol" class="hidden" onchange="tipoAcceso(this.value)"><option value="medico">Médico</option><option value="recepcion">Recepcionista</option></select>
-      <label>Nombre completo</label><input id="m_nombre" placeholder="Dra. … / nombre de la recepcionista">
+      <div class="row2"><div><label>Primer nombre</label><input id="m_pn"></div><div><label>Segundo nombre</label><input id="m_sn"></div></div>
+      <div class="row2"><div><label>Primer apellido</label><input id="m_pa"></div><div><label>Segundo apellido</label><input id="m_sa"></div></div>
+      <input type="hidden" id="m_nombre">
       <div class="row2 solo-medico">
         <div><label>Título</label><select id="m_tit"></select></div>
         <div><label>Código MINSA</label><input id="m_cod"></div>
@@ -1021,6 +1011,41 @@
         <button class="btn btn-primary" onclick="enviarInterconsulta()">📨 Compartir expediente y enviar</button>
         <button class="btn btn-ghost btn-sm" onclick="abrirDetalle(IC_PACIENTE)">Cancelar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ===== VISTA: MI PERFIL ===== -->
+  <div class="view" id="view-perfil">
+    <div class="card">
+      <div class="perfil-cab"><div id="pf_fotoVer"></div>
+        <div><h2 style="margin:0">Mi perfil</h2><div class="sub" id="perfilRol" style="margin:2px 0 8px"></div>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;margin:0">📷 Subir foto de perfil<input type="file" accept="image/*" onchange="subirFotoPerfil(event)" style="display:none"></label>
+          <button class="btn btn-ghost btn-sm hidden" id="pf_quitarFoto" onclick="quitarFotoPerfil()">Quitar foto</button></div></div>
+      <div class="section-title">Nombre</div>
+      <div class="row2 pf-medico"><div><label>Título</label><select id="pf_tit"></select></div><div></div></div>
+      <div class="row2"><div><label>Primer nombre</label><input id="pf_pn"></div><div><label>Segundo nombre</label><input id="pf_sn"></div></div>
+      <div class="row2"><div><label>Primer apellido</label><input id="pf_pa"></div><div><label>Segundo apellido</label><input id="pf_sa"></div></div>
+      <div class="pf-medico">
+        <div class="section-title">Datos profesionales (salen en tus PDF)</div>
+        <div class="row2"><div><label>Especialidad</label><input id="pf_esp"></div><div><label>Subespecialidad</label><input id="pf_sub"></div></div>
+        <label>Código MINSA (dejalo vacío si no querés que salga)</label><input id="pf_cod">
+      </div>
+      <div class="section-title">Contacto</div>
+      <div class="row2"><div><label>Teléfono</label><input id="pf_tel" inputmode="tel"></div><div><label>Correo (con este entrás)</label><input id="pf_correo" type="email" autocapitalize="off"></div></div>
+      <button class="btn btn-primary" style="margin-top:12px" onclick="guardarMisDatos()">💾 Guardar información</button>
+    </div>
+    <div class="card pf-medico">
+      <h2>Mi firma para los PDF</h2>
+      <div id="pf_firmaVer"></div>
+      <label class="btn btn-secondary btn-sm" style="display:inline-block;cursor:pointer;margin-top:8px">📷 Subir foto de mi firma
+        <input type="file" accept="image/*" onchange="subirFirma(event)" style="display:none"></label>
+      <button class="btn btn-ghost btn-sm" onclick="quitarFirma()">Quitar firma</button>
+    </div>
+    <div class="card">
+      <h2>Cambiar mi contraseña</h2>
+      <div class="row2"><div><label>Contraseña nueva</label><input id="pf_pin" type="password" autocomplete="new-password"></div>
+        <div><label>Repetir</label><input id="pf_pin2" type="password" autocomplete="new-password"></div></div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="cambiarMiClave()">Cambiar mi contraseña</button>
     </div>
   </div>
 
@@ -1310,7 +1335,8 @@ function aplicarServidor(r){
     if(c) mergePat(c, ip); else { FULL.patients.push(ip); porId[ip.id]=ip; }
   });
   if(r.medicos){
-    const vienen={}; r.medicos.forEach(m=>{ vienen[m.id]=1; if(!(FULL.medPend||{})[m.id]) FULL.medicos[m.id]=m; });
+    // lo que el servidor no manda (foto, nombre por partes en servidores viejos) se conserva
+    const vienen={}; r.medicos.forEach(m=>{ vienen[m.id]=1; if(!(FULL.medPend||{})[m.id]){ const ant=FULL.medicos[m.id]||{}; const n=Object.assign({}, m); ['foto','titulo','primerNombre','segundoNombre','primerApellido','segundoApellido','subespecialidad'].forEach(k=>{ if(n[k]===undefined && ant[k]!==undefined) n[k]=ant[k]; }); FULL.medicos[m.id]=n; } });
     // el que ya no está en el servidor (lo borraron) se marca borrado aquí también
     Object.keys(FULL.medicos).forEach(id=>{ if(!vienen[id] && !(FULL.medPend||{})[id]) FULL.medicos[id].eliminado=true; });
     FULL.medVer=r.medVer;
@@ -2125,7 +2151,7 @@ function reporteEpi(){
 }
 function descargarEpi(){
   const d=document.getElementById('epiOut')._data; if(!d) return;
-  let t=`REPORTE EPIDEMIOLÓGICO — SIGCS\n${MED.nombre} · Cód. MINSA ${MED.minsa} · Clínica Seniors\n`;
+  let t=`REPORTE EPIDEMIOLÓGICO — SIGCS\n${MED.nombre}${MED.minsa?' · Cód. MINSA '+MED.minsa:''} · Clínica Seniors\n`;
   t+=`Período: ${d.d1||'inicio'} a ${d.d2||'hoy'}\nTotal consultas: ${d.rows.length}\n`;
   t+=`Femenino: ${d.sexCount.Femenino||0} · Masculino: ${d.sexCount.Masculino||0}\n`;
   t+=`Edad promedio: ${d.edades.length?Math.round(d.edades.reduce((a,b)=>a+b,0)/d.edades.length):'—'}\n\n=== MORBILIDAD ===\n`;
@@ -3643,7 +3669,8 @@ function guardarMedico(M, m) {
 }
 function publico(m) {
   return { id: m.id, nombre: m.nombre, usuario: m.usuario, especialidad: m.especialidad || '', subespecialidad: m.subespecialidad || '', titulo: m.titulo || '', codigo: m.codigo || '',
-    tel: m.tel || '', correo: m.correo || '', admin: !!m.admin, rol: m.rol || 'medico', activo: m.activo !== false, pendiente: !!m.pendiente, firma: m.firma || null };
+    tel: m.tel || '', correo: m.correo || '', admin: !!m.admin, rol: m.rol || 'medico', activo: m.activo !== false, pendiente: !!m.pendiente, firma: m.firma || null, foto: m.foto || null,
+    primerNombre: m.primerNombre || '', segundoNombre: m.segundoNombre || '', primerApellido: m.primerApellido || '', segundoApellido: m.segundoApellido || '' };
 }
 function porCorreo(M, c) {
   c = String(c || '').trim().toLowerCase(); if (!c) return null;
@@ -3897,7 +3924,7 @@ function atender(d) {
       if (m.id === yo.id) n.admin = true;
     } else if (m.id === yo.id && ant) {
       for (k in ant) n[k] = ant[k];
-      ['tel', 'correo', 'firma', 'pinHash'].forEach(function (c) { if (m[c] !== undefined) n[c] = m[c]; });
+      ['tel', 'correo', 'firma', 'pinHash', 'foto', 'nombre', 'titulo', 'primerNombre', 'segundoNombre', 'primerApellido', 'segundoApellido', 'codigo', 'especialidad', 'subespecialidad'].forEach(function (c) { if (m[c] !== undefined) n[c] = m[c]; });
     } else return;
     if (!n.pinHash) return;
     guardarMedico(M, n); medCambio = true;
@@ -4392,12 +4419,12 @@ function actualizarMED(){
   MED.tagline=esJulioMED()? 'Medicina sencilla para tu salud y tu azúcar.' : 'Un nuevo concepto en salud';
   MED.esp=[YO.especialidad, YO.subespecialidad].filter(Boolean).join(' · ');
 }
-/* logo y frase del consultorio personal SOLO en el usuario del Dr. Julio Barrantes */
-function esJulioMED(){ return /julio barrantes/i.test(MED.nombre||'') && typeof LOGO_IMG_B64!=='undefined'; }
+/* logo y frase del consultorio personal SOLO en el usuario del Dr. Julio (B.) */
+function esJulioMED(){ return /\bjulio\b.*\bbarrantes\b/i.test(MED.nombre||'') && typeof LOGO_IMG_B64!=='undefined'; }
 function medLinea(){ return [!esJulioMED()&&MED.esp, MED.minsa&&('Cód. MINSA '+MED.minsa), MED.tel&&('Tel. '+MED.tel)].filter(Boolean).join('  ·  '); }
 function firmaMed(){
   if(YO && YO.firma && YO.firma.src) return {src:YO.firma.src, tipo:YO.firma.src.indexOf('image/png')>0?'PNG':'JPEG', w:YO.firma.w, h:YO.firma.h};
-  if(YO && /julio barrantes/i.test(YO.nombre||'') && typeof SIG_B64!=='undefined') return {src:SIG_B64, tipo:'PNG', w:1170, h:383};
+  if(YO && /\bjulio\b.*\bbarrantes\b/i.test(YO.nombre||'') && typeof SIG_B64!=='undefined') return {src:SIG_B64, tipo:'PNG', w:1170, h:383};
   return null;
 }
 
@@ -5996,12 +6023,108 @@ async function verAdjunto(pid, id){
   }catch(e){ if(w) w.close(); alert('No se pudo abrir. Revisá el internet.'); }
 }
 
+/* ================= MI PERFIL: cada usuario cambia sus datos, su foto, su firma y su contraseña ================= */
+function partirNombre(m){
+  if(m && (m.primerNombre || m.primerApellido)) return {tit:m.titulo||'', pn:m.primerNombre||'', sn:m.segundoNombre||'', pa:m.primerApellido||'', sa:m.segundoApellido||''};
+  let n=String((m&&m.nombre)||'').trim(), tit='';
+  const t=n.match(/^(Dr|Dra|Lic|MSc|Enf|Téc)\.\s*/); if(t){ tit=t[1]+'.'; n=n.slice(t[0].length); }
+  const w=n.split(/\s+/).filter(Boolean);
+  if(w.length<=1) return {tit, pn:w[0]||'', sn:'', pa:'', sa:''};
+  if(w.length===2) return {tit, pn:w[0], sn:'', pa:w[1], sa:''};
+  if(w.length===3) return {tit, pn:w[0], sn:'', pa:w[1], sa:w[2]};
+  return {tit, pn:w[0], sn:w[1], pa:w[2], sa:w.slice(3).join(' ')};
+}
+function unirNombre(x){ return [x.tit, x.pn, x.sn, x.pa, x.sa].map(s=>String(s||'').trim()).filter(Boolean).join(' '); }
+function avatarHTML(m, cls){
+  const ini=String((m&&m.nombre)||'?').replace(/^(Dr|Dra|Lic|MSc|Enf|Téc)\.\s*/,'').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+  return m && m.foto? `<img class="${cls||'av-foto'}" src="${m.foto}" alt="">` : `<span class="${cls||'av-foto'} av-ini">${esc(ini)}</span>`;
+}
+function pintarBotonPerfil(){ const b=$id('btnPerfil'); if(!b) return; b.classList.toggle('hidden', !YO); if(YO) b.innerHTML=avatarHTML(YO,'av-mini'); }
+
+function pintarPerfil(){
+  if(!YO) return;
+  const x=partirNombre(YO);
+  const t=$id('pf_tit'); if(!t.options.length) t.innerHTML='<option value="">—</option>'+TITULOS.map(v=>`<option>${v}</option>`).join('');
+  t.value=x.tit; $id('pf_pn').value=x.pn; $id('pf_sn').value=x.sn; $id('pf_pa').value=x.pa; $id('pf_sa').value=x.sa;
+  $id('pf_esp').value=YO.especialidad||''; $id('pf_sub').value=YO.subespecialidad||''; $id('pf_cod').value=YO.codigo||'';
+  $id('pf_tel').value=YO.tel||''; $id('pf_correo').value=YO.correo||'';
+  $id('pf_fotoVer').innerHTML=avatarHTML(YO,'av-grande');
+  $id('pf_quitarFoto').classList.toggle('hidden', !YO.foto);
+  $id('perfilRol').textContent = esRecep()? 'Recepción' : (YO.admin? 'Administrador' : 'Médico');
+  document.querySelectorAll('.pf-medico').forEach(e=>e.classList.toggle('hidden', esRecep()));
+  const f=firmaMed();
+  $id('pf_firmaVer').innerHTML = f? '<img src="'+(String(f.src).startsWith('data:')? f.src : 'data:image/png;base64,'+f.src)+'" style="max-width:220px;max-height:80px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px">' : '<span class="muted">Sin firma todavía.</span>';
+  pintarBotonPerfil();
+}
+function guardarPerfil(extra){
+  const m=Object.assign({}, FULL.medicos[YO.id]||YO, extra||{});
+  if(modoGoogle()) delete m.pinHash;
+  if(extra && extra.pinHash) m.pinHash=extra.pinHash;
+  FULL.medicos[YO.id]=m; FULL.medPend[YO.id]=Date.now();
+  const ph=YO.pinHash;
+  YO=Object.assign({}, m, {pinHash: (!modoGoogle() && m.pinHash)? m.pinHash : ph});
+  guardarSesion(); actualizarMED(); pintarCabecera(); guardarFull(); if(modoGoogle()) sincronizar();
+  pintarPerfil();
+}
+function guardarMisDatos(){
+  const c=$id('pf_correo').value.trim().toLowerCase();
+  const x={tit:$id('pf_tit').value, pn:$id('pf_pn').value.trim(), sn:$id('pf_sn').value.trim(), pa:$id('pf_pa').value.trim(), sa:$id('pf_sa').value.trim()};
+  if(!x.pn || !x.pa) return alert('Escribí al menos tu primer nombre y tu primer apellido.');
+  if(!correoValido(c)) return alert('Escribí bien tu correo (ej. nombre@gmail.com).');
+  if(!correoLibre(c, YO.id)) return alert('Ese correo ya lo tiene otro usuario.');
+  const antes=YO.nombre;
+  guardarPerfil({nombre:unirNombre(esRecep()? Object.assign({},x,{tit:''}) : x), titulo:esRecep()?'':x.tit, primerNombre:x.pn, segundoNombre:x.sn, primerApellido:x.pa, segundoApellido:x.sa,
+    especialidad:esRecep()? (YO.especialidad||'') : $id('pf_esp').value.trim(), subespecialidad:esRecep()? '' : $id('pf_sub').value.trim(),
+    codigo:esRecep()? '' : $id('pf_cod').value.trim(), tel:$id('pf_tel').value.trim(), correo:c});
+  registrar('Cambió su perfil', antes!==YO.nombre? antes+' → '+YO.nombre : '');
+  toast('Información guardada ✓');
+}
+function subirFotoPerfil(ev){
+  const f=ev.target.files && ev.target.files[0]; ev.target.value=''; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ const img=new Image(); img.onload=()=>{
+    const s=Math.min(img.width,img.height), c=document.createElement('canvas'); c.width=c.height=240;
+    c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,240,240);   // recorte cuadrado al centro
+    guardarPerfil({foto:c.toDataURL('image/jpeg',0.8)}); toast('Foto de perfil guardada ✓');
+  }; img.src=r.result; };
+  r.readAsDataURL(f);
+}
+function quitarFotoPerfil(){ if(!confirm('¿Quitar tu foto de perfil?')) return; guardarPerfil({foto:null}); }
+const _pintarCabeceraPf=pintarCabecera;
+pintarCabecera=function(){ const r=_pintarCabeceraPf.apply(this, arguments); pintarBotonPerfil(); return r; };
+const _showViewPf=showView;
+showView=function(v){ _showViewPf(v); if(v==='perfil') pintarPerfil(); };
+
+/* ---------- formulario de Médicos: nombre por partes, también para los nuevos ---------- */
+function mNombreCargar(m){ const x=partirNombre(m||{}); $id('m_pn').value=x.pn; $id('m_sn').value=x.sn; $id('m_pa').value=x.pa; $id('m_sa').value=x.sa; }
+const _editarMedicoPf=editarMedico;
+editarMedico=function(id){ const r=_editarMedicoPf(id); mNombreCargar(FULL.medicos[id]); return r; };
+const _limpiarMedicoPf=limpiarMedico;
+limpiarMedico=function(){ const r=_limpiarMedicoPf(); try{ mNombreCargar({}); }catch(e){} return r; };
+const _guardarMedicoPf=guardarMedico;
+guardarMedico=async function(){
+  const x={tit:'', pn:$id('m_pn').value.trim(), sn:$id('m_sn').value.trim(), pa:$id('m_pa').value.trim(), sa:$id('m_sa').value.trim()};
+  if(!x.pn || !x.pa) return alert('Escribí al menos el primer nombre y el primer apellido.');
+  $id('m_nombre').value=unirNombre(x);   // el título se agrega al guardar
+  const correo=$id('m_correo').value.trim().toLowerCase(), id0=editMed;
+  const r=await _guardarMedicoPf();
+  const m=id0? FULL.medicos[id0] : medicosLista().find(z=>correoDe(z)===correo);
+  if(m){ Object.assign(m, {primerNombre:x.pn, segundoNombre:x.sn, primerApellido:x.pa, segundoApellido:x.sa}); FULL.medPend[m.id]=Date.now(); guardarFull(); }
+  return r;
+};
+
 ojitos();
 arrancar();
 
 </script>
 <template id="instrucciones">
   <p class="ins-intro">Expediente clínico de la Clínica Seniors: cada persona entra con su correo y su contraseña, y todo se guarda en la base de datos de la clínica.</p>
+  <h3>👤 Mi perfil</h3>
+  <ol>
+    <li>Tocá tu foto o tus iniciales arriba a la derecha.</li>
+    <li>Cambiá tu nombre, especialidad, código MINSA (vacío = no sale), teléfono o correo y tocá <b>Guardar información</b>.</li>
+    <li>Ahí mismo subís tu foto de perfil, tu firma para los PDF y cambiás tu contraseña.</li>
+  </ol>
   <h3>📨 Mensajes a los pacientes</h3>
   <ul>
     <li><b>Correos:</b> salen solos al agendar la cita, 7 días antes y 1 día antes, a los pacientes que tienen correo.</li>

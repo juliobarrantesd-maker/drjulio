@@ -216,7 +216,8 @@ function aplicarServidor(r){
     if(c) mergePat(c, ip); else { FULL.patients.push(ip); porId[ip.id]=ip; }
   });
   if(r.medicos){
-    const vienen={}; r.medicos.forEach(m=>{ vienen[m.id]=1; if(!(FULL.medPend||{})[m.id]) FULL.medicos[m.id]=m; });
+    // lo que el servidor no manda (foto, nombre por partes en servidores viejos) se conserva
+    const vienen={}; r.medicos.forEach(m=>{ vienen[m.id]=1; if(!(FULL.medPend||{})[m.id]){ const ant=FULL.medicos[m.id]||{}; const n=Object.assign({}, m); ['foto','titulo','primerNombre','segundoNombre','primerApellido','segundoApellido','subespecialidad'].forEach(k=>{ if(n[k]===undefined && ant[k]!==undefined) n[k]=ant[k]; }); FULL.medicos[m.id]=n; } });
     // el que ya no está en el servidor (lo borraron) se marca borrado aquí también
     Object.keys(FULL.medicos).forEach(id=>{ if(!vienen[id] && !(FULL.medPend||{})[id]) FULL.medicos[id].eliminado=true; });
     FULL.medVer=r.medVer;

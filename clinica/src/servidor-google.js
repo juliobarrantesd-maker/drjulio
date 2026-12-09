@@ -119,7 +119,8 @@ function guardarMedico(M, m) {
 }
 function publico(m) {
   return { id: m.id, nombre: m.nombre, usuario: m.usuario, especialidad: m.especialidad || '', subespecialidad: m.subespecialidad || '', titulo: m.titulo || '', codigo: m.codigo || '',
-    tel: m.tel || '', correo: m.correo || '', admin: !!m.admin, rol: m.rol || 'medico', activo: m.activo !== false, pendiente: !!m.pendiente, firma: m.firma || null };
+    tel: m.tel || '', correo: m.correo || '', admin: !!m.admin, rol: m.rol || 'medico', activo: m.activo !== false, pendiente: !!m.pendiente, firma: m.firma || null, foto: m.foto || null,
+    primerNombre: m.primerNombre || '', segundoNombre: m.segundoNombre || '', primerApellido: m.primerApellido || '', segundoApellido: m.segundoApellido || '' };
 }
 function porCorreo(M, c) {
   c = String(c || '').trim().toLowerCase(); if (!c) return null;
@@ -348,7 +349,7 @@ function atender(d) {
       if (m.id === yo.id) n.admin = true;
     } else if (m.id === yo.id && ant) {
       for (k in ant) n[k] = ant[k];
-      ['tel', 'correo', 'firma', 'pinHash'].forEach(function (c) { if (m[c] !== undefined) n[c] = m[c]; });
+      ['tel', 'correo', 'firma', 'pinHash', 'foto', 'nombre', 'titulo', 'primerNombre', 'segundoNombre', 'primerApellido', 'segundoApellido', 'codigo', 'especialidad', 'subespecialidad'].forEach(function (c) { if (m[c] !== undefined) n[c] = m[c]; });
     } else return;
     if (!n.pinHash) return;
     guardarMedico(M, n); medCambio = true;
