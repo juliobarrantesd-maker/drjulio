@@ -19,11 +19,11 @@ CABECERA = r'''<script>
   yo=yo||{};
   window.CM={ nombre:yo.nombre||'Clínica Seniors', minsa:yo.codigo||'', tel:yo.tel||'(505) 2222-3467', correo:yo.correo||'',
     esp:[yo.especialidad,yo.subespecialidad].filter(Boolean).join(' · '), firma:(yo.firma&&yo.firma.src)?yo.firma:null,
-    esJulio:/julio barrantes/i.test(yo.nombre||'') };
+    esJulio:/\bjulio\b.*\bbarrantes\b/i.test(yo.nombre||'') };
 })();
 var CL_LOGO='data:image/jpeg;base64,__LOGO__';
 var CM_BLANCO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=';
-/* Logo y frase: los del Dr. Julio Barrantes SOLO en su usuario; los demás, logo Seniors y "Un nuevo concepto en salud" */
+/* Logo y frase: los del Dr. Julio (B.) SOLO en su usuario; los demás, logo Seniors y "Un nuevo concepto en salud" */
 CM.lema = CM.esJulio? 'Medicina sencilla para tu salud y tu azúcar.' : 'Un nuevo concepto en salud';
 function CM_PROPIO(){ return CM.esJulio && typeof LOGO_IMG_B64!=='undefined'; }
 function CM_LOGO(){ return CM_PROPIO()? LOGO_IMG_B64 : CL_LOGO; }
@@ -104,7 +104,7 @@ def construir_una(origen, destino, logo_b64):
     h = h.replace('(383/1170)', 'CM_FIRMA_AR()')
     # botón actualizar y colores de la clínica
     h = h.replace('data-cache="drjulio-"', 'data-cache="clinica-"')
-    for verde, azul in [('#0f4c4c','#0b3a6e'), ('#1c7373','#1f5fa8'), ('#5fa8a3','#6a9fd4'), ('15,76,76','11,58,110'), ('28,115,115','31,95,168')]:
+    for verde, azul in [('#0c3d3d','#082c55'), ('#0f4c4c','#0b3a6e'), ('#1c7373','#1f5fa8'), ('#5fa8a3','#6a9fd4'), ('15,76,76','11,58,110'), ('28,115,115','31,95,168')]:
         h = h.replace(verde, azul)
     # los datos del médico se agregan AL FINAL, para que los reemplazos de arriba no los toquen
     h = h.replace('<head>', '<head>\n' + CABECERA.replace('__LOGO__', logo_b64), 1)
