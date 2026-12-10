@@ -129,7 +129,6 @@ function empezarSesion(silencioso){
   if(!silencioso) setTimeout(avisosAlEntrar, 600);
   actualizarMED(); pintarCabecera();
   ['navMedicos','navActividad','filtroMedBox'].forEach(id=>{ const el=$id(id); if(el) el.classList.toggle('hidden', !YO.admin); });
-  $id('navMensajes').classList.toggle('hidden', !(YO.admin || esRecep()));
   $id('autoCard').classList.add('hidden');   // los recordatorios los manda el servidor de la clínica
   pintarAvisoRec();
   document.body.classList.toggle('rol-recep', esRecep());
@@ -512,13 +511,12 @@ const _showViewOrig=showView;
 showView=function(v){
   if(!YO) return;
   if((v==='medicos'||v==='actividad') && !YO.admin) v='pacientes';
-  if(v==='mensajes' && !YO.admin && !esRecep()) v='pacientes';
-  if(esRecep() && v!=='citas' && v!=='ajustes' && v!=='mensajes' && v!=='avisos') v='citas';
+  if(v==='mensajes') v='ajustes';
+  if(esRecep() && v!=='citas' && v!=='ajustes' && v!=='avisos') v='citas';
   _showViewOrig(v);
   if(v==='medicos'){ pintarMedicos(); limpiarMedico(); }
   if(v==='actividad'){ pintarResumen(); pintarActividad(); if(modoGoogle()) sincronizar(); }
-  if(v==='ajustes'){ pintarPerfil(); pintarGoogle(); }
-  if(v==='mensajes'){ pintarAvisoRec(); try{ cargarPlantilla(); }catch(e){} }
+  if(v==='ajustes'){ pintarPerfil(); pintarGoogle(); pintarSMS(); }
   if(v==='pacientes') prepararFiltroMedico();
 };
 const _renderPatientsOrig=renderPatients;
@@ -590,7 +588,7 @@ function avisoPruebaSMS(r){
 function pintarSMS(){
   const el=$id('smsCard'); if(!el) return;
   el.classList.toggle('hidden', !(YO && (YO.admin || esRecep()) && modoGoogle()));
-  const est=$id('smsEstado'); if(est) est.innerHTML = FULL.smsActivo? '<div class="alert alert-info" style="font-size:13px">✅ <b>Activado.</b> Los mensajes salen solos del teléfono de la clínica: al agendar, 7 días antes y 1 día antes. <a href="#" onclick="quitarSMS();return false">Apagar</a></div>' : '<div class="alert alert-warn" style="font-size:13px">Todavía no está activado. Seguí los 3 pasos (una sola vez).</div>';
+  const est=$id('smsEstado'); if(est) est.innerHTML = FULL.smsActivo? '<div class="alert alert-info" style="font-size:13px">✅ <b>Teléfono conectado.</b> Los mensajes salen solos: al agendar, 7 días antes y 1 día antes. <a href="#" onclick="quitarSMS();return false">Desconectar</a></div>' : '<div class="alert alert-warn" style="font-size:13px">⏳ <b>Todavía no conectado:</b> hasta que lo conectés, no sale ningún mensaje de texto.</div>';
 }
 function pintarAvisoRec(){
   pintarSMS();
