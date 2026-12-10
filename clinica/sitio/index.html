@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Clínica Seniors — Clínica familiar y geriátrica en Managua</title>
+<meta name="description" content="Clínica Seniors, Managua: medicina general, geriatría, medicina interna, diabetología, pediatría y más especialidades, con laboratorio, ultrasonido, electrocardiograma y farmacia en un mismo lugar. Agende por WhatsApp.">
+<meta property="og:title" content="Clínica Seniors — Un nuevo concepto en salud">
+<meta property="og:description" content="Atención médica para toda la familia, con especial dedicación al adulto mayor. Especialistas, laboratorio, ultrasonido y farmacia en Managua.">
+<meta property="og:image" content="logo.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b3a6e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+/* El personal de la clínica que ya entró al expediente, o que lo tiene instalado en el teléfono, sigue directo al expediente. */
+(function(){
+  try{
+    if(/[?&]sitio/.test(location.search)) return;
+    var instalada = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    var sesion = localStorage.getItem('clin_sesion_recordada') || sessionStorage.getItem('clin_sesion');
+    if(instalada || sesion || /conectar=/.test(location.hash)) location.replace('expediente/' + location.hash);
+  }catch(e){}
+})();
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"MedicalClinic","name":"Clínica Seniors","slogan":"Un nuevo concepto en salud",
+ "address":{"@type":"PostalAddress","streetAddress":"De Tica Bus ½ cuadra al norte","addressLocality":"Managua","addressCountry":"NI"},
+ "telephone":"+505 2222 3467","url":"https://clinicaseniors.github.io/","image":"https://clinicaseniors.github.io/logo.jpg",
+ "medicalSpecialty":["Geriatric","PrimaryCare","InternalMedicine","Endocrine","Pediatric","Gynecologic","Dermatology","Urologic","Otolaryngologic","Psychiatric","Radiography","PhysicalTherapy","DietNutrition"]}
+</script>
+<style>
+:root{
+  --azul:#0b3a6e; --azul2:#1f5fa8; --celeste:#3fb4c6; --celeste-s:#e6f6f8; --rosa:#c983b8; --rosa-s:#f8edf5; --naranja:#f0a93c; --naranja-s:#fdf3e2;
+  --tinta:#1d2b3a; --suave:#5b6878; --linea:#e3e8ee; --fondo:#f7f9fb; --blanco:#fff; --verde-wa:#1fa855;
+  --sombra:0 2px 6px rgba(11,58,110,.06),0 12px 32px rgba(11,58,110,.08); --radio:18px; --t:17px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:var(--t)}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--tinta);background:var(--blanco);line-height:1.6;-webkit-text-size-adjust:100%}
+a{color:var(--azul2)}
+img{max-width:100%;display:block}
+.cont{max-width:1160px;margin:0 auto;padding:0 20px}
+.saltar{position:absolute;left:-999px;top:8px;background:var(--azul);color:#fff;padding:10px 14px;border-radius:10px;z-index:99}
+.saltar:focus{left:8px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;color:var(--azul);margin:0 0 .5em}
+h1{font-size:clamp(2rem,5vw,3.2rem)} h2{font-size:clamp(1.6rem,3.6vw,2.3rem)} h3{font-size:1.15rem;font-family:inherit;color:var(--tinta)}
+p{margin:0 0 1em}
+.sub{color:var(--suave);font-size:1.05rem;max-width:640px}
+section{padding:72px 0}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-weight:700;font-size:1rem;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s, box-shadow .15s;font-family:inherit}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--sombra)}
+.btn-wa{background:var(--verde-wa);color:#fff}
+.btn-azul{background:var(--azul);color:#fff}
+.btn-borde{border-color:var(--azul);color:var(--azul);background:#fff}
+.btn svg{width:22px;height:22px}
+
+/* barra de arriba */
+.franja{background:var(--azul);color:#fff;font-size:.82rem}
+.franja .cont{display:flex;gap:18px;justify-content:space-between;align-items:center;padding-top:7px;padding-bottom:7px;flex-wrap:wrap}
+.franja a{color:#fff;text-decoration:none}
+.tam{display:flex;gap:6px;align-items:center}
+.tam button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:3px 9px;font-weight:700;cursor:pointer;font-size:.85rem}
+header.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--linea)}
+header.nav .cont{display:flex;align-items:center;gap:20px;padding-top:10px;padding-bottom:10px}
+.marca img{height:46px;width:auto}
+.menu{display:flex;gap:4px;margin-left:auto;align-items:center}
+.menu a{padding:8px 12px;border-radius:10px;text-decoration:none;color:var(--tinta);font-weight:600;font-size:.92rem}
+.menu a:hover{background:var(--fondo)}
+.menu .btn{padding:10px 16px;font-size:.92rem;margin-left:6px}
+.hamb{display:none;margin-left:auto;background:none;border:1px solid var(--linea);border-radius:10px;padding:8px 12px;font-size:1.1rem;cursor:pointer}
+@media (max-width:920px){
+  .hamb{display:block}
+  .menu{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;padding:10px 20px 18px;border-bottom:1px solid var(--linea);box-shadow:var(--sombra)}
+  .menu.abierto{display:flex} .menu a{padding:12px} .menu .btn{justify-content:center;margin:8px 0 0}
+}
+
+/* portada */
+.portada{background:linear-gradient(160deg,#fff 0%,var(--celeste-s) 55%,var(--rosa-s) 100%);padding:64px 0 48px;overflow:hidden}
+.portada .cont{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.etiqueta{display:inline-block;background:#fff;color:var(--azul2);border:1px solid var(--linea);padding:6px 14px;border-radius:999px;font-size:.85rem;font-weight:700;margin-bottom:16px}
+.portada p.sub{font-size:1.15rem}
+.acciones{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 22px}
+.marcas{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.marcas li{display:flex;gap:10px;align-items:center;color:var(--tinta);font-weight:600}
+.marcas li span{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#fff;align-items:center;justify-content:center;color:var(--celeste);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tarjeta-logo{background:#fff;border-radius:28px;padding:34px;box-shadow:var(--sombra);text-align:center}
+.tarjeta-logo img{margin:0 auto 14px;max-width:360px;width:100%}
+.etapas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.etapas span{font-size:.85rem;padding:6px 12px;border-radius:999px;background:var(--fondo);color:var(--suave);font-style:italic}
+.etapas span:last-child{background:var(--rosa-s);color:#8a3f78;font-weight:700}
+@media (max-width:860px){ .portada .cont{grid-template-columns:1fr} .tarjeta-logo{order:-1;padding:22px} .tarjeta-logo img{max-width:260px} }
+
+.rapidos{margin-top:-28px;position:relative;z-index:2}
+.rapidos .grid{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid var(--linea);border-radius:var(--radio);box-shadow:var(--sombra);overflow:hidden}
+.rapidos a{display:flex;gap:14px;align-items:center;padding:20px;text-decoration:none;color:var(--tinta);border-right:1px solid var(--linea)}
+.rapidos a:last-child{border-right:0}
+.rapidos a:hover{background:var(--fondo)}
+.ico{flex:none;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.ico svg{width:24px;height:24px}
+.i-ce{background:var(--celeste-s);color:#16889a} .i-ro{background:var(--rosa-s);color:#9a4d88} .i-na{background:var(--naranja-s);color:#b8761a} .i-az{background:#e7eef8;color:var(--azul2)}
+.rapidos b{display:block} .rapidos small{color:var(--suave)}
+@media (max-width:860px){ .rapidos .grid{grid-template-columns:1fr 1fr} .rapidos a:nth-child(2){border-right:0} .rapidos a:nth-child(-n+2){border-bottom:1px solid var(--linea)} }
+@media (max-width:480px){ .rapidos .grid{grid-template-columns:1fr} .rapidos a{border-right:0;border-bottom:1px solid var(--linea)} }
+
+/* nosotros */
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+@media (max-width:860px){ .dos{grid-template-columns:1fr} }
+.valores{display:grid;gap:14px}
+.valor{display:flex;gap:14px;background:var(--fondo);border-radius:var(--radio);padding:18px}
+.valor b{display:block;color:var(--azul)}
+
+/* especialidades */
+.fondo{background:var(--fondo)}
+.esp-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.buscar{position:relative;min-width:280px;flex:0 1 360px}
+.buscar input{width:100%;padding:14px 18px 14px 46px;border:1px solid var(--linea);border-radius:999px;font-size:1rem;font-family:inherit;background:#fff}
+.buscar svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;color:var(--suave)}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.filtros button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:9px 16px;font-size:.92rem;font-weight:600;cursor:pointer;color:var(--tinta);font-family:inherit}
+.filtros button.on{background:var(--azul);border-color:var(--azul);color:#fff}
+.filtros span{opacity:.6;margin-left:4px}
+.esp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:920px){ .esp-grid{grid-template-columns:1fr 1fr} } @media (max-width:560px){ .esp-grid{grid-template-columns:1fr} }
+.esp{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:20px;display:flex;gap:14px;align-items:flex-start}
+.esp h3{margin:2px 0 4px} .esp p{margin:0;color:var(--suave);font-size:.95rem}
+.esp a{font-size:.88rem;font-weight:700;text-decoration:none;display:inline-block;margin-top:8px}
+.nada{display:none;text-align:center;color:var(--suave);padding:20px}
+
+/* diagnóstico */
+.serv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:26px}
+@media (max-width:1000px){ .serv-grid{grid-template-columns:repeat(3,1fr)} } @media (max-width:640px){ .serv-grid{grid-template-columns:1fr 1fr} } @media (max-width:420px){ .serv-grid{grid-template-columns:1fr} }
+.serv{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:22px;text-align:left}
+.serv .ico{margin-bottom:12px} .serv p{color:var(--suave);font-size:.93rem;margin:0}
+
+/* proceso */
+.pasos{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:28px;counter-reset:p}
+@media (max-width:920px){ .pasos{grid-template-columns:1fr 1fr} } @media (max-width:520px){ .pasos{grid-template-columns:1fr} }
+.paso{position:relative;padding:22px 20px 20px;border-radius:var(--radio);background:linear-gradient(180deg,#fff,var(--fondo));border:1px solid var(--linea)}
+.paso::before{counter-increment:p;content:counter(p);display:flex;width:36px;height:36px;border-radius:50%;background:var(--azul);color:#fff;font-weight:800;align-items:center;justify-content:center;margin-bottom:12px}
+.paso p{color:var(--suave);font-size:.94rem;margin:0}
+
+/* llamado */
+.llamado{background:linear-gradient(120deg,var(--azul),var(--azul2));color:#fff;border-radius:28px;padding:44px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.llamado h2{color:#fff} .llamado p{color:#dfe8f5;margin:0}
+.llamado .btn-borde{background:transparent;border-color:#fff;color:#fff}
+
+/* preguntas */
+.faq details{background:#fff;border:1px solid var(--linea);border-radius:14px;margin-bottom:10px;padding:0 20px}
+.faq summary{cursor:pointer;font-weight:700;padding:18px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--azul2)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{color:var(--suave);margin:0 0 18px}
+
+/* cita */
+.cita{display:grid;grid-template-columns:1.2fr .8fr;gap:28px}
+@media (max-width:860px){ .cita{grid-template-columns:1fr} }
+form.caja{background:#fff;border:1px solid var(--linea);border-radius:22px;padding:26px;box-shadow:var(--sombra)}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:520px){ .fila{grid-template-columns:1fr} }
+label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--linea);border-radius:12px;font-size:1rem;font-family:inherit;background:#fff;color:var(--tinta)}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--celeste-s);border-color:var(--celeste)}
+.nota{font-size:.85rem;color:var(--suave);margin-top:12px}
+.contacto{display:grid;gap:12px;align-content:start}
+.dato{display:flex;gap:14px;align-items:flex-start;background:var(--fondo);border-radius:16px;padding:16px}
+.dato b{display:block} .dato a{text-decoration:none;font-weight:700}
+.mapa{border:0;width:100%;height:240px;border-radius:16px}
+
+footer{background:#0a2440;color:#c7d3e2;padding:48px 0 24px;margin-top:20px}
+footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px}
+@media (max-width:860px){ footer .cols{grid-template-columns:1fr 1fr} } @media (max-width:520px){ footer .cols{grid-template-columns:1fr} }
+footer h4{color:#fff;margin:0 0 10px;font-size:1rem}
+footer a{color:#c7d3e2;text-decoration:none;display:block;padding:3px 0}
+footer a:hover{color:#fff}
+.flogo{background:#fff;border-radius:14px;padding:10px 14px;display:inline-block;margin-bottom:12px} .flogo img{height:44px}
+.legal{border-top:1px solid rgba(255,255,255,.12);margin-top:30px;padding-top:18px;font-size:.85rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.emerg{color:#ffd9a8}
+
+.flotante{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;width:60px;height:60px;border-radius:50%;background:var(--verde-wa);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.flotante svg{width:32px;height:32px}
+.aparecer{opacity:0;transform:translateY(16px);transition:opacity .6s, transform .6s}
+.aparecer.visto{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){ .aparecer{opacity:1;transform:none;transition:none} html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<div class="franja"><div class="cont">
+  <span>📍 De Tica Bus ½ c. al norte, Managua · <a href="tel:+50522223467">☎ (505) 2222 3467</a></span>
+  <span class="tam" aria-label="Tamaño de letra">Letra <button type="button" onclick="letra(-1)" aria-label="Letra más pequeña">A−</button><button type="button" onclick="letra(1)" aria-label="Letra más grande">A+</button></span>
+</div></div>
+
+<header class="nav"><div class="cont" style="position:relative">
+  <a class="marca" href="#inicio" aria-label="Clínica Seniors, inicio"><img src="logo.jpg" alt="Clínica Seniors — Un nuevo concepto en salud"></a>
+  <button class="hamb" type="button" aria-label="Abrir menú" aria-expanded="false" onclick="menu(this)">☰</button>
+  <nav class="menu" id="menu" aria-label="Menú principal">
+    <a href="#nosotros">Nosotros</a><a href="#especialidades">Especialidades</a><a href="#diagnostico">Exámenes y farmacia</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto</a>
+    <a class="btn btn-wa" href="#cita">Agendar cita</a>
+  </nav>
+</div></header>
+
+<main id="contenido">
+<section class="portada" id="inicio"><div class="cont">
+  <div class="aparecer">
+    <span class="etiqueta">Clínica familiar y geriátrica en Managua</span>
+    <h1>Cuidamos su salud en cada etapa de la vida.</h1>
+    <p class="sub">Médicos generales y especialistas, laboratorio, ultrasonido, electrocardiograma y farmacia en un mismo lugar. Atendemos a niños, adultos y, con especial dedicación, a nuestros adultos mayores.</p>
+    <div class="acciones">
+      <a class="btn btn-wa" href="#cita" data-wa><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1c-.2.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>Agendar por WhatsApp</a>
+      <a class="btn btn-borde" href="#especialidades">Ver especialidades</a>
+    </div>
+    <ul class="marcas">
+      <li><span>✓</span>Médicos generales y especialistas</li>
+      <li><span>✓</span>Laboratorio, ultrasonido y electrocardiograma en la clínica</li>
+      <li><span>✓</span>Farmacia dentro de la clínica</li>
+    </ul>
+  </div>
+  <div class="tarjeta-logo aparecer">
+    <img src="logo.jpg" alt="Logotipo de Clínica Seniors">
+    <div class="etapas"><span>Infancia</span><span>Niñez</span><span>Juventud</span><span>Adultez</span><span>Adulto mayor</span></div>
+  </div>
+</div></section>
+
+<div class="rapidos"><div class="cont"><div class="grid">
+  <a href="#cita"><span class="ico i-ce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15h3"/></svg></span><span><b>Agendar una cita</b><small>Le respondemos por WhatsApp</small></span></a>
+  <a href="#diagnostico"><span class="ico i-ro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7 15h10"/></svg></span><span><b>Exámenes y ultrasonidos</b><small>En la misma clínica</small></span></a>
+  <a href="tel:+50522223467"><span class="ico i-na"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><span><b>Llamar a la clínica</b><small>(505) 2222 3467</small></span></a>
+  <a href="https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Seniors+Managua" target="_blank" rel="noopener"><span class="ico i-az"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><b>Cómo llegar</b><small>Abrir en Google Maps</small></span></a>
+</div></div></div>
+
+<section id="nosotros"><div class="cont dos">
+  <div class="aparecer">
+    <h2>Un espacio de salud cercano, humano y profesional</h2>
+    <p class="sub">En Clínica Seniors brindamos atención médica de calidad en cada etapa de la vida, desde la infancia hasta el adulto mayor.</p>
+    <p>Queremos que cada miembro de su familia encuentre aquí a un médico que lo conozca, lo escuche y le explique. Nuestros profesionales trabajan de forma coordinada: si su caso necesita otro especialista, su médico lo consulta con él y su expediente lo acompaña, sin que usted tenga que contar todo de nuevo.</p>
+  </div>
+  <div class="valores aparecer">
+    <div class="valor"><span class="ico i-ce">🤝</span><div><b>Cercano</b>Le atendemos con tiempo y por su nombre.</div></div>
+    <div class="valor"><span class="ico i-ro">💗</span><div><b>Humano</b>Incluimos a la familia y a quien cuida al paciente.</div></div>
+    <div class="valor"><span class="ico i-na">🩺</span><div><b>Profesional</b>Especialistas capacitados y diagnóstico en el mismo lugar.</div></div>
+    <div class="valor"><span class="ico i-az">📋</span><div><b>Coordinado</b>Un expediente clínico electrónico compartido entre sus médicos.</div></div>
+  </div>
+</div></section>
+
+<section class="fondo" id="especialidades"><div class="cont">
+  <div class="esp-cab">
+    <div><h2>Especialidades médicas</h2><p class="sub" style="margin:0">Toda la familia se atiende en un solo lugar. Busque por especialidad o por síntoma.</p></div>
+    <div class="buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="buscaEsp" type="search" placeholder="Ej: azúcar, rodilla, memoria, piel…" aria-label="Buscar especialidad o síntoma" oninput="pintarEsp()"></div>
+  </div>
+  <div class="filtros" id="filtros" role="tablist"></div>
+  <div class="esp-grid" id="espGrid"></div>
+  <p class="nada" id="espNada">No encontramos esa especialidad. <a href="#cita">Escríbanos</a> y le orientamos.</p>
+</div></section>
+
+<section id="diagnostico"><div class="cont">
+  <h2>Exámenes y farmacia en la misma visita</h2>
+  <p class="sub">Le hacemos los exámenes que indica su médico sin que tenga que ir a otro lugar, y sale con su tratamiento desde nuestra farmacia.</p>
+  <div class="serv-grid">
+    <div class="serv aparecer"><span class="ico i-ce">🧪</span><h3>Laboratorio clínico</h3><p>Exámenes de sangre, orina y perfiles completos.</p></div>
+    <div class="serv aparecer"><span class="ico i-ro">🩻</span><h3>Ultrasonido</h3><p>Abdominal, obstétrico, renal, tiroideo y más.</p></div>
+    <div class="serv aparecer"><span class="ico i-na">💓</span><h3>Electrocardiograma</h3><p>Evaluación del ritmo y la actividad del corazón.</p></div>
+    <div class="serv aparecer"><span class="ico i-az">⏱️</span><h3>Holter de presión</h3><p>Monitoreo de su presión arterial durante 24 horas.</p></div>
+    <div class="serv aparecer"><span class="ico i-ce">💊</span><h3>Farmacia Seniors</h3><p>Los medicamentos de su receta al salir de la consulta.</p></div>
+  </div>
+</div></section>
+
+<section class="fondo"><div class="cont">
+  <h2>Le acompañamos en todo el proceso</h2>
+  <p class="sub">Trabajamos de forma interdisciplinaria: la atención no termina en la receta.</p>
+  <div class="pasos">
+    <div class="paso aparecer"><h3>Educación en salud</h3><p>Le explicamos su condición en palabras claras, a usted y a su familia.</p></div>
+    <div class="paso aparecer"><h3>Prevención</h3><p>Chequeos y controles para detectar a tiempo lo que se puede evitar.</p></div>
+    <div class="paso aparecer"><h3>Diagnóstico y tratamiento</h3><p>Un plan hecho a su medida, con los exámenes en el mismo lugar.</p></div>
+    <div class="paso aparecer"><h3>Seguimiento</h3><p>Le recordamos sus citas y controles para no perder el hilo.</p></div>
+    <div class="paso aparecer"><h3>Rehabilitación</h3><p>Fisioterapia, nutrición y psicología para recuperar su calidad de vida.</p></div>
+  </div>
+</div></section>
+
+<section><div class="cont"><div class="llamado aparecer">
+  <div><h2>¿Necesita una consulta para usted o para alguien que cuida?</h2><p>Escríbanos y le ayudamos a elegir el especialista y el horario.</p></div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-wa" href="#cita">Escribir por WhatsApp</a><a class="btn btn-borde" href="tel:+50522223467">Llamar</a></div>
+</div></div></section>
+
+<section class="fondo faq" id="preguntas"><div class="cont" style="max-width:860px">
+  <h2>Preguntas frecuentes</h2>
+  <p class="sub">Si su duda no está aquí, escríbanos por WhatsApp.</p>
+  <details><summary>¿Atienden solo a adultos mayores?</summary><p>No. Atendemos a toda la familia: niños, jóvenes y adultos. Con los adultos mayores ponemos una atención especial en la memoria, las caídas, los medicamentos y la compañía de la familia.</p></details>
+  <details><summary>¿Cómo agendo una cita?</summary><p>Llene el formulario de abajo y se abrirá WhatsApp con el mensaje listo para enviar, o llámenos al (505) 2222 3467. Le confirmamos el día, la hora y el especialista.</p></details>
+  <details><summary>¿Me recuerdan la cita?</summary><p>Sí. Si nos deja su teléfono o su correo, le enviamos un recordatorio antes de su cita.</p></details>
+  <details><summary>¿Puedo hacerme los exámenes el mismo día?</summary><p>En la mayoría de los casos sí, porque el laboratorio, el ultrasonido y el electrocardiograma están en la clínica. Pregúntenos si su examen necesita ayuno o alguna preparación.</p></details>
+  <details><summary>¿Puedo acompañar a mi familiar durante la consulta?</summary><p>Claro. Para nosotros la familia y quien cuida al paciente son parte del tratamiento.</p></details>
+  <details><summary>¿Dónde están ubicados?</summary><p>De Tica Bus ½ cuadra al norte, Managua, Nicaragua. Puede abrir la ubicación en Google Maps desde esta página.</p></details>
+</div></section>
+
+<section id="cita"><div class="cont">
+  <h2>Agende su cita</h2>
+  <p class="sub">Complete sus datos y le enviaremos a WhatsApp con el mensaje listo para enviar.</p>
+  <div class="cita">
+    <form class="caja" onsubmit="event.preventDefault();enviarCita()">
+      <div class="fila">
+        <div><label for="c_nombre">Nombre del paciente</label><input id="c_nombre" required autocomplete="name" placeholder="Nombre y apellido"></div>
+        <div><label for="c_edad">Edad</label><input id="c_edad" inputmode="numeric" placeholder="Ej: 72"></div>
+      </div>
+      <div class="fila">
+        <div><label for="c_esp">Especialidad o servicio</label><select id="c_esp"></select></div>
+        <div><label for="c_cuando">¿Cuándo le gustaría?</label><select id="c_cuando"><option>Lo antes posible</option><option>Esta semana</option><option>La próxima semana</option><option>En la mañana</option><option>En la tarde</option></select></div>
+      </div>
+      <label for="c_motivo">Motivo de la consulta (opcional)</label>
+      <textarea id="c_motivo" placeholder="Cuéntenos brevemente qué necesita"></textarea>
+      <button class="btn btn-wa" type="submit" style="margin-top:16px;width:100%;justify-content:center">Enviar solicitud por WhatsApp</button>
+      <p class="nota">Sus datos no se guardan en esta página: solo se arma el mensaje para WhatsApp.</p>
+    </form>
+    <div class="contacto" id="contacto">
+      <div class="dato"><span class="ico i-az">📍</span><div><b>Dirección</b>De Tica Bus ½ cuadra al norte, Managua, Nicaragua</div></div>
+      <div class="dato"><span class="ico i-na">☎️</span><div><b>Teléfono</b><a href="tel:+50522223467">(505) 2222 3467</a></div></div>
+      <div class="dato"><span class="ico i-ce">💬</span><div><b>WhatsApp</b><a href="https://wa.me/50577421553" target="_blank" rel="noopener">(505) 7742 1553</a></div></div>
+      <iframe class="mapa" title="Mapa de Clínica Seniors" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Cl%C3%ADnica+Seniors+Tica+Bus+Managua&output=embed"></iframe>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="cont">
+  <div class="cols">
+    <div><span class="flogo"><img src="logo.jpg" alt="Clínica Seniors"></span><p>Clínica familiar y geriátrica en Managua. Atención médica de calidad en cada etapa de la vida.</p></div>
+    <div><h4>Clínica</h4><a href="#nosotros">Nosotros</a><a href="#preguntas">Preguntas frecuentes</a><a href="#cita">Agendar cita</a></div>
+    <div><h4>Servicios</h4><a href="#especialidades">Especialidades médicas</a><a href="#diagnostico">Laboratorio y ultrasonido</a><a href="#diagnostico">Electrocardiograma y Holter</a><a href="#diagnostico">Farmacia</a></div>
+    <div><h4>Contacto</h4><a href="tel:+50522223467">(505) 2222 3467</a><a href="https://wa.me/50577421553" target="_blank" rel="noopener">WhatsApp (505) 7742 1553</a><a href="https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Seniors+Managua" target="_blank" rel="noopener">De Tica Bus ½ c. al norte</a>
+      <a href="expediente/" style="margin-top:10px">🔒 Portal del personal</a></div>
+  </div>
+  <div class="legal"><span>© <span id="anio"></span> Clínica Seniors. Un nuevo concepto en salud.</span><span class="emerg">En caso de emergencia, acuda al hospital más cercano.</span></div>
+</div></footer>
+
+<a class="flotante" href="https://wa.me/50577421553" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1c-.2.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg></a>
+
+<script>
+const WA='50577421553';
+/* especialidades: g = grupo, k = palabras para el buscador */
+const ESP=[
+ {n:'Medicina General', g:'Atención primaria', i:'🩺', c:'i-ce', d:'Consulta por síntomas nuevos, chequeos de rutina y certificados médicos.', k:'fiebre gripe tos dolor chequeo certificado'},
+ {n:'Medicina Familiar', g:'Atención primaria', i:'👨‍👩‍👧', c:'i-ce', d:'Un mismo médico que conoce la historia de toda su familia, de niños a abuelos.', k:'familia control'},
+ {n:'Pediatría', g:'Atención primaria', i:'🧒', c:'i-ce', d:'Control del niño sano, vacunas, crecimiento y enfermedades de la infancia.', k:'niño bebe vacunas recien nacido'},
+ {n:'Medicina Interna', g:'Adulto mayor y crónicas', i:'🫀', c:'i-ro', d:'Hipertensión, colesterol, tiroides y enfermedades del adulto.', k:'presion alta colesterol tiroides'},
+ {n:'Geriatría', g:'Adulto mayor y crónicas', i:'👵', c:'i-ro', d:'Memoria, caídas, movilidad y revisión de medicamentos del adulto mayor.', k:'memoria caidas olvido abuelo anciano'},
+ {n:'Diabetología', g:'Adulto mayor y crónicas', i:'🩸', c:'i-ro', d:'Control de la glucosa, ajuste del tratamiento y prevención de complicaciones.', k:'azucar diabetes glucosa insulina pie'},
+ {n:'Nutrición', g:'Adulto mayor y crónicas', i:'🥗', c:'i-ro', d:'Planes de alimentación según su edad, peso y condición de salud.', k:'dieta peso obesidad alimentacion'},
+ {n:'Fisioterapia y rehabilitación', g:'Adulto mayor y crónicas', i:'🏃', c:'i-ro', d:'Lesiones, dolor de espalda y recuperación de la movilidad.', k:'espalda rodilla dolor movilidad terapia'},
+ {n:'Ginecología', g:'Especialidades', i:'🌸', c:'i-na', d:'Salud de la mujer en todas sus etapas: controles, citología y menopausia.', k:'mujer embarazo papanicolaou menopausia'},
+ {n:'Urología', g:'Especialidades', i:'💧', c:'i-na', d:'Próstata, vías urinarias y riñones, con controles preventivos para hombres de más de 40.', k:'prostata orina riñon'},
+ {n:'Dermatología', g:'Especialidades', i:'🧴', c:'i-na', d:'Manchas, lunares, alergias y cuidado de la piel a cualquier edad.', k:'piel manchas lunares acne alergia'},
+ {n:'Otorrinolaringología', g:'Especialidades', i:'👂', c:'i-na', d:'Oído, nariz y garganta: sinusitis, pérdida de audición y mareos.', k:'oido nariz garganta sinusitis mareo'},
+ {n:'Psicología', g:'Especialidades', i:'🧠', c:'i-na', d:'Acompañamiento emocional para niños, adultos, cuidadores y adultos mayores.', k:'ansiedad depresion estres emocional'},
+ {n:'Radiología', g:'Especialidades', i:'🩻', c:'i-na', d:'Lectura e interpretación de estudios de imagen por especialistas, también en niños.', k:'rayos x ultrasonido imagen'}
+];
+const GRUPOS=['Todas','Atención primaria','Adulto mayor y crónicas','Especialidades'];
+let GRUPO='Todas';
+const sinTilde=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function pintarFiltros(){
+  document.getElementById('filtros').innerHTML=GRUPOS.map(g=>`<button type="button" role="tab" aria-selected="${g===GRUPO}" class="${g===GRUPO?'on':''}" onclick="GRUPO='${g}';pintarFiltros();pintarEsp()">${g}<span>${g==='Todas'?ESP.length:ESP.filter(e=>e.g===g).length}</span></button>`).join('');
+}
+function pintarEsp(){
+  const q=sinTilde(document.getElementById('buscaEsp').value);
+  const l=ESP.filter(e=>(GRUPO==='Todas'||e.g===GRUPO) && (!q || sinTilde(e.n+' '+e.d+' '+e.k).includes(q)));
+  document.getElementById('espGrid').innerHTML=l.map(e=>`<article class="esp"><span class="ico ${e.c}" aria-hidden="true">${e.i}</span><div><h3>${e.n}</h3><p>${e.d}</p><a href="#cita" onclick="elegirEsp('${e.n}')">Agendar con ${e.n} →</a></div></article>`).join('');
+  document.getElementById('espNada').style.display=l.length?'none':'block';
+}
+function elegirEsp(n){ document.getElementById('c_esp').value=n; }
+function enviarCita(){
+  const v=id=>document.getElementById(id).value.trim();
+  const t=`Hola, Clínica Seniors. Quisiera agendar una cita.\n\n• Paciente: ${v('c_nombre')}${v('c_edad')?'\n• Edad: '+v('c_edad'):''}\n• Especialidad: ${v('c_esp')}\n• Preferencia: ${v('c_cuando')}${v('c_motivo')?'\n• Motivo: '+v('c_motivo'):''}`;
+  window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(t),'_blank','noopener');
+}
+function menu(b){ const m=document.getElementById('menu'); const a=m.classList.toggle('abierto'); b.setAttribute('aria-expanded',a); }
+document.querySelectorAll('#menu a').forEach(a=>a.addEventListener('click',()=>document.getElementById('menu').classList.remove('abierto')));
+function letra(d){ const r=document.documentElement; let t=parseFloat(getComputedStyle(r).getPropertyValue('--t'))||17; t=Math.max(15,Math.min(23,t+d*2)); r.style.setProperty('--t',t+'px'); try{ localStorage.setItem('sitio_letra',t); }catch(e){} }
+(function(){ try{ const t=localStorage.getItem('sitio_letra'); if(t) document.documentElement.style.setProperty('--t',t+'px'); }catch(e){} })();
+document.getElementById('c_esp').innerHTML='<option>No sé, necesito orientación</option>'+ESP.map(e=>`<option>${e.n}</option>`).join('')+['Laboratorio clínico','Ultrasonido','Electrocardiograma','Holter de presión'].map(s=>`<option>${s}</option>`).join('');
+document.getElementById('anio').textContent=new Date().getFullYear();
+pintarFiltros(); pintarEsp();
+const io='IntersectionObserver' in window? new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visto'); io.unobserve(e.target); } }),{threshold:.12}) : null;
+document.querySelectorAll('.aparecer').forEach(el=>io? io.observe(el) : el.classList.add('visto'));
+</script>
+</body>
+</html>

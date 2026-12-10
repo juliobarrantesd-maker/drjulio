@@ -4,7 +4,7 @@
    No cambies nada: pegalo, guardá e implementá como "Aplicación web". */
 var CLAVE = '__CLAVE__';
 var TROZO = 40000;
-var APP = 'https://clinicaseniors.github.io';
+var APP = 'https://clinicaseniors.github.io/expediente/';
 var ZONA = 'America/Managua';
 var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
