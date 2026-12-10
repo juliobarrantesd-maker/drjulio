@@ -25,7 +25,7 @@
   --sombra:0 10px 40px -12px rgba(6,42,82,.25);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;font-size:var(--t)}
+html{scroll-behavior:smooth;font-size:var(--t);scroll-padding-top:90px}
 body{margin:0;font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);background:#fff;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:hidden}
 h1,h2,h3{line-height:1.12;margin:0 0 .45em}
 h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;letter-spacing:-.01em}
@@ -220,6 +220,7 @@ textarea{min-height:96px;resize:vertical}
 .progreso span.on{background:linear-gradient(90deg,var(--cian),var(--azul))}
 .fp{display:none;animation:entra .35s both}
 .fp.on{display:block}
+.form-pasos{scroll-margin-top:90px}
 .fp h3{font:400 1.6rem "DM Serif Display",serif;color:var(--noche)}
 .campo{margin-bottom:14px}
 .fila2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -242,6 +243,8 @@ footer a{display:block;text-decoration:none;padding:3px 0;color:#b9c9dc} footer 
 
 .wa-flot{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:90;display:flex;align-items:center;gap:10px;text-decoration:none}
 .wa-flot b{background:#fff;color:var(--noche);padding:8px 12px;border-radius:12px;font-size:.88rem;box-shadow:var(--sombra);opacity:0;transform:translateX(8px);transition:all .3s}
+.wa-flot{transition:opacity .3s,transform .3s}
+.wa-flot.oculto{opacity:0;transform:scale(.6);pointer-events:none}
 .wa-flot:hover b{opacity:1;transform:none}
 .wa-flot span{width:62px;height:62px;border-radius:50%;background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px -10px rgba(31,168,85,.9);animation:pulso 2.6s infinite}
 .wa-flot svg{width:32px;height:32px}
@@ -551,6 +554,7 @@ function paso(n){
   document.querySelectorAll('.fp').forEach(f=>f.classList.toggle('on', f.dataset.p==n));
   document.querySelectorAll('.progreso span').forEach((s,i)=>s.classList.toggle('on', i<n));
   if(n===3) resumen();
+  const f=document.querySelector('.form-pasos'); if(f.getBoundingClientRect().top<80) f.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function enviar(){ window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(texto()),'_blank','noopener'); }
 $('cEsp').innerHTML='<option>No sé, necesito orientación</option>'+ESP.map(e=>`<option>${e.n}</option>`).join('')+['Laboratorio clínico','Ultrasonido','Electrocardiograma','Holter de presión'].map(s=>`<option>${s}</option>`).join('');
@@ -558,6 +562,7 @@ $('cEsp').innerHTML='<option>No sé, necesito orientación</option>'+ESP.map(e=>
 function contar(el){ const n=+el.dataset.n, t0=performance.now(); const f=t=>{ const p=Math.min(1,(t-t0)/1200); el.textContent=Math.round(n*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 const io='IntersectionObserver' in window? new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; e.target.classList.add('si'); if(e.target.dataset.n) contar(e.target); io.unobserve(e.target); }),{threshold:.15}) : null;
 document.querySelectorAll('.rev,[data-n]').forEach(el=>io? io.observe(el) : (el.classList.add('si'), el.dataset.n && (el.textContent=el.dataset.n)));
+if(io){ new IntersectionObserver(es=>document.querySelector('.wa-flot').classList.toggle('oculto',es[0].isIntersecting),{threshold:.05}).observe(document.querySelector('.form-pasos')); }
 $('anio').textContent=new Date().getFullYear();
 pintarGuia(); pintarTabs(); pintarEsp(); pintarCons(); pintarCuando();
 </script>
