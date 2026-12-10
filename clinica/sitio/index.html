@@ -226,6 +226,11 @@ textarea{min-height:96px;resize:vertical}
 .fila2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media (max-width:520px){ .fila2{grid-template-columns:1fr} }
 .nav-pasos{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.ayuda{display:block;color:var(--gris);font-weight:700;font-size:.82rem;margin-top:6px}
+.listo-ico{font-size:3rem;line-height:1;margin-bottom:8px;animation:entra .5s both}
+.pasos-listo{display:grid;gap:10px;margin:16px 0 20px}
+.pasos-listo div{display:flex;gap:12px;align-items:center;background:var(--nube);border-radius:16px;padding:12px 14px;font-weight:700}
+.pasos-listo b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--noche);color:#fff;display:flex;align-items:center;justify-content:center}
 .resumen-cita{background:var(--nube);border-radius:16px;padding:16px;white-space:pre-line;font-weight:700;margin-bottom:12px}
 .contacto{display:grid;gap:12px;align-content:start}
 .dato{display:flex;gap:14px;align-items:center;background:var(--nube);border-radius:20px;padding:16px;text-decoration:none}
@@ -277,7 +282,7 @@ footer a{display:block;text-decoration:none;padding:3px 0;color:#b9c9dc} footer 
       <h1>Salud para <span class="rota" id="rota">los abuelos</span>,<br>en un solo lugar.</h1>
       <p class="lead">Especialistas para toda la familia, con laboratorio, ultrasonido, electrocardiograma y farmacia en la misma visita. Le atendemos con tiempo, por su nombre y junto a quien le cuida.</p>
       <div class="cta">
-        <a class="btn b-wa" href="#cita"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1c-.2.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>Agendar por WhatsApp</a>
+        <a class="btn b-sol" href="#cita">📅 Pedir mi cita</a>
         <a class="btn b-claro" href="#guia">🧭 ¿Qué especialista necesito?</a>
       </div>
       <div class="chips-hero"><span>👶 Niños</span><span>🧑 Adultos</span><span>👵 Adultos mayores</span><span>🌸 Mujer</span></div>
@@ -376,7 +381,7 @@ footer a{display:block;text-decoration:none;padding:3px 0;color:#b9c9dc} footer 
   <span class="ojo">Su visita</span>
   <h2>Así le acompañamos</h2>
   <div class="linea-t" id="lineaT">
-    <div class="hito on"><div class="num">📲</div><div><h3>Agenda</h3><p>Nos escribe por WhatsApp y le damos día, hora y especialista.</p></div></div>
+    <div class="hito on"><div class="num">📲</div><div><h3>Agenda</h3><p>Pide su cita en esta página y le confirmamos día y hora por mensaje de texto.</p></div></div>
     <div class="hito"><div class="num">🩺</div><div><h3>Consulta</h3><p>Con tiempo para escucharle a usted y a su familia.</p></div></div>
     <div class="hito"><div class="num">🧪</div><div><h3>Exámenes</h3><p>Laboratorio, ultrasonido o EKG en la misma clínica.</p></div></div>
     <div class="hito"><div class="num">💊</div><div><h3>Tratamiento</h3><p>Un plan explicado en palabras claras, y su receta en la farmacia.</p></div></div>
@@ -390,7 +395,7 @@ footer a{display:block;text-decoration:none;padding:3px 0;color:#b9c9dc} footer 
   <h2>Lo que más nos preguntan</h2>
   <div class="faq">
     <details><summary>¿Atienden solo a adultos mayores?</summary><p>No. Atendemos a niños, jóvenes y adultos. Con los adultos mayores ponemos una atención especial en la memoria, las caídas, los medicamentos y la compañía de la familia.</p></details>
-    <details><summary>¿Cómo agendo una cita?</summary><p>Con el formulario de abajo se abre WhatsApp con el mensaje listo, o llámenos al (505) 2222 3467. Le confirmamos el día, la hora y el especialista.</p></details>
+    <details><summary>¿Cómo agendo una cita?</summary><p>Llene el formulario de abajo: su pedido llega directo a la recepción y le confirmamos por mensaje de texto el día, la hora y el especialista. También puede llamarnos al (505) 2222 3467 o escribirnos por WhatsApp.</p></details>
     <details><summary>¿Me hacen los exámenes el mismo día?</summary><p>En la mayoría de los casos sí: el laboratorio, el ultrasonido y el electrocardiograma están en la clínica. Pregúntenos si su examen necesita ayuno.</p></details>
     <details><summary>¿Puedo ir acompañado?</summary><p>Claro. La familia y quien cuida al paciente son parte de la atención.</p></details>
     <details><summary>¿Mis médicos se comunican entre sí?</summary><p>Sí. Si necesita otro especialista, su médico se lo pide y su historia clínica le acompaña, para que no tenga que contar todo de nuevo.</p></details>
@@ -409,6 +414,9 @@ footer a{display:block;text-decoration:none;padding:3px 0;color:#b9c9dc} footer 
         <h3>¿Quién es el paciente?</h3>
         <div class="fila2"><div class="campo"><label for="cNom">Nombre y apellido</label><input id="cNom" autocomplete="name" placeholder="Nombre del paciente"></div>
           <div class="campo"><label for="cEdad">Edad</label><input id="cEdad" inputmode="numeric" placeholder="Ej: 72"></div></div>
+        <div class="campo"><label for="cTel">Celular</label><input id="cTel" inputmode="tel" autocomplete="tel" placeholder="Ej: 8888 8888">
+          <small class="ayuda">📱 A este número le llega por mensaje de texto el día y la hora de su cita.</small></div>
+        <input id="cWeb" name="web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-5000px;width:1px;height:1px">
         <div class="nav-pasos"><span></span><button type="button" class="btn b-noche" onclick="paso(2)">Siguiente →</button></div>
       </div>
       <div class="fp" data-p="2">
@@ -421,8 +429,25 @@ footer a{display:block;text-decoration:none;padding:3px 0;color:#b9c9dc} footer 
         <h3>¿Cuándo le queda mejor?</h3>
         <div class="opciones" id="cCuando"></div>
         <div class="resumen-cita" id="cResumen"></div>
-        <div class="nav-pasos"><button type="button" class="btn b-linea" onclick="paso(2)">← Atrás</button><button type="button" class="btn b-wa" onclick="enviar()">Enviar por WhatsApp</button></div>
-        <p class="aviso">Sus datos no se guardan en esta página: solo se arma el mensaje para WhatsApp.</p>
+        <div class="nav-pasos"><button type="button" class="btn b-linea" onclick="paso(2)">← Atrás</button><button type="button" class="btn b-sol" id="bEnviar" onclick="enviar()">✅ Pedir mi cita</button></div>
+        <p class="aviso">Su pedido llega directo a la recepción de la clínica. Sus datos solo los ve el personal de la clínica.</p>
+      </div>
+      <div class="fp" data-p="4">
+        <div class="listo-ico">✅</div>
+        <h3>¡Recibimos su pedido!</h3>
+        <p id="cListo"></p>
+        <div class="pasos-listo">
+          <div><b>1</b><span>La recepción revisa su pedido.</span></div>
+          <div><b>2</b><span>Le asigna día, hora y especialista.</span></div>
+          <div><b>3</b><span>Le llega un <strong>mensaje de texto</strong> con su cita, y otro un día antes para recordarle.</span></div>
+        </div>
+        <button type="button" class="btn b-linea" onclick="otraCita()">Pedir otra cita</button>
+      </div>
+      <div class="fp" data-p="5">
+        <h3>No se pudo enviar</h3>
+        <p>Parece que no hay conexión en este momento. Puede enviarnos el mismo pedido por WhatsApp con un toque:</p>
+        <button type="button" class="btn b-wa" onclick="porWhatsApp()">Enviar por WhatsApp</button>
+        <button type="button" class="btn b-linea" style="margin-left:6px" onclick="paso(3)">Intentar de nuevo</button>
       </div>
     </form>
     <div class="contacto">
@@ -545,17 +570,36 @@ document.querySelectorAll('#lineaT .hito').forEach(h=>h.addEventListener('click'
 const CUANDO=['Lo antes posible','Esta semana','Próxima semana','En la mañana','En la tarde']; let cu=CUANDO[0];
 function pintarCuando(){ $('cCuando').innerHTML=CUANDO.map(c=>`<button type="button" class="op ${c===cu?'on':''}" onclick="cu='${c}';pintarCuando();resumen()">${c}</button>`).join(''); }
 function elegir(n){ $('cEsp').value=n; }
-function texto(){ const v=id=>$(id).value.trim(); return `Hola, Clínica Seniors. Quisiera agendar una cita.\n\n• Paciente: ${v('cNom')}${v('cEdad')?'\n• Edad: '+v('cEdad'):''}\n• Especialidad: ${v('cEsp')}\n• Preferencia: ${cu}${v('cMot')?'\n• Motivo: '+v('cMot'):''}`; }
+function texto(){ const v=id=>$(id).value.trim(); return `Hola, Clínica Seniors. Quisiera agendar una cita.\n\n• Paciente: ${v('cNom')}${v('cEdad')?'\n• Edad: '+v('cEdad'):''}\n• Celular: ${v('cTel')}\n• Especialidad: ${v('cEsp')}\n• Preferencia: ${cu}${v('cMot')?'\n• Motivo: '+v('cMot'):''}`; }
 function resumen(){ $('cResumen').textContent=texto(); }
+function malo(id){ $(id).focus(); $(id).style.borderColor='#e06a6a'; }
 function paso(n){
-  if(n>=2 && !$('cNom').value.trim()){ $('cNom').focus(); $('cNom').style.borderColor='#e06a6a'; return; }
-  $('cNom').style.borderColor='';
+  ['cNom','cTel'].forEach(id=>$(id).style.borderColor='');
+  if(n>=2 && $('cNom').value.trim().length<3) return malo('cNom');
+  if(n>=2 && $('cTel').value.replace(/\D/g,'').length<8) return malo('cTel');
   document.querySelectorAll('.fp').forEach(f=>f.classList.toggle('on', f.dataset.p==n));
-  document.querySelectorAll('.progreso span').forEach((s,i)=>s.classList.toggle('on', i<n));
+  document.querySelectorAll('.progreso span').forEach((s,i)=>s.classList.toggle('on', i<Math.min(n,3)));
   if(n===3) resumen();
   const f=document.querySelector('.form-pasos'); if(f.getBoundingClientRect().top<80) f.scrollIntoView({behavior:'smooth',block:'start'});
 }
-function enviar(){ window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(texto()),'_blank','noopener'); }
+function porWhatsApp(){ window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(texto()),'_blank','noopener'); }
+let CONX=null;
+async function conexion(){ if(CONX) return CONX; const r=await fetch('../conexion.json',{cache:'no-store'}); CONX=await r.json(); return CONX; }
+async function enviar(){
+  const b=$('bEnviar'); if(b.disabled) return;
+  b.disabled=true; const t0=b.textContent; b.textContent='Enviando…';
+  const v=id=>$(id).value.trim();
+  try{
+    const c=await conexion();
+    const r=await fetch(c.u,{method:'POST',redirect:'follow',body:JSON.stringify({clave:c.k, accion:'citaWeb', cita:{nombre:v('cNom'), edad:v('cEdad'), telefono:v('cTel'), especialidad:v('cEsp'), cuando:cu, motivo:v('cMot'), web:v('cWeb')}})});
+    const j=JSON.parse(await r.text());
+    if(!j.ok) throw new Error(j.error||'error');
+    $('cListo').textContent=`Gracias, ${v('cNom').split(' ')[0]}. La recepción le escribirá al ${v('cTel')} con el día y la hora de su cita.`;
+    paso(4);
+  }catch(e){ paso(5); }
+  finally{ b.disabled=false; b.textContent=t0; }
+}
+function otraCita(){ ['cNom','cEdad','cTel','cMot'].forEach(id=>$(id).value=''); $('cEsp').selectedIndex=0; cu=CUANDO[0]; pintarCuando(); paso(1); }
 $('cEsp').innerHTML='<option>No sé, necesito orientación</option>'+ESP.map(e=>`<option>${e.n}</option>`).join('')+['Laboratorio clínico','Ultrasonido','Electrocardiograma','Holter de presión'].map(s=>`<option>${s}</option>`).join('');
 /* ---- cifras que cuentan y aparición al bajar ---- */
 function contar(el){ const n=+el.dataset.n, t0=performance.now(); const f=t=>{ const p=Math.min(1,(t-t0)/1200); el.textContent=Math.round(n*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(f); }; requestAnimationFrame(f); }

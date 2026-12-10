@@ -18,7 +18,7 @@ src = leer(RAIZ, 'apps', 'expediente.html')
 datos = leer(AQUI, 'src', 'capa-datos.js')
 final = leer(AQUI, 'src', 'capa-final.js')
 _esp = leer(AQUI, 'src', 'especialidades.js')
-_ic = leer(AQUI, 'src', 'capa-especialidad-interconsulta.js') + '\n' + leer(AQUI, 'src', 'escalas.js') + '\n' + leer(AQUI, 'src', 'escalas2.js') + '\n' + leer(AQUI, 'src', 'capa-herramientas.js') + '\n' + leer(AQUI, 'src', 'capa-adjuntos.js') + '\n' + leer(AQUI, 'src', 'capa-perfil.js')
+_ic = leer(AQUI, 'src', 'capa-especialidad-interconsulta.js') + '\n' + leer(AQUI, 'src', 'escalas.js') + '\n' + leer(AQUI, 'src', 'escalas2.js') + '\n' + leer(AQUI, 'src', 'capa-herramientas.js') + '\n' + leer(AQUI, 'src', 'capa-adjuntos.js') + '\n' + leer(AQUI, 'src', 'capa-perfil.js') + '\n' + leer(AQUI, 'src', 'capa-web.js')
 assert final.count('ojitos();\narrancar();') == 1
 final = _esp + '\n' + final.replace('ojitos();\narrancar();', _ic + '\nojitos();\narrancar();')
 gas = leer(AQUI, 'src', 'servidor-google.js')
