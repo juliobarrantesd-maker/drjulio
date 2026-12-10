@@ -173,15 +173,10 @@ section{padding:88px 0;position:relative}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:26px}
 @media (max-width:900px){ .dos{grid-template-columns:1fr} }
 .panel{background:#fff;border:2px solid var(--linea);border-radius:28px;padding:28px}
-.imc-campos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 label{display:block;font-weight:800;font-size:.9rem;margin:0 0 6px;color:var(--noche)}
 input,select,textarea{width:100%;padding:14px;border:2px solid var(--linea);border-radius:14px;font:700 1rem "Nunito";background:#fff;color:var(--tinta)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cian)}
 textarea{min-height:96px;resize:vertical}
-.medidor{height:16px;border-radius:999px;background:linear-gradient(90deg,#7fc8f8 0 18%,#2ec4a0 18% 45%,#ffb547 45% 65%,#f07a5a 65%);position:relative;margin:26px 0 10px}
-.aguja{position:absolute;top:-8px;width:6px;height:32px;border-radius:4px;background:var(--noche);transition:left .6s cubic-bezier(.2,.9,.3,1.2);left:0;box-shadow:0 0 0 3px #fff}
-.medidor-et{display:flex;justify-content:space-between;font-size:.78rem;color:var(--gris);font-weight:800}
-.imc-res{margin-top:16px;font-weight:800;font-size:1.05rem;min-height:3em}
 .consejo-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .consejo-tabs button{border:0;border-radius:12px;padding:9px 14px;font:800 .88rem "Nunito";cursor:pointer;background:var(--nube);color:var(--tinta)}
 .consejo-tabs button.on{background:var(--rosa);color:#fff}
@@ -190,6 +185,41 @@ textarea{min-height:96px;resize:vertical}
 .consejos li i{font-style:normal}
 .aviso{font-size:.82rem;color:var(--gris);margin-top:14px}
 
+/* ---------- quiénes somos ---------- */
+.nos-top{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
+.nos-lead{font-size:1.12rem;color:var(--gris)}
+.historia{background:var(--nube);border-radius:28px;padding:28px;border-left:6px solid var(--rosa)}
+.historia h3{font:400 1.6rem "DM Serif Display",serif;color:var(--noche)}
+.historia p{color:#3b4b5e}
+.mv{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:30px 0}
+.mv-c{border-radius:26px;padding:28px;background:linear-gradient(140deg,var(--noche),var(--azul));color:#fff}
+.mv-2{background:linear-gradient(140deg,#6c2a7a,#c94b8f)}
+.mv-c span{font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;color:#8eeaf5}
+.mv-2 span{color:#ffd1e8}
+.mv-c p{font:400 1.45rem/1.35 "DM Serif Display",serif;margin:10px 0 0}
+.esperar-t{font:400 1.6rem "DM Serif Display",serif;color:var(--noche);margin-top:10px}
+.esperar{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.esperar div{background:#fff;border:2px solid var(--linea);border-radius:22px;padding:20px}
+.esperar i{font-style:normal;font-size:1.8rem;display:block;margin-bottom:8px}
+.esperar b{display:block;color:var(--noche);margin-bottom:4px}
+.esperar p{font-size:.93rem;color:var(--gris);margin:0}
+.equipo{margin-top:34px}
+.eq-l{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.eq{display:flex;gap:14px;align-items:center;background:var(--nube);border-radius:20px;padding:14px 20px 14px 14px}
+.eq-av{width:56px;height:56px;border-radius:50%;background:var(--azul);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+.eq-av2{background:var(--rosa)}
+.eq b{display:block;color:var(--noche)} .eq small{color:var(--gris);font-weight:700}
+@media (max-width:1040px){ .esperar{grid-template-columns:repeat(3,1fr)} }
+@media (max-width:820px){ .nos-top,.mv{grid-template-columns:1fr} .esperar{grid-template-columns:1fr 1fr} }
+@media (max-width:440px){ .esperar{grid-template-columns:1fr} }
+.consejos-2{grid-template-columns:1fr 1fr}
+@media (max-width:700px){ .consejos-2{grid-template-columns:1fr} }
+/* ---------- dónde estamos ---------- */
+.ubic{background:var(--noche);color:#fff}
+.ubic-g{display:grid;grid-template-columns:.9fr 1.1fr;gap:34px;align-items:center}
+.ubic-b{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.mapa-g{height:340px;border-radius:26px}
+@media (max-width:900px){ .ubic-g{grid-template-columns:minmax(0,1fr)} }
 /* ---------- visita (línea de tiempo) ---------- */
 .linea-t{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:36px;position:relative}
 .linea-t::before{content:"";position:absolute;left:10%;right:10%;top:32px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--cian),var(--rosa),var(--sol))}
@@ -266,8 +296,8 @@ footer a{display:block;text-decoration:none;padding:3px 0;color:#b9c9dc} footer 
   <a class="logo-chip" href="#inicio" aria-label="Clínica Seniors, inicio"><img src="../logo.jpg" alt="Clínica Seniors"></a>
   <button class="hamb" type="button" aria-label="Abrir menú" aria-expanded="false" onclick="abrirMenu(this)">☰</button>
   <nav class="menu" id="menu" aria-label="Menú">
-    <a href="#guia">Encontrar especialista</a><a href="#especialidades">Especialidades</a><a href="#servicios">Exámenes</a><a href="#salud">Su salud</a><a href="#cita">Contacto</a>
-    <a class="btn b-sol" href="#cita">📅 Agendar</a>
+    <a href="#nosotros">Quiénes somos</a><a href="#especialidades">Especialidades</a><a href="#servicios">Exámenes</a><a href="#ubicacion">Dónde estamos</a>
+    <a class="btn b-sol" href="#cita">📅 Pedir cita</a>
   </nav>
   <div class="letra" aria-label="Tamaño de letra"><button type="button" onclick="letra(-1)" aria-label="Letra más pequeña">A−</button><button type="button" onclick="letra(1)" aria-label="Letra más grande">A+</button></div>
 </div></header>
@@ -304,6 +334,42 @@ footer a{display:block;text-decoration:none;padding:3px 0;color:#b9c9dc} footer 
   <div class="cifra"><b data-n="1">0</b><small>solo lugar para todo</small></div>
   <div class="cifra"><b>0–100</b><small>años: toda la familia</small></div>
 </div></div></div>
+
+<!-- ===== quiénes somos ===== -->
+<section id="nosotros"><div class="cont">
+  <div class="nos-top">
+    <div class="rev">
+      <span class="ojo">Quiénes somos</span>
+      <h2>Una clínica donde el médico le conoce por su nombre</h2>
+      <p class="nos-lead">Clínica Seniors es una clínica de especialistas en Managua, de Tica Bus media cuadra al norte. Atendemos desde recién nacidos hasta adultos mayores, con laboratorio, ultrasonido, electrocardiograma y farmacia en el mismo lugar.</p>
+    </div>
+    <div class="historia rev">
+      <h3>Cómo nacimos</h3>
+      <p>El nombre lo dice. La clínica nació pensando en el adulto mayor: en la persona que llega con varios medicamentos, varios especialistas y un familiar que la acompaña y también tiene preguntas.</p>
+      <p>Para cuidarla bien hacía falta que sus médicos se hablaran entre sí, que los exámenes estuvieran a la mano y que nadie la atendiera con prisa. Con el tiempo, esas mismas familias empezaron a traer a sus hijos y a sus nietos.</p>
+      <p><b>Así crecimos: de una clínica para los abuelos a una clínica para toda la familia, sin cambiar la forma de atender.</b></p>
+    </div>
+  </div>
+  <div class="mv">
+    <div class="mv-c rev"><span>Misión</span><p>Que cada paciente salga de su consulta sabiendo qué tiene, qué tiene que hacer y quién le va a dar seguimiento.</p></div>
+    <div class="mv-c mv-2 rev"><span>Visión</span><p>Que en Managua, cuando alguien de la familia se enferma —el abuelo, la mamá o el niño—, la primera llamada sea a su clínica, porque ahí ya le conocen.</p></div>
+  </div>
+  <h3 class="esperar-t">Lo que puede esperar de nosotros</h3>
+  <div class="esperar">
+    <div class="rev"><i>⏳</i><b>Tiempo para usted</b><p>Una consulta sin prisa, para escucharle completo.</p></div>
+    <div class="rev"><i>🗣️</i><b>Palabras claras</b><p>Su diagnóstico y su tratamiento explicados como se los explicaríamos a nuestra propia familia.</p></div>
+    <div class="rev"><i>📋</i><b>Una sola historia</b><p>Sus especialistas leen el mismo expediente y se consultan entre sí. No tiene que contar todo de nuevo.</p></div>
+    <div class="rev"><i>🏥</i><b>Todo en un lugar</b><p>Consulta, exámenes y farmacia en la misma visita.</p></div>
+    <div class="rev"><i>👪</i><b>La familia cuenta</b><p>Quien le acompaña o le cuida es parte de la consulta.</p></div>
+  </div>
+  <div class="equipo">
+    <span class="ojo">Dirección médica</span>
+    <div class="eq-l">
+      <div class="eq rev"><div class="eq-av">MB</div><div><b>Dra. Melba Barrantes Monge</b><small>Medicina Interna y Geriatría</small></div></div>
+      <div class="eq rev"><div class="eq-av eq-av2">JB</div><div><b>Dr. Julio Barrantes Duarte</b><small>Diabetología</small></div></div>
+    </div>
+  </div>
+</div></section>
 
 <!-- ===== buscador de especialista ===== -->
 <section class="guia" id="guia"><div class="cont">
@@ -352,27 +418,12 @@ footer a{display:block;text-decoration:none;padding:3px 0;color:#b9c9dc} footer 
 
 <!-- ===== su salud: IMC + consejos ===== -->
 <section id="salud"><div class="cont">
-  <span class="ojo">Su salud hoy</span>
-  <h2>Herramientas para cuidarse en casa</h2>
-  <div class="dos" style="margin-top:28px">
-    <div class="panel rev">
-      <h3 style="font:400 1.6rem 'DM Serif Display',serif;color:var(--noche)">⚖️ ¿Su peso es saludable?</h3>
-      <p style="color:var(--gris)">Calcule su índice de masa corporal (IMC) en segundos.</p>
-      <div class="imc-campos">
-        <div><label for="iPeso">Peso (libras)</label><input id="iPeso" inputmode="decimal" placeholder="Ej: 150" oninput="imc()"></div>
-        <div><label for="iTalla">Estatura (cm)</label><input id="iTalla" inputmode="decimal" placeholder="Ej: 160" oninput="imc()"></div>
-      </div>
-      <div class="medidor"><div class="aguja" id="aguja"></div></div>
-      <div class="medidor-et"><span>Bajo</span><span>Normal</span><span>Sobrepeso</span><span>Obesidad</span></div>
-      <div class="imc-res" id="imcRes">Escriba su peso y su estatura.</div>
-      <p class="aviso">Es una orientación general; su médico valora su caso completo.</p>
-    </div>
-    <div class="panel rev">
-      <h3 style="font:400 1.6rem 'DM Serif Display',serif;color:var(--noche)">💡 Consejos de salud</h3>
-      <div class="consejo-tabs" id="cTabs"></div>
-      <ul class="consejos" id="cLista"></ul>
-      <p class="aviso">Consejos generales que no sustituyen la consulta médica.</p>
-    </div>
+  <span class="ojo">Consejos de nuestros médicos</span>
+  <h2>Para cuidarse entre consulta y consulta</h2>
+  <div class="panel rev" style="margin-top:24px">
+    <div class="consejo-tabs" id="cTabs"></div>
+    <ul class="consejos consejos-2" id="cLista"></ul>
+    <p class="aviso">Consejos generales que no sustituyen la consulta médica.</p>
   </div>
 </div></section>
 
@@ -399,7 +450,7 @@ footer a{display:block;text-decoration:none;padding:3px 0;color:#b9c9dc} footer 
     <details><summary>¿Me hacen los exámenes el mismo día?</summary><p>En la mayoría de los casos sí: el laboratorio, el ultrasonido y el electrocardiograma están en la clínica. Pregúntenos si su examen necesita ayuno.</p></details>
     <details><summary>¿Puedo ir acompañado?</summary><p>Claro. La familia y quien cuida al paciente son parte de la atención.</p></details>
     <details><summary>¿Mis médicos se comunican entre sí?</summary><p>Sí. Si necesita otro especialista, su médico se lo pide y su historia clínica le acompaña, para que no tenga que contar todo de nuevo.</p></details>
-    <details><summary>¿Dónde están?</summary><p>De Tica Bus ½ cuadra al norte, Managua. Puede abrir la ubicación en Google Maps desde esta página.</p></details>
+    <details><summary>¿Dónde están?</summary><p>De Tica Bus ½ cuadra al norte, Managua. En la sección <a href="#ubicacion">Dónde estamos</a> puede abrir el mapa o ir con Waze.</p></details>
   </div>
 </div></section>
 
@@ -454,8 +505,24 @@ footer a{display:block;text-decoration:none;padding:3px 0;color:#b9c9dc} footer 
       <a class="dato" href="https://wa.me/50577421553" target="_blank" rel="noopener"><i>💬</i><span><b>WhatsApp</b><small>(505) 7742 1553</small></span></a>
       <a class="dato" href="tel:+50522223467"><i>☎️</i><span><b>Teléfono</b><small>(505) 2222 3467</small></span></a>
       <a class="dato" href="https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Seniors+Managua" target="_blank" rel="noopener"><i>📍</i><span><b>Dirección</b><small>De Tica Bus ½ c. al norte, Managua</small></span></a>
-      <iframe class="mapa" title="Mapa de Clínica Seniors" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Cl%C3%ADnica+Seniors+Tica+Bus+Managua&output=embed"></iframe>
     </div>
+  </div>
+</div></section>
+
+<!-- ===== dónde estamos ===== -->
+<section id="ubicacion" class="ubic"><div class="cont">
+  <div class="ubic-g">
+    <div class="rev">
+      <span class="ojo" style="color:var(--cian)">Dónde estamos</span>
+      <h2 style="color:#fff">De Tica Bus, media cuadra al norte</h2>
+      <p class="sub" style="color:#c4d6eb">Managua, Nicaragua. Si viene en taxi, diga "Clínica Seniors, de Tica Bus media cuadra al norte".</p>
+      <div class="ubic-b">
+        <a class="btn b-sol" href="https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Seniors+Managua" target="_blank" rel="noopener">📍 Abrir en Google Maps</a>
+        <a class="btn b-claro" href="https://waze.com/ul?q=Cl%C3%ADnica%20Seniors%20Managua&navigate=yes" target="_blank" rel="noopener">🚗 Ir con Waze</a>
+        <a class="btn b-claro" href="tel:+50522223467">☎️ Llamar: 2222 3467</a>
+      </div>
+    </div>
+    <iframe class="mapa mapa-g rev" title="Mapa de Clínica Seniors" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Cl%C3%ADnica+Seniors+Tica+Bus+Managua&output=embed"></iframe>
   </div>
 </div></section>
 </main>
@@ -464,8 +531,8 @@ footer a{display:block;text-decoration:none;padding:3px 0;color:#b9c9dc} footer 
   <div class="pie">
     <div><span class="logo-chip" style="display:inline-flex"><img src="../logo.jpg" alt="Clínica Seniors"></span>
       <p style="margin-top:14px">Clínica familiar y geriátrica en Managua. Un nuevo concepto en salud, para cada etapa de la vida.</p></div>
-    <div><h4>Explorar</h4><a href="#guia">Encontrar especialista</a><a href="#especialidades">Especialidades</a><a href="#servicios">Exámenes y farmacia</a><a href="#salud">Herramientas de salud</a></div>
-    <div><h4>Contacto</h4><a href="tel:+50522223467">☎️ (505) 2222 3467</a><a href="https://wa.me/50577421553" target="_blank" rel="noopener">💬 (505) 7742 1553</a><a href="#cita">📍 De Tica Bus ½ c. al norte</a></div>
+    <div><h4>Explorar</h4><a href="#nosotros">Quiénes somos</a><a href="#guia">Encontrar especialista</a><a href="#especialidades">Especialidades</a><a href="#servicios">Exámenes y farmacia</a><a href="#ubicacion">Dónde estamos</a></div>
+    <div><h4>Contacto</h4><a href="tel:+50522223467">☎️ (505) 2222 3467</a><a href="https://wa.me/50577421553" target="_blank" rel="noopener">💬 (505) 7742 1553</a><a href="#ubicacion">📍 De Tica Bus ½ c. al norte</a></div>
   </div>
   <div class="legal"><span>© <span id="anio"></span> Clínica Seniors · Un nuevo concepto en salud</span><span class="emerg">⚠️ En una emergencia, acuda al hospital más cercano.</span></div>
 </div></footer>
@@ -542,16 +609,6 @@ function pintarEsp(){
 }
 /* ---- carrusel ---- */
 function carril(d){ $('carril').scrollBy({left:d*300, behavior:'smooth'}); }
-/* ---- IMC ---- */
-function imc(){
-  const lb=parseFloat($('iPeso').value.replace(',','.')), cm=parseFloat($('iTalla').value.replace(',','.'));
-  if(!lb || !cm || cm<80){ $('imcRes').textContent='Escriba su peso y su estatura.'; $('aguja').style.left='0'; return; }
-  const kg=lb*0.4536, m=cm/100, v=Math.round(kg/(m*m)*10)/10;
-  const pos=Math.max(0,Math.min(100,(v-14)/(40-14)*100));
-  $('aguja').style.left=`calc(${pos}% - 3px)`;
-  const [t,c]= v<18.5? ['Bajo peso','#2b7bbf'] : v<25? ['Peso saludable 🎉','#17a37f'] : v<30? ['Sobrepeso','#c57d12'] : ['Obesidad','#c6492c'];
-  $('imcRes').innerHTML=`Su IMC es <span style="color:${c};font-size:1.4em">${v}</span> · <span style="color:${c}">${t}</span>${v>=25||v<18.5?' — <a href="#cita" onclick="elegir(\'Nutrición\')" style="color:var(--azul)">consulte con Nutrición</a>':''}`;
-}
 /* ---- consejos ---- */
 const CONS={
  'Adulto mayor':[['🚶','Camine 30 minutos al día, a su ritmo y acompañado si es posible.'],['🏠','Quite alfombras sueltas y ponga luz de noche para evitar caídas.'],['💊','Lleve a cada consulta todos sus medicamentos, incluso los naturales.'],['🧩','Mantenga la mente activa: lea, converse, haga crucigramas.']],
