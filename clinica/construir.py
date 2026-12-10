@@ -275,7 +275,6 @@ cambiar('''  <button data-view="ajustes">Respaldo</button>
 </nav>''', '''  <button data-view="ajustes">Respaldo</button>
   <button data-view="medicos" id="navMedicos" class="hidden">Médicos</button>
   <button data-view="actividad" id="navActividad" class="hidden">Actividad</button>
-  <button data-view="mensajes" id="navMensajes" class="hidden">Mensajes</button>
 </nav>
 <div id="estadoBar" class="estado hidden"></div>
 <div id="barraHerr" class="barra-herr hidden">
@@ -385,6 +384,17 @@ cambiar('''  <div class="view" id="view-ajustes">
       <h2>☁️ Base de datos de la clínica (varios aparatos y varios doctores)</h2>
       <div id="googleClinica"></div>
     </div>
+    <div class="card hidden" id="smsCard">
+      <h2>📱 Conectar el teléfono de la clínica (mensajes de texto)</h2>
+      <div class="sub">Se hace <b>una sola vez</b>, cuando tengás el teléfono Android de la clínica con la app <b>SMS Gateway</b>. Después los mensajes de las citas salen solos de ese teléfono; nadie tiene que mandarlos.</div>
+      <div id="smsEstado"></div>
+      <div class="row2"><div><label>Usuario que sale en la app</label><input id="sms_u" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+      <div><label>Contraseña que sale en la app</label><input id="sms_p" autocapitalize="none" autocorrect="off" spellcheck="false"></div></div>
+      <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="guardarSMS()">🔗 Conectar teléfono</button>
+      <label>Probar con tu celular</label>
+      <div class="row2"><div><input id="sms_tel" inputmode="tel" placeholder="8888 8888"></div>
+      <div><button class="btn btn-secondary btn-sm" onclick="probarSMS2()">📤 Mandarme un mensaje de prueba</button></div></div>
+    </div>
 ''')
 
 # ---------- vistas nuevas: Médicos y Actividad (administrador) ----------
@@ -439,31 +449,8 @@ VISTAS = '''
     </div>
   </div>
 
-  <!-- ===== VISTA: MENSAJES A PACIENTES (recepción y administradores) ===== -->
-  <div class="view" id="view-mensajes">
-    <div class="card">
-      <div class="card-cab"><h2>📨 Mensajes a los pacientes</h2><button class="btn btn-ghost btn-sm" onclick="abrirInstrucciones()">📖 Instrucciones</button></div>
-      <div id="estadoMensajes"></div>
-    </div>
-    <div class="card hidden" id="smsCard">
-      <h2>📱 Mensajes de texto automáticos</h2>
-      <div id="smsEstado"></div>
-      <div class="row2"><div><label>Usuario de SMS Gateway</label><input id="sms_u" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
-      <div><label>Contraseña de SMS Gateway</label><input id="sms_p" autocapitalize="none" autocorrect="off" spellcheck="false"></div></div>
-      <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="guardarSMS()">💾 Guardar</button>
-      <label>Probar con tu celular</label>
-      <div class="row2"><div><input id="sms_tel" inputmode="tel" placeholder="8888 8888"></div>
-      <div><button class="btn btn-secondary btn-sm" onclick="probarSMS2()">📤 Mandarme un mensaje de prueba</button></div></div>
-    </div>
-    <div class="card">
-      <h2>✍️ Texto de WhatsApp y SMS a mano</h2>
-      <textarea id="cita_plantilla" style="min-height:110px" oninput="guardarPlantilla()"></textarea>
-      <div class="row2">
-        <div><label>Código de país para WhatsApp</label><input id="cita_pais" inputmode="numeric" placeholder="505" oninput="guardarPlantilla()"></div>
-        <div style="align-self:end"><button class="btn btn-ghost btn-sm" onclick="restaurarPlantilla()">Volver al mensaje original</button></div>
-      </div>
-    </div>
-  </div>
+  <!-- textos internos de los botones de WhatsApp/SMS de cada cita (no se muestran) -->
+  <div class="hidden"><textarea id="cita_plantilla"></textarea><input id="cita_pais"></div>
 
   <!-- ===== VISTA: SOLICITAR INTERCONSULTA ===== -->
   <div class="view" id="view-interconsulta">

@@ -82,7 +82,32 @@ function recordatorios() {
       if (tocado) { p._srv = reloj++; guardarPaciente(X, p); cambio = true; }
     });
     if (cambio) props.setProperty('ultimo', String(reloj - 1));
+    agendaDoctores(props, M, X);
   } finally { lock.releaseLock(); }
+}
+/* Cada mañana: a cada doctor, un correo con todas sus citas de dentro de 2 días y de mañana */
+function agendaDoctores(props, M, X) {
+  [[2, 'pasado mañana'], [1, 'mañana']].forEach(function (d) {
+    var fecha = hoyMas(d[0]), porDoc = {};
+    X.lista.forEach(function (p) {
+      if (p.borrado) return;
+      (p.citas || []).forEach(function (c) {
+        if (c.estado !== 'pend' || c.fecha !== fecha) return;
+        var id = c.medicoId || p.medicoId; if (!M.m[id]) return;
+        (porDoc[id] = porDoc[id] || []).push({ hora: c.hora || '', nombre: p.nombre, exp: p.expediente || '', motivo: c.motivo || '', tel: p.telefono || '' });
+      });
+    });
+    Object.keys(porDoc).forEach(function (id) {
+      var m = M.m[id], k = 'agdoc_' + id + '_' + fecha + '_' + d[0];
+      if (m.eliminado || m.activo === false || m.rol === 'recepcion' || props.getProperty(k)) return;
+      var l = porDoc[id].sort(function (a, b) { return (a.hora || '99') < (b.hora || '99') ? -1 : 1; });
+      var lineas = l.map(function (x, i) { return (i + 1) + '. ' + (x.hora ? hora12(x.hora) : 'Sin hora') + ' — ' + x.nombre + (x.exp ? ' (Exp. ' + x.exp + ')' : '') + (x.motivo ? '\n   Motivo: ' + x.motivo : ''); }).join('\n');
+      var n = l.length, cuantas = n === 1 ? 'una cita' : n + ' citas';
+      if (correoA(m.correo, '📅 ' + (d[0] === 1 ? 'Mañana' : 'Pasado mañana') + ' tenés ' + cuantas + ' — Clínica Seniors',
+        'Hola ' + m.nombre + ',\n\nTe recordamos que ' + d[1] + ', ' + fechaBonita(fecha) + ', tenés ' + cuantas + ' en la Clínica Seniors:\n\n' + lineas + '\n\nPara ver los detalles entrá a ' + APP + ' → Citas.'))
+        props.setProperty(k, '1');
+    });
+  });
 }
 
 function P() { return PropertiesService.getScriptProperties(); }
