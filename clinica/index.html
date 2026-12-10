@@ -5789,6 +5789,41 @@ renderCitas = function(){ const r=_renderCitasWeb.apply(this, arguments); pintar
   document.head.appendChild(st);
 })();
 
+/* ================= SINCRONIZAR DE VERDAD =================
+   Botón en la barra de estado: sube lo pendiente de este aparato y vuelve a bajar TODO de la base de datos. */
+async function sincronizarTodo(){
+  if(!YO || !modoGoogle()) return toast('Este aparato no está conectado a la base de datos de la clínica');
+  if(sincronizando){ toast('Ya está sincronizando…'); return; }
+  FULL.since[YO.id]=0; FULL.medVer=-1; FULL._revisarFoto=true; guardarFull();
+  toast('🔄 Sincronizando…');
+  const ok=await sincronizar();
+  if(ok && FULL._subirFoto){ delete FULL._subirFoto; await sincronizar(); }
+  const n=FULL.patients.filter(p=>!p.borrado).length, pend=Object.keys(FULL.pend).length+Object.keys(FULL.medPend||{}).length;
+  alert(ok && !pend ? '✅ Sincronizado.\n\nTodo lo de este aparato ya está en la base de datos de la clínica, y aquí ya tenés lo último de todos los aparatos ('+n+' pacientes).'
+    : '❌ No se pudo sincronizar.\n\n'+(errorSync||'Revisá el internet')+(pend?'\n\nHay '+pend+' cambio(s) de este aparato guardados aquí: se suben solos cuando haya conexión.':''));
+}
+// si el servidor no tiene mi foto pero este aparato sí, se vuelve a subir
+const _llamarFoto = llamar;
+llamar = async function(d){
+  const r = await _llamarFoto(d);
+  if(d && d.accion==='sync' && r && r.ok && r.medicos && YO){
+    const srv=r.medicos.find(m=>m.id===YO.id), mio=FULL.medicos[YO.id];
+    if(srv && mio && mio.foto && !srv.foto && !(FULL.medPend||{})[YO.id]){ FULL.medPend=FULL.medPend||{}; FULL.medPend[YO.id]=Date.now(); FULL._subirFoto=true; setTimeout(()=>{ guardarFull(); sincronizarPronto(); },0); }
+  }
+  return r;
+};
+const _pintarEstadoWeb = pintarEstado;
+pintarEstado = function(subiendo){
+  const r=_pintarEstadoWeb.apply(this, arguments);
+  const el=$id('estadoBar');
+  if(el && YO && modoGoogle() && !subiendo){
+    const b=document.createElement('button'); b.type='button'; b.className='btn-sinc'; b.textContent='🔄 Sincronizar'; b.onclick=sincronizarTodo;
+    el.appendChild(document.createTextNode(' ')); el.appendChild(b);
+  }
+  return r;
+};
+(function(){ const st=document.createElement('style'); st.textContent='.btn-sinc{margin-left:8px;border:1.5px solid currentColor;background:#fff;color:inherit;border-radius:999px;padding:3px 12px;font:700 13px inherit;cursor:pointer}'; document.head.appendChild(st); })();
+
 ojitos();
 arrancar();
 
