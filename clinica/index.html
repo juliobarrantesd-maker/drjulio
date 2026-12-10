@@ -3746,6 +3746,42 @@ function ultimas(H, n) {
   });
 }
 
+
+/* ---- pedidos de cita desde la página web (clinicaseniors.github.io/sitio) ---- */
+function hojaWeb(ss) { return hoja(ss, 'CitasWeb', ['id', 'recibida', 'nombre', 'edad', 'teléfono', 'especialidad', 'cuándo', 'motivo', 'estado', 'atendió', 'atendida']); }
+function corto(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); }
+function citaWeb(ss, M, d) {
+  var w = d.cita || {};
+  if (w.web) return { ok: true };   // campo trampa: lo llenan solo los robots
+  var nombre = corto(w.nombre, 120), tel = corto(w.telefono, 30), dig = tel.replace(/\D/g, '');
+  if (nombre.length < 3 || dig.length < 8) return { ok: false, error: 'datos' };
+  var props = P(), ahora = Date.now();
+  var kt = 'webtel_' + dig.slice(-8), ult = Number(props.getProperty(kt) || 0);
+  if (ahora - ult < 10 * 60000) return { ok: true, repetida: true };
+  var dia = Utilities.formatDate(new Date(), ZONA, 'yyyyMMdd'), kd = 'webdia_' + dia, n = Number(props.getProperty(kd) || 0);
+  if (n >= 80) return { ok: false, error: 'limite' };
+  props.setProperty(kt, String(ahora)); props.setProperty(kd, String(n + 1));
+  var c = { id: 'w' + ahora.toString(36) + Math.floor(Math.random() * 1e4).toString(36), nombre: nombre, edad: corto(w.edad, 10), telefono: tel,
+    especialidad: corto(w.especialidad, 80), cuando: corto(w.cuando, 60), motivo: corto(w.motivo, 600) };
+  hojaWeb(ss).appendRow([c.id, new Date(), texto(c.nombre), texto(c.edad), texto(c.telefono), texto(c.especialidad), texto(c.cuando), texto(c.motivo), '', '', '']);
+  var txt = 'Llegó un pedido de cita desde la página web de la clínica:\n\nPaciente: ' + c.nombre + (c.edad ? '\nEdad: ' + c.edad : '') + '\nTeléfono: ' + c.telefono +
+    '\nEspecialidad: ' + (c.especialidad || '—') + '\nCuándo prefiere: ' + (c.cuando || '—') + (c.motivo ? '\nMotivo: ' + c.motivo : '') +
+    '\n\nPara darle día y hora: entrá a ' + APP + ' → Citas → "Pedidos desde la página web" → Agendar. Al guardar la cita, al paciente le llega el aviso por mensaje de texto.';
+  Object.keys(M.m).forEach(function (k) { var r = M.m[k]; if ((r.admin || r.rol === 'recepcion') && r.activo !== false && !r.eliminado && !r.pendiente) correoA(r.correo, '🌐 Pedido de cita: ' + c.nombre, 'Hola ' + r.nombre + ',\n\n' + txt); });
+  if (smsActivo()) enviarSMS(tel, 'Clínica Seniors: Hola ' + nombre.split(' ')[0] + ', recibimos su pedido de cita. Pronto le escribimos con el día y la hora. Tel. 2222-3467');
+  return { ok: true };
+}
+function pedidosWeb(ss, hechas, yo) {
+  var h = hojaWeb(ss), rs = filas(h), out = [], quita = function (v) { return String(v).replace(/^'/, ''); };
+  rs.forEach(function (r, i) {
+    if (!r[0]) return;
+    var est = String(r[8] || '');
+    if (!est && hechas && hechas[r[0]]) { est = hechas[r[0]] === 'agendada' ? 'agendada' : 'descartada'; h.getRange(i + 2, 9, 1, 3).setValues([[est, texto(yo.nombre), new Date()]]); }
+    if (!est) out.push({ id: r[0], recibida: new Date(r[1]).getTime(), nombre: quita(r[2]), edad: quita(r[3]), telefono: quita(r[4]), especialidad: quita(r[5]), cuando: quita(r[6]), motivo: quita(r[7]) });
+  });
+  return out.slice(-150);
+}
+
 function mergePat(cur, inc){
   function uniq(a){ var o=[]; a.forEach(function(x){ if(o.indexOf(x)<0) o.push(x); }); return o; }
   var borrE=uniq((cur._encBorr||[]).concat(inc._encBorr||[]));
@@ -3785,7 +3821,7 @@ function textoSMS(p, c, M, cuando) {
 }
 function doGet(e) {
   var q = (e && e.parameter) || {};
-  if (q.accion !== 'sms') return salida({ ok: true, app: 'clinica-seniors', v: 3 });
+  if (q.accion !== 'sms') return salida({ ok: true, app: 'clinica-seniors', v: 4 });
   var props = P();
   if (!q.k || q.k !== props.getProperty('claveSms')) return salida({ ok: false, error: 'clave' });
   var lock = LockService.getScriptLock(); lock.waitLock(30000);
@@ -3822,6 +3858,9 @@ function atender(d) {
   var M = leerMedicos(ss);
   var medVer = Number(props.getProperty('medVer') || 0);
   var reloj = Math.max(Date.now(), Number(props.getProperty('ultimo') || 0) + 1), ultimo = Number(props.getProperty('ultimo') || 0);
+
+  // la página web pública manda pedidos de cita (sin usuario)
+  if (d.accion === 'citaWeb') return citaWeb(ss, M, d);
 
   // antes de entrar solo se dice lo mínimo para encontrar al médico por su correo
   if (d.accion === 'medicos') return { ok: true, medicos: Object.keys(M.m).filter(function (k) { return !M.m[k].eliminado; }).map(function (k) { var m = M.m[k];
@@ -4001,7 +4040,7 @@ function atender(d) {
   });
   var res = { ok: true, ahora: ultimo, pacientes: out, exps: Object.keys(exps) };
   if (Number(d.medVer) !== medVer) { res.medicos = listaMedicos(M); res.medVer = medVer; }
-  if (yo.admin || yo.rol === 'recepcion') res.smsActivo = smsActivo();
+  if (yo.admin || yo.rol === 'recepcion') { res.smsActivo = smsActivo(); res.pedidosWeb = pedidosWeb(ss, d.webHechas, yo); }
   if (yo.admin) {
     if (!props.getProperty('claveSms')) props.setProperty('claveSms', Utilities.getUuid().replace(/-/g, ''));
     res.claveSms = props.getProperty('claveSms');
@@ -6113,6 +6152,123 @@ guardarMedico=async function(){
   return r;
 };
 
+/* ================= PEDIDOS DE CITA DESDE LA PÁGINA WEB =================
+   La página pública (clinicaseniors.github.io/sitio) guarda el pedido en el Google de la clínica.
+   Aquí la recepción y los administradores los ven en Citas, los agendan y el paciente recibe el aviso por texto. */
+FULL.pedidosWeb = FULL.pedidosWeb || [];
+FULL.webHechas = FULL.webHechas || {};
+let WEB_AGENDANDO = null, WEB_AGENDANDO_LOCK = false;
+function veWeb(){ return !!(YO && (YO.admin || esRecep()) && modoGoogle()); }
+const _llamarWeb = llamar;
+llamar = async function(d){
+  const hechas = (d && d.accion==='sync' && Object.keys(FULL.webHechas).length) ? Object.assign({}, FULL.webHechas) : null;
+  if(hechas) d.webHechas = hechas;
+  const r = await _llamarWeb(d);
+  if(d && d.accion==='sync' && r && r.ok){
+    if(hechas) Object.keys(hechas).forEach(id=>{ if(FULL.webHechas[id]===hechas[id]) delete FULL.webHechas[id]; });
+    if(r.pedidosWeb){ FULL.pedidosWeb = r.pedidosWeb; FULL.webServidor = true; }
+    setTimeout(()=>{ pintarPedidosWeb(); try{ renderCitasBanner(); }catch(e){} }, 0);
+  }
+  return r;
+};
+function pedidosVisibles(){ return (FULL.pedidosWeb||[]).filter(x=>!FULL.webHechas[x.id]).sort((a,b)=>a.recibida-b.recibida); }
+function telWeb(t){ return String(t||'').replace(/\D/g,'').slice(-8); }
+function hace(t){
+  const m=Math.round((Date.now()-t)/60000);
+  if(m<1) return 'hace un momento'; if(m<60) return 'hace '+m+' min';
+  const h=Math.round(m/60); if(h<24) return 'hace '+h+' h';
+  const d=Math.round(h/24); return 'hace '+d+(d===1?' día':' días');
+}
+function pintarPedidosWeb(){
+  let box=$id('pedidosWeb');
+  const vista=$id('view-citas'); if(!vista) return;
+  if(!box){ box=document.createElement('div'); box.id='pedidosWeb'; vista.insertBefore(box, vista.firstChild); }
+  const l=pedidosVisibles();
+  if(!veWeb() || !l.length){ box.innerHTML=''; return; }
+  box.innerHTML=`<div class="card web-card"><h2>🌐 Pedidos desde la página web <span class="web-n">${l.length}</span></h2>
+    <div class="sub">Pacientes que pidieron cita en la página de la clínica. Tocá <b>📅 Agendar</b>, poné día, hora y doctor, y guardá: al paciente le llega el aviso.</div>
+    ${l.map(x=>{ const ya=FULL.patients.find(p=>!p.borrado && p.telefono && telWeb(p.telefono)===telWeb(x.telefono));
+      return `<div class="web-item">
+      <div class="cita-top"><span class="cita-nom">${esc(x.nombre)}${x.edad?` <small class="muted">· ${esc(x.edad)} años</small>`:''}</span><span class="muted" style="font-size:12px">${esc(hace(x.recibida))}</span></div>
+      <div class="cita-meta">📞 ${esc(x.telefono)} · 🩺 ${esc(x.especialidad||'Sin especialidad')} · 🕐 ${esc(x.cuando||'—')}</div>
+      ${x.motivo?`<div class="cita-meta">📝 ${esc(x.motivo)}</div>`:''}
+      ${ya?`<div class="cita-meta">✅ Ya tiene expediente: <b>${esc(ya.nombre)}</b> (Exp. ${esc(ya.expediente)})</div>`:'<div class="cita-meta">🆕 Paciente nuevo: se le abre el expediente al agendar</div>'}
+      <div class="cita-btns">
+        <button class="btn btn-primary btn-sm" onclick="agendarWeb('${x.id}')">📅 Agendar</button>
+        <a class="btn btn-wa btn-sm" href="https://wa.me/${'505'+telWeb(x.telefono)}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn btn-secondary btn-sm" href="tel:${esc(String(x.telefono).replace(/[^\d+]/g,''))}">Llamar</a>
+        <button class="btn btn-ghost btn-sm" onclick="descartarWeb('${x.id}')">✕ Descartar</button>
+      </div></div>`; }).join('')}</div>`;
+}
+function marcarWeb(id, estado){
+  FULL.webHechas[id]=estado; FULL.pedidosWeb=(FULL.pedidosWeb||[]).filter(x=>x.id!==id);
+  guardarFull(); pintarPedidosWeb(); try{ renderCitasBanner(); }catch(e){} sincronizarPronto();
+}
+function descartarWeb(id){
+  const x=(FULL.pedidosWeb||[]).find(y=>y.id===id); if(!x) return;
+  if(!confirm('¿Quitar el pedido de '+x.nombre+'? (por ejemplo, si ya se le atendió por teléfono o era una prueba)')) return;
+  registrar('Descartó un pedido de cita de la página web', x.nombre); marcarWeb(id,'descartada');
+}
+function agendarWeb(id){
+  const x=(FULL.pedidosWeb||[]).find(y=>y.id===id); if(!x) return;
+  WEB_AGENDANDO=id;
+  showView('citas'); limpiarFormCita();
+  const esp=norm(x.especialidad||'');
+  const doc=esp && doctores().find(m=>norm(m.especialidad||'')===esp || norm(m.subespecialidad||'')===esp);
+  if(doc && $id('cita_medico')) $id('cita_medico').value=doc.id;
+  $id('cita_motivo').value=[x.especialidad && !/^no se/i.test(norm(x.especialidad))?x.especialidad:'', x.motivo].filter(Boolean).join(' — ').slice(0,200);
+  const ya=FULL.patients.find(p=>!p.borrado && p.telefono && telWeb(p.telefono)===telWeb(x.telefono));
+  if(ya){ elegirPacienteCita(ya.id); toast('Paciente encontrado. Poné la fecha, la hora y el doctor.'); $id('cita_fecha').focus(); }
+  else {
+    $id('cpForm').classList.remove('hidden');
+    $id('cp_nombre').value=x.nombre; $id('cp_tel').value=x.telefono;
+    toast('Paciente nuevo: revisá sus datos, elegí el doctor y tocá guardar.');
+  }
+  window.scrollTo(0,0);
+  pintarAvisoWeb();
+}
+function pintarAvisoWeb(){
+  let a=$id('webAgendando'); const t=$id('citaFormTitle'); if(!t) return;
+  if(!a){ a=document.createElement('div'); a.id='webAgendando'; t.parentNode.insertBefore(a, t.nextSibling); }
+  const x=WEB_AGENDANDO && (FULL.pedidosWeb||[]).find(y=>y.id===WEB_AGENDANDO);
+  a.innerHTML = x? `<div class="alert alert-info" style="font-size:13px;margin:6px 0">🌐 Agendando el pedido de la página web de <b>${esc(x.nombre)}</b> (prefiere: ${esc(x.cuando||'—')}). <a href="#" onclick="WEB_AGENDANDO=null;pintarAvisoWeb();return false">Cancelar</a></div>` : '';
+}
+const _guardarCitaWeb = guardarCita;
+guardarCita = function(){
+  const pid=citaPacienteId, p=pid && getPatient(pid), antes=p? (p.citas||[]).length : -1, wid=WEB_AGENDANDO;
+  WEB_AGENDANDO_LOCK=true; let r; try{ r=_guardarCitaWeb.apply(this, arguments); } finally{ WEB_AGENDANDO_LOCK=false; }
+  const p2=pid && getPatient(pid);
+  if(wid && p2 && (p2.citas||[]).length>antes){
+    const x=(FULL.pedidosWeb||[]).find(y=>y.id===wid);
+    if(x && !p2.telefono){ p2.telefono=x.telefono; saveDB(DB); }
+    registrar('Agendó un pedido de cita de la página web', x? x.nombre : '');
+    marcarWeb(wid,'agendada'); WEB_AGENDANDO=null; pintarAvisoWeb();
+  }
+  return r;
+};
+const _limpiarFormCitaWeb = limpiarFormCita;
+limpiarFormCita = function(){ const r=_limpiarFormCitaWeb.apply(this, arguments); if(!WEB_AGENDANDO_LOCK) { WEB_AGENDANDO=null; pintarAvisoWeb(); } return r; };
+// agendarWeb limpia el formulario antes de llenar: que eso no borre el pedido que se está agendando
+const _agendarWeb = agendarWeb;
+agendarWeb = function(id){ WEB_AGENDANDO_LOCK=true; try{ return _agendarWeb(id); } finally{ WEB_AGENDANDO_LOCK=false; } };
+const _bannerWeb = renderCitasBanner;
+renderCitasBanner = function(){
+  const r=_bannerWeb.apply(this, arguments);
+  const el=$id('citasBanner'); const n=veWeb()? pedidosVisibles().length : 0;
+  if(el && n) el.insertAdjacentHTML('afterbegin', `<button class="cita-banner web-banner" onclick="showView('citas');renderCitas()">🌐 ${n} ${n===1?'pedido':'pedidos'} de cita desde la página web ›</button>`);
+  return r;
+};
+const _renderCitasWeb = renderCitas;
+renderCitas = function(){ const r=_renderCitasWeb.apply(this, arguments); pintarPedidosWeb(); pintarAvisoWeb(); return r; };
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`.web-card{border:2px solid #2fc1d3;background:linear-gradient(180deg,#f0fbfd,#fff)}
+  .web-n{display:inline-block;min-width:24px;padding:1px 8px;border-radius:999px;background:#e0457b;color:#fff;font-size:13px;vertical-align:middle;text-align:center}
+  .web-item{border-top:1px solid #dbe7f0;padding:10px 0}
+  .web-banner{background:#e6f8fb!important;border-color:#2fc1d3!important;margin-bottom:6px}`;
+  document.head.appendChild(st);
+})();
+
 ojitos();
 arrancar();
 
@@ -6124,6 +6280,13 @@ arrancar();
     <li>Tocá tu foto o tus iniciales arriba a la derecha.</li>
     <li>Cambiá tu nombre, especialidad, código MINSA (vacío = no sale), teléfono o correo y tocá <b>Guardar información</b>.</li>
     <li>Ahí mismo subís tu foto de perfil, tu firma para los PDF y cambiás tu contraseña.</li>
+  </ol>
+  <h3>🌐 Pedidos de cita desde la página web</h3>
+  <ol>
+    <li>Cuando un paciente pide cita en la página de la clínica, le llega un correo a recepción y a los administradores.</li>
+    <li>En <b>Citas</b> aparece arriba la tarjeta <b>🌐 Pedidos desde la página web</b>, con su nombre, celular, especialidad y cuándo prefiere.</li>
+    <li>Tocá <b>📅 Agendar</b>: si es nuevo, sus datos ya salen escritos; elegí el doctor, la fecha y la hora y guardá.</li>
+    <li>Al guardar, al paciente le llega el mensaje de texto con su cita y el pedido desaparece de la lista. Si fue una prueba, tocá <b>✕ Descartar</b>.</li>
   </ol>
   <h3>📨 Mensajes a los pacientes</h3>
   <ul>

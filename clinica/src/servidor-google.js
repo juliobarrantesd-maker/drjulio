@@ -196,6 +196,42 @@ function ultimas(H, n) {
   });
 }
 
+
+/* ---- pedidos de cita desde la página web (clinicaseniors.github.io/sitio) ---- */
+function hojaWeb(ss) { return hoja(ss, 'CitasWeb', ['id', 'recibida', 'nombre', 'edad', 'teléfono', 'especialidad', 'cuándo', 'motivo', 'estado', 'atendió', 'atendida']); }
+function corto(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); }
+function citaWeb(ss, M, d) {
+  var w = d.cita || {};
+  if (w.web) return { ok: true };   // campo trampa: lo llenan solo los robots
+  var nombre = corto(w.nombre, 120), tel = corto(w.telefono, 30), dig = tel.replace(/\D/g, '');
+  if (nombre.length < 3 || dig.length < 8) return { ok: false, error: 'datos' };
+  var props = P(), ahora = Date.now();
+  var kt = 'webtel_' + dig.slice(-8), ult = Number(props.getProperty(kt) || 0);
+  if (ahora - ult < 10 * 60000) return { ok: true, repetida: true };
+  var dia = Utilities.formatDate(new Date(), ZONA, 'yyyyMMdd'), kd = 'webdia_' + dia, n = Number(props.getProperty(kd) || 0);
+  if (n >= 80) return { ok: false, error: 'limite' };
+  props.setProperty(kt, String(ahora)); props.setProperty(kd, String(n + 1));
+  var c = { id: 'w' + ahora.toString(36) + Math.floor(Math.random() * 1e4).toString(36), nombre: nombre, edad: corto(w.edad, 10), telefono: tel,
+    especialidad: corto(w.especialidad, 80), cuando: corto(w.cuando, 60), motivo: corto(w.motivo, 600) };
+  hojaWeb(ss).appendRow([c.id, new Date(), texto(c.nombre), texto(c.edad), texto(c.telefono), texto(c.especialidad), texto(c.cuando), texto(c.motivo), '', '', '']);
+  var txt = 'Llegó un pedido de cita desde la página web de la clínica:\n\nPaciente: ' + c.nombre + (c.edad ? '\nEdad: ' + c.edad : '') + '\nTeléfono: ' + c.telefono +
+    '\nEspecialidad: ' + (c.especialidad || '—') + '\nCuándo prefiere: ' + (c.cuando || '—') + (c.motivo ? '\nMotivo: ' + c.motivo : '') +
+    '\n\nPara darle día y hora: entrá a ' + APP + ' → Citas → "Pedidos desde la página web" → Agendar. Al guardar la cita, al paciente le llega el aviso por mensaje de texto.';
+  Object.keys(M.m).forEach(function (k) { var r = M.m[k]; if ((r.admin || r.rol === 'recepcion') && r.activo !== false && !r.eliminado && !r.pendiente) correoA(r.correo, '🌐 Pedido de cita: ' + c.nombre, 'Hola ' + r.nombre + ',\n\n' + txt); });
+  if (smsActivo()) enviarSMS(tel, 'Clínica Seniors: Hola ' + nombre.split(' ')[0] + ', recibimos su pedido de cita. Pronto le escribimos con el día y la hora. Tel. 2222-3467');
+  return { ok: true };
+}
+function pedidosWeb(ss, hechas, yo) {
+  var h = hojaWeb(ss), rs = filas(h), out = [], quita = function (v) { return String(v).replace(/^'/, ''); };
+  rs.forEach(function (r, i) {
+    if (!r[0]) return;
+    var est = String(r[8] || '');
+    if (!est && hechas && hechas[r[0]]) { est = hechas[r[0]] === 'agendada' ? 'agendada' : 'descartada'; h.getRange(i + 2, 9, 1, 3).setValues([[est, texto(yo.nombre), new Date()]]); }
+    if (!est) out.push({ id: r[0], recibida: new Date(r[1]).getTime(), nombre: quita(r[2]), edad: quita(r[3]), telefono: quita(r[4]), especialidad: quita(r[5]), cuando: quita(r[6]), motivo: quita(r[7]) });
+  });
+  return out.slice(-150);
+}
+
 /* __MERGE__ */
 
 function salida(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -210,7 +246,7 @@ function textoSMS(p, c, M, cuando) {
 }
 function doGet(e) {
   var q = (e && e.parameter) || {};
-  if (q.accion !== 'sms') return salida({ ok: true, app: 'clinica-seniors', v: 3 });
+  if (q.accion !== 'sms') return salida({ ok: true, app: 'clinica-seniors', v: 4 });
   var props = P();
   if (!q.k || q.k !== props.getProperty('claveSms')) return salida({ ok: false, error: 'clave' });
   var lock = LockService.getScriptLock(); lock.waitLock(30000);
@@ -247,6 +283,9 @@ function atender(d) {
   var M = leerMedicos(ss);
   var medVer = Number(props.getProperty('medVer') || 0);
   var reloj = Math.max(Date.now(), Number(props.getProperty('ultimo') || 0) + 1), ultimo = Number(props.getProperty('ultimo') || 0);
+
+  // la página web pública manda pedidos de cita (sin usuario)
+  if (d.accion === 'citaWeb') return citaWeb(ss, M, d);
 
   // antes de entrar solo se dice lo mínimo para encontrar al médico por su correo
   if (d.accion === 'medicos') return { ok: true, medicos: Object.keys(M.m).filter(function (k) { return !M.m[k].eliminado; }).map(function (k) { var m = M.m[k];
@@ -426,7 +465,7 @@ function atender(d) {
   });
   var res = { ok: true, ahora: ultimo, pacientes: out, exps: Object.keys(exps) };
   if (Number(d.medVer) !== medVer) { res.medicos = listaMedicos(M); res.medVer = medVer; }
-  if (yo.admin || yo.rol === 'recepcion') res.smsActivo = smsActivo();
+  if (yo.admin || yo.rol === 'recepcion') { res.smsActivo = smsActivo(); res.pedidosWeb = pedidosWeb(ss, d.webHechas, yo); }
   if (yo.admin) {
     if (!props.getProperty('claveSms')) props.setProperty('claveSms', Utilities.getUuid().replace(/-/g, ''));
     res.claveSms = props.getProperty('claveSms');
