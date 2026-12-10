@@ -608,29 +608,28 @@ for verde, azul in [('#0c3d3d','#082c55'), ('#0f4c4c','#0b3a6e'), ('#1c7373','#1
 open(os.path.join(AQUI, 'index.html'), 'w', encoding='utf-8').write(h)
 import importlib.util as _iu
 _sp = _iu.spec_from_file_location('herr', os.path.join(AQUI, 'construir_herramientas.py')); _herr = _iu.module_from_spec(_sp); _sp.loader.exec_module(_herr)
-_herr.construir([AQUI] + ([os.path.join(sys.argv[sys.argv.index('--destino') + 1], 'expediente')] if '--destino' in sys.argv else []))
+_herr.construir([AQUI] + ([sys.argv[sys.argv.index('--destino') + 1]] if '--destino' in sys.argv else []))
 print('Listo: clinica/index.html', len(h)//1024, 'KB')
 
 # ---------- copia para la página propia de la clínica (clinicaseniors.github.io) ----------
 # Uso:  python3 clinica/construir.py --destino /ruta/a/clinicaseniors.github.io
 if '--destino' in sys.argv:
-    # Página de la clínica en la raíz (clinicaseniors.github.io) y el expediente en /expediente/
+    # El expediente en la raíz (clinicaseniors.github.io), como siempre. La página web pública en /sitio/.
     import shutil
     dest = sys.argv[sys.argv.index('--destino') + 1]
-    exp = os.path.join(dest, 'expediente')
-    os.makedirs(os.path.join(dest, 'shared'), exist_ok=True); os.makedirs(exp, exist_ok=True)
-    open(os.path.join(exp, 'index.html'), 'w', encoding='utf-8').write(h)          # usa ../shared/ → /shared/
+    os.makedirs(os.path.join(dest, 'shared'), exist_ok=True)
+    open(os.path.join(dest, 'index.html'), 'w', encoding='utf-8').write(h.replace('src="../shared/', 'src="shared/'))
     for a in ['logo.jpg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest', 'sw.js', 'conexion.json']:
         if os.path.exists(os.path.join(AQUI, a)):
-            shutil.copy(os.path.join(AQUI, a), os.path.join(exp, a))
+            shutil.copy(os.path.join(AQUI, a), os.path.join(dest, a))
     for a in ['jspdf.js', 'assets.js', 'actualizar.js', 'instrucciones.js']:
         shutil.copy(os.path.join(RAIZ, 'shared', a), os.path.join(dest, 'shared', a))
-    # la página pública
-    shutil.copy(os.path.join(AQUI, 'sitio', 'index.html'), os.path.join(dest, 'index.html'))
-    for a in ['logo.jpg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'sw.js']:
-        shutil.copy(os.path.join(AQUI, a), os.path.join(dest, a))
-    # lo que antes vivía en la raíz ahora está en /expediente/
-    for viejo in ['conexion.json', 'manifest.webmanifest', 'receta.html', 'laboratorio.html', 'ecg.html', 'recomendaciones.html', 'constancia.html']:
-        if os.path.exists(os.path.join(dest, viejo)): os.remove(os.path.join(dest, viejo))
+    # página web pública
+    os.makedirs(os.path.join(dest, 'sitio'), exist_ok=True)
+    shutil.copy(os.path.join(AQUI, 'sitio', 'index.html'), os.path.join(dest, 'sitio', 'index.html'))
+    # quien haya abierto /expediente/ en estos minutos vuelve a la dirección de siempre
+    os.makedirs(os.path.join(dest, 'expediente'), exist_ok=True)
+    for f in os.listdir(os.path.join(dest, 'expediente')): os.remove(os.path.join(dest, 'expediente', f))
+    open(os.path.join(dest, 'expediente', 'index.html'), 'w', encoding='utf-8').write('<!DOCTYPE html><meta charset="utf-8"><script>location.replace("../"+location.hash)</script><a href="../">Expediente Clínica Seniors</a>')
     open(os.path.join(dest, '.nojekyll'), 'w').close()
     print('Copiada también a', dest)
