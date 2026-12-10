@@ -123,6 +123,7 @@ def construir(destinos):
     logo_b64 = base64.b64encode(open(os.path.join(AQUI, 'logo.jpg'), 'rb').read()).decode()
     avisos = []
     for d in destinos:
+        os.makedirs(d, exist_ok=True)
         for origen, _ in HERRAMIENTAS:
             avisos += construir_una(origen, d, logo_b64)
     for a in sorted(set(avisos)):
