@@ -307,6 +307,8 @@ function atender(d) {
   var ss = libro(), props = P();
   var M = leerMedicos(ss);
   var medVer = Number(props.getProperty('medVer') || 0);
+  // una sola vez al estrenar esta versión: que todos los aparatos vuelvan a bajar los perfiles (con foto)
+  if (!props.getProperty('mig_v4')) { medVer++; props.setProperty('medVer', String(medVer)); props.setProperty('mig_v4', '1'); }
   var reloj = Math.max(Date.now(), Number(props.getProperty('ultimo') || 0) + 1), ultimo = Number(props.getProperty('ultimo') || 0);
 
   // la página web pública manda pedidos de cita (sin usuario)
