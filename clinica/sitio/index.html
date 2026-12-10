@@ -7,26 +7,15 @@
 <meta name="description" content="Clínica Seniors, Managua: medicina general, geriatría, medicina interna, diabetología, pediatría y más especialidades, con laboratorio, ultrasonido, electrocardiograma y farmacia en un mismo lugar. Agende por WhatsApp.">
 <meta property="og:title" content="Clínica Seniors — Un nuevo concepto en salud">
 <meta property="og:description" content="Atención médica para toda la familia, con especial dedicación al adulto mayor. Especialistas, laboratorio, ultrasonido y farmacia en Managua.">
-<meta property="og:image" content="logo.jpg">
+<meta property="og:image" content="https://clinicaseniors.github.io/logo.jpg">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0b3a6e">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>
-/* El personal de la clínica que ya entró al expediente, o que lo tiene instalado en el teléfono, sigue directo al expediente. */
-(function(){
-  try{
-    if(/[?&]sitio/.test(location.search)) return;
-    var instalada = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
-    var sesion = localStorage.getItem('clin_sesion_recordada') || sessionStorage.getItem('clin_sesion');
-    if(instalada || sesion || /conectar=/.test(location.hash)) location.replace('expediente/' + location.hash);
-  }catch(e){}
-})();
-</script>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"MedicalClinic","name":"Clínica Seniors","slogan":"Un nuevo concepto en salud",
  "address":{"@type":"PostalAddress","streetAddress":"De Tica Bus ½ cuadra al norte","addressLocality":"Managua","addressCountry":"NI"},
- "telephone":"+505 2222 3467","url":"https://clinicaseniors.github.io/","image":"https://clinicaseniors.github.io/logo.jpg",
+ "telephone":"+505 2222 3467","url":"https://clinicaseniors.github.io/sitio/","image":"https://clinicaseniors.github.io/logo.jpg",
  "medicalSpecialty":["Geriatric","PrimaryCare","InternalMedicine","Endocrine","Pediatric","Gynecologic","Dermatology","Urologic","Otolaryngologic","Psychiatric","Radiography","PhysicalTherapy","DietNutrition"]}
 </script>
 <style>
@@ -194,7 +183,7 @@ footer a:hover{color:#fff}
 </div></div>
 
 <header class="nav"><div class="cont" style="position:relative">
-  <a class="marca" href="#inicio" aria-label="Clínica Seniors, inicio"><img src="logo.jpg" alt="Clínica Seniors — Un nuevo concepto en salud"></a>
+  <a class="marca" href="#inicio" aria-label="Clínica Seniors, inicio"><img src="../logo.jpg" alt="Clínica Seniors — Un nuevo concepto en salud"></a>
   <button class="hamb" type="button" aria-label="Abrir menú" aria-expanded="false" onclick="menu(this)">☰</button>
   <nav class="menu" id="menu" aria-label="Menú principal">
     <a href="#nosotros">Nosotros</a><a href="#especialidades">Especialidades</a><a href="#diagnostico">Exámenes y farmacia</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto</a>
@@ -219,7 +208,7 @@ footer a:hover{color:#fff}
     </ul>
   </div>
   <div class="tarjeta-logo aparecer">
-    <img src="logo.jpg" alt="Logotipo de Clínica Seniors">
+    <img src="../logo.jpg" alt="Logotipo de Clínica Seniors">
     <div class="etapas"><span>Infancia</span><span>Niñez</span><span>Juventud</span><span>Adultez</span><span>Adulto mayor</span></div>
   </div>
 </div></section>
@@ -326,11 +315,11 @@ footer a:hover{color:#fff}
 
 <footer><div class="cont">
   <div class="cols">
-    <div><span class="flogo"><img src="logo.jpg" alt="Clínica Seniors"></span><p>Clínica familiar y geriátrica en Managua. Atención médica de calidad en cada etapa de la vida.</p></div>
+    <div><span class="flogo"><img src="../logo.jpg" alt="Clínica Seniors"></span><p>Clínica familiar y geriátrica en Managua. Atención médica de calidad en cada etapa de la vida.</p></div>
     <div><h4>Clínica</h4><a href="#nosotros">Nosotros</a><a href="#preguntas">Preguntas frecuentes</a><a href="#cita">Agendar cita</a></div>
     <div><h4>Servicios</h4><a href="#especialidades">Especialidades médicas</a><a href="#diagnostico">Laboratorio y ultrasonido</a><a href="#diagnostico">Electrocardiograma y Holter</a><a href="#diagnostico">Farmacia</a></div>
     <div><h4>Contacto</h4><a href="tel:+50522223467">(505) 2222 3467</a><a href="https://wa.me/50577421553" target="_blank" rel="noopener">WhatsApp (505) 7742 1553</a><a href="https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Seniors+Managua" target="_blank" rel="noopener">De Tica Bus ½ c. al norte</a>
-      <a href="expediente/" style="margin-top:10px">🔒 Portal del personal</a></div>
+      <a href="../" style="margin-top:10px">🔒 Portal del personal</a></div>
   </div>
   <div class="legal"><span>© <span id="anio"></span> Clínica Seniors. Un nuevo concepto en salud.</span><span class="emerg">En caso de emergencia, acuda al hospital más cercano.</span></div>
 </div></footer>
