@@ -409,7 +409,6 @@ footer a{display:block;text-decoration:none;padding:3px 0;color:#b9c9dc} footer 
         <h3>¿Quién es el paciente?</h3>
         <div class="fila2"><div class="campo"><label for="cNom">Nombre y apellido</label><input id="cNom" autocomplete="name" placeholder="Nombre del paciente"></div>
           <div class="campo"><label for="cEdad">Edad</label><input id="cEdad" inputmode="numeric" placeholder="Ej: 72"></div></div>
-        <div class="campo"><label for="cTel">Teléfono (opcional)</label><input id="cTel" inputmode="tel" placeholder="Para recordarle su cita"></div>
         <div class="nav-pasos"><span></span><button type="button" class="btn b-noche" onclick="paso(2)">Siguiente →</button></div>
       </div>
       <div class="fp" data-p="2">
@@ -546,7 +545,7 @@ document.querySelectorAll('#lineaT .hito').forEach(h=>h.addEventListener('click'
 const CUANDO=['Lo antes posible','Esta semana','Próxima semana','En la mañana','En la tarde']; let cu=CUANDO[0];
 function pintarCuando(){ $('cCuando').innerHTML=CUANDO.map(c=>`<button type="button" class="op ${c===cu?'on':''}" onclick="cu='${c}';pintarCuando();resumen()">${c}</button>`).join(''); }
 function elegir(n){ $('cEsp').value=n; }
-function texto(){ const v=id=>$(id).value.trim(); return `Hola, Clínica Seniors. Quisiera agendar una cita.\n\n• Paciente: ${v('cNom')}${v('cEdad')?'\n• Edad: '+v('cEdad'):''}${v('cTel')?'\n• Teléfono: '+v('cTel'):''}\n• Especialidad: ${v('cEsp')}\n• Preferencia: ${cu}${v('cMot')?'\n• Motivo: '+v('cMot'):''}`; }
+function texto(){ const v=id=>$(id).value.trim(); return `Hola, Clínica Seniors. Quisiera agendar una cita.\n\n• Paciente: ${v('cNom')}${v('cEdad')?'\n• Edad: '+v('cEdad'):''}\n• Especialidad: ${v('cEsp')}\n• Preferencia: ${cu}${v('cMot')?'\n• Motivo: '+v('cMot'):''}`; }
 function resumen(){ $('cResumen').textContent=texto(); }
 function paso(n){
   if(n>=2 && !$('cNom').value.trim()){ $('cNom').focus(); $('cNom').style.borderColor='#e06a6a'; return; }
