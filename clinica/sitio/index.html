@@ -3,310 +3,430 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Clínica Seniors — Clínica familiar y geriátrica en Managua</title>
-<meta name="description" content="Clínica Seniors, Managua: medicina general, geriatría, medicina interna, diabetología, pediatría y más especialidades, con laboratorio, ultrasonido, electrocardiograma y farmacia en un mismo lugar. Agende por WhatsApp.">
-<meta property="og:title" content="Clínica Seniors — Un nuevo concepto en salud">
-<meta property="og:description" content="Atención médica para toda la familia, con especial dedicación al adulto mayor. Especialistas, laboratorio, ultrasonido y farmacia en Managua.">
+<title>Clínica Seniors · Un nuevo concepto en salud · Managua</title>
+<meta name="description" content="Clínica Seniors en Managua: especialistas para niños, adultos y adultos mayores, con laboratorio, ultrasonido, electrocardiograma y farmacia en el mismo lugar. Encuentre su especialista y agende por WhatsApp.">
+<meta property="og:title" content="Clínica Seniors · Un nuevo concepto en salud">
+<meta property="og:description" content="Especialistas, exámenes y farmacia en un solo lugar, en Managua. Agende por WhatsApp.">
 <meta property="og:image" content="https://clinicaseniors.github.io/logo.jpg">
-<meta property="og:type" content="website">
-<meta name="theme-color" content="#0b3a6e">
+<meta name="theme-color" content="#062a52">
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"MedicalClinic","name":"Clínica Seniors","slogan":"Un nuevo concepto en salud",
  "address":{"@type":"PostalAddress","streetAddress":"De Tica Bus ½ cuadra al norte","addressLocality":"Managua","addressCountry":"NI"},
- "telephone":"+505 2222 3467","url":"https://clinicaseniors.github.io/sitio/","image":"https://clinicaseniors.github.io/logo.jpg",
- "medicalSpecialty":["Geriatric","PrimaryCare","InternalMedicine","Endocrine","Pediatric","Gynecologic","Dermatology","Urologic","Otolaryngologic","Psychiatric","Radiography","PhysicalTherapy","DietNutrition"]}
+ "telephone":"+505 2222 3467","url":"https://clinicaseniors.github.io/sitio/","image":"https://clinicaseniors.github.io/logo.jpg"}
 </script>
 <style>
 :root{
-  --azul:#0b3a6e; --azul2:#1f5fa8; --celeste:#3fb4c6; --celeste-s:#e6f6f8; --rosa:#c983b8; --rosa-s:#f8edf5; --naranja:#f0a93c; --naranja-s:#fdf3e2;
-  --tinta:#1d2b3a; --suave:#5b6878; --linea:#e3e8ee; --fondo:#f7f9fb; --blanco:#fff; --verde-wa:#1fa855;
-  --sombra:0 2px 6px rgba(11,58,110,.06),0 12px 32px rgba(11,58,110,.08); --radio:18px; --t:17px;
+  --noche:#062a52; --azul:#0d4d8f; --cian:#2fc1d3; --cian-s:#dff6f9; --rosa:#e06aa9; --rosa-s:#fbe7f2; --sol:#ffb547; --sol-s:#fff1da; --menta:#2ec4a0;
+  --tinta:#13263d; --gris:#5c6b7d; --linea:#e6ebf1; --nube:#f4f7fb; --wa:#1fa855; --t:17px;
+  --sombra:0 10px 40px -12px rgba(6,42,82,.25);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;font-size:var(--t)}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--tinta);background:var(--blanco);line-height:1.6;-webkit-text-size-adjust:100%}
-a{color:var(--azul2)}
-img{max-width:100%;display:block}
-.cont{max-width:1160px;margin:0 auto;padding:0 20px}
-.saltar{position:absolute;left:-999px;top:8px;background:var(--azul);color:#fff;padding:10px 14px;border-radius:10px;z-index:99}
-.saltar:focus{left:8px}
-h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;color:var(--azul);margin:0 0 .5em}
-h1{font-size:clamp(2rem,5vw,3.2rem)} h2{font-size:clamp(1.6rem,3.6vw,2.3rem)} h3{font-size:1.15rem;font-family:inherit;color:var(--tinta)}
+body{margin:0;font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);background:#fff;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:hidden}
+h1,h2,h3{line-height:1.12;margin:0 0 .45em}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+h2{font-size:clamp(1.9rem,4.2vw,2.9rem);color:var(--noche)}
+h3{font-weight:800;font-size:1.1rem}
 p{margin:0 0 1em}
-.sub{color:var(--suave);font-size:1.05rem;max-width:640px}
-section{padding:72px 0}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-weight:700;font-size:1rem;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s, box-shadow .15s;font-family:inherit}
-.btn:hover{transform:translateY(-1px);box-shadow:var(--sombra)}
-.btn-wa{background:var(--verde-wa);color:#fff}
-.btn-azul{background:var(--azul);color:#fff}
-.btn-borde{border-color:var(--azul);color:var(--azul);background:#fff}
-.btn svg{width:22px;height:22px}
+a{color:inherit}
+img{max-width:100%;display:block}
+.cont{max-width:1180px;margin:0 auto;padding:0 22px}
+.saltar{position:absolute;left:-999px;top:8px;z-index:200;background:#fff;color:var(--noche);padding:10px 14px;border-radius:10px;font-weight:800}
+.saltar:focus{left:8px}
+.ojo{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--azul)}
+.ojo::before{content:"";width:26px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--cian),var(--rosa),var(--sol))}
+section{padding:88px 0;position:relative}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 24px;border-radius:16px;font:800 1rem "Nunito",sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn svg{width:22px;height:22px;flex:none}
+.b-wa{background:var(--wa);color:#fff;box-shadow:0 10px 26px -10px rgba(31,168,85,.8)}
+.b-sol{background:var(--sol);color:var(--noche);box-shadow:0 10px 26px -10px rgba(255,181,71,.9)}
+.b-claro{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+.b-noche{background:var(--noche);color:#fff}
+.b-linea{background:#fff;color:var(--noche);border:2px solid var(--linea)}
 
-/* barra de arriba */
-.franja{background:var(--azul);color:#fff;font-size:.82rem}
-.franja .cont{display:flex;gap:18px;justify-content:space-between;align-items:center;padding-top:7px;padding-bottom:7px;flex-wrap:wrap}
-.franja a{color:#fff;text-decoration:none}
-.tam{display:flex;gap:6px;align-items:center}
-.tam button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:3px 9px;font-weight:700;cursor:pointer;font-size:.85rem}
-header.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--linea)}
-header.nav .cont{display:flex;align-items:center;gap:20px;padding-top:10px;padding-bottom:10px}
-.marca img{height:46px;width:auto}
-.menu{display:flex;gap:4px;margin-left:auto;align-items:center}
-.menu a{padding:8px 12px;border-radius:10px;text-decoration:none;color:var(--tinta);font-weight:600;font-size:.92rem}
-.menu a:hover{background:var(--fondo)}
-.menu .btn{padding:10px 16px;font-size:.92rem;margin-left:6px}
-.hamb{display:none;margin-left:auto;background:none;border:1px solid var(--linea);border-radius:10px;padding:8px 12px;font-size:1.1rem;cursor:pointer}
-@media (max-width:920px){
-  .hamb{display:block}
-  .menu{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;padding:10px 20px 18px;border-bottom:1px solid var(--linea);box-shadow:var(--sombra)}
-  .menu.abierto{display:flex} .menu a{padding:12px} .menu .btn{justify-content:center;margin:8px 0 0}
+/* ---------- barra ---------- */
+.barra{position:fixed;top:0;left:0;right:0;z-index:100;transition:background .3s, box-shadow .3s, padding .3s;padding:14px 0}
+.barra.solida{background:rgba(255,255,255,.97);box-shadow:0 6px 24px -14px rgba(6,42,82,.4);padding:8px 0;backdrop-filter:blur(10px)}
+.barra .cont{display:flex;align-items:center;gap:16px}
+.logo-chip{background:#fff;border-radius:14px;padding:6px 12px;display:flex;align-items:center;box-shadow:0 4px 18px -8px rgba(0,0,0,.35)}
+.logo-chip img{height:38px;width:auto}
+.menu{display:flex;gap:2px;margin-left:auto;align-items:center}
+.menu a{text-decoration:none;font-weight:800;font-size:.92rem;padding:9px 13px;border-radius:12px;color:#fff;transition:background .2s}
+.barra.solida .menu a{color:var(--noche)}
+.menu a:hover{background:rgba(255,255,255,.15)} .barra.solida .menu a:hover{background:var(--nube)}
+.menu .btn{margin-left:8px;padding:11px 18px;font-size:.92rem;color:var(--noche)!important}
+.letra{display:flex;gap:4px;margin-left:10px}
+.letra button{border:0;border-radius:10px;padding:7px 10px;font:900 .82rem "Nunito";cursor:pointer;background:rgba(255,255,255,.18);color:#fff}
+.barra.solida .letra button{background:var(--nube);color:var(--noche)}
+.hamb{display:none;margin-left:auto;border:0;border-radius:12px;width:46px;height:46px;font-size:1.3rem;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}
+.barra.solida .hamb{background:var(--nube);color:var(--noche)}
+@media (max-width:980px){
+  .hamb{display:block} .letra{margin-left:0}
+  .menu{position:fixed;inset:72px 14px auto 14px;flex-direction:column;align-items:stretch;background:#fff;border-radius:22px;padding:14px;box-shadow:var(--sombra);display:none}
+  .menu.abierto{display:flex} .menu a{color:var(--noche)!important;padding:14px} .menu .btn{margin:6px 0 0}
 }
 
-/* portada */
-.portada{background:linear-gradient(160deg,#fff 0%,var(--celeste-s) 55%,var(--rosa-s) 100%);padding:64px 0 48px;overflow:hidden}
-.portada .cont{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
-.etiqueta{display:inline-block;background:#fff;color:var(--azul2);border:1px solid var(--linea);padding:6px 14px;border-radius:999px;font-size:.85rem;font-weight:700;margin-bottom:16px}
-.portada p.sub{font-size:1.15rem}
-.acciones{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 22px}
-.marcas{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.marcas li{display:flex;gap:10px;align-items:center;color:var(--tinta);font-weight:600}
-.marcas li span{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#fff;align-items:center;justify-content:center;color:var(--celeste);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.tarjeta-logo{background:#fff;border-radius:28px;padding:34px;box-shadow:var(--sombra);text-align:center}
-.tarjeta-logo img{margin:0 auto 14px;max-width:360px;width:100%}
-.etapas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
-.etapas span{font-size:.85rem;padding:6px 12px;border-radius:999px;background:var(--fondo);color:var(--suave);font-style:italic}
-.etapas span:last-child{background:var(--rosa-s);color:#8a3f78;font-weight:700}
-@media (max-width:860px){ .portada .cont{grid-template-columns:1fr} .tarjeta-logo{order:-1;padding:22px} .tarjeta-logo img{max-width:260px} }
+/* ---------- portada ---------- */
+.portada{min-height:100vh;min-height:100svh;display:flex;align-items:center;color:#fff;background:radial-gradient(120% 90% at 10% 10%,#0d4d8f 0%,var(--noche) 55%,#041c38 100%);overflow:hidden;padding:120px 0 70px}
+.mancha{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:flotar 14s ease-in-out infinite}
+.m1{width:420px;height:420px;background:var(--cian);top:-80px;right:-60px}
+.m2{width:360px;height:360px;background:var(--rosa);bottom:-120px;right:22%;animation-delay:-4s}
+.m3{width:300px;height:300px;background:var(--sol);top:30%;left:-120px;animation-delay:-8s;opacity:.35}
+@keyframes flotar{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-25px) scale(1.08)}}
+.portada .cont{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.portada h1{font-size:clamp(2.2rem,6.2vw,4.6rem);margin-bottom:.3em;overflow-wrap:break-word}
+.rota{display:inline-block;color:var(--sol);font-style:italic;min-width:4ch;border-bottom:4px solid rgba(255,181,71,.45);transition:opacity .35s, transform .35s}
+.rota.sale{opacity:0;transform:translateY(12px)}
+.portada .lead{font-size:1.18rem;color:#d3e2f3;max-width:560px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 30px}
+.chips-hero{display:flex;flex-wrap:wrap;gap:10px}
+.chips-hero span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);padding:8px 14px;border-radius:999px;font-weight:700;font-size:.9rem}
+.tarjeta-hero{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:30px;padding:26px;backdrop-filter:blur(14px);box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.tarjeta-hero .logo-g{background:#fff;border-radius:20px;padding:20px;margin-bottom:18px}
+.tarjeta-hero .logo-g img{margin:0 auto;max-width:280px;width:100%}
+.mini-servs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini-servs a{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.1);border-radius:16px;padding:12px;text-decoration:none;font-weight:800;font-size:.9rem;transition:background .2s}
+.mini-servs a:hover{background:rgba(255,255,255,.2)}
+.mini-servs i{font-style:normal;font-size:1.4rem}
+.bajar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;color:#9fbde0;font-size:.85rem;font-weight:800;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bajar span{width:26px;height:42px;border:2px solid #9fbde0;border-radius:14px;position:relative}
+.bajar span::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;border-radius:2px;background:#9fbde0;transform:translateX(-50%);animation:rueda 1.8s infinite}
+@keyframes rueda{0%{opacity:1;top:8px}100%{opacity:0;top:22px}}
+@media (max-width:900px){ .portada .cont{grid-template-columns:minmax(0,1fr)} .tarjeta-hero{order:2} .bajar{display:none} }
 
-.rapidos{margin-top:-28px;position:relative;z-index:2}
-.rapidos .grid{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid var(--linea);border-radius:var(--radio);box-shadow:var(--sombra);overflow:hidden}
-.rapidos a{display:flex;gap:14px;align-items:center;padding:20px;text-decoration:none;color:var(--tinta);border-right:1px solid var(--linea)}
-.rapidos a:last-child{border-right:0}
-.rapidos a:hover{background:var(--fondo)}
-.ico{flex:none;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center}
-.ico svg{width:24px;height:24px}
-.i-ce{background:var(--celeste-s);color:#16889a} .i-ro{background:var(--rosa-s);color:#9a4d88} .i-na{background:var(--naranja-s);color:#b8761a} .i-az{background:#e7eef8;color:var(--azul2)}
-.rapidos b{display:block} .rapidos small{color:var(--suave)}
-@media (max-width:860px){ .rapidos .grid{grid-template-columns:1fr 1fr} .rapidos a:nth-child(2){border-right:0} .rapidos a:nth-child(-n+2){border-bottom:1px solid var(--linea)} }
-@media (max-width:480px){ .rapidos .grid{grid-template-columns:1fr} .rapidos a{border-right:0;border-bottom:1px solid var(--linea)} }
+/* ---------- cifras ---------- */
+.cifras{margin-top:-46px;position:relative;z-index:5}
+.cifras .cont>div{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-radius:26px;box-shadow:var(--sombra);overflow:hidden}
+.cifra{padding:26px 22px;text-align:center;border-right:1px solid var(--linea)}
+.cifra:last-child{border-right:0}
+.cifra b{display:block;font:400 2.6rem "DM Serif Display",serif;color:var(--azul);line-height:1}
+.cifra small{color:var(--gris);font-weight:700}
+@media (max-width:700px){ .cifras .cont>div{grid-template-columns:1fr 1fr} .cifra:nth-child(2){border-right:0} .cifra:nth-child(-n+2){border-bottom:1px solid var(--linea)} }
 
-/* nosotros */
-.dos{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
-@media (max-width:860px){ .dos{grid-template-columns:1fr} }
-.valores{display:grid;gap:14px}
-.valor{display:flex;gap:14px;background:var(--fondo);border-radius:var(--radio);padding:18px}
-.valor b{display:block;color:var(--azul)}
+/* ---------- buscador de especialista ---------- */
+.guia{background:linear-gradient(180deg,#fff,var(--nube))}
+.guia-caja{display:grid;grid-template-columns:.9fr 1.1fr;gap:34px;align-items:start;margin-top:30px}
+@media (max-width:900px){ .guia-caja{grid-template-columns:1fr} }
+.pasos-guia{background:#fff;border-radius:28px;padding:28px;box-shadow:var(--sombra)}
+.pg-tit{font-weight:900;color:var(--noche);margin:0 0 12px;display:flex;gap:10px;align-items:center}
+.pg-tit span{width:30px;height:30px;border-radius:50%;background:var(--noche);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.9rem}
+.opciones{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.op{border:2px solid var(--linea);background:#fff;border-radius:16px;padding:12px 16px;font:800 .95rem "Nunito";cursor:pointer;color:var(--tinta);display:flex;gap:8px;align-items:center;transition:all .2s}
+.op:hover{border-color:var(--cian)}
+.op.on{background:var(--noche);border-color:var(--noche);color:#fff;transform:scale(1.03)}
+.op i{font-style:normal;font-size:1.25rem}
+.resultado{border-radius:28px;padding:30px;min-height:100%;background:linear-gradient(140deg,var(--noche),var(--azul));color:#fff;position:relative;overflow:hidden}
+.resultado::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:var(--cian);filter:blur(70px);opacity:.35;right:-80px;bottom:-80px}
+.resultado h3{font:400 1.9rem "DM Serif Display",serif;margin-bottom:6px}
+.resultado p{color:#cfe0f2}
+.res-lista{display:grid;gap:12px;margin:18px 0 22px;position:relative;z-index:1}
+.res-item{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px;animation:entra .45s both}
+.res-item i{font-style:normal;font-size:1.8rem}
+.res-item b{display:block}
+.res-item small{color:#cfe0f2}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.vacio{opacity:.85}
 
-/* especialidades */
-.fondo{background:var(--fondo)}
-.esp-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:22px}
-.buscar{position:relative;min-width:280px;flex:0 1 360px}
-.buscar input{width:100%;padding:14px 18px 14px 46px;border:1px solid var(--linea);border-radius:999px;font-size:1rem;font-family:inherit;background:#fff}
-.buscar svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;color:var(--suave)}
-.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
-.filtros button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:9px 16px;font-size:.92rem;font-weight:600;cursor:pointer;color:var(--tinta);font-family:inherit}
-.filtros button.on{background:var(--azul);border-color:var(--azul);color:#fff}
-.filtros span{opacity:.6;margin-left:4px}
-.esp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-@media (max-width:920px){ .esp-grid{grid-template-columns:1fr 1fr} } @media (max-width:560px){ .esp-grid{grid-template-columns:1fr} }
-.esp{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:20px;display:flex;gap:14px;align-items:flex-start}
-.esp h3{margin:2px 0 4px} .esp p{margin:0;color:var(--suave);font-size:.95rem}
-.esp a{font-size:.88rem;font-weight:700;text-decoration:none;display:inline-block;margin-top:8px}
-.nada{display:none;text-align:center;color:var(--suave);padding:20px}
+/* ---------- especialidades ---------- */
+.esp-top{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:24px}
+.busca{position:relative;flex:0 1 380px}
+.busca input{width:100%;padding:15px 18px 15px 48px;border:2px solid var(--linea);border-radius:16px;font:700 1rem "Nunito";background:#fff}
+.busca input:focus{outline:none;border-color:var(--cian)}
+.busca svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;color:var(--gris)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.tabs button{border:0;background:var(--nube);border-radius:14px;padding:10px 16px;font:800 .9rem "Nunito";cursor:pointer;color:var(--tinta)}
+.tabs button.on{background:var(--noche);color:#fff}
+.mosaico{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:1040px){ .mosaico{grid-template-columns:repeat(3,1fr)} } @media (max-width:760px){ .mosaico{grid-template-columns:1fr 1fr} } @media (max-width:440px){ .mosaico{grid-template-columns:1fr} }
+.esp{perspective:900px;height:210px;cursor:pointer}
+.esp-in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.esp:hover .esp-in,.esp.vuelta .esp-in,.esp:focus-within .esp-in{transform:rotateY(180deg)}
+.cara{position:absolute;inset:0;border-radius:22px;padding:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column}
+.frente{background:#fff;border:2px solid var(--linea)}
+.frente i{font-style:normal;font-size:2.2rem;width:62px;height:62px;border-radius:18px;display:flex;align-items:center;justify-content:center;margin-bottom:auto}
+.frente h3{margin:14px 0 2px} .frente small{color:var(--gris);font-weight:700}
+.dorso{transform:rotateY(180deg);color:#fff}
+.dorso p{font-size:.95rem;margin-bottom:auto}
+.dorso a{align-self:flex-start;background:#fff;color:var(--noche);text-decoration:none;font-weight:900;font-size:.88rem;padding:9px 14px;border-radius:12px}
+.c-cian .frente i{background:var(--cian-s)} .c-cian .dorso{background:linear-gradient(140deg,#139aab,#0d4d8f)}
+.c-rosa .frente i{background:var(--rosa-s)} .c-rosa .dorso{background:linear-gradient(140deg,#c94b8f,#6c2a7a)}
+.c-sol .frente i{background:var(--sol-s)} .c-sol .dorso{background:linear-gradient(140deg,#e8902a,#a8521c)}
+.nada{display:none;padding:24px;text-align:center;color:var(--gris);font-weight:700}
 
-/* diagnóstico */
-.serv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:26px}
-@media (max-width:1000px){ .serv-grid{grid-template-columns:repeat(3,1fr)} } @media (max-width:640px){ .serv-grid{grid-template-columns:1fr 1fr} } @media (max-width:420px){ .serv-grid{grid-template-columns:1fr} }
-.serv{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:22px;text-align:left}
-.serv .ico{margin-bottom:12px} .serv p{color:var(--suave);font-size:.93rem;margin:0}
+/* ---------- servicios (carrusel) ---------- */
+.oscuro{background:var(--noche);color:#fff;overflow:hidden}
+.oscuro h2{color:#fff} .oscuro .ojo{color:var(--cian)} .oscuro p.sub{color:#c4d6eb}
+.carril{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 22px;margin-top:28px;scrollbar-width:thin}
+.serv{scroll-snap-align:start;flex:0 0 280px;border-radius:26px;padding:26px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);min-height:250px;display:flex;flex-direction:column}
+.serv i{font-style:normal;font-size:2.4rem;margin-bottom:14px}
+.serv p{color:#c4d6eb;margin-bottom:auto}
+.serv .eti{display:inline-block;margin-top:14px;font-weight:800;font-size:.8rem;background:rgba(47,193,211,.18);color:#8eeaf5;padding:5px 10px;border-radius:999px}
+.flechas{display:flex;gap:10px}
+.flechas button{width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:1.2rem;cursor:pointer}
 
-/* proceso */
-.pasos{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:28px;counter-reset:p}
-@media (max-width:920px){ .pasos{grid-template-columns:1fr 1fr} } @media (max-width:520px){ .pasos{grid-template-columns:1fr} }
-.paso{position:relative;padding:22px 20px 20px;border-radius:var(--radio);background:linear-gradient(180deg,#fff,var(--fondo));border:1px solid var(--linea)}
-.paso::before{counter-increment:p;content:counter(p);display:flex;width:36px;height:36px;border-radius:50%;background:var(--azul);color:#fff;font-weight:800;align-items:center;justify-content:center;margin-bottom:12px}
-.paso p{color:var(--suave);font-size:.94rem;margin:0}
+/* ---------- herramientas: IMC + consejos ---------- */
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+@media (max-width:900px){ .dos{grid-template-columns:1fr} }
+.panel{background:#fff;border:2px solid var(--linea);border-radius:28px;padding:28px}
+.imc-campos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-weight:800;font-size:.9rem;margin:0 0 6px;color:var(--noche)}
+input,select,textarea{width:100%;padding:14px;border:2px solid var(--linea);border-radius:14px;font:700 1rem "Nunito";background:#fff;color:var(--tinta)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cian)}
+textarea{min-height:96px;resize:vertical}
+.medidor{height:16px;border-radius:999px;background:linear-gradient(90deg,#7fc8f8 0 18%,#2ec4a0 18% 45%,#ffb547 45% 65%,#f07a5a 65%);position:relative;margin:26px 0 10px}
+.aguja{position:absolute;top:-8px;width:6px;height:32px;border-radius:4px;background:var(--noche);transition:left .6s cubic-bezier(.2,.9,.3,1.2);left:0;box-shadow:0 0 0 3px #fff}
+.medidor-et{display:flex;justify-content:space-between;font-size:.78rem;color:var(--gris);font-weight:800}
+.imc-res{margin-top:16px;font-weight:800;font-size:1.05rem;min-height:3em}
+.consejo-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.consejo-tabs button{border:0;border-radius:12px;padding:9px 14px;font:800 .88rem "Nunito";cursor:pointer;background:var(--nube);color:var(--tinta)}
+.consejo-tabs button.on{background:var(--rosa);color:#fff}
+.consejos{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.consejos li{display:flex;gap:12px;align-items:flex-start;background:var(--nube);border-radius:16px;padding:13px 14px;animation:entra .4s both;font-weight:600}
+.consejos li i{font-style:normal}
+.aviso{font-size:.82rem;color:var(--gris);margin-top:14px}
 
-/* llamado */
-.llamado{background:linear-gradient(120deg,var(--azul),var(--azul2));color:#fff;border-radius:28px;padding:44px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
-.llamado h2{color:#fff} .llamado p{color:#dfe8f5;margin:0}
-.llamado .btn-borde{background:transparent;border-color:#fff;color:#fff}
+/* ---------- visita (línea de tiempo) ---------- */
+.linea-t{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:36px;position:relative}
+.linea-t::before{content:"";position:absolute;left:10%;right:10%;top:32px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--cian),var(--rosa),var(--sol))}
+.hito{text-align:center;padding:0 10px;position:relative;cursor:pointer}
+.hito .num{width:68px;height:68px;border-radius:50%;margin:0 auto 14px;background:#fff;border:4px solid var(--linea);display:flex;align-items:center;justify-content:center;font-size:1.6rem;position:relative;z-index:1;transition:all .3s}
+.hito.on .num,.hito:hover .num{border-color:var(--azul);transform:scale(1.12);box-shadow:0 10px 24px -10px rgba(13,77,143,.6)}
+.hito h3{font-size:1rem}
+.hito p{font-size:.92rem;color:var(--gris)}
+@media (max-width:820px){ .linea-t{grid-template-columns:1fr;gap:14px} .linea-t::before{left:33px;right:auto;top:10px;bottom:10px;width:4px;height:auto} .hito{display:grid;grid-template-columns:68px 1fr;gap:16px;text-align:left;align-items:center} .hito .num{margin:0} }
 
-/* preguntas */
-.faq details{background:#fff;border:1px solid var(--linea);border-radius:14px;margin-bottom:10px;padding:0 20px}
-.faq summary{cursor:pointer;font-weight:700;padding:18px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}
-.faq summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--azul2)}
-.faq details[open] summary::after{content:"–"}
-.faq details p{color:var(--suave);margin:0 0 18px}
+/* ---------- preguntas ---------- */
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}
+@media (max-width:820px){ .faq{grid-template-columns:1fr} }
+.faq details{background:#fff;border:2px solid var(--linea);border-radius:20px;padding:0 20px;transition:border-color .2s}
+.faq details[open]{border-color:var(--cian)}
+.faq summary{list-style:none;cursor:pointer;font-weight:900;padding:18px 0;display:flex;justify-content:space-between;gap:12px;color:var(--noche)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;width:30px;height:30px;border-radius:50%;background:var(--nube);display:flex;align-items:center;justify-content:center;font-size:1.2rem;transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg);background:var(--cian-s)}
+.faq p{color:var(--gris);margin:0 0 18px}
 
-/* cita */
-.cita{display:grid;grid-template-columns:1.2fr .8fr;gap:28px}
-@media (max-width:860px){ .cita{grid-template-columns:1fr} }
-form.caja{background:#fff;border:1px solid var(--linea);border-radius:22px;padding:26px;box-shadow:var(--sombra)}
-.fila{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media (max-width:520px){ .fila{grid-template-columns:1fr} }
-label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 6px}
-input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--linea);border-radius:12px;font-size:1rem;font-family:inherit;background:#fff;color:var(--tinta)}
-textarea{min-height:90px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:3px solid var(--celeste-s);border-color:var(--celeste)}
-.nota{font-size:.85rem;color:var(--suave);margin-top:12px}
+/* ---------- cita por pasos ---------- */
+.cita-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;margin-top:28px}
+@media (max-width:900px){ .cita-wrap{grid-template-columns:1fr} }
+.form-pasos{background:#fff;border-radius:28px;padding:28px;box-shadow:var(--sombra)}
+.progreso{display:flex;gap:8px;margin-bottom:22px}
+.progreso span{flex:1;height:8px;border-radius:999px;background:var(--linea);transition:background .3s}
+.progreso span.on{background:linear-gradient(90deg,var(--cian),var(--azul))}
+.fp{display:none;animation:entra .35s both}
+.fp.on{display:block}
+.fp h3{font:400 1.6rem "DM Serif Display",serif;color:var(--noche)}
+.campo{margin-bottom:14px}
+.fila2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:520px){ .fila2{grid-template-columns:1fr} }
+.nav-pasos{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.resumen-cita{background:var(--nube);border-radius:16px;padding:16px;white-space:pre-line;font-weight:700;margin-bottom:12px}
 .contacto{display:grid;gap:12px;align-content:start}
-.dato{display:flex;gap:14px;align-items:flex-start;background:var(--fondo);border-radius:16px;padding:16px}
-.dato b{display:block} .dato a{text-decoration:none;font-weight:700}
-.mapa{border:0;width:100%;height:240px;border-radius:16px}
+.dato{display:flex;gap:14px;align-items:center;background:var(--nube);border-radius:20px;padding:16px;text-decoration:none}
+.dato i{font-style:normal;font-size:1.5rem;width:50px;height:50px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.dato b{display:block;color:var(--noche)} .dato small{color:var(--gris);font-weight:700}
+.mapa{border:0;width:100%;height:230px;border-radius:20px}
 
-footer{background:#0a2440;color:#c7d3e2;padding:48px 0 24px;margin-top:20px}
-footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px}
-@media (max-width:860px){ footer .cols{grid-template-columns:1fr 1fr} } @media (max-width:520px){ footer .cols{grid-template-columns:1fr} }
-footer h4{color:#fff;margin:0 0 10px;font-size:1rem}
-footer a{color:#c7d3e2;text-decoration:none;display:block;padding:3px 0}
-footer a:hover{color:#fff}
-.flogo{background:#fff;border-radius:14px;padding:10px 14px;display:inline-block;margin-bottom:12px} .flogo img{height:44px}
-.legal{border-top:1px solid rgba(255,255,255,.12);margin-top:30px;padding-top:18px;font-size:.85rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.emerg{color:#ffd9a8}
+footer{background:#041c38;color:#b9c9dc;padding:56px 0 26px}
+.pie{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}
+@media (max-width:760px){ .pie{grid-template-columns:1fr} }
+footer h4{color:#fff;margin:0 0 12px}
+footer a{display:block;text-decoration:none;padding:3px 0;color:#b9c9dc} footer a:hover{color:#fff}
+.legal{border-top:1px solid rgba(255,255,255,.12);margin-top:34px;padding-top:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.85rem}
+.emerg{color:#ffcf8a;font-weight:800}
 
-.flotante{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;width:60px;height:60px;border-radius:50%;background:var(--verde-wa);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-.flotante svg{width:32px;height:32px}
-.aparecer{opacity:0;transform:translateY(16px);transition:opacity .6s, transform .6s}
-.aparecer.visto{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){ .aparecer{opacity:1;transform:none;transition:none} html{scroll-behavior:auto} }
+.wa-flot{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:90;display:flex;align-items:center;gap:10px;text-decoration:none}
+.wa-flot b{background:#fff;color:var(--noche);padding:8px 12px;border-radius:12px;font-size:.88rem;box-shadow:var(--sombra);opacity:0;transform:translateX(8px);transition:all .3s}
+.wa-flot:hover b{opacity:1;transform:none}
+.wa-flot span{width:62px;height:62px;border-radius:50%;background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px -10px rgba(31,168,85,.9);animation:pulso 2.6s infinite}
+.wa-flot svg{width:32px;height:32px}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(31,168,85,.5)}70%{box-shadow:0 0 0 18px rgba(31,168,85,0)}100%{box-shadow:0 0 0 0 rgba(31,168,85,0)}}
+.rev{opacity:0;transform:translateY(24px);transition:opacity .7s, transform .7s}
+.rev.si{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important} .rev{opacity:1;transform:none} html{scroll-behavior:auto} .esp-in{transition:none} }
 </style>
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 
-<div class="franja"><div class="cont">
-  <span>📍 De Tica Bus ½ c. al norte, Managua · <a href="tel:+50522223467">☎ (505) 2222 3467</a></span>
-  <span class="tam" aria-label="Tamaño de letra">Letra <button type="button" onclick="letra(-1)" aria-label="Letra más pequeña">A−</button><button type="button" onclick="letra(1)" aria-label="Letra más grande">A+</button></span>
-</div></div>
-
-<header class="nav"><div class="cont" style="position:relative">
-  <a class="marca" href="#inicio" aria-label="Clínica Seniors, inicio"><img src="../logo.jpg" alt="Clínica Seniors — Un nuevo concepto en salud"></a>
-  <button class="hamb" type="button" aria-label="Abrir menú" aria-expanded="false" onclick="menu(this)">☰</button>
-  <nav class="menu" id="menu" aria-label="Menú principal">
-    <a href="#nosotros">Nosotros</a><a href="#especialidades">Especialidades</a><a href="#diagnostico">Exámenes y farmacia</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto</a>
-    <a class="btn btn-wa" href="#cita">Agendar cita</a>
+<header class="barra" id="barra"><div class="cont">
+  <a class="logo-chip" href="#inicio" aria-label="Clínica Seniors, inicio"><img src="../logo.jpg" alt="Clínica Seniors"></a>
+  <button class="hamb" type="button" aria-label="Abrir menú" aria-expanded="false" onclick="abrirMenu(this)">☰</button>
+  <nav class="menu" id="menu" aria-label="Menú">
+    <a href="#guia">Encontrar especialista</a><a href="#especialidades">Especialidades</a><a href="#servicios">Exámenes</a><a href="#salud">Su salud</a><a href="#cita">Contacto</a>
+    <a class="btn b-sol" href="#cita">📅 Agendar</a>
   </nav>
+  <div class="letra" aria-label="Tamaño de letra"><button type="button" onclick="letra(-1)" aria-label="Letra más pequeña">A−</button><button type="button" onclick="letra(1)" aria-label="Letra más grande">A+</button></div>
 </div></header>
 
 <main id="contenido">
-<section class="portada" id="inicio"><div class="cont">
-  <div class="aparecer">
-    <span class="etiqueta">Clínica familiar y geriátrica en Managua</span>
-    <h1>Cuidamos su salud en cada etapa de la vida.</h1>
-    <p class="sub">Médicos generales y especialistas, laboratorio, ultrasonido, electrocardiograma y farmacia en un mismo lugar. Atendemos a niños, adultos y, con especial dedicación, a nuestros adultos mayores.</p>
-    <div class="acciones">
-      <a class="btn btn-wa" href="#cita" data-wa><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1c-.2.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>Agendar por WhatsApp</a>
-      <a class="btn btn-borde" href="#especialidades">Ver especialidades</a>
+<!-- ===== portada ===== -->
+<section class="portada" id="inicio">
+  <div class="mancha m1"></div><div class="mancha m2"></div><div class="mancha m3"></div>
+  <div class="cont">
+    <div class="rev">
+      <span class="ojo" style="color:#8eeaf5">Clínica Seniors · Managua</span>
+      <h1>Salud para <span class="rota" id="rota">los abuelos</span>,<br>en un solo lugar.</h1>
+      <p class="lead">Especialistas para toda la familia, con laboratorio, ultrasonido, electrocardiograma y farmacia en la misma visita. Le atendemos con tiempo, por su nombre y junto a quien le cuida.</p>
+      <div class="cta">
+        <a class="btn b-wa" href="#cita"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1c-.2.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>Agendar por WhatsApp</a>
+        <a class="btn b-claro" href="#guia">🧭 ¿Qué especialista necesito?</a>
+      </div>
+      <div class="chips-hero"><span>👶 Niños</span><span>🧑 Adultos</span><span>👵 Adultos mayores</span><span>🌸 Mujer</span></div>
     </div>
-    <ul class="marcas">
-      <li><span>✓</span>Médicos generales y especialistas</li>
-      <li><span>✓</span>Laboratorio, ultrasonido y electrocardiograma en la clínica</li>
-      <li><span>✓</span>Farmacia dentro de la clínica</li>
-    </ul>
+    <div class="tarjeta-hero rev">
+      <div class="logo-g"><img src="../logo.jpg" alt="Clínica Seniors — Un nuevo concepto en salud"></div>
+      <div class="mini-servs">
+        <a href="#servicios"><i>🧪</i>Laboratorio</a><a href="#servicios"><i>🩻</i>Ultrasonido</a>
+        <a href="#servicios"><i>💓</i>Electrocardiograma</a><a href="#servicios"><i>💊</i>Farmacia</a>
+      </div>
+    </div>
   </div>
-  <div class="tarjeta-logo aparecer">
-    <img src="../logo.jpg" alt="Logotipo de Clínica Seniors">
-    <div class="etapas"><span>Infancia</span><span>Niñez</span><span>Juventud</span><span>Adultez</span><span>Adulto mayor</span></div>
-  </div>
-</div></section>
+  <a class="bajar" href="#guia"><span></span>Conozca más</a>
+</section>
 
-<div class="rapidos"><div class="cont"><div class="grid">
-  <a href="#cita"><span class="ico i-ce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15h3"/></svg></span><span><b>Agendar una cita</b><small>Le respondemos por WhatsApp</small></span></a>
-  <a href="#diagnostico"><span class="ico i-ro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7 15h10"/></svg></span><span><b>Exámenes y ultrasonidos</b><small>En la misma clínica</small></span></a>
-  <a href="tel:+50522223467"><span class="ico i-na"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><span><b>Llamar a la clínica</b><small>(505) 2222 3467</small></span></a>
-  <a href="https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Seniors+Managua" target="_blank" rel="noopener"><span class="ico i-az"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><b>Cómo llegar</b><small>Abrir en Google Maps</small></span></a>
+<div class="cifras"><div class="cont"><div>
+  <div class="cifra"><b data-n="14">0</b><small>especialidades</small></div>
+  <div class="cifra"><b data-n="5">0</b><small>servicios de diagnóstico</small></div>
+  <div class="cifra"><b data-n="1">0</b><small>solo lugar para todo</small></div>
+  <div class="cifra"><b>0–100</b><small>años: toda la familia</small></div>
 </div></div></div>
 
-<section id="nosotros"><div class="cont dos">
-  <div class="aparecer">
-    <h2>Un espacio de salud cercano, humano y profesional</h2>
-    <p class="sub">En Clínica Seniors brindamos atención médica de calidad en cada etapa de la vida, desde la infancia hasta el adulto mayor.</p>
-    <p>Queremos que cada miembro de su familia encuentre aquí a un médico que lo conozca, lo escuche y le explique. Nuestros profesionales trabajan de forma coordinada: si su caso necesita otro especialista, su médico lo consulta con él y su expediente lo acompaña, sin que usted tenga que contar todo de nuevo.</p>
-  </div>
-  <div class="valores aparecer">
-    <div class="valor"><span class="ico i-ce">🤝</span><div><b>Cercano</b>Le atendemos con tiempo y por su nombre.</div></div>
-    <div class="valor"><span class="ico i-ro">💗</span><div><b>Humano</b>Incluimos a la familia y a quien cuida al paciente.</div></div>
-    <div class="valor"><span class="ico i-na">🩺</span><div><b>Profesional</b>Especialistas capacitados y diagnóstico en el mismo lugar.</div></div>
-    <div class="valor"><span class="ico i-az">📋</span><div><b>Coordinado</b>Un expediente clínico electrónico compartido entre sus médicos.</div></div>
-  </div>
-</div></section>
-
-<section class="fondo" id="especialidades"><div class="cont">
-  <div class="esp-cab">
-    <div><h2>Especialidades médicas</h2><p class="sub" style="margin:0">Toda la familia se atiende en un solo lugar. Busque por especialidad o por síntoma.</p></div>
-    <div class="buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <input id="buscaEsp" type="search" placeholder="Ej: azúcar, rodilla, memoria, piel…" aria-label="Buscar especialidad o síntoma" oninput="pintarEsp()"></div>
-  </div>
-  <div class="filtros" id="filtros" role="tablist"></div>
-  <div class="esp-grid" id="espGrid"></div>
-  <p class="nada" id="espNada">No encontramos esa especialidad. <a href="#cita">Escríbanos</a> y le orientamos.</p>
-</div></section>
-
-<section id="diagnostico"><div class="cont">
-  <h2>Exámenes y farmacia en la misma visita</h2>
-  <p class="sub">Le hacemos los exámenes que indica su médico sin que tenga que ir a otro lugar, y sale con su tratamiento desde nuestra farmacia.</p>
-  <div class="serv-grid">
-    <div class="serv aparecer"><span class="ico i-ce">🧪</span><h3>Laboratorio clínico</h3><p>Exámenes de sangre, orina y perfiles completos.</p></div>
-    <div class="serv aparecer"><span class="ico i-ro">🩻</span><h3>Ultrasonido</h3><p>Abdominal, obstétrico, renal, tiroideo y más.</p></div>
-    <div class="serv aparecer"><span class="ico i-na">💓</span><h3>Electrocardiograma</h3><p>Evaluación del ritmo y la actividad del corazón.</p></div>
-    <div class="serv aparecer"><span class="ico i-az">⏱️</span><h3>Holter de presión</h3><p>Monitoreo de su presión arterial durante 24 horas.</p></div>
-    <div class="serv aparecer"><span class="ico i-ce">💊</span><h3>Farmacia Seniors</h3><p>Los medicamentos de su receta al salir de la consulta.</p></div>
+<!-- ===== buscador de especialista ===== -->
+<section class="guia" id="guia"><div class="cont">
+  <span class="ojo">Encuentre su especialista</span>
+  <h2>Contenos qué necesita y le orientamos</h2>
+  <p class="sub" style="color:var(--gris);max-width:640px">Dos toques y le decimos con quién conviene consultar. Si no está seguro, igual le ayudamos por WhatsApp.</p>
+  <div class="guia-caja">
+    <div class="pasos-guia rev">
+      <p class="pg-tit"><span>1</span>¿Para quién es la consulta?</p>
+      <div class="opciones" id="gQuien"></div>
+      <p class="pg-tit"><span>2</span>¿Qué le está pasando?</p>
+      <div class="opciones" id="gQue"></div>
+    </div>
+    <div class="resultado rev" id="gRes"></div>
   </div>
 </div></section>
 
-<section class="fondo"><div class="cont">
-  <h2>Le acompañamos en todo el proceso</h2>
-  <p class="sub">Trabajamos de forma interdisciplinaria: la atención no termina en la receta.</p>
-  <div class="pasos">
-    <div class="paso aparecer"><h3>Educación en salud</h3><p>Le explicamos su condición en palabras claras, a usted y a su familia.</p></div>
-    <div class="paso aparecer"><h3>Prevención</h3><p>Chequeos y controles para detectar a tiempo lo que se puede evitar.</p></div>
-    <div class="paso aparecer"><h3>Diagnóstico y tratamiento</h3><p>Un plan hecho a su medida, con los exámenes en el mismo lugar.</p></div>
-    <div class="paso aparecer"><h3>Seguimiento</h3><p>Le recordamos sus citas y controles para no perder el hilo.</p></div>
-    <div class="paso aparecer"><h3>Rehabilitación</h3><p>Fisioterapia, nutrición y psicología para recuperar su calidad de vida.</p></div>
+<!-- ===== especialidades ===== -->
+<section id="especialidades"><div class="cont">
+  <div class="esp-top">
+    <div><span class="ojo">Especialidades</span><h2 style="margin:6px 0 0">Toda la familia, un solo lugar</h2></div>
+    <div class="busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="bEsp" type="search" placeholder="Busque: azúcar, rodilla, memoria, piel…" aria-label="Buscar especialidad o síntoma" oninput="pintarEsp()"></div>
+  </div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <p style="color:var(--gris);font-weight:700;margin:-8px 0 16px;font-size:.9rem">Toque una tarjeta para ver de qué se trata.</p>
+  <div class="mosaico" id="mosaico"></div>
+  <p class="nada" id="nada">No la encontramos. <a href="#cita">Escríbanos</a> y le orientamos.</p>
+</div></section>
+
+<!-- ===== servicios ===== -->
+<section class="oscuro" id="servicios"><div class="cont">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap">
+    <div><span class="ojo">Diagnóstico y farmacia</span><h2 style="margin:6px 0 6px">Todo en la misma visita</h2><p class="sub" style="max-width:600px;margin:0">Sin ir de un lugar a otro: se hace los exámenes aquí y sale con su tratamiento.</p></div>
+    <div class="flechas"><button type="button" aria-label="Anterior" onclick="carril(-1)">←</button><button type="button" aria-label="Siguiente" onclick="carril(1)">→</button></div>
+  </div>
+  <div class="carril" id="carril">
+    <article class="serv"><i>🧪</i><h3>Laboratorio clínico</h3><p>Exámenes de sangre, orina y perfiles completos, en la clínica.</p><span class="eti">Pregunte por ayuno</span></article>
+    <article class="serv"><i>🩻</i><h3>Ultrasonido</h3><p>Abdominal, obstétrico, renal, tiroideo y más, leído por especialistas.</p><span class="eti">Con cita</span></article>
+    <article class="serv"><i>💓</i><h3>Electrocardiograma</h3><p>Evaluación del ritmo y la actividad del corazón, en minutos.</p><span class="eti">Rápido</span></article>
+    <article class="serv"><i>⏱️</i><h3>Holter de presión</h3><p>Su presión arterial medida durante 24 horas, en su vida diaria.</p><span class="eti">24 horas</span></article>
+    <article class="serv"><i>💊</i><h3>Farmacia Seniors</h3><p>Los medicamentos de su receta al salir de la consulta.</p><span class="eti">Al salir</span></article>
+    <article class="serv"><i>📲</i><h3>Recordatorios</h3><p>Le recordamos su cita para que no se le pase ningún control.</p><span class="eti">Teléfono y correo</span></article>
   </div>
 </div></section>
 
-<section><div class="cont"><div class="llamado aparecer">
-  <div><h2>¿Necesita una consulta para usted o para alguien que cuida?</h2><p>Escríbanos y le ayudamos a elegir el especialista y el horario.</p></div>
-  <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-wa" href="#cita">Escribir por WhatsApp</a><a class="btn btn-borde" href="tel:+50522223467">Llamar</a></div>
-</div></div></section>
-
-<section class="fondo faq" id="preguntas"><div class="cont" style="max-width:860px">
-  <h2>Preguntas frecuentes</h2>
-  <p class="sub">Si su duda no está aquí, escríbanos por WhatsApp.</p>
-  <details><summary>¿Atienden solo a adultos mayores?</summary><p>No. Atendemos a toda la familia: niños, jóvenes y adultos. Con los adultos mayores ponemos una atención especial en la memoria, las caídas, los medicamentos y la compañía de la familia.</p></details>
-  <details><summary>¿Cómo agendo una cita?</summary><p>Llene el formulario de abajo y se abrirá WhatsApp con el mensaje listo para enviar, o llámenos al (505) 2222 3467. Le confirmamos el día, la hora y el especialista.</p></details>
-  <details><summary>¿Me recuerdan la cita?</summary><p>Sí. Si nos deja su teléfono o su correo, le enviamos un recordatorio antes de su cita.</p></details>
-  <details><summary>¿Puedo hacerme los exámenes el mismo día?</summary><p>En la mayoría de los casos sí, porque el laboratorio, el ultrasonido y el electrocardiograma están en la clínica. Pregúntenos si su examen necesita ayuno o alguna preparación.</p></details>
-  <details><summary>¿Puedo acompañar a mi familiar durante la consulta?</summary><p>Claro. Para nosotros la familia y quien cuida al paciente son parte del tratamiento.</p></details>
-  <details><summary>¿Dónde están ubicados?</summary><p>De Tica Bus ½ cuadra al norte, Managua, Nicaragua. Puede abrir la ubicación en Google Maps desde esta página.</p></details>
-</div></section>
-
-<section id="cita"><div class="cont">
-  <h2>Agende su cita</h2>
-  <p class="sub">Complete sus datos y le enviaremos a WhatsApp con el mensaje listo para enviar.</p>
-  <div class="cita">
-    <form class="caja" onsubmit="event.preventDefault();enviarCita()">
-      <div class="fila">
-        <div><label for="c_nombre">Nombre del paciente</label><input id="c_nombre" required autocomplete="name" placeholder="Nombre y apellido"></div>
-        <div><label for="c_edad">Edad</label><input id="c_edad" inputmode="numeric" placeholder="Ej: 72"></div>
+<!-- ===== su salud: IMC + consejos ===== -->
+<section id="salud"><div class="cont">
+  <span class="ojo">Su salud hoy</span>
+  <h2>Herramientas para cuidarse en casa</h2>
+  <div class="dos" style="margin-top:28px">
+    <div class="panel rev">
+      <h3 style="font:400 1.6rem 'DM Serif Display',serif;color:var(--noche)">⚖️ ¿Su peso es saludable?</h3>
+      <p style="color:var(--gris)">Calcule su índice de masa corporal (IMC) en segundos.</p>
+      <div class="imc-campos">
+        <div><label for="iPeso">Peso (libras)</label><input id="iPeso" inputmode="decimal" placeholder="Ej: 150" oninput="imc()"></div>
+        <div><label for="iTalla">Estatura (cm)</label><input id="iTalla" inputmode="decimal" placeholder="Ej: 160" oninput="imc()"></div>
       </div>
-      <div class="fila">
-        <div><label for="c_esp">Especialidad o servicio</label><select id="c_esp"></select></div>
-        <div><label for="c_cuando">¿Cuándo le gustaría?</label><select id="c_cuando"><option>Lo antes posible</option><option>Esta semana</option><option>La próxima semana</option><option>En la mañana</option><option>En la tarde</option></select></div>
+      <div class="medidor"><div class="aguja" id="aguja"></div></div>
+      <div class="medidor-et"><span>Bajo</span><span>Normal</span><span>Sobrepeso</span><span>Obesidad</span></div>
+      <div class="imc-res" id="imcRes">Escriba su peso y su estatura.</div>
+      <p class="aviso">Es una orientación general; su médico valora su caso completo.</p>
+    </div>
+    <div class="panel rev">
+      <h3 style="font:400 1.6rem 'DM Serif Display',serif;color:var(--noche)">💡 Consejos de salud</h3>
+      <div class="consejo-tabs" id="cTabs"></div>
+      <ul class="consejos" id="cLista"></ul>
+      <p class="aviso">Consejos generales que no sustituyen la consulta médica.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===== su visita ===== -->
+<section style="background:var(--nube)"><div class="cont">
+  <span class="ojo">Su visita</span>
+  <h2>Así le acompañamos</h2>
+  <div class="linea-t" id="lineaT">
+    <div class="hito on"><div class="num">📲</div><div><h3>Agenda</h3><p>Nos escribe por WhatsApp y le damos día, hora y especialista.</p></div></div>
+    <div class="hito"><div class="num">🩺</div><div><h3>Consulta</h3><p>Con tiempo para escucharle a usted y a su familia.</p></div></div>
+    <div class="hito"><div class="num">🧪</div><div><h3>Exámenes</h3><p>Laboratorio, ultrasonido o EKG en la misma clínica.</p></div></div>
+    <div class="hito"><div class="num">💊</div><div><h3>Tratamiento</h3><p>Un plan explicado en palabras claras, y su receta en la farmacia.</p></div></div>
+    <div class="hito"><div class="num">🤝</div><div><h3>Seguimiento</h3><p>Sus médicos se coordinan y le recordamos sus controles.</p></div></div>
+  </div>
+</div></section>
+
+<!-- ===== preguntas ===== -->
+<section><div class="cont">
+  <span class="ojo">Preguntas frecuentes</span>
+  <h2>Lo que más nos preguntan</h2>
+  <div class="faq">
+    <details><summary>¿Atienden solo a adultos mayores?</summary><p>No. Atendemos a niños, jóvenes y adultos. Con los adultos mayores ponemos una atención especial en la memoria, las caídas, los medicamentos y la compañía de la familia.</p></details>
+    <details><summary>¿Cómo agendo una cita?</summary><p>Con el formulario de abajo se abre WhatsApp con el mensaje listo, o llámenos al (505) 2222 3467. Le confirmamos el día, la hora y el especialista.</p></details>
+    <details><summary>¿Me hacen los exámenes el mismo día?</summary><p>En la mayoría de los casos sí: el laboratorio, el ultrasonido y el electrocardiograma están en la clínica. Pregúntenos si su examen necesita ayuno.</p></details>
+    <details><summary>¿Puedo ir acompañado?</summary><p>Claro. La familia y quien cuida al paciente son parte de la atención.</p></details>
+    <details><summary>¿Mis médicos se comunican entre sí?</summary><p>Sí. Si necesita otro especialista, su médico se lo pide y su historia clínica le acompaña, para que no tenga que contar todo de nuevo.</p></details>
+    <details><summary>¿Dónde están?</summary><p>De Tica Bus ½ cuadra al norte, Managua. Puede abrir la ubicación en Google Maps desde esta página.</p></details>
+  </div>
+</div></section>
+
+<!-- ===== cita en 3 pasos ===== -->
+<section id="cita" style="background:linear-gradient(180deg,var(--nube),#fff)"><div class="cont">
+  <span class="ojo">Agendar</span>
+  <h2>Su cita en 3 pasos</h2>
+  <div class="cita-wrap">
+    <form class="form-pasos" onsubmit="event.preventDefault()">
+      <div class="progreso"><span class="on"></span><span></span><span></span></div>
+      <div class="fp on" data-p="1">
+        <h3>¿Quién es el paciente?</h3>
+        <div class="fila2"><div class="campo"><label for="cNom">Nombre y apellido</label><input id="cNom" autocomplete="name" placeholder="Nombre del paciente"></div>
+          <div class="campo"><label for="cEdad">Edad</label><input id="cEdad" inputmode="numeric" placeholder="Ej: 72"></div></div>
+        <div class="campo"><label for="cTel">Teléfono (opcional)</label><input id="cTel" inputmode="tel" placeholder="Para recordarle su cita"></div>
+        <div class="nav-pasos"><span></span><button type="button" class="btn b-noche" onclick="paso(2)">Siguiente →</button></div>
       </div>
-      <label for="c_motivo">Motivo de la consulta (opcional)</label>
-      <textarea id="c_motivo" placeholder="Cuéntenos brevemente qué necesita"></textarea>
-      <button class="btn btn-wa" type="submit" style="margin-top:16px;width:100%;justify-content:center">Enviar solicitud por WhatsApp</button>
-      <p class="nota">Sus datos no se guardan en esta página: solo se arma el mensaje para WhatsApp.</p>
+      <div class="fp" data-p="2">
+        <h3>¿Con quién?</h3>
+        <div class="campo"><label for="cEsp">Especialidad o servicio</label><select id="cEsp"></select></div>
+        <div class="campo"><label for="cMot">Motivo (opcional)</label><textarea id="cMot" placeholder="Cuéntenos brevemente qué necesita"></textarea></div>
+        <div class="nav-pasos"><button type="button" class="btn b-linea" onclick="paso(1)">← Atrás</button><button type="button" class="btn b-noche" onclick="paso(3)">Siguiente →</button></div>
+      </div>
+      <div class="fp" data-p="3">
+        <h3>¿Cuándo le queda mejor?</h3>
+        <div class="opciones" id="cCuando"></div>
+        <div class="resumen-cita" id="cResumen"></div>
+        <div class="nav-pasos"><button type="button" class="btn b-linea" onclick="paso(2)">← Atrás</button><button type="button" class="btn b-wa" onclick="enviar()">Enviar por WhatsApp</button></div>
+        <p class="aviso">Sus datos no se guardan en esta página: solo se arma el mensaje para WhatsApp.</p>
+      </div>
     </form>
-    <div class="contacto" id="contacto">
-      <div class="dato"><span class="ico i-az">📍</span><div><b>Dirección</b>De Tica Bus ½ cuadra al norte, Managua, Nicaragua</div></div>
-      <div class="dato"><span class="ico i-na">☎️</span><div><b>Teléfono</b><a href="tel:+50522223467">(505) 2222 3467</a></div></div>
-      <div class="dato"><span class="ico i-ce">💬</span><div><b>WhatsApp</b><a href="https://wa.me/50577421553" target="_blank" rel="noopener">(505) 7742 1553</a></div></div>
+    <div class="contacto">
+      <a class="dato" href="https://wa.me/50577421553" target="_blank" rel="noopener"><i>💬</i><span><b>WhatsApp</b><small>(505) 7742 1553</small></span></a>
+      <a class="dato" href="tel:+50522223467"><i>☎️</i><span><b>Teléfono</b><small>(505) 2222 3467</small></span></a>
+      <a class="dato" href="https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Seniors+Managua" target="_blank" rel="noopener"><i>📍</i><span><b>Dirección</b><small>De Tica Bus ½ c. al norte, Managua</small></span></a>
       <iframe class="mapa" title="Mapa de Clínica Seniors" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Cl%C3%ADnica+Seniors+Tica+Bus+Managua&output=embed"></iframe>
     </div>
   </div>
@@ -314,64 +434,132 @@ footer a:hover{color:#fff}
 </main>
 
 <footer><div class="cont">
-  <div class="cols">
-    <div><span class="flogo"><img src="../logo.jpg" alt="Clínica Seniors"></span><p>Clínica familiar y geriátrica en Managua. Atención médica de calidad en cada etapa de la vida.</p></div>
-    <div><h4>Clínica</h4><a href="#nosotros">Nosotros</a><a href="#preguntas">Preguntas frecuentes</a><a href="#cita">Agendar cita</a></div>
-    <div><h4>Servicios</h4><a href="#especialidades">Especialidades médicas</a><a href="#diagnostico">Laboratorio y ultrasonido</a><a href="#diagnostico">Electrocardiograma y Holter</a><a href="#diagnostico">Farmacia</a></div>
-    <div><h4>Contacto</h4><a href="tel:+50522223467">(505) 2222 3467</a><a href="https://wa.me/50577421553" target="_blank" rel="noopener">WhatsApp (505) 7742 1553</a><a href="https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Seniors+Managua" target="_blank" rel="noopener">De Tica Bus ½ c. al norte</a>
-      <a href="../" style="margin-top:10px">🔒 Portal del personal</a></div>
+  <div class="pie">
+    <div><span class="logo-chip" style="display:inline-flex"><img src="../logo.jpg" alt="Clínica Seniors"></span>
+      <p style="margin-top:14px">Clínica familiar y geriátrica en Managua. Un nuevo concepto en salud, para cada etapa de la vida.</p></div>
+    <div><h4>Explorar</h4><a href="#guia">Encontrar especialista</a><a href="#especialidades">Especialidades</a><a href="#servicios">Exámenes y farmacia</a><a href="#salud">Herramientas de salud</a></div>
+    <div><h4>Contacto</h4><a href="tel:+50522223467">☎️ (505) 2222 3467</a><a href="https://wa.me/50577421553" target="_blank" rel="noopener">💬 (505) 7742 1553</a><a href="#cita">📍 De Tica Bus ½ c. al norte</a></div>
   </div>
-  <div class="legal"><span>© <span id="anio"></span> Clínica Seniors. Un nuevo concepto en salud.</span><span class="emerg">En caso de emergencia, acuda al hospital más cercano.</span></div>
+  <div class="legal"><span>© <span id="anio"></span> Clínica Seniors · Un nuevo concepto en salud</span><span class="emerg">⚠️ En una emergencia, acuda al hospital más cercano.</span></div>
 </div></footer>
 
-<a class="flotante" href="https://wa.me/50577421553" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1c-.2.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg></a>
+<a class="wa-flot" href="https://wa.me/50577421553" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><b>¿Le ayudamos?</b><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1c-.2.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg></span></a>
 
 <script>
 const WA='50577421553';
-/* especialidades: g = grupo, k = palabras para el buscador */
+const $=id=>document.getElementById(id);
+const sin=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const ESP=[
- {n:'Medicina General', g:'Atención primaria', i:'🩺', c:'i-ce', d:'Consulta por síntomas nuevos, chequeos de rutina y certificados médicos.', k:'fiebre gripe tos dolor chequeo certificado'},
- {n:'Medicina Familiar', g:'Atención primaria', i:'👨‍👩‍👧', c:'i-ce', d:'Un mismo médico que conoce la historia de toda su familia, de niños a abuelos.', k:'familia control'},
- {n:'Pediatría', g:'Atención primaria', i:'🧒', c:'i-ce', d:'Control del niño sano, vacunas, crecimiento y enfermedades de la infancia.', k:'niño bebe vacunas recien nacido'},
- {n:'Medicina Interna', g:'Adulto mayor y crónicas', i:'🫀', c:'i-ro', d:'Hipertensión, colesterol, tiroides y enfermedades del adulto.', k:'presion alta colesterol tiroides'},
- {n:'Geriatría', g:'Adulto mayor y crónicas', i:'👵', c:'i-ro', d:'Memoria, caídas, movilidad y revisión de medicamentos del adulto mayor.', k:'memoria caidas olvido abuelo anciano'},
- {n:'Diabetología', g:'Adulto mayor y crónicas', i:'🩸', c:'i-ro', d:'Control de la glucosa, ajuste del tratamiento y prevención de complicaciones.', k:'azucar diabetes glucosa insulina pie'},
- {n:'Nutrición', g:'Adulto mayor y crónicas', i:'🥗', c:'i-ro', d:'Planes de alimentación según su edad, peso y condición de salud.', k:'dieta peso obesidad alimentacion'},
- {n:'Fisioterapia y rehabilitación', g:'Adulto mayor y crónicas', i:'🏃', c:'i-ro', d:'Lesiones, dolor de espalda y recuperación de la movilidad.', k:'espalda rodilla dolor movilidad terapia'},
- {n:'Ginecología', g:'Especialidades', i:'🌸', c:'i-na', d:'Salud de la mujer en todas sus etapas: controles, citología y menopausia.', k:'mujer embarazo papanicolaou menopausia'},
- {n:'Urología', g:'Especialidades', i:'💧', c:'i-na', d:'Próstata, vías urinarias y riñones, con controles preventivos para hombres de más de 40.', k:'prostata orina riñon'},
- {n:'Dermatología', g:'Especialidades', i:'🧴', c:'i-na', d:'Manchas, lunares, alergias y cuidado de la piel a cualquier edad.', k:'piel manchas lunares acne alergia'},
- {n:'Otorrinolaringología', g:'Especialidades', i:'👂', c:'i-na', d:'Oído, nariz y garganta: sinusitis, pérdida de audición y mareos.', k:'oido nariz garganta sinusitis mareo'},
- {n:'Psicología', g:'Especialidades', i:'🧠', c:'i-na', d:'Acompañamiento emocional para niños, adultos, cuidadores y adultos mayores.', k:'ansiedad depresion estres emocional'},
- {n:'Radiología', g:'Especialidades', i:'🩻', c:'i-na', d:'Lectura e interpretación de estudios de imagen por especialistas, también en niños.', k:'rayos x ultrasonido imagen'}
+ {n:'Medicina General', g:'Para todos', i:'🩺', c:'c-cian', d:'Síntomas nuevos, chequeos de rutina y certificados médicos.', k:'fiebre gripe tos dolor chequeo certificado'},
+ {n:'Medicina Familiar', g:'Para todos', i:'👨‍👩‍👧', c:'c-cian', d:'Un mismo médico que conoce la historia de toda su familia.', k:'familia control'},
+ {n:'Pediatría', g:'Para todos', i:'🧸', c:'c-cian', d:'Niño sano, vacunas, crecimiento y enfermedades de la infancia.', k:'niño bebe vacunas recien nacido'},
+ {n:'Medicina Interna', g:'Adulto mayor y crónicas', i:'🫀', c:'c-rosa', d:'Presión alta, colesterol, tiroides y enfermedades del adulto.', k:'presion alta colesterol tiroides corazon'},
+ {n:'Geriatría', g:'Adulto mayor y crónicas', i:'👵', c:'c-rosa', d:'Memoria, caídas, movilidad y revisión de medicamentos del adulto mayor.', k:'memoria caidas olvido abuelo anciano'},
+ {n:'Diabetología', g:'Adulto mayor y crónicas', i:'🩸', c:'c-rosa', d:'Control del azúcar, ajuste del tratamiento y cuidado de los pies.', k:'azucar diabetes glucosa insulina pie'},
+ {n:'Nutrición', g:'Adulto mayor y crónicas', i:'🥗', c:'c-rosa', d:'Planes de alimentación según su edad, peso y condición.', k:'dieta peso obesidad alimentacion'},
+ {n:'Fisioterapia y rehabilitación', g:'Adulto mayor y crónicas', i:'🏃', c:'c-rosa', d:'Dolor de espalda, lesiones y recuperar la movilidad.', k:'espalda rodilla dolor movilidad terapia hueso'},
+ {n:'Ginecología', g:'Especialistas', i:'🌸', c:'c-sol', d:'Salud de la mujer: controles, citología y menopausia.', k:'mujer embarazo papanicolaou menopausia'},
+ {n:'Urología', g:'Especialistas', i:'💧', c:'c-sol', d:'Próstata, vías urinarias y riñones.', k:'prostata orina riñon'},
+ {n:'Dermatología', g:'Especialistas', i:'🧴', c:'c-sol', d:'Manchas, lunares, alergias y cuidado de la piel.', k:'piel manchas lunares acne alergia'},
+ {n:'Otorrinolaringología', g:'Especialistas', i:'👂', c:'c-sol', d:'Oído, nariz y garganta: sinusitis, audición y mareos.', k:'oido nariz garganta sinusitis mareo'},
+ {n:'Psicología', g:'Especialistas', i:'🧠', c:'c-sol', d:'Acompañamiento emocional para pacientes y cuidadores.', k:'ansiedad depresion estres emocional tristeza'},
+ {n:'Radiología', g:'Especialistas', i:'🩻', c:'c-sol', d:'Estudios de imagen leídos por especialistas, también en niños.', k:'rayos x ultrasonido imagen'}
 ];
-const GRUPOS=['Todas','Atención primaria','Adulto mayor y crónicas','Especialidades'];
-let GRUPO='Todas';
-const sinTilde=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-function pintarFiltros(){
-  document.getElementById('filtros').innerHTML=GRUPOS.map(g=>`<button type="button" role="tab" aria-selected="${g===GRUPO}" class="${g===GRUPO?'on':''}" onclick="GRUPO='${g}';pintarFiltros();pintarEsp()">${g}<span>${g==='Todas'?ESP.length:ESP.filter(e=>e.g===g).length}</span></button>`).join('');
-}
-function pintarEsp(){
-  const q=sinTilde(document.getElementById('buscaEsp').value);
-  const l=ESP.filter(e=>(GRUPO==='Todas'||e.g===GRUPO) && (!q || sinTilde(e.n+' '+e.d+' '+e.k).includes(q)));
-  document.getElementById('espGrid').innerHTML=l.map(e=>`<article class="esp"><span class="ico ${e.c}" aria-hidden="true">${e.i}</span><div><h3>${e.n}</h3><p>${e.d}</p><a href="#cita" onclick="elegirEsp('${e.n}')">Agendar con ${e.n} →</a></div></article>`).join('');
-  document.getElementById('espNada').style.display=l.length?'none':'block';
-}
-function elegirEsp(n){ document.getElementById('c_esp').value=n; }
-function enviarCita(){
-  const v=id=>document.getElementById(id).value.trim();
-  const t=`Hola, Clínica Seniors. Quisiera agendar una cita.\n\n• Paciente: ${v('c_nombre')}${v('c_edad')?'\n• Edad: '+v('c_edad'):''}\n• Especialidad: ${v('c_esp')}\n• Preferencia: ${v('c_cuando')}${v('c_motivo')?'\n• Motivo: '+v('c_motivo'):''}`;
-  window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(t),'_blank','noopener');
-}
-function menu(b){ const m=document.getElementById('menu'); const a=m.classList.toggle('abierto'); b.setAttribute('aria-expanded',a); }
-document.querySelectorAll('#menu a').forEach(a=>a.addEventListener('click',()=>document.getElementById('menu').classList.remove('abierto')));
+/* ---- portada: palabra que cambia ---- */
+const PAL=['los abuelos','sus hijos','usted','toda la familia','quien le cuida'];
+let ip=0; setInterval(()=>{ const r=$('rota'); r.classList.add('sale'); setTimeout(()=>{ ip=(ip+1)%PAL.length; r.textContent=PAL[ip]; r.classList.remove('sale'); },350); },2600);
+/* ---- barra que cambia al bajar ---- */
+addEventListener('scroll',()=>$('barra').classList.toggle('solida', scrollY>40),{passive:true});
+function abrirMenu(b){ const a=$('menu').classList.toggle('abierto'); b.setAttribute('aria-expanded',a); }
+document.querySelectorAll('#menu a').forEach(a=>a.addEventListener('click',()=>$('menu').classList.remove('abierto')));
+/* ---- letra grande ---- */
 function letra(d){ const r=document.documentElement; let t=parseFloat(getComputedStyle(r).getPropertyValue('--t'))||17; t=Math.max(15,Math.min(23,t+d*2)); r.style.setProperty('--t',t+'px'); try{ localStorage.setItem('sitio_letra',t); }catch(e){} }
-(function(){ try{ const t=localStorage.getItem('sitio_letra'); if(t) document.documentElement.style.setProperty('--t',t+'px'); }catch(e){} })();
-document.getElementById('c_esp').innerHTML='<option>No sé, necesito orientación</option>'+ESP.map(e=>`<option>${e.n}</option>`).join('')+['Laboratorio clínico','Ultrasonido','Electrocardiograma','Holter de presión'].map(s=>`<option>${s}</option>`).join('');
-document.getElementById('anio').textContent=new Date().getFullYear();
-pintarFiltros(); pintarEsp();
-const io='IntersectionObserver' in window? new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visto'); io.unobserve(e.target); } }),{threshold:.12}) : null;
-document.querySelectorAll('.aparecer').forEach(el=>io? io.observe(el) : el.classList.add('visto'));
+try{ const t=localStorage.getItem('sitio_letra'); if(t) document.documentElement.style.setProperty('--t',t+'px'); }catch(e){}
+/* ---- guía: ¿qué especialista necesito? ---- */
+const QUIEN=[['nino','👶','Un niño'],['adulto','🧑','Un adulto'],['mayor','👵','Un adulto mayor'],['mujer','🌸','Una mujer']];
+const QUE=[
+ ['chequeo','✅','Chequeo general', {nino:['Pediatría'], adulto:['Medicina General','Medicina Familiar'], mayor:['Geriatría','Medicina Interna'], mujer:['Ginecología','Medicina General']}],
+ ['azucar','🩸','Azúcar o presión', {nino:['Pediatría'], adulto:['Diabetología','Medicina Interna'], mayor:['Diabetología','Geriatría'], mujer:['Diabetología','Medicina Interna']}],
+ ['memoria','🧠','Memoria o ánimo', {nino:['Psicología','Pediatría'], adulto:['Psicología'], mayor:['Geriatría','Psicología'], mujer:['Psicología']}],
+ ['dolor','🦴','Dolor o movilidad', {nino:['Pediatría','Fisioterapia y rehabilitación'], adulto:['Fisioterapia y rehabilitación','Medicina General'], mayor:['Fisioterapia y rehabilitación','Geriatría'], mujer:['Fisioterapia y rehabilitación']}],
+ ['piel','🧴','Piel o alergias', {nino:['Dermatología','Pediatría'], adulto:['Dermatología'], mayor:['Dermatología'], mujer:['Dermatología']}],
+ ['peso','🥗','Peso o alimentación', {nino:['Nutrición','Pediatría'], adulto:['Nutrición'], mayor:['Nutrición','Geriatría'], mujer:['Nutrición']}],
+ ['oido','👂','Oído, nariz o garganta', {nino:['Otorrinolaringología','Pediatría'], adulto:['Otorrinolaringología'], mayor:['Otorrinolaringología'], mujer:['Otorrinolaringología']}],
+ ['orina','💧','Orina o próstata', {nino:['Pediatría'], adulto:['Urología'], mayor:['Urología','Geriatría'], mujer:['Urología','Ginecología']}],
+ ['examen','🧪','Solo exámenes', null]
+];
+let G={quien:null, que:null};
+function pintarGuia(){
+  $('gQuien').innerHTML=QUIEN.map(([k,i,t])=>`<button type="button" class="op ${G.quien===k?'on':''}" onclick="G.quien='${k}';pintarGuia();if(G.que)irRes()"><i>${i}</i>${t}</button>`).join('');
+  $('gQue').innerHTML=QUE.map(([k,i,t])=>`<button type="button" class="op ${G.que===k?'on':''}" onclick="G.que='${k}';pintarGuia();irRes()"><i>${i}</i>${t}</button>`).join('');
+  const r=$('gRes');
+  if(!G.quien || !G.que){ r.innerHTML=`<h3>Su recomendación</h3><p class="vacio">Elija para quién es la consulta y qué le está pasando. Aquí le diremos con qué especialista consultar.</p><a class="btn b-sol" href="#cita">O agende y le orientamos</a>`; return; }
+  const q=QUE.find(x=>x[0]===G.que);
+  if(!q[3]){ r.innerHTML=`<h3>Exámenes en la clínica</h3><p>Laboratorio, ultrasonido, electrocardiograma y Holter. Traiga la orden de su médico o consúltenos.</p><div class="res-lista"><div class="res-item"><i>🧪</i><span><b>Laboratorio clínico</b><small>Sangre, orina y perfiles</small></span></div><div class="res-item" style="animation-delay:.08s"><i>🩻</i><span><b>Ultrasonido</b><small>Abdominal, obstétrico, tiroideo…</small></span></div></div><a class="btn b-sol" href="#cita" onclick="elegir('Laboratorio clínico')">📅 Agendar exámenes</a>`; return; }
+  const l=q[3][G.quien].map(n=>ESP.find(e=>e.n===n)).filter(Boolean);
+  r.innerHTML=`<h3>Le recomendamos</h3><p>Para ${QUIEN.find(x=>x[0]===G.quien)[2].toLowerCase()} con ${q[2].toLowerCase()}:</p>
+    <div class="res-lista">${l.map((e,ix)=>`<div class="res-item" style="animation-delay:${ix*.08}s"><i>${e.i}</i><span><b>${e.n}</b><small>${e.d}</small></span></div>`).join('')}</div>
+    <a class="btn b-sol" href="#cita" onclick="elegir('${l[0].n}')">📅 Agendar con ${l[0].n}</a>`;
+}
+function irRes(){ if(G.quien && innerWidth<900) $('gRes').scrollIntoView({behavior:'smooth',block:'start'}); }
+/* ---- especialidades (tarjetas que giran) ---- */
+const GR=['Todas','Para todos','Adulto mayor y crónicas','Especialistas']; let gr='Todas';
+function pintarTabs(){ $('tabs').innerHTML=GR.map(g=>`<button type="button" role="tab" aria-selected="${g===gr}" class="${g===gr?'on':''}" onclick="gr='${g}';pintarTabs();pintarEsp()">${g} · ${g==='Todas'?ESP.length:ESP.filter(e=>e.g===g).length}</button>`).join(''); }
+function pintarEsp(){
+  const q=sin($('bEsp').value);
+  const l=ESP.filter(e=>(gr==='Todas'||e.g===gr) && (!q || sin(e.n+' '+e.d+' '+e.k).includes(q)));
+  $('mosaico').innerHTML=l.map(e=>`<div class="esp ${e.c}" tabindex="0" onclick="this.classList.toggle('vuelta')" onkeydown="if(event.key==='Enter')this.classList.toggle('vuelta')">
+    <div class="esp-in"><div class="cara frente"><i aria-hidden="true">${e.i}</i><h3>${e.n}</h3><small>${e.g}</small></div>
+    <div class="cara dorso"><h3>${e.n}</h3><p>${e.d}</p><a href="#cita" onclick="event.stopPropagation();elegir('${e.n}')">📅 Agendar</a></div></div></div>`).join('');
+  $('nada').style.display=l.length?'none':'block';
+}
+/* ---- carrusel ---- */
+function carril(d){ $('carril').scrollBy({left:d*300, behavior:'smooth'}); }
+/* ---- IMC ---- */
+function imc(){
+  const lb=parseFloat($('iPeso').value.replace(',','.')), cm=parseFloat($('iTalla').value.replace(',','.'));
+  if(!lb || !cm || cm<80){ $('imcRes').textContent='Escriba su peso y su estatura.'; $('aguja').style.left='0'; return; }
+  const kg=lb*0.4536, m=cm/100, v=Math.round(kg/(m*m)*10)/10;
+  const pos=Math.max(0,Math.min(100,(v-14)/(40-14)*100));
+  $('aguja').style.left=`calc(${pos}% - 3px)`;
+  const [t,c]= v<18.5? ['Bajo peso','#2b7bbf'] : v<25? ['Peso saludable 🎉','#17a37f'] : v<30? ['Sobrepeso','#c57d12'] : ['Obesidad','#c6492c'];
+  $('imcRes').innerHTML=`Su IMC es <span style="color:${c};font-size:1.4em">${v}</span> · <span style="color:${c}">${t}</span>${v>=25||v<18.5?' — <a href="#cita" onclick="elegir(\'Nutrición\')" style="color:var(--azul)">consulte con Nutrición</a>':''}`;
+}
+/* ---- consejos ---- */
+const CONS={
+ 'Adulto mayor':[['🚶','Camine 30 minutos al día, a su ritmo y acompañado si es posible.'],['🏠','Quite alfombras sueltas y ponga luz de noche para evitar caídas.'],['💊','Lleve a cada consulta todos sus medicamentos, incluso los naturales.'],['🧩','Mantenga la mente activa: lea, converse, haga crucigramas.']],
+ 'Diabetes':[['🩸','Mida su azúcar como le indicó su médico y anótelo.'],['🦶','Revise sus pies todos los días: heridas, ampollas o cambios de color.'],['🥤','Prefiera agua: evite gaseosas y refrescos con azúcar.'],['🍽️','Llene la mitad del plato con verduras.']],
+ 'Corazón y presión':[['🧂','Use poca sal y evite enlatados y embutidos.'],['🩺','Tómese la presión en casa y lleve los valores a su cita.'],['🚭','Si fuma, déjelo: es lo mejor que puede hacer por su corazón.'],['😴','Duerma entre 7 y 8 horas.']],
+ 'Niños':[['💉','Mantenga al día el esquema de vacunas.'],['🧼','Lavado de manos antes de comer y después del baño.'],['🥛','Ofrezca suficiente agua, sobre todo con fiebre o diarrea.'],['⚠️','Si no puede beber, vomita todo o está muy decaído, consulte de inmediato.']]
+};
+let ct='Adulto mayor';
+function pintarCons(){
+  $('cTabs').innerHTML=Object.keys(CONS).map(k=>`<button type="button" class="${k===ct?'on':''}" onclick="ct='${k}';pintarCons()">${k}</button>`).join('');
+  $('cLista').innerHTML=CONS[ct].map(([i,t],ix)=>`<li style="animation-delay:${ix*.06}s"><i>${i}</i>${t}</li>`).join('');
+}
+/* ---- línea de la visita ---- */
+document.querySelectorAll('#lineaT .hito').forEach(h=>h.addEventListener('click',()=>{ document.querySelectorAll('#lineaT .hito').forEach(x=>x.classList.remove('on')); h.classList.add('on'); }));
+/* ---- cita en 3 pasos ---- */
+const CUANDO=['Lo antes posible','Esta semana','Próxima semana','En la mañana','En la tarde']; let cu=CUANDO[0];
+function pintarCuando(){ $('cCuando').innerHTML=CUANDO.map(c=>`<button type="button" class="op ${c===cu?'on':''}" onclick="cu='${c}';pintarCuando();resumen()">${c}</button>`).join(''); }
+function elegir(n){ $('cEsp').value=n; }
+function texto(){ const v=id=>$(id).value.trim(); return `Hola, Clínica Seniors. Quisiera agendar una cita.\n\n• Paciente: ${v('cNom')}${v('cEdad')?'\n• Edad: '+v('cEdad'):''}${v('cTel')?'\n• Teléfono: '+v('cTel'):''}\n• Especialidad: ${v('cEsp')}\n• Preferencia: ${cu}${v('cMot')?'\n• Motivo: '+v('cMot'):''}`; }
+function resumen(){ $('cResumen').textContent=texto(); }
+function paso(n){
+  if(n>=2 && !$('cNom').value.trim()){ $('cNom').focus(); $('cNom').style.borderColor='#e06a6a'; return; }
+  $('cNom').style.borderColor='';
+  document.querySelectorAll('.fp').forEach(f=>f.classList.toggle('on', f.dataset.p==n));
+  document.querySelectorAll('.progreso span').forEach((s,i)=>s.classList.toggle('on', i<n));
+  if(n===3) resumen();
+}
+function enviar(){ window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(texto()),'_blank','noopener'); }
+$('cEsp').innerHTML='<option>No sé, necesito orientación</option>'+ESP.map(e=>`<option>${e.n}</option>`).join('')+['Laboratorio clínico','Ultrasonido','Electrocardiograma','Holter de presión'].map(s=>`<option>${s}</option>`).join('');
+/* ---- cifras que cuentan y aparición al bajar ---- */
+function contar(el){ const n=+el.dataset.n, t0=performance.now(); const f=t=>{ const p=Math.min(1,(t-t0)/1200); el.textContent=Math.round(n*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+const io='IntersectionObserver' in window? new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; e.target.classList.add('si'); if(e.target.dataset.n) contar(e.target); io.unobserve(e.target); }),{threshold:.15}) : null;
+document.querySelectorAll('.rev,[data-n]').forEach(el=>io? io.observe(el) : (el.classList.add('si'), el.dataset.n && (el.textContent=el.dataset.n)));
+$('anio').textContent=new Date().getFullYear();
+pintarGuia(); pintarTabs(); pintarEsp(); pintarCons(); pintarCuando();
 </script>
 </body>
 </html>
