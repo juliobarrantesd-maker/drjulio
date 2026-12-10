@@ -24,6 +24,14 @@ final = _esp + '\n' + final.replace('ojitos();\narrancar();', _ic + '\nojitos();
 gas = leer(AQUI, 'src', 'servidor-google.js')
 merge = re.search(r'/\*MERGE-INICIO\*/(.*?)/\*MERGE-FIN\*/', datos, re.S).group(1).strip()
 gas = gas.replace('/* __MERGE__ */', merge)
+# El servidor se pega UNA sola vez (un cargador corto). Las instrucciones completas se publican en
+# clinicaseniors.github.io/servidor.js y el servidor las busca solo: así nunca hay que volver a pegar nada.
+assert gas.count("var CLAVE = '__CLAVE__';\n") == 1
+gas_publico = gas.replace("var CLAVE = '__CLAVE__';\n", '')
+for f in ['doGet', 'doPost', 'recordatorios', 'instalar']:
+    assert gas_publico.count('function ' + f + '(') == 1, f
+    gas_publico = gas_publico.replace('function ' + f + '(', 'function ' + f + '_(')
+gas = leer(AQUI, 'src', 'servidor-cargador.js')
 logo_b64 = base64.b64encode(open(os.path.join(AQUI, 'logo.jpg'), 'rb').read()).decode()
 
 h = src
@@ -618,5 +626,6 @@ if '--destino' in sys.argv:
     os.makedirs(os.path.join(dest, 'expediente'), exist_ok=True)
     for f in os.listdir(os.path.join(dest, 'expediente')): os.remove(os.path.join(dest, 'expediente', f))
     open(os.path.join(dest, 'expediente', 'index.html'), 'w', encoding='utf-8').write('<!DOCTYPE html><meta charset="utf-8"><script>location.replace("../"+location.hash)</script><a href="../">Expediente Clínica Seniors</a>')
+    open(os.path.join(dest, 'servidor.js'), 'w', encoding='utf-8').write(gas_publico)
     open(os.path.join(dest, '.nojekyll'), 'w').close()
     print('Copiada también a', dest)
