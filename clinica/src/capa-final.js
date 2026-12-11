@@ -164,9 +164,20 @@ function salir(sinAnotar){
   if(YO && !sinAnotar) registrar('Salió');
   guardarFull();
   try{ sessionStorage.removeItem(CL_SESION); localStorage.removeItem(CL_RECORDAR); }catch(e){}
-  const subir = YO && modoGoogle() && (Object.keys(FULL.pend).length || FULL.actPend.length);
-  const fin=()=>{ YO=null; borrarCopiaDelAparato(); location.replace(location.pathname); };
-  if(subir && !sinAnotar){ sincronizar().finally(fin); setTimeout(fin, 4000); } else fin();
+  const subir = YO && modoGoogle() && (Object.keys(FULL.pend).length || FULL.actPend.length || Object.keys(FULL.medPend||{}).length);
+  let hecho=false; const fin=()=>{ if(hecho) return; hecho=true; YO=null; borrarCopiaDelAparato(); location.replace(location.pathname); };
+  if(subir && !sinAnotar){
+    // antes de borrar la copia del aparato, esperar a que TODO (pacientes, médicos nuevos, actividad) llegue a la base de datos
+    try{ toast('Guardando antes de salir…'); }catch(e){}
+    (async()=>{ const t0=Date.now();
+      while(Date.now()-t0<15000){
+        while(sincronizando && Date.now()-t0<15000) await new Promise(r=>setTimeout(r,200));
+        const falta=Object.keys(FULL.pend).length || FULL.actPend.length || Object.keys(FULL.medPend||{}).length;
+        if(!falta) break;
+        const ok=await sincronizar(); if(!ok && !sincronizando) break;
+      }
+      fin(); })();
+  } else fin();
 }
 // Se cierra sola si nadie la toca
 let ultimaAct=Date.now();
