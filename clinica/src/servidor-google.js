@@ -380,6 +380,7 @@ function atender(d) {
     props.deleteProperty('rec_' + mr.id);
     mr.pinHash = String(d.pin); guardarMedico(M, mr); props.setProperty('medVer', String(medVer + 1));
     anotar(hojaAct(ss), M, mr.id, 'Cambió su contraseña con el código del correo', '');
+    correoA(mr.correo, 'Tu contraseña fue cambiada — Clínica Seniors', 'Hola ' + mr.nombre + ',\n\nTu contraseña del expediente de la Clínica Seniors se cambió exitosamente.\n\nSi no fuiste vos, avisale de inmediato al administrador de la clínica.');
     return { ok: true };
   }
 
@@ -436,10 +437,12 @@ function atender(d) {
     } else return;
     if (!n.pinHash) return;
     guardarMedico(M, n); medCambio = true;
-    var entra = '\n\nEntrá en ' + APP + ' con tu correo (' + n.correo + ') y tu contraseña. Si no la sabés, tocá "¿Olvidaste tu contraseña?" y te llega un código a este correo.';
+    var entra = '\n\nEntrá en ' + APP + ' con tu correo (' + n.correo + ') y la contraseña que elegiste.';
+    var cambio = !yo.admin || m.id === yo.id ? (ant && m.pinHash && m.pinHash !== ant.pinHash) : false;
     var conTemp = temp ? '\n\nEntrá en ' + APP + '\n\nTu correo: ' + n.correo + '\nTu contraseña temporal: ' + temp +
       '\n\nEsta contraseña vale solo 24 horas. Al entrar, la app te pide crear tu propia contraseña. Si se vence, pedile al administrador que te reenvíe el acceso.' : '';
     if (!ant && !n.pendiente && n.activo !== false) correoA(n.correo, 'Tu acceso al expediente — Clínica Seniors', 'Hola ' + n.nombre + ',\n\n' + yo.nombre + ' te dio acceso al expediente clínico de la Clínica Seniors' + (n.rol === 'recepcion' ? ' (recepción: agenda de citas)' : '') + '.' + (conTemp || entra));
+    else if (cambio) correoA(n.correo, 'Tu contraseña fue cambiada — Clínica Seniors', 'Hola ' + n.nombre + ',\n\nTu contraseña del expediente de la Clínica Seniors se cambió exitosamente.\n\nDesde ahora entrás en ' + APP + ' con tu correo (' + n.correo + ') y tu contraseña nueva. Si algún día la olvidás, tocá "¿Olvidaste tu contraseña?" en la pantalla de entrada y te llega un código a este correo.\n\nSi no fuiste vos quien la cambió, avisale de inmediato al administrador de la clínica.');
     else if (ant && temp) correoA(n.correo, 'Tu nuevo acceso al expediente — Clínica Seniors', 'Hola ' + n.nombre + ',\n\n' + yo.nombre + ' te reenvió el acceso al expediente clínico de la Clínica Seniors.' + conTemp);
     else if (ant && ant.pendiente && !n.pendiente && n.activo !== false) correoA(n.correo, 'Tu acceso fue aprobado — Clínica Seniors', 'Hola ' + n.nombre + ',\n\n¡Bienvenido! Tu acceso al expediente de la Clínica Seniors fue aprobado.' + entra);
   });
