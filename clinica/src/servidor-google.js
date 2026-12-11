@@ -145,7 +145,7 @@ function guardarMedico(M, m) {
 function publico(m) {
   return { id: m.id, nombre: m.nombre, usuario: m.usuario, especialidad: m.especialidad || '', subespecialidad: m.subespecialidad || '', titulo: m.titulo || '', codigo: m.codigo || '',
     tel: m.tel || '', correo: m.correo || '', admin: !!m.admin, rol: m.rol || 'medico', activo: m.activo !== false, pendiente: !!m.pendiente, firma: m.firma || null, foto: m.foto || null,
-    primerNombre: m.primerNombre || '', segundoNombre: m.segundoNombre || '', primerApellido: m.primerApellido || '', segundoApellido: m.segundoApellido || '' };
+    claveTemp: m.claveTemp ? { vence: m.claveTemp.vence, avisado: !!m.claveTemp.avisado } : null, primerNombre: m.primerNombre || '', segundoNombre: m.segundoNombre || '', primerApellido: m.primerApellido || '', segundoApellido: m.segundoApellido || '' };
 }
 function porCorreo(M, c) {
   c = String(c || '').trim().toLowerCase(); if (!c) return null;
@@ -259,6 +259,19 @@ function pedidosWeb(ss, hechas, yo) {
 
 /* __MERGE__ */
 
+function claveVencida(m) { return !!(m && m.claveTemp && Number(m.claveTemp.vence) && Date.now() > Number(m.claveTemp.vence)); }
+/* contraseñas temporales que se vencieron sin usarse: un correo a los administradores, una sola vez */
+function avisarVencidas(M) {
+  var hubo = false;
+  Object.keys(M.m).forEach(function (k) {
+    var m = M.m[k];
+    if (m.eliminado || !claveVencida(m) || m.claveTemp.avisado) return;
+    m.claveTemp.avisado = true; guardarMedico(M, m); hubo = true;
+    Object.keys(M.m).forEach(function (j) { var a = M.m[j]; if (a.admin && a.activo !== false && !a.eliminado)
+      correoA(a.correo, '⏰ Venció el acceso temporal de ' + m.nombre + ' — Clínica Seniors', 'Hola ' + a.nombre + ',\n\n' + m.nombre + ' (' + m.correo + ') no entró al expediente en las 24 horas y su contraseña temporal venció. Ya no puede entrar con ella.\n\nPara darle una nueva: entrá a ' + APP + ' → Médicos → tocá su nombre → 📨 Reenviar acceso.'); });
+  });
+  return hubo;
+}
 function salida(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 /* Mensajes de texto: el iPhone de la clínica pide cada mañana la lista y los manda (Atajos).
    Usa una clave aparte que solo ven los administradores. */
@@ -383,7 +396,7 @@ function atender(d) {
   }
   if (d.accion === 'adjunto' || d.accion === 'verAdjunto') {
     var yoA = M.m[d.medico];
-    if (!yoA || yoA.pinHash !== d.pin || yoA.activo === false) return { ok: false, error: 'pin' };
+    if (!yoA || yoA.pinHash !== d.pin || yoA.activo === false || claveVencida(yoA)) return { ok: false, error: 'pin' };
     if (yoA.rol === 'recepcion' && !yoA.admin) return { ok: false, error: 'permiso' };
     var pa = leerPacientes(ss).porId[d.pacienteId];
     if (!pa || !ve(pa, yoA)) return { ok: false, error: 'permiso' };
@@ -402,27 +415,35 @@ function atender(d) {
 
   var yo = M.m[d.medico];
   if (!yo || yo.pinHash !== d.pin || yo.activo === false) return { ok: false, error: 'pin' };
+  if (claveVencida(yo)) return { ok: false, error: 'vencida' };
 
   // médicos: el administrador agrega y cambia; cada médico solo su perfil (teléfono, correo, firma, contraseña)
   var medCambio = false;
   (d.medicos || []).forEach(function (m) {
     if (!m || !m.id) return;
+    var temp = yo.admin ? String(m._claveTemp || '') : ''; delete m._claveTemp;
     var ant = M.m[m.id], n = {}, k;
     if (yo.admin) {
       for (k in (ant || {})) n[k] = ant[k];
       for (k in m) n[k] = m[k];
       if (!m.pinHash && ant) n.pinHash = ant.pinHash;
       if (m.id === yo.id) n.admin = true;
+      if (n.claveTemp === null) delete n.claveTemp;
     } else if (m.id === yo.id && ant) {
       for (k in ant) n[k] = ant[k];
+      if (m.pinHash && m.pinHash !== ant.pinHash) delete n.claveTemp;   // ya creó su propia contraseña
       ['tel', 'correo', 'firma', 'pinHash', 'foto', 'nombre', 'titulo', 'primerNombre', 'segundoNombre', 'primerApellido', 'segundoApellido', 'codigo', 'especialidad', 'subespecialidad'].forEach(function (c) { if (m[c] !== undefined) n[c] = m[c]; });
     } else return;
     if (!n.pinHash) return;
     guardarMedico(M, n); medCambio = true;
     var entra = '\n\nEntrá en ' + APP + ' con tu correo (' + n.correo + ') y tu contraseña. Si no la sabés, tocá "¿Olvidaste tu contraseña?" y te llega un código a este correo.';
-    if (!ant && !n.pendiente && n.activo !== false) correoA(n.correo, 'Tu acceso al expediente — Clínica Seniors', 'Hola ' + n.nombre + ',\n\n' + yo.nombre + ' te dio acceso al expediente clínico de la Clínica Seniors' + (n.rol === 'recepcion' ? ' (recepción: agenda de citas)' : '') + '.' + entra);
+    var conTemp = temp ? '\n\nEntrá en ' + APP + '\n\nTu correo: ' + n.correo + '\nTu contraseña temporal: ' + temp +
+      '\n\nEsta contraseña vale solo 24 horas. Al entrar, la app te pide crear tu propia contraseña. Si se vence, pedile al administrador que te reenvíe el acceso.' : '';
+    if (!ant && !n.pendiente && n.activo !== false) correoA(n.correo, 'Tu acceso al expediente — Clínica Seniors', 'Hola ' + n.nombre + ',\n\n' + yo.nombre + ' te dio acceso al expediente clínico de la Clínica Seniors' + (n.rol === 'recepcion' ? ' (recepción: agenda de citas)' : '') + '.' + (conTemp || entra));
+    else if (ant && temp) correoA(n.correo, 'Tu nuevo acceso al expediente — Clínica Seniors', 'Hola ' + n.nombre + ',\n\n' + yo.nombre + ' te reenvió el acceso al expediente clínico de la Clínica Seniors.' + conTemp);
     else if (ant && ant.pendiente && !n.pendiente && n.activo !== false) correoA(n.correo, 'Tu acceso fue aprobado — Clínica Seniors', 'Hola ' + n.nombre + ',\n\n¡Bienvenido! Tu acceso al expediente de la Clínica Seniors fue aprobado.' + entra);
   });
+  if (avisarVencidas(M)) medCambio = true;
   if (medCambio) { medVer++; props.setProperty('medVer', String(medVer)); yo = M.m[yo.id]; }
   var smsPrueba = null;
   if ((yo.admin || yo.rol === 'recepcion') && d.sms) {

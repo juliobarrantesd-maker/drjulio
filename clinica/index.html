@@ -3546,7 +3546,7 @@ mergeDB = function(inc){ if(inc && inc.auto && inc.auto.clave && !(DB.auto && DB
 })();
 
 </script>
-<script>window.APP_VER="605a7fa148e7";</script>
+<script>window.APP_VER="6417a2d738a2";</script>
 <script type="text/plain" id="gasClinica">
 /* Servidor de la Clínica Seniors (Google Apps Script).
    Se pega UNA SOLA VEZ. Después se actualiza solo: cada vez que la app mejora, este servidor
@@ -5957,6 +5957,133 @@ setTimeout(buscarVersion, 8000);
 try{ if(sessionStorage.getItem('recienActualizada')){ sessionStorage.removeItem('recienActualizada'); setTimeout(()=>toast('✨ App actualizada'), 1500); } }catch(e){}
 (function(){ const st=document.createElement('style');
   st.textContent='.aviso-version{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:950;background:#0d4d8f;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);font:600 13px "Helvetica Neue",Arial,sans-serif;max-width:92vw;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.aviso-version button{border:0;background:#fff;color:#0d4d8f;border-radius:10px;padding:6px 10px;font:700 12.5px inherit;cursor:pointer}';
+  document.head.appendChild(st); })();
+
+/* ================= ACCESO CON CONTRASEÑA TEMPORAL =================
+   Al agregar a alguien, la app crea una contraseña temporal (24 horas), se la muestra al administrador
+   y le llega por correo a la persona. Al entrar, la persona crea su propia contraseña.
+   Si no entra en 24 horas, se vence: ya no sirve, se avisa a los administradores y se reenvía con un botón. */
+const HORAS_TEMP=24;
+function claveTemporal(){
+  const L='ABCDEFGHJKMNPQRSTUVWXYZ', D='23456789', r=n=>{ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; };
+  let s=''; for(let i=0;i<4;i++) s+=L[r(L.length)]; s+='-'; for(let i=0;i<4;i++) s+=D[r(D.length)];
+  return s;
+}
+function tempVencida(m){ return !!(m && m.claveTemp && Date.now()>Number(m.claveTemp.vence)); }
+function horaVence(t){ return new Date(t).toLocaleString('es-NI',{weekday:'long', day:'numeric', month:'long', hour:'numeric', minute:'2-digit'}); }
+
+function mostrarClaveTemp(m, clave, reenvio){
+  let el=$id('claveTempModal');
+  if(!el){ el=document.createElement('div'); el.id='claveTempModal'; el.className='eq-modal'; document.body.appendChild(el); }
+  el.innerHTML=`<div class="eq-caja" style="text-align:center">
+    <h2 style="margin:4px 0 6px">${reenvio?'📨 Acceso reenviado':'✅ Acceso creado'}</h2>
+    <div class="sub">${esc(m.nombre)} · ${esc(m.correo)}</div>
+    <p style="margin:14px 0 6px">Contraseña temporal:</p>
+    <div class="clave-temp">${esc(clave)}</div>
+    <button class="btn btn-secondary btn-sm" onclick="copiarTexto('${esc(clave)}','Contraseña copiada ✓')">📋 Copiar</button>
+    <p class="muted" style="font-size:13px;margin:14px 0 4px">${modoGoogle()?'Le llega por correo ahora mismo. ':''}Vale hasta el <b>${esc(horaVence(m.claveTemp.vence))}</b>. Al entrar, la app le pide crear su propia contraseña. Si no entra antes, se vence y te avisamos.</p>
+    <button class="btn btn-primary" style="margin-top:10px" onclick="$id('claveTempModal').classList.add('hidden')">Listo</button></div>`;
+  el.classList.remove('hidden');
+}
+// guardar sin que salga la sincronización antes de tiempo (la clave tiene que ir en el mismo envío)
+async function sinSincronizar(fn){ const s=sincronizar; sincronizar=async()=>false; try{ return await fn(); } finally{ sincronizar=s; } }
+
+const _guardarMedicoAcc=guardarMedico;
+guardarMedico=async function(){
+  const nuevo=!editMed, escrita=$id('m_pin').value.trim();
+  let clave=null;
+  if(nuevo && !escrita){ clave=claveTemporal(); $id('m_pin').value=clave; }
+  const antes=new Set(Object.keys(FULL.medicos));
+  let r; try{ r=await sinSincronizar(()=>_guardarMedicoAcc.apply(this, arguments)); } finally{ if(clave) $id('m_pin').value=''; }
+  const id=nuevo? Object.keys(FULL.medicos).find(k=>!antes.has(k)) : null;
+  if(clave && id){
+    const m=FULL.medicos[id]; m.claveTemp={vence:Date.now()+HORAS_TEMP*3600000}; m._claveTemp=clave; FULL.medPend[id]=Date.now(); guardarFull();
+    mostrarClaveTemp(m, clave, false);
+  } else if(!nuevo && escrita && editMed && FULL.medicos[editMed]){ FULL.medicos[editMed].claveTemp=null; FULL.medPend[editMed]=Date.now(); guardarFull(); }
+  if(modoGoogle()) sincronizar();
+  pintarMedicos();
+  return r;
+};
+async function reenviarAcceso(){
+  const m=editMed && FULL.medicos[editMed]; if(!m) return;
+  if(!confirm('¿Crear una contraseña temporal nueva para '+m.nombre+' y mandársela a '+m.correo+'?\n\nLa contraseña que tenía deja de servir.')) return;
+  const clave=claveTemporal();
+  m.pinHash=await hashPin(m.id, clave); m.claveTemp={vence:Date.now()+HORAS_TEMP*3600000}; m._claveTemp=clave;
+  FULL.medPend[m.id]=Date.now(); registrar('Reenvió el acceso a', m.nombre); guardarFull();
+  if(modoGoogle()) sincronizar();
+  mostrarClaveTemp(m, clave, true); pintarMedicos(); pintarEstadoAcceso();
+}
+// en el formulario: para gente nueva no se escribe contraseña; al editar, botón de reenviar y estado
+function pintarEstadoAcceso(){
+  const caja=$id('m_pin').closest('div'), lbl=$id('m_pinLbl');
+  let nota=$id('m_tempNota'); if(!nota){ nota=document.createElement('div'); nota.id='m_tempNota'; nota.className='alert alert-info'; nota.style.cssText='font-size:13px;margin:8px 0'; caja.parentNode.insertBefore(nota, caja.parentNode.firstChild); }
+  let b=$id('m_reenviar'); if(!b){ b=document.createElement('button'); b.id='m_reenviar'; b.type='button'; b.className='btn btn-secondary btn-sm'; b.textContent='📨 Reenviar acceso'; b.onclick=reenviarAcceso; $id('m_guardar').insertAdjacentElement('afterend', b); }
+  const m=editMed && FULL.medicos[editMed];
+  caja.classList.toggle('hidden', !editMed);
+  b.classList.toggle('hidden', !m || m.id===YO.id || m.pendiente);
+  if(!editMed) nota.innerHTML='🔑 No tenés que inventar contraseña: al guardar, la app crea una <b>contraseña temporal</b> que dura 24 horas, te la muestra y le llega por correo. Al entrar, la persona crea la suya.';
+  else if(m && m.claveTemp) nota.innerHTML= tempVencida(m)? `⛔ <b>Su contraseña temporal venció</b> (${esc(horaVence(m.claveTemp.vence))}) y ya no puede entrar. Tocá <b>📨 Reenviar acceso</b>.` : `⏳ Todavía no ha entrado. Su contraseña temporal vale hasta el <b>${esc(horaVence(m.claveTemp.vence))}</b>.`;
+  else nota.innerHTML='';
+  nota.classList.toggle('hidden', !nota.innerHTML);
+  if(lbl) lbl.textContent='Contraseña nueva (dejar vacío para no cambiarla)';
+}
+const _limpiarMedicoAcc=limpiarMedico; limpiarMedico=function(){ const r=_limpiarMedicoAcc.apply(this, arguments); pintarEstadoAcceso(); return r; };
+const _editarMedicoAcc=editarMedico; editarMedico=function(id){ const r=_editarMedicoAcc.apply(this, arguments); pintarEstadoAcceso(); return r; };
+// en la lista de Médicos: quién no ha entrado y a quién se le venció
+const _pintarMedicosAcc=pintarMedicos;
+pintarMedicos=function(){
+  const r=_pintarMedicosAcc.apply(this, arguments);
+  medicosLista().forEach(m=>{ if(!m.claveTemp) return;
+    const it=document.querySelector(`#listaMedicos .med-item[onclick="editarMedico('${m.id}')"] .pname`); if(!it) return;
+    it.insertAdjacentHTML('beforeend', tempVencida(m)? ' <span class="tag-off">⛔ Acceso vencido — tocá para reenviar</span>' : ' <span class="tag-temp">⏳ No ha entrado (temporal)</span>'); });
+  const venc=medicosLista().filter(tempVencida);
+  let av=$id('avisoVencidos'); if(!av){ av=document.createElement('div'); av.id='avisoVencidos'; $id('listaMedicos').parentNode.insertBefore(av, $id('listaMedicos')); }
+  av.innerHTML= venc.length? `<div class="alert alert-warn" style="font-size:13px">⏰ Se venció el acceso temporal de <b>${venc.map(m=>esc(m.nombre)).join(', ')}</b>. Tocá su nombre y después <b>📨 Reenviar acceso</b>.</div>` : '';
+  return r;
+};
+// al entrar: contraseña temporal vencida → no entra; vigente → tiene que crear la suya
+const _entrarAcc=entrar;
+entrar=async function(){
+  const u=$id('loginUsuario').value.trim();
+  if(modoGoogle()) try{ await refrescarMedicosLogin(); }catch(e){}
+  const m=u && buscarMedico(u);
+  if(m && tempVencida(m)) return lgMsg('Tu contraseña temporal venció (duraba 24 horas). Pedile al administrador de la clínica que te reenvíe el acceso.');
+  window._accVencida=false;
+  const r=await _entrarAcc.apply(this, arguments);
+  if(window._accVencida && !YO) lgMsg('Tu contraseña temporal venció (duraba 24 horas). Pedile al administrador de la clínica que te reenvíe el acceso.');
+  return r;
+};
+const _llamarAcc=llamar;
+llamar=async function(d){
+  const r=await _llamarAcc(d);
+  if(r && r.error==='vencida'){ window._accVencida=true; if(YO){ alert('Tu contraseña temporal venció. Pedile al administrador que te reenvíe el acceso.'); salir(true); } else lgMsg('Tu contraseña temporal venció (duraba 24 horas). Pedile al administrador de la clínica que te reenvíe el acceso.'); return {ok:false, error:'pin_vencida'}; }
+  return r;
+};
+function pedirClavePropia(){
+  if(!YO || !YO.claveTemp || $id('clavePropia')) return;
+  const el=document.createElement('div'); el.id='clavePropia'; el.className='eq-modal';
+  el.innerHTML=`<div class="eq-caja"><h2 style="margin:4px 0 6px">🔑 Creá tu contraseña</h2>
+    <div class="sub">Entraste con una contraseña temporal. Creá la tuya para seguir (mínimo 6 letras o números).</div>
+    <label>Contraseña nueva</label><input id="cp_n1" type="password" autocomplete="new-password">
+    <label>Repetila</label><input id="cp_n2" type="password" autocomplete="new-password">
+    <div id="cp_msg" class="muted" style="font-size:13px;min-height:18px;margin-top:6px"></div>
+    <button class="btn btn-primary" style="margin-top:8px;width:100%" onclick="guardarClavePropia()">💾 Guardar mi contraseña</button>
+    <button class="btn btn-ghost btn-sm" style="margin-top:6px;width:100%" onclick="salir()">Salir</button></div>`;
+  document.body.appendChild(el); try{ ojitos(); }catch(e){} setTimeout(()=>$id('cp_n1').focus(),100);
+}
+async function guardarClavePropia(){
+  const a=$id('cp_n1').value, b=$id('cp_n2').value;
+  if(a.length<6) return $id('cp_msg').textContent='Tiene que tener al menos 6 letras o números.';
+  if(a!==b) return $id('cp_msg').textContent='Las dos contraseñas no son iguales.';
+  const h=await hashPin(YO.id, a);
+  guardarPerfil({pinHash:h, claveTemp:null});
+  $id('clavePropia').remove(); registrar('Creó su propia contraseña', '');
+  toast('✅ Listo, ya tenés tu propia contraseña');
+}
+const _empezarAcc=empezarSesion;
+empezarSesion=function(){ const r=_empezarAcc.apply(this, arguments); setTimeout(pedirClavePropia, 300); return r; };
+(function(){ const st=document.createElement('style');
+  st.textContent='.clave-temp{font:800 30px/1.2 ui-monospace,Menlo,monospace;letter-spacing:3px;background:#f0f6fc;border:2px dashed #1d5fa8;border-radius:14px;padding:12px;margin:6px 0 10px;color:#0d4d8f;user-select:all}.tag-temp{display:inline-block;font-size:11px;background:#fff1da;color:#8a5a00;border-radius:999px;padding:1px 8px;margin-left:4px}';
   document.head.appendChild(st); })();
 
 ojitos();
