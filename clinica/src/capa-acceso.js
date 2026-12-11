@@ -101,13 +101,14 @@ llamar=async function(d){
 function pedirClavePropia(){
   if(!YO || !YO.claveTemp || $id('clavePropia')) return;
   const el=document.createElement('div'); el.id='clavePropia'; el.className='eq-modal';
-  el.innerHTML=`<div class="eq-caja"><h2 style="margin:4px 0 6px">🔑 Creá tu contraseña</h2>
+  el.innerHTML=`<form class="eq-caja" method="post" action="about:blank" target="lgMarco" onsubmit="guardarClavePropia()"><h2 style="margin:4px 0 6px">🔑 Creá tu contraseña</h2>
     <div class="sub">Entraste con una contraseña temporal. Creá la tuya para seguir (mínimo 6 letras o números).</div>
+    <input type="text" autocomplete="username" value="${esc(YO.correo||'')}" tabindex="-1" aria-hidden="true" class="campo-oculto" readonly>
     <label>Contraseña nueva</label><input id="cp_n1" type="password" autocomplete="new-password">
     <label>Repetila</label><input id="cp_n2" type="password" autocomplete="new-password">
     <div id="cp_msg" class="muted" style="font-size:13px;min-height:18px;margin-top:6px"></div>
-    <button class="btn btn-primary" style="margin-top:8px;width:100%" onclick="guardarClavePropia()">💾 Guardar mi contraseña</button>
-    <button class="btn btn-ghost btn-sm" style="margin-top:6px;width:100%" onclick="salir()">Salir</button></div>`;
+    <button type="submit" class="btn btn-primary" style="margin-top:8px;width:100%">💾 Guardar mi contraseña</button>
+    <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px;width:100%" onclick="salir()">Salir</button></form>`;
   document.body.appendChild(el); try{ ojitos(); }catch(e){} setTimeout(()=>$id('cp_n1').focus(),100);
 }
 async function guardarClavePropia(){
@@ -116,11 +117,13 @@ async function guardarClavePropia(){
   if(a!==b) return $id('cp_msg').textContent='Las dos contraseñas no son iguales.';
   const h=await hashPin(YO.id, a);
   guardarPerfil({pinHash:h, claveTemp:null});
-  $id('clavePropia').remove(); registrar('Creó su propia contraseña', '');
+  ofrecerGuardarClave(YO.correo||usuarioDe(YO), a, YO.nombre);
+  setTimeout(()=>{ const el=$id('clavePropia'); if(el) el.remove(); }, 300); registrar('Creó su propia contraseña', '');
   toast('✅ Listo, ya tenés tu propia contraseña');
 }
 const _empezarAcc=empezarSesion;
 empezarSesion=function(){ const r=_empezarAcc.apply(this, arguments); setTimeout(pedirClavePropia, 300); return r; };
+const _pintarPerfilAcc=pintarPerfil; pintarPerfil=function(){ const r=_pintarPerfilAcc.apply(this, arguments); const u=$id('pf_usuarioLlavero'); if(u && YO) u.value=YO.correo||usuarioDe(YO); return r; };
 (function(){ const st=document.createElement('style');
-  st.textContent='.clave-temp{font:800 30px/1.2 ui-monospace,Menlo,monospace;letter-spacing:3px;background:#f0f6fc;border:2px dashed #1d5fa8;border-radius:14px;padding:12px;margin:6px 0 10px;color:#0d4d8f;user-select:all}.tag-temp{display:inline-block;font-size:11px;background:#fff1da;color:#8a5a00;border-radius:999px;padding:1px 8px;margin-left:4px}';
+  st.textContent='.campo-oculto{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:-9999px!important}.clave-temp{font:800 30px/1.2 ui-monospace,Menlo,monospace;letter-spacing:3px;background:#f0f6fc;border:2px dashed #1d5fa8;border-radius:14px;padding:12px;margin:6px 0 10px;color:#0d4d8f;user-select:all}.tag-temp{display:inline-block;font-size:11px;background:#fff1da;color:#8a5a00;border-radius:999px;padding:1px 8px;margin-left:4px}';
   document.head.appendChild(st); })();

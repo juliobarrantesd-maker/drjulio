@@ -215,7 +215,8 @@ async function olvideCambiar(){
   try{
     const r=await llamar({accion:'nuevaClave', correo:c, codigo:cod, pin:await hashPin(m.id,a)});
     if(!r.ok) return lgMsg(r.error==='codigo'? 'El código no es correcto o ya venció (dura 30 minutos). Pedí otro.' : 'No se pudo: '+esc(r.error));
-    ['ol_codigo','ol_pin','ol_pin2'].forEach(x=>$id(x).value='');
+    ofrecerGuardarClave(c, a, m.nombre);
+    setTimeout(()=>['ol_codigo','ol_pin','ol_pin2'].forEach(x=>$id(x).value=''), 400);
     lgPanel('lgEntrar'); $id('loginUsuario').value=c;
     lgMsg('Listo ✓ Ya podés entrar con tu contraseña nueva.', true);
   }catch(e){ lgMsg('Sin internet. Probá otra vez cuando tengás conexión.'); }
@@ -381,7 +382,8 @@ async function cambiarMiClave(){
   if(!pinValido(a)) return alert('La contraseña tiene que tener al menos 4 letras o números.');
   if(a!==b) return alert('Las dos contraseñas no son iguales.');
   guardarPerfil({pinHash:await hashPin(YO.id,a)});
-  $id('pf_pin').value=''; $id('pf_pin2').value='';
+  ofrecerGuardarClave(YO.correo||usuarioDe(YO), a, YO.nombre);
+  setTimeout(()=>{ $id('pf_pin').value=''; $id('pf_pin2').value=''; }, 400);
   registrar('Cambió su contraseña');
   toast('Contraseña cambiada ✓');
 }

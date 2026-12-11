@@ -172,11 +172,12 @@ cambiar('</style>\n</head>', CSS + '\n</head>')
 # ---------- pantalla de entrada (usuario y contraseña) ----------
 LOGIN = '''<body class="sin-sesion">
 <div id="loginScreen">
+  <iframe name="lgMarco" id="lgMarco" title="" tabindex="-1" aria-hidden="true" style="display:none"></iframe>
   <div class="lg-box">
     <img src="logo.jpg" class="lg-logo" alt="Clínica Seniors">
     <h2>Expediente clínico</h2>
     <div id="lgEntrar" class="hidden">
-      <form onsubmit="event.preventDefault();entrar()">
+      <form method="post" action="about:blank" target="lgMarco" onsubmit="entrar()">
         <label>Correo (o usuario)</label>
         <input id="loginUsuario" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="tucorreo@gmail.com">
         <label>Contraseña</label>
@@ -197,11 +198,11 @@ LOGIN = '''<body class="sin-sesion">
     </div>
     <div id="lgOlvido" class="hidden">
       <div id="ol_local" class="sub">Pedile al <b>administrador</b> de la clínica que te ponga una contraseña nueva (en <b>Médicos</b>, tocando tu nombre).</div>
-      <div id="ol_paso1">
+      <form id="ol_paso1" method="post" action="about:blank" target="lgMarco" onsubmit="olvideCambiar()">
         <div class="sub">Escribí tu correo. Te mandamos un código de 6 números para que pongás una contraseña nueva.</div>
         <label>Tu correo</label>
-        <input id="ol_correo" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="olvideCodigo()">Mandarme el código</button>
+        <input id="ol_correo" type="email" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <button type="button" class="btn btn-primary" style="width:100%;margin-top:10px" onclick="olvideCodigo()">Mandarme el código</button>
         <div id="ol_paso2" class="hidden">
           <label>Código que te llegó al correo</label>
           <input id="ol_codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
@@ -209,9 +210,9 @@ LOGIN = '''<body class="sin-sesion">
             <div><label>Contraseña nueva</label><input id="ol_pin" type="password" autocomplete="new-password"></div>
             <div><label>Repetir</label><input id="ol_pin2" type="password" autocomplete="new-password"></div>
           </div>
-          <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="olvideCambiar()">Cambiar mi contraseña</button>
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Cambiar mi contraseña</button>
         </div>
-      </div>
+      </form>
       <button class="lg-link" type="button" onclick="lgPanel('lgEntrar')">‹ Volver</button>
     </div>
     <div id="lgNuevo" class="hidden">
@@ -525,9 +526,12 @@ VISTAS = '''
     </div>
     <div class="card">
       <h2>Cambiar mi contraseña</h2>
+      <form method="post" action="about:blank" target="lgMarco" onsubmit="cambiarMiClave()">
+      <input id="pf_usuarioLlavero" type="text" autocomplete="username" tabindex="-1" aria-hidden="true" class="campo-oculto">
       <div class="row2"><div><label>Contraseña nueva</label><input id="pf_pin" type="password" autocomplete="new-password"></div>
         <div><label>Repetir</label><input id="pf_pin2" type="password" autocomplete="new-password"></div></div>
-      <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="cambiarMiClave()">Cambiar mi contraseña</button>
+      <button type="submit" class="btn btn-secondary btn-sm" style="margin-top:8px">Cambiar mi contraseña</button>
+      </form>
     </div>
   </div>
 
