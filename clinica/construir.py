@@ -18,7 +18,7 @@ src = leer(RAIZ, 'apps', 'expediente.html')
 datos = leer(AQUI, 'src', 'capa-datos.js')
 final = leer(AQUI, 'src', 'capa-final.js')
 _esp = leer(AQUI, 'src', 'especialidades.js')
-_ic = leer(AQUI, 'src', 'capa-especialidad-interconsulta.js') + '\n' + leer(AQUI, 'src', 'escalas.js') + '\n' + leer(AQUI, 'src', 'escalas2.js') + '\n' + leer(AQUI, 'src', 'capa-herramientas.js') + '\n' + leer(AQUI, 'src', 'capa-adjuntos.js') + '\n' + leer(AQUI, 'src', 'capa-perfil.js') + '\n' + leer(AQUI, 'src', 'capa-web.js')
+_ic = leer(AQUI, 'src', 'capa-especialidad-interconsulta.js') + '\n' + leer(AQUI, 'src', 'escalas.js') + '\n' + leer(AQUI, 'src', 'escalas2.js') + '\n' + leer(AQUI, 'src', 'capa-herramientas.js') + '\n' + leer(AQUI, 'src', 'capa-adjuntos.js') + '\n' + leer(AQUI, 'src', 'capa-perfil.js') + '\n' + leer(AQUI, 'src', 'capa-web.js') + '\n' + leer(AQUI, 'src', 'capa-equipo.js')
 assert final.count('ojitos();\narrancar();') == 1
 final = _esp + '\n' + final.replace('ojitos();\narrancar();', _ic + '\nojitos();\narrancar();')
 gas = leer(AQUI, 'src', 'servidor-google.js')
@@ -281,6 +281,7 @@ cambiar('''  <div class="brand">Expediente Clínico
   <button class="salir hidden" id="btnSalir" onclick="salir()">Salir</button>''')
 cambiar('''  <button data-view="ajustes">Respaldo</button>
 </nav>''', '''  <button data-view="ajustes">Respaldo</button>
+  <button data-view="equipo" id="navEquipo">Equipo</button>
   <button data-view="medicos" id="navMedicos" class="hidden">Médicos</button>
   <button data-view="actividad" id="navActividad" class="hidden">Actividad</button>
 </nav>
@@ -483,6 +484,17 @@ VISTAS = '''
       </div>
     </div>
   </div>
+
+  <!-- ===== VISTA: EQUIPO (todos ven el perfil de los demás, sin cambiar nada) ===== -->
+  <div class="view" id="view-equipo">
+    <div class="card">
+      <h2>👥 Equipo de la clínica</h2>
+      <div class="sub">Los doctores y el personal de la Clínica Seniors. Tocá a alguien para ver su perfil.</div>
+      <input id="eq_buscar" placeholder="🔍 Buscar por nombre o especialidad…" oninput="pintarEquipo()" autocomplete="off">
+      <div id="equipoLista"></div>
+    </div>
+  </div>
+  <div id="equipoFicha" class="eq-modal hidden" onclick="if(event.target===this)cerrarFichaEquipo()"></div>
 
   <!-- ===== VISTA: MI PERFIL ===== -->
   <div class="view" id="view-perfil">
