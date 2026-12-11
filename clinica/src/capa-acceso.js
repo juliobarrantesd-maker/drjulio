@@ -68,18 +68,27 @@ function pintarEstadoAcceso(){
 }
 const _limpiarMedicoAcc=limpiarMedico; limpiarMedico=function(){ const r=_limpiarMedicoAcc.apply(this, arguments); pintarEstadoAcceso(); return r; };
 const _editarMedicoAcc=editarMedico; editarMedico=function(id){ const r=_editarMedicoAcc.apply(this, arguments); pintarEstadoAcceso(); return r; };
-// en la lista de Médicos: quién no ha entrado y a quién se le venció
+// en la lista de Médicos: franja verde (esperando que entre, contraseña vigente) o roja (vencida), con Reenviar y Borrar
 const _pintarMedicosAcc=pintarMedicos;
 pintarMedicos=function(){
   const r=_pintarMedicosAcc.apply(this, arguments);
   medicosLista().forEach(m=>{ if(!m.claveTemp) return;
-    const it=document.querySelector(`#listaMedicos .med-item[onclick="editarMedico('${m.id}')"] .pname`); if(!it) return;
-    it.insertAdjacentHTML('beforeend', tempVencida(m)? ' <span class="tag-off">⛔ Acceso vencido — tocá para reenviar</span>' : ' <span class="tag-temp">⏳ No ha entrado (temporal)</span>'); });
+    const it=document.querySelector(`#listaMedicos .med-item[onclick="editarMedico('${m.id}')"]`); if(!it) return;
+    const v=tempVencida(m);
+    it.insertAdjacentHTML('afterend', `<div class="franja ${v?'franja-roja':'franja-verde'}">
+      <span>${v? '⛔ <b>Contraseña temporal vencida</b> — no entró en 24 horas ('+esc(horaVence(m.claveTemp.vence))+'). Ya no puede entrar con ella.'
+               : '⏳ <b>Pendiente de respuesta</b> — todavía no ha entrado. Contraseña temporal vigente hasta el '+esc(horaVence(m.claveTemp.vence))}</span>
+      <span class="franja-b"><button type="button" class="btn btn-sm ${v?'btn-primary':'btn-secondary'}" onclick="reenviarDesdeLista('${m.id}')">📨 Reenviar</button>
+      <button type="button" class="btn btn-sm btn-danger" onclick="borrarDesdeLista('${m.id}')">🗑️ Borrar</button></span></div>`);
+    it.classList.add(v?'med-vencido':'med-espera');
+  });
   const venc=medicosLista().filter(tempVencida);
   let av=$id('avisoVencidos'); if(!av){ av=document.createElement('div'); av.id='avisoVencidos'; $id('listaMedicos').parentNode.insertBefore(av, $id('listaMedicos')); }
-  av.innerHTML= venc.length? `<div class="alert alert-warn" style="font-size:13px">⏰ Se venció el acceso temporal de <b>${venc.map(m=>esc(m.nombre)).join(', ')}</b>. Tocá su nombre y después <b>📨 Reenviar acceso</b>.</div>` : '';
+  av.innerHTML= venc.length? `<div class="alert alert-warn" style="font-size:13px">⏰ Se venció el acceso temporal de <b>${venc.map(m=>esc(m.nombre)).join(', ')}</b>. Reenviale el acceso o borralo.</div>` : '';
   return r;
 };
+function reenviarDesdeLista(id){ editarMedico(id); reenviarAcceso(); }
+function borrarDesdeLista(id){ editarMedico(id); borrarMedico(); }
 // al entrar: contraseña temporal vencida → no entra; vigente → tiene que crear la suya
 const _entrarAcc=entrar;
 entrar=async function(){
@@ -125,5 +134,14 @@ const _empezarAcc=empezarSesion;
 empezarSesion=function(){ const r=_empezarAcc.apply(this, arguments); setTimeout(pedirClavePropia, 300); return r; };
 const _pintarPerfilAcc=pintarPerfil; pintarPerfil=function(){ const r=_pintarPerfilAcc.apply(this, arguments); const u=$id('pf_usuarioLlavero'); if(u && YO) u.value=YO.correo||usuarioDe(YO); return r; };
 (function(){ const st=document.createElement('style');
-  st.textContent='.campo-oculto{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:-9999px!important}.clave-temp{font:800 30px/1.2 ui-monospace,Menlo,monospace;letter-spacing:3px;background:#f0f6fc;border:2px dashed #1d5fa8;border-radius:14px;padding:12px;margin:6px 0 10px;color:#0d4d8f;user-select:all}.tag-temp{display:inline-block;font-size:11px;background:#fff1da;color:#8a5a00;border-radius:999px;padding:1px 8px;margin-left:4px}';
+  st.textContent='.campo-oculto{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:-9999px!important}.clave-temp{font:800 30px/1.2 ui-monospace,Menlo,monospace;letter-spacing:3px;background:#f0f6fc;border:2px dashed #1d5fa8;border-radius:14px;padding:12px;margin:6px 0 10px;color:#0d4d8f;user-select:all}.franja{font-family:"Helvetica Neue",Arial,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:-6px 0 10px;padding:10px 12px;border-radius:0 0 12px 12px;font-size:13px}.franja-verde{background:#e3f6ea;border-left:5px solid #1f9d55;color:#145c33}.franja-roja{background:#fdeaea;border-left:5px solid #d23c3c;color:#8a1f1f}.franja-b{display:flex;gap:6px}.med-espera{border-left:5px solid #1f9d55!important}.med-vencido{border-left:5px solid #d23c3c!important}';
   document.head.appendChild(st); })();
+
+/* ================= RESPALDO: solo administradores ================= */
+function pintarNavRespaldo(){ const b=document.querySelector('.nav button[data-view="ajustes"]'); if(b) b.classList.toggle('hidden', !(YO && YO.admin)); }
+const _showViewAcc=showView;
+showView=function(v){ if(v==='ajustes' && YO && !YO.admin) v=esRecep()? 'citas' : 'pacientes'; return _showViewAcc(v); };
+const _empezarAcc2=empezarSesion;
+empezarSesion=function(){ const r=_empezarAcc2.apply(this, arguments); pintarNavRespaldo(); return r; };
+const _aplicarAcc=aplicarServidor;
+aplicarServidor=function(){ const r=_aplicarAcc.apply(this, arguments); pintarNavRespaldo(); return r; };
