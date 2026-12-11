@@ -512,7 +512,7 @@ showView=function(v){
   if(!YO) return;
   if((v==='medicos'||v==='actividad') && !YO.admin) v='pacientes';
   if(v==='mensajes') v='ajustes';
-  if(esRecep() && v!=='citas' && v!=='ajustes' && v!=='avisos') v='citas';
+  if(esRecep() && !['citas','ajustes','avisos','perfil','equipo'].includes(v)) v='citas';
   _showViewOrig(v);
   if(v==='medicos'){ pintarMedicos(); limpiarMedico(); }
   if(v==='actividad'){ pintarResumen(); pintarActividad(); if(modoGoogle()) sincronizar(); }
