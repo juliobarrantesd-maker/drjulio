@@ -18,7 +18,7 @@ src = leer(RAIZ, 'apps', 'expediente.html')
 datos = leer(AQUI, 'src', 'capa-datos.js')
 final = leer(AQUI, 'src', 'capa-final.js')
 _esp = leer(AQUI, 'src', 'especialidades.js')
-_ic = leer(AQUI, 'src', 'capa-especialidad-interconsulta.js') + '\n' + leer(AQUI, 'src', 'escalas.js') + '\n' + leer(AQUI, 'src', 'escalas2.js') + '\n' + leer(AQUI, 'src', 'capa-herramientas.js') + '\n' + leer(AQUI, 'src', 'capa-adjuntos.js') + '\n' + leer(AQUI, 'src', 'capa-perfil.js') + '\n' + leer(AQUI, 'src', 'capa-web.js') + '\n' + leer(AQUI, 'src', 'capa-equipo.js')
+_ic = leer(AQUI, 'src', 'capa-especialidad-interconsulta.js') + '\n' + leer(AQUI, 'src', 'escalas.js') + '\n' + leer(AQUI, 'src', 'escalas2.js') + '\n' + leer(AQUI, 'src', 'capa-herramientas.js') + '\n' + leer(AQUI, 'src', 'capa-adjuntos.js') + '\n' + leer(AQUI, 'src', 'capa-perfil.js') + '\n' + leer(AQUI, 'src', 'capa-web.js') + '\n' + leer(AQUI, 'src', 'capa-equipo.js') + '\n' + leer(AQUI, 'src', 'capa-actualizar.js')
 assert final.count('ojitos();\narrancar();') == 1
 final = _esp + '\n' + final.replace('ojitos();\narrancar();', _ic + '\nojitos();\narrancar();')
 gas = leer(AQUI, 'src', 'servidor-google.js')
@@ -612,6 +612,12 @@ for resto in ['Dr. Julio Barrantes', 'emr_julio', '74679']:
 for verde, azul in [('#0c3d3d','#082c55'), ('#0f4c4c','#0b3a6e'), ('#1c7373','#1f5fa8'), ('#5fa8a3','#6a9fd4'), ('15,76,76','11,58,110'), ('28,115,115','31,95,168')]:
     h = h.replace(verde, azul)
 
+# versión de esta compilación: la app la compara con version.json y se actualiza sola
+import hashlib
+APP_VER = hashlib.sha1(h.encode('utf-8')).hexdigest()[:12]
+assert h.count('<script type="text/plain" id="gasClinica">') == 1
+h = h.replace('<script type="text/plain" id="gasClinica">', '<script>window.APP_VER="' + APP_VER + '";</script>\n<script type="text/plain" id="gasClinica">')
+open(os.path.join(AQUI, 'version.json'), 'w').write('{"v":"' + APP_VER + '"}\n')
 open(os.path.join(AQUI, 'index.html'), 'w', encoding='utf-8').write(h)
 import importlib.util as _iu
 _sp = _iu.spec_from_file_location('herr', os.path.join(AQUI, 'construir_herramientas.py')); _herr = _iu.module_from_spec(_sp); _sp.loader.exec_module(_herr)
@@ -626,7 +632,7 @@ if '--destino' in sys.argv:
     dest = sys.argv[sys.argv.index('--destino') + 1]
     os.makedirs(os.path.join(dest, 'shared'), exist_ok=True)
     open(os.path.join(dest, 'index.html'), 'w', encoding='utf-8').write(h.replace('src="../shared/', 'src="shared/'))
-    for a in ['logo.jpg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest', 'sw.js', 'conexion.json']:
+    for a in ['logo.jpg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest', 'sw.js', 'conexion.json', 'version.json']:
         if os.path.exists(os.path.join(AQUI, a)):
             shutil.copy(os.path.join(AQUI, a), os.path.join(dest, a))
     for a in ['jspdf.js', 'assets.js', 'actualizar.js', 'instrucciones.js']:
