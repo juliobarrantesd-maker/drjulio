@@ -145,3 +145,24 @@ const _empezarAcc2=empezarSesion;
 empezarSesion=function(){ const r=_empezarAcc2.apply(this, arguments); pintarNavRespaldo(); return r; };
 const _aplicarAcc=aplicarServidor;
 aplicarServidor=function(){ const r=_aplicarAcc.apply(this, arguments); pintarNavRespaldo(); return r; };
+
+/* ================= ESTE APARATO RECUERDA LOS CORREOS =================
+   El último correo con que se entró aquí queda escrito solo; los anteriores salen como sugerencia al tocar el campo. */
+const CL_CORREOS='clin_correos_usados';
+function correosUsados(){ try{ return JSON.parse(localStorage.getItem(CL_CORREOS)||'[]').filter(Boolean); }catch(e){ return []; } }
+function recordarCorreo(c){
+  c=String(c||'').trim().toLowerCase(); if(!c) return;
+  const l=[c].concat(correosUsados().filter(x=>x!==c)).slice(0,6);
+  try{ localStorage.setItem(CL_CORREOS, JSON.stringify(l)); }catch(e){}
+}
+function ponerCorreoRecordado(){
+  const u=$id('loginUsuario'); if(!u) return;
+  let dl=$id('correosUsados'); if(!dl){ dl=document.createElement('datalist'); dl.id='correosUsados'; u.parentNode.appendChild(dl); u.setAttribute('list','correosUsados'); }
+  const l=correosUsados(); dl.innerHTML=l.map(c=>`<option value="${esc(c)}">`).join('');
+  if(!u.value && l[0]){ u.value=l[0]; setTimeout(()=>{ const p=$id('loginPin'); if(p && !$id('lgEntrar').classList.contains('hidden')) p.focus(); }, 150); }
+}
+const _lgPanelAcc=lgPanel;
+lgPanel=function(cual){ const r=_lgPanelAcc.apply(this, arguments); if(cual==='lgEntrar') ponerCorreoRecordado(); return r; };
+const _empezarAcc3=empezarSesion;
+empezarSesion=function(){ try{ if(YO) recordarCorreo(YO.correo || $id('loginUsuario').value); }catch(e){} return _empezarAcc3.apply(this, arguments); };
+document.addEventListener('DOMContentLoaded', ponerCorreoRecordado); setTimeout(ponerCorreoRecordado, 600);
