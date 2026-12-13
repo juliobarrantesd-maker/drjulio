@@ -50,6 +50,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #tp .tb{display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:#0c0f2a}
 #tp .tb .t{flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c9cdea}
 #tp .ghost{background:#20264f;color:#fff;flex:none}
+@media (max-width:560px){#tpReloj{padding:0 12px;font-size:20px}#tpReloj .tx{display:none}}
 #tp .ghost[aria-pressed=true]{background:#FFD200;color:#2a2000}
 #tpStage{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 5vw;cursor:pointer;user-select:none;-webkit-user-select:none;overflow:hidden;text-align:center}
 #tpCita{position:absolute;top:14px;left:0;right:0;color:#8C93C4;font-weight:800;font-size:16px;letter-spacing:.08em;text-transform:uppercase}
@@ -275,6 +276,7 @@ h2{font-size:24px;margin:34px 0 12px}
     <button class="ghost" id="tpBack">⌂ Home</button>
     <span class="t" id="tpT"></span>
     <span class="clock" id="tpClock">0:00</span>
+    <button class="ghost" id="tpReloj" type="button" aria-label="Volver el reloj a cero" title="Volver el reloj a cero">↺<span class="tx"> Reloj</span></button>
     <button class="ghost" id="tpAuto" aria-pressed="false">Auto</button>
     <button class="ghost" id="tpFull" type="button">⛶ Pantalla completa</button>
     <button class="ghost" type="button" onclick="forzarActualizar()" aria-label="Actualizar app">🔄</button>
@@ -853,6 +855,7 @@ function openTP(){
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   requestAnimationFrame(tpShow);
 }
+function tpRelojCero(){tpT0=Date.now();$('#tpClock').textContent='0:00'}
 function tpExit(){$('#tpEd').hidden=true;$('#tpVer').hidden=true;if(pantallaComp())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}$('#tpNegro').hidden=true;clearTimeout(tpTimer);clearInterval(tpTick);$('#tp').hidden=true;$('#home').hidden=false;renderList();scrollTo(0,0)}
 /* ✏️ Editar la prédica desde el teleprompter */
 function predicaTexto(c){const keep=[];const L=['#T '+(c.titulo||'')];if(c.sub)L.push(c.sub);
@@ -915,7 +918,7 @@ $('#tpVerCh').addEventListener('click',e=>{const b=e.target.closest('button[data
   cs=cs.includes(k)?cs.filter(x=>x!==k):Object.keys(VNAME).filter(x=>x===k||cs.includes(x));if(!cs.length)return;
   cur.codes=cs;cur.mod=Date.now();saveLocal();sincronizar();pintarVers()});
 $('#tpVerAnt').onclick=()=>{if(tpVJ>0){tpVJ--;pintarVers()}};$('#tpVerSig').onclick=()=>{if(tpVJ<tpVL.length-1){tpVJ++;pintarVers()}};
-$('#tpVerX').onclick=()=>{$('#tpVer').hidden=true};$('#tpVers').onclick=tpVersiones;
+$('#tpVerX').onclick=()=>{$('#tpVer').hidden=true};$('#tpVers').onclick=tpVersiones;$('#tpReloj').onclick=tpRelojCero;
 $('#tpEdit').onclick=tpEditar;$('#tpEdNo').onclick=tpEdCerrar;$('#tpEdSi').onclick=tpEdGuardar;
 $('#tpNx').onclick=()=>tpGo(1);$('#tpPrev').onclick=()=>tpGo(-1);$('#tpBack').onclick=tpExit;
 $('#tpStage').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();tpGo(e.clientX-r.left<r.width*0.3?-1:1)});
@@ -1159,6 +1162,7 @@ function salida_(o) {
     <li><b>PAUSA</b> sale sola en su pantalla. Las marcas como <b>[Despacio]</b> salen en su lugar.</li>
     <li>Cuando sale <b>👀 Mirá a la gente</b>, es la última frase de esa parte: decila mirando a la iglesia, no a la pantalla.</li>
     <li>Truco de los que leen bien: mirá la frase, levantá la vista y decila. Una frase a la vez.</li>
+    <li>El reloj de arriba (en amarillo) cuenta cuánto llevás predicando. Tocá <b>↺ Reloj</b> para ponerlo otra vez en <b>0:00</b>, por ejemplo justo cuando subís al púlpito.</li>
     <li>¿Querés ver el pasaje en las otras Biblias que escogiste? Tocá <b>📖 Versiones</b> abajo. Sale el pasaje donde vas (o el último que leíste), en cada versión. Con <b>‹ ›</b> pasás a los otros pasajes de la prédica, y tocando <b>RVR1960, NVI, TLA…</b> agregás o quitás versiones. <b>Volver a la prédica</b> te deja en la misma frase.</li>
     <li>¿Querés cambiar algo? Tocá <b>✏️ Editar</b> abajo a la izquierda. Se abre el texto justo donde ibas. Cambiá lo que quieras y tocá <b>Guardar</b>: el teleprompter se arregla solo y se guarda en la compu y en el iPhone. Las líneas con 📖 son tus versículos: dejalas como están.</li>
     <li>Pasá con <b>Siguiente ›</b>, tocando la pantalla, o con <b>Auto</b> para que avance solo. <b>Auto</b> también sirve para ensayar en voz alta antes del culto.</li>
