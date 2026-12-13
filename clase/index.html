@@ -65,10 +65,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #tpNegro{position:fixed;inset:0;background:#000;z-index:5}#tpNegro[hidden]{display:none}
 #tpMira{position:absolute;left:16px;bottom:14px;color:#8C93C4;font-weight:800;font-size:16px}#tpMira[hidden]{display:none}
 #tpBar{height:5px;background:#20264f}#tpBar i{display:block;height:100%;background:#FFD200}
-#tp .ctl{display:grid;grid-template-columns:auto 1fr auto 1.6fr;gap:10px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#0c0f2a}
+#tp .ctl{display:grid;grid-template-columns:auto auto 1fr auto 1.6fr;gap:10px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#0c0f2a}
 #tp .ctl button{min-height:58px;font-size:19px}#tp .nx{background:var(--coral);color:#fff}#tp .pv{background:#20264f;color:#fff}
 #tp .ed{background:#20264f;color:#F4D58D;padding:0 12px}
-@media (max-width:480px){#tp .ctl{gap:6px;padding-left:8px;padding-right:8px}#tp .ctl button{font-size:16px;padding:0 8px}#tp .n{font-size:13px}}
+@media (max-width:560px){#tp .ctl{gap:6px;padding-left:8px;padding-right:8px}#tp .ctl button{font-size:16px;padding:0 8px}#tp .n{font-size:13px}
+  #tp .ed{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px!important;padding:0 6px!important;min-width:62px}#tp .ed .ic{font-size:20px}
+  #tp .pv .tx{display:none}#tp .pv{font-size:26px!important;min-width:48px}}
+#tpVer{position:absolute;inset:0;z-index:5;background:#12163B;display:flex;flex-direction:column;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(12px + env(safe-area-inset-bottom,0px))}
+#tpVer[hidden]{display:none}
+#tpVer .vh{display:flex;align-items:center;gap:10px;max-width:900px;width:100%;margin:0 auto}#tpVer .vh>div{flex:1;text-align:center;display:flex;flex-direction:column}
+#tpVer .vh small{color:#8C93C4;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em}#tpVer .vh b{color:#F4D58D;font-size:24px;text-transform:uppercase;letter-spacing:.03em}
+#tpVer .vh button{font-size:26px;min-width:52px;min-height:48px}#tpVer .vh button:disabled{opacity:.3}
+#tpVer .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#tpVer .chips button{background:#20264f;color:#c9cdea;border-radius:99px;padding:8px 14px;font-size:15px;font-weight:800;min-height:40px}
+#tpVer .chips button[aria-pressed=true]{background:#F4D58D;color:#1b1d3a}
+#tpVer .vb{flex:1;overflow:auto;display:flex;flex-direction:column;gap:14px;max-width:900px;width:100%;margin:0 auto}
+#tpVer .vc{background:#0c0f2a;border-radius:16px;padding:14px 16px}
+#tpVer .vc h4{margin:0 0 6px;color:#8C93C4;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+#tpVer .vc p{margin:0;color:#F4D58D;font-style:italic;font-size:clamp(19px,2.3vw,28px);line-height:1.45}
+#tpVer .vc sup{color:#8C93C4;font-style:normal;font-size:.6em;margin-right:3px}
+#tpVer>.nx{min-height:54px;font-size:18px;max-width:900px;width:100%;margin:0 auto}
 #tpEd{position:absolute;inset:0;z-index:5;background:#12163B;display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
 #tpEd[hidden]{display:none}
 #tpEd .eh{display:flex;flex-direction:column;gap:4px;color:#c9cdea;font-size:15px}#tpEd .eh b{color:#fff;font-size:20px}
@@ -267,10 +283,17 @@ h2{font-size:24px;margin:34px 0 12px}
   <div id="tpStage" aria-live="polite"><div id="tpCita"></div><div id="tpLines"></div><div id="tpRef"></div><div id="tpMas" aria-label="sigue">…</div><div id="tpMira">👀 Mirá a la gente</div></div>
   <div id="tpNegro" hidden></div>
   <div class="ctl">
-    <button class="ed" id="tpEdit" type="button">✏️ Editar</button>
-    <button class="pv" id="tpPrev">‹ Atrás</button>
+    <button class="ed" id="tpEdit" type="button" aria-label="Editar"><span class="ic">✏️</span><span class="tx">Editar</span></button>
+    <button class="ed" id="tpVers" type="button" aria-label="Ver el pasaje en otras versiones"><span class="ic">📖</span><span class="tx">Versiones</span></button>
+    <button class="pv" id="tpPrev" aria-label="Atrás">‹<span class="tx"> Atrás</span></button>
     <span class="n" id="tpN"></span>
     <button class="nx" id="tpNx">Siguiente ›</button>
+  </div>
+  <div id="tpVer" hidden role="dialog" aria-modal="true" aria-labelledby="tpVerH">
+    <div class="vh"><button class="ghost" id="tpVerAnt" type="button" aria-label="Pasaje anterior">‹</button><div><small>El pasaje en tus versiones</small><b id="tpVerH"></b></div><button class="ghost" id="tpVerSig" type="button" aria-label="Pasaje siguiente">›</button></div>
+    <div class="chips" id="tpVerCh"></div>
+    <div class="vb" id="tpVerB"></div>
+    <button class="nx" id="tpVerX" type="button">Volver a la prédica</button>
   </div>
   <div id="tpEd" hidden role="dialog" aria-modal="true" aria-labelledby="tpEdH">
     <div class="eh"><b id="tpEdH">✏️ Editar prédica</b><span>Cambiá lo que quieras. Las líneas con 📖 son tus versículos: dejalas como están.</span></div>
@@ -568,7 +591,7 @@ $('#f').addEventListener('submit',async e=>{
     else if(/"pasos"\s*:/.test(texto)){c=parseClase(texto)}
     else{c=convertir(texto);if(c.pasos.length<2)throw new Error('corta');const ok=await ponerVersos(c,codes);if(!ok)alertMsg='Sin internet no se pudieron traer algunos versículos.'}
     const tema=$('#tema').value.trim();
-    c.id='c'+Date.now();c.creada=Date.now();c.version=/^#V/m.test(texto)?'versículos de tu documento':codes.map(x=>VNAME[x]).join(', ');c.titulo=tema||c.titulo||nombreDoc||(c.modo==='predica'?'Mi prédica':'Mi clase');nombreDoc='';
+    if(c.modo==='predica')c.codes=codes;c.id='c'+Date.now();c.creada=Date.now();c.version=/^#V/m.test(texto)?'versículos de tu documento':codes.map(x=>VNAME[x]).join(', ');c.titulo=tema||c.titulo||nombreDoc||(c.modo==='predica'?'Mi prédica':'Mi clase');nombreDoc='';
     c.limpia=1;c.mod=Date.now();clases.push(c);carp=c.modo==='predica'?'predica':'clase';try{localStorage.setItem('miclase-carpeta',carp)}catch(e){}saveLocal();renderList();sincronizar();
     $('#tema').value='';$('#apuntes').value='';$('#msgF').textContent='';msg.textContent=alertMsg;alertMsg='';
     openClase(c.id);
@@ -793,7 +816,7 @@ function pantallas(c){
     if(p.h)S.push({x:p.h,k:'h'});
     else if(p.d)S.push({x:p.d,k:'d'});
     else if(p.v)p.v.forEach(v=>{const cita=[p.cita,abrev(v.version)].filter(Boolean);const lab=cita.length>1?cita[0]+' ('+cita[1]+')':cita[0]||'';
-      frases(v.texto).forEach(f=>S.push({x:f.t,k:'v',cita:lab,mas:f.mas}))});
+      frases(v.texto).forEach(f=>S.push({x:f.t,k:'v',cita:lab,cr:p.cita,mas:f.mas}))});
     else if(/^\(.{12,}\)[:.]?$/.test(p.t))S.push({x:p.t.replace(/^\(|\)[:.]?$/g,''),k:'d'});
     else marcas(p.t).forEach(m=>{if(m.p){S.push({x:m.p.toUpperCase(),k:'p'});return}
       const F=frases(m.t);F.forEach((f,i)=>{const q=/^[“"«][^“”"«»]+[”"»][.,;:!?]*$/.test(limpio(f.t))||/^am[eé]n[.!]*$/i.test(limpio(f.t));S.push({x:f.t,k:q?'q':'t',mas:f.mas,mira:i===F.length-1&&F.length>1})})});
@@ -830,7 +853,7 @@ function openTP(){
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   requestAnimationFrame(tpShow);
 }
-function tpExit(){$('#tpEd').hidden=true;if(pantallaComp())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}$('#tpNegro').hidden=true;clearTimeout(tpTimer);clearInterval(tpTick);$('#tp').hidden=true;$('#home').hidden=false;renderList();scrollTo(0,0)}
+function tpExit(){$('#tpEd').hidden=true;$('#tpVer').hidden=true;if(pantallaComp())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}$('#tpNegro').hidden=true;clearTimeout(tpTimer);clearInterval(tpTick);$('#tp').hidden=true;$('#home').hidden=false;renderList();scrollTo(0,0)}
 /* ✏️ Editar la prédica desde el teleprompter */
 function predicaTexto(c){const keep=[];const L=['#T '+(c.titulo||'')];if(c.sub)L.push(c.sub);
   c.partes.forEach(p=>{if(p.h)L.push('#S '+p.h);else if(p.d)L.push('#D '+p.d);else if(p.v){keep.push(p);L.push('📖 '+(p.cita||'Versículo')+' ·'+(keep.length-1))}else if(p.t)L.push(p.t)});
@@ -862,6 +885,37 @@ async function tpEdGuardar(){
   }catch(e){aviso('⚠️ No se pudo guardar. Probá otra vez.')}
   finally{b.disabled=false;b.textContent='Guardar'}
 }
+/* 📖 Versiones: el pasaje en las Biblias que escogiste */
+let tpVL=[],tpVJ=0;
+function codesDe(c){if(c.codes&&c.codes.length)return c.codes;const inv={};Object.entries(VNAME).forEach(([k,n])=>inv[n]=k);
+  const de=String(c.version||'').split(/,\s*/).map(n=>inv[n]).filter(Boolean);if(de.length)return de;
+  const vs=[...new Set(c.partes.filter(p=>p.v).flatMap(p=>p.v.map(v=>inv[v.version])).filter(Boolean))];return vs.length?vs:['rv1960']}
+function tpVersiones(){
+  if(tpAuto){tpAuto=false;$('#tpAuto').setAttribute('aria-pressed','false');clearTimeout(tpTimer)}
+  const L=[];const add=x=>{if(x&&findRefs(x).length&&!L.includes(x))L.push(x)};
+  (cur.sub||'').split(' · ').forEach(add);cur.partes.forEach(p=>{if(p.v)add(p.cita)});
+  if(!L.length){aviso('Esta prédica no tiene pasajes con cita.');return}
+  let ahora='';for(let k=tpI;k>=0;k--)if(tpS[k]&&tpS[k].cr){ahora=tpS[k].cr;break}
+  tpVL=L;tpVJ=Math.max(0,L.indexOf(ahora));$('#tpVer').hidden=false;pintarVers();
+}
+async function pintarVers(){
+  const cita=tpVL[tpVJ],codes=codesDe(cur);
+  $('#tpVerH').textContent=cita;$('#tpVerAnt').disabled=tpVJ===0;$('#tpVerSig').disabled=tpVJ>=tpVL.length-1;
+  $('#tpVerAnt').style.visibility=$('#tpVerSig').style.visibility=tpVL.length>1?'':'hidden';
+  $('#tpVerCh').innerHTML=Object.keys(VNAME).map(k=>`<button type="button" data-v="${k}" aria-pressed="${codes.includes(k)}">${k==='rv1960'?'RVR1960':k.toUpperCase()}</button>`).join('');
+  const B=$('#tpVerB');B.innerHTML='<div class="vc"><p>Buscando…</p></div>';
+  const rr=[];cita.split(/\s*;\s*/).forEach(x=>rr.push(...findRefs(x)));
+  const html=[];
+  for(const code of codes){let d;try{d=await biblia(code)}catch(e){html.push(`<div class="vc"><h4>${esc(VNAME[code])}</h4><p>Sin internet: no se pudo traer.</p></div>`);continue}
+    const tx=rr.map(r=>{const cap=d[r.b]&&d[r.b][r.c-1];return cap?cap.slice(r.v-1,r.v2).map((t,i)=>t?`<sup>${r.v+i}</sup>${esc(t)}`:'').join(' '):''}).join(' ');
+    html.push(`<div class="vc"><h4>${esc(VNAME[code])}</h4><p>${tx||'No está en esta versión.'}</p></div>`)}
+  if(tpVL[tpVJ]===cita&&!$('#tpVer').hidden){B.innerHTML=html.join('')||'<div class="vc"><p>Tocá arriba las versiones que querés ver.</p></div>';B.scrollTop=0}
+}
+$('#tpVerCh').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;let cs=codesDe(cur).slice();const k=b.dataset.v;
+  cs=cs.includes(k)?cs.filter(x=>x!==k):Object.keys(VNAME).filter(x=>x===k||cs.includes(x));if(!cs.length)return;
+  cur.codes=cs;cur.mod=Date.now();saveLocal();sincronizar();pintarVers()});
+$('#tpVerAnt').onclick=()=>{if(tpVJ>0){tpVJ--;pintarVers()}};$('#tpVerSig').onclick=()=>{if(tpVJ<tpVL.length-1){tpVJ++;pintarVers()}};
+$('#tpVerX').onclick=()=>{$('#tpVer').hidden=true};$('#tpVers').onclick=tpVersiones;
 $('#tpEdit').onclick=tpEditar;$('#tpEdNo').onclick=tpEdCerrar;$('#tpEdSi').onclick=tpEdGuardar;
 $('#tpNx').onclick=()=>tpGo(1);$('#tpPrev').onclick=()=>tpGo(-1);$('#tpBack').onclick=tpExit;
 $('#tpStage').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();tpGo(e.clientX-r.left<r.width*0.3?-1:1)});
@@ -870,7 +924,7 @@ addEventListener('resize',()=>{tpBase=0;if(!$('#tp').hidden)tpShow()});
 /* puntero (clicker) y teclado, igual que en PowerPoint */
 const SIG=['ArrowRight','ArrowDown','PageDown',' ','Enter','n','N'],ANT=['ArrowLeft','ArrowUp','PageUp','Backspace','p','P'];
 function tpNegro(){const n=$('#tpNegro');n.hidden=!n.hidden}
-document.addEventListener('keydown',e=>{if(!$('#tpEd').hidden){if(e.key==='Escape'){e.preventDefault();tpEdCerrar()}return}if($('#tp').hidden||e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+document.addEventListener('keydown',e=>{if(!$('#tpVer').hidden){if(['Escape','b','B','.'].includes(e.key)){e.preventDefault();$('#tpVer').hidden=true}return}if(!$('#tpEd').hidden){if(e.key==='Escape'){e.preventDefault();tpEdCerrar()}return}if($('#tp').hidden||e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   const k=e.key;
   if(SIG.includes(k)){e.preventDefault();if(!$('#tpNegro').hidden)tpNegro();else tpGo(1)}
   else if(ANT.includes(k)){e.preventDefault();if(!$('#tpNegro').hidden)tpNegro();else tpGo(-1)}
@@ -1105,6 +1159,7 @@ function salida_(o) {
     <li><b>PAUSA</b> sale sola en su pantalla. Las marcas como <b>[Despacio]</b> salen en su lugar.</li>
     <li>Cuando sale <b>👀 Mirá a la gente</b>, es la última frase de esa parte: decila mirando a la iglesia, no a la pantalla.</li>
     <li>Truco de los que leen bien: mirá la frase, levantá la vista y decila. Una frase a la vez.</li>
+    <li>¿Querés ver el pasaje en las otras Biblias que escogiste? Tocá <b>📖 Versiones</b> abajo. Sale el pasaje donde vas (o el último que leíste), en cada versión. Con <b>‹ ›</b> pasás a los otros pasajes de la prédica, y tocando <b>RVR1960, NVI, TLA…</b> agregás o quitás versiones. <b>Volver a la prédica</b> te deja en la misma frase.</li>
     <li>¿Querés cambiar algo? Tocá <b>✏️ Editar</b> abajo a la izquierda. Se abre el texto justo donde ibas. Cambiá lo que quieras y tocá <b>Guardar</b>: el teleprompter se arregla solo y se guarda en la compu y en el iPhone. Las líneas con 📖 son tus versículos: dejalas como están.</li>
     <li>Pasá con <b>Siguiente ›</b>, tocando la pantalla, o con <b>Auto</b> para que avance solo. <b>Auto</b> también sirve para ensayar en voz alta antes del culto.</li>
   </ul>
