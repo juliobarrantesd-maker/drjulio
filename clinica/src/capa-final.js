@@ -280,6 +280,28 @@ function conectarConCodigo(txt, callado){
   return true;
 }
 
+/* 📲 Conectar otro aparato: un cuadrito (QR) con el enlace de la clínica, por si acaso.
+   Normalmente no hace falta: cualquier aparato que abre el expediente ya queda conectado solo.
+   El cuadrito NO pasa la sesión: en el otro aparato cada uno entra con su correo y su contraseña. */
+function otroAparato(){
+  const el=$id('otroAparato'); if(!el) return;
+  if(!el.classList.contains('hidden')){ el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el.innerHTML=`<div class="alert alert-info" style="font-size:13px;margin-top:10px;line-height:1.5">
+      <b>En el otro aparato</b> (iPhone, tablet o computadora):<br>
+      1. Escaneá este cuadrito. En el iPhone con Chrome: dejá el dedo sobre el ícono de <b>Chrome</b> y tocá <b>Scan QR Code</b>.<br>
+      2. Se abre el expediente ya conectado a la base de datos de la clínica.<br>
+      3. Entrá con <b>tu correo y tu contraseña</b>, como siempre.</div>
+    <div id="otroQR" style="background:#fff;padding:12px;border-radius:12px;width:max-content;margin:12px auto"></div>
+    <div style="text-align:center"><button class="btn btn-secondary btn-sm" onclick="copiarTexto(enlaceConexion(),'Enlace copiado ✓ Mandátelo y abrilo en el otro aparato')">📋 Copiar enlace</button></div>
+    <div class="muted" style="font-size:12px;margin-top:8px;text-align:center">🔒 No lo publiques: es la entrada a la base de datos de la clínica (igual, sin correo y contraseña nadie ve nada).</div>`;
+  const dibujar=()=>{ const b=$id('otroQR'); if(!b) return; b.innerHTML=''; new QRCode(b,{text:enlaceConexion(),width:220,height:220,correctLevel:QRCode.CorrectLevel.L}); };
+  if(window.QRCode) return dibujar();
+  const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  sc.onload=dibujar; sc.onerror=()=>{ const b=$id('otroQR'); if(b) b.outerHTML='<div class="muted" style="text-align:center;margin:12px 0">Sin internet no se puede dibujar el cuadrito. Usá 📋 Copiar enlace.</div>'; };
+  document.head.appendChild(sc);
+}
+
 /* ================= MÉDICOS (administrador) ================= */
 let editMed=null;
 function pintarMedicos(){
@@ -480,7 +502,8 @@ function pintarGoogle(){
     el.innerHTML = `<div class="alert alert-info" style="font-size:13px">✅ <b>Conectada.</b> Todo se guarda en la base de datos de la clínica.</div>`
       + (YO.admin? `<button class="btn btn-secondary btn-sm" onclick="copiarTexto(codigoGoogleClinica(CFG.clave),'Código copiado ✓')">📋 Copiar código del servidor</button> ` : '')
       + `<button class="btn btn-ghost btn-sm" onclick="sincronizar().then(ok=>toast(ok?'Todo al día ✓':'No se pudo conectar'))">🔄 Revisar ahora</button>`
-      + (YO.admin? ` <button class="btn btn-ghost btn-sm" onclick="desconectarClinica()">Desconectar este aparato</button>` : '');
+      + (YO.admin? ` <button class="btn btn-ghost btn-sm" onclick="desconectarClinica()">Desconectar este aparato</button>` : '')
+      + `<div style="margin-top:12px"><button class="btn btn-primary btn-sm" onclick="otroAparato()">📲 Conectar otro aparato</button></div><div id="otroAparato" class="hidden"></div>`;
     return;
   }
   if(!YO.admin){ el.innerHTML='<div class="muted">Esta clínica todavía guarda solo en este aparato. El administrador la puede conectar a Google.</div>'; return; }
