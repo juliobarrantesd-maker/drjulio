@@ -120,24 +120,14 @@ renderCitas = function(){ const r=_renderCitasWeb.apply(this, arguments); pintar
 async function sincronizarTodo(){
   if(!YO || !modoGoogle()) return toast('Este aparato no está conectado a la base de datos de la clínica');
   if(sincronizando){ toast('Ya está sincronizando…'); return; }
-  FULL.since[YO.id]=0; FULL.medVer=-1; FULL._revisarFoto=true; guardarFull();
+  FULL.since[YO.id]=0; FULL.medVer=-1; guardarFull();
   toast('🔄 Sincronizando…');
   const ok=await sincronizar();
-  if(ok && FULL._subirFoto){ delete FULL._subirFoto; await sincronizar(); }
   const n=FULL.patients.filter(p=>!p.borrado).length, pend=Object.keys(FULL.pend).length+Object.keys(FULL.medPend||{}).length;
   alert(ok && !pend ? '✅ Sincronizado.\n\nTodo lo de este aparato ya está en la base de datos de la clínica, y aquí ya tenés lo último de todos los aparatos ('+n+' pacientes).'
     : '❌ No se pudo sincronizar.\n\n'+(errorSync||'Revisá el internet')+(pend?'\n\nHay '+pend+' cambio(s) de este aparato guardados aquí: se suben solos cuando haya conexión.':''));
 }
-// si el servidor no tiene mi foto pero este aparato sí, se vuelve a subir
-const _llamarFoto = llamar;
-llamar = async function(d){
-  const r = await _llamarFoto(d);
-  if(d && d.accion==='sync' && r && r.ok && r.medicos && YO){
-    const srv=r.medicos.find(m=>m.id===YO.id), mio=FULL.medicos[YO.id];
-    if(srv && mio && mio.foto && !srv.foto && !(FULL.medPend||{})[YO.id]){ FULL.medPend=FULL.medPend||{}; FULL.medPend[YO.id]=Date.now(); FULL._subirFoto=true; setTimeout(()=>{ guardarFull(); sincronizarPronto(); },0); }
-  }
-  return r;
-};
+// (la foto la manda siempre la base de datos: si alguien la quita, se quita en todos los aparatos)
 const _pintarEstadoWeb = pintarEstado;
 pintarEstado = function(subiendo){
   const r=_pintarEstadoWeb.apply(this, arguments);
