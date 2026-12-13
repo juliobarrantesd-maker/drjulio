@@ -90,10 +90,22 @@ pintarMedicos=function(){
 function reenviarDesdeLista(id){ editarMedico(id); reenviarAcceso(); }
 function borrarDesdeLista(id){ editarMedico(id); borrarMedico(); }
 // al entrar: contraseña temporal vencida → no entra; vigente → tiene que crear la suya
+/* ---- correo de pruebas: es el ÚNICO que se puede repetir en varias cuentas ---- */
+const CORREO_PRUEBAS='juliobd1994@icloud.com';
+const _correoLibreAcc=correoLibre;
+correoLibre=function(c, menosId){ if(String(c||'').trim().toLowerCase()===CORREO_PRUEBAS) return true; return _correoLibreAcc(c, menosId); };
 const _entrarAcc=entrar;
 entrar=async function(){
   const u=$id('loginUsuario').value.trim();
   if(modoGoogle()) try{ await refrescarMedicosLogin(); }catch(e){}
+  if(u.toLowerCase()===CORREO_PRUEBAS){
+    // varias cuentas con ese correo: entra la que tenga esa contraseña
+    const cands=medicosLista().filter(m=>correoDe(m)===CORREO_PRUEBAS && m.activo!==false && !m.pendiente && !tempVencida(m));
+    if(cands.length>1){
+      for(const m of cands){ $id('loginUsuario').value=usuarioDe(m); window._accVencida=false; await _entrarAcc.apply(this, arguments); $id('loginUsuario').value=u; if(YO) return; }
+      return lgMsg('Correo o contraseña equivocados.');
+    }
+  }
   const m=u && buscarMedico(u);
   if(m && tempVencida(m)) return lgMsg('Tu contraseña temporal venció (duraba 24 horas). Pedile al administrador de la clínica que te reenvíe el acceso.');
   window._accVencida=false;

@@ -6,6 +6,7 @@ var CLAVE = '__CLAVE__';
 var TROZO = 40000;
 var APP = 'https://clinicaseniors.github.io';
 var ZONA = 'America/Managua';
+var CORREO_PRUEBAS = 'juliobd1994@icloud.com';   // único correo que se puede repetir (para hacer pruebas)
 var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
@@ -335,7 +336,7 @@ function atender(d) {
   if (d.accion === 'verificar') {
     var cv = String(d.correo || '').trim().toLowerCase();
     if (!/@/.test(cv)) return { ok: false, error: 'datos' };
-    if (porCorreo(M, cv)) return { ok: false, error: 'correo' };
+    if (porCorreo(M, cv) && cv !== CORREO_PRUEBAS) return { ok: false, error: 'correo' };
     var cod0 = codigo6();
     props.setProperty('ver_' + cv, JSON.stringify({ c: cod0, t: Date.now(), n: 0 }));
     if (!correoA(cv, 'Tu código de verificación — Clínica Seniors', 'Hola,\n\nTu código para verificar tu correo en el expediente de la Clínica Seniors es:\n\n' + cod0 + '\n\nDura 30 minutos.')) return { ok: false, error: 'envio' };
@@ -344,7 +345,7 @@ function atender(d) {
   if (d.accion === 'solicitud') {
     var s = d.medico || {}, correoS = String(s.correo || '').trim().toLowerCase();
     if (!s.id || !s.nombre || !s.pinHash || !/@/.test(correoS)) return { ok: false, error: 'datos' };
-    if (M.m[s.id] || porCorreo(M, correoS)) return { ok: false, error: 'correo' };
+    if (M.m[s.id] || (porCorreo(M, correoS) && correoS !== CORREO_PRUEBAS)) return { ok: false, error: 'correo' };
     var ver = null; try { ver = JSON.parse(props.getProperty('ver_' + correoS) || 'null'); } catch (e) {}
     if (!ver || Date.now() - ver.t > 30 * 60000 || ver.n >= 5) return { ok: false, error: 'codigo' };
     if (String(d.codigo) !== ver.c) { ver.n++; props.setProperty('ver_' + correoS, JSON.stringify(ver)); return { ok: false, error: 'codigo' }; }
