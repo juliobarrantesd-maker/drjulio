@@ -57,6 +57,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #tpLines{max-width:100%;font-family:"Helvetica Neue",Arial,system-ui,sans-serif;font-weight:800;line-height:1.15;overflow-wrap:break-word;text-wrap:balance}
 #tpLines .mk{display:inline-block;font-size:.34em;font-weight:900;font-style:normal;color:#12163B;background:#9fd3d9;border-radius:8px;padding:.15em .5em;vertical-align:.45em;margin:0 .15em}
 #tpLines.v,#tpLines.q{color:#F4D58D;font-style:italic}
+#tpLines i.g{color:#F4D58D;font-style:italic!important}
 #tpLines.p{color:#8C93C4;letter-spacing:.04em}
 #tpLines.d{color:#8C93C4;font-style:italic;font-weight:700}
 #tpLines.h{color:#F4D58D}
@@ -68,7 +69,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #tpBar{height:5px;background:#20264f}#tpBar i{display:block;height:100%;background:#FFD200}
 #tp .ctl{display:grid;grid-template-columns:auto auto 1fr auto 1.6fr;gap:10px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#0c0f2a}
 #tp .ctl button{min-height:58px;font-size:19px}#tp .nx{background:var(--coral);color:#fff}#tp .pv{background:#20264f;color:#fff}
-#tp .ed{background:#20264f;color:#F4D58D;padding:0 12px}
+#tp .ed{background:#20264f;color:#F4D58D;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 @media (max-width:560px){#tp .ctl{gap:6px;padding-left:8px;padding-right:8px}#tp .ctl button{font-size:16px;padding:0 8px}#tp .n{font-size:13px}
   #tp .ed{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px!important;padding:0 6px!important;min-width:62px}#tp .ed .ic{font-size:20px}
   #tp .pv .tx{display:none}#tp .pv{font-size:26px!important;min-width:48px}}
@@ -430,7 +431,7 @@ const ALIAS={};BOOKS.forEach((b,i)=>{ALIAS[nb(b[0])]=i;b[1].split('|').forEach(x
 const VNAME={rv1960:'Reina-Valera 1960',nvi:'Nueva Versión Internacional',tla:'Traducción en Lenguaje Actual',dhh:'Dios Habla Hoy',lbla:'La Biblia de las Américas',pdt:'Palabra de Dios para Todos',bad:'La Biblia al Día'};
 const BIB={};
 const biblia=code=>BIB[code]||(BIB[code]=fetch('../biblia/data/'+code+'.json').then(r=>{if(!r.ok)throw new Error('net');return r.json()}).catch(e=>{delete BIB[code];throw e}));
-const REF=/(?:\b([123])\s*)?\b([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ]+)\.?\s+(\d{1,3})\s*[:.]\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?/g;
+const REF=/(?:\b([123])\s*)?(?<![\wÁÉÍÓÚÑáéíóúñ])([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ]+)\.?\s+(\d{1,3})\s*[:.]\s*(\d{1,3})(?:\s*(?:[-–]|al)\s*(\d{1,3}))?/g;
 function findRefs(t){const out=[];let m;REF.lastIndex=0;while((m=REF.exec(t))){const b=ALIAS[nb((m[1]||'')+m[2])];if(b==null)continue;
   out.push({b,c:+m[3],v:+m[4],v2:m[5]?+m[5]:+m[4],cita:BOOKS[b][0]+' '+m[3]+':'+m[4]+(m[5]?'-'+m[5]:'')})}return out}
 function cortar(f){const w=f.split(/\s+/);if(w.length<=16)return[f];
@@ -499,7 +500,57 @@ async function hacerPredica(texto,codes,keep){
     }
   for(let i=P.length-1;i>=0;i--)if('t' in P[i]&&!P[i].t.replace(/[«»"“”.,;:\s]/g,''))P.splice(i,1);
   P.forEach(p=>{delete p.leer;delete p._l;delete p._n});
-  return{modo:'predica',titulo,sub,partes:P,ok};
+  const D0={sub,partes:P};try{await detectarPasajes(D0,codes)}catch(e){}
+  return{modo:'predica',titulo,sub,partes:P,ok,det:DETV,pasajes:D0.pasajes};
+}
+/* TODO pasaje bíblico de la prédica sale en dorado (y queda en 📖 Versiones):
+   las lecturas, las citas «…» de la Biblia y las frases que dicen lo que dice un versículo
+   ("Juan 8:34: todo el que peca es esclavo del pecado"). Las citas solo mencionadas
+   (Juan 8:34, Éxodo 16) quedan en la lista de 📖 Versiones. */
+const DETV=2;
+const CAPREF=/(?:\b([123])\s*)?(?<![\wÁÉÍÓÚÑáéíóúñ])([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ]+)\.?\s+(\d{1,3})\b(?!\s*[:.,]\s*\d)/g;
+function findCaps(t){const out=[];let m;CAPREF.lastIndex=0;while((m=CAPREF.exec(t))){const b=ALIAS[nb((m[1]||'')+m[2])];if(b==null||+m[3]<1)continue;
+  out.push({b,c:+m[3],v:1,v2:999,cita:BOOKS[b][0]+' '+m[3],cap:1})}return out}
+const parseCita=x=>{const r=findRefs(x||'');return r.length?r:findCaps(x||'')};
+const NZ=x=>' '+String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ñ]+/g,' ').trim()+' ';
+async function detectarPasajes(c,codes){
+  const lib=[],seen={};const add=r=>{const k=[r.b,r.c,r.v,r.v2].join('.');if(!seen[k]){seen[k]=Object.assign({},r);lib.push(seen[k])}return seen[k]};
+  let ctx=null;const info=new Map();
+  findRefs(c.sub||'').forEach(r=>{add(r);ctx=r});
+  for(const p of c.partes){
+    if(p.v){const r=findRefs(p.cita||'')[0];if(r){add(r);ctx=r}continue}
+    if(!p.t)continue;const mine=[];
+    findRefs(p.t).forEach(r=>mine.push(add(r)));findCaps(p.t).forEach(r=>add(r));
+    const VR=/\bvers[ií]culos?\s+(\d{1,3})(?:\s*(?:al|a|-|–|y)\s*(\d{1,3}))?/gi;let m;
+    while(ctx&&(m=VR.exec(p.t))){const v=+m[1],v2=m[2]?+m[2]:v;mine.push(add({b:ctx.b,c:ctx.c,v,v2,cita:BOOKS[ctx.b][0]+' '+ctx.c+':'+v+(v2>v?'-'+v2:'')}))}
+    info.set(p,{mine,ctx});
+  }
+  c.pasajes=lib.map(r=>r.cita);
+  const vs=[...new Set([...(codes||[]),'nvi','rv1960'])];
+  for(const r of lib){if(r.cap||r.v2-r.v>14)continue;r.tx=[];
+    for(const code of vs){let d;try{d=await biblia(code)}catch(e){continue}const cap=d[r.b]&&d[r.b][r.c-1];if(!cap)continue;
+      const vv=cap.slice(r.v-1,r.v2),t=vv.filter(Boolean).join(' ');if(t)r.tx.push({code,nz:NZ(t),set:new Set(WW(t)),vv:vv.map((x,i)=>({n:r.v+i,nz:NZ(x||''),set:new Set(WW(x||''))}))})}}
+  for(const p of c.partes){if(!p.t)continue;const I=info.get(p);if(!I)continue;
+    const mios=I.mine.filter(r=>r.tx&&r.tx.length),cerca=lib.filter(r=>r.tx&&r.tx.length&&I.ctx&&r.b===I.ctx.b&&r.c===I.ctx.c);
+    const cand=[...new Set([...mios,...cerca])];if(!cand.length){delete p.oro;continue}
+    const oro=[];const pon=(seg,r,code)=>{if(oro.some(o=>o.s===seg))return;let cita=r.cita;
+      if(r.v2>r.v){const x=r.tx.find(t=>t.code===code)||r.tx[0],q=NZ(seg.replace(/^[«“"]|[»”"]$/g,'')),w=WW(seg); // el versículo exacto
+        const un=x.vv.find(v=>v.nz.includes(q));let n=un?un.n:0;
+        if(!n){let bs=0;x.vv.forEach(v=>{const sc=w.filter(y=>v.set.has(y)).length;if(sc>bs){bs=sc;n=v.n}})}
+        if(n)cita=BOOKS[r.b][0]+' '+r.c+':'+n}
+      oro.push({s:seg,cita,ver:VNAME[code]})};
+    // 1) lo que está entre comillas y es de la Biblia
+    const QR=/[«“"]([^«»“”"]+)[»”"]/g;let m;
+    while((m=QR.exec(p.t))){const q=NZ(m[1]);if(q.trim().length<3)continue;const nw=q.trim().split(' ').length;
+      for(const r of(nw>=4?cand:cerca.concat(mios))){const hit=r.tx.find(x=>x.nz.includes(q));if(hit){pon(m[0],r,hit.code);break}}}
+    // 2) frases que dicen lo mismo que un versículo
+    sents(p.t).forEach(o=>o.split(/:(?!\d)|;/).map(x=>x.trim()).filter(Boolean).forEach(seg=>{
+      if(findRefs(seg).length||/^[«“"]/.test(seg)&&oro.some(x=>seg.includes(x.s)))return;const w=WW(seg);if(w.length<4)return;
+      let best=null,bs=0;for(const r of cand)for(const x of r.tx){const sc=w.filter(y=>x.set.has(y)).length/w.length;if(sc>bs){bs=sc;best=[r,x.code]}}
+      const lim=best&&mios.includes(best[0])?0.6:0.75;if(best&&bs>=lim)pon(seg,best[0],best[1])}));
+    if(oro.length)p.oro=oro;else delete p.oro;
+  }
+  c.det=DETV;
 }
 function convertir(texto){
   const lines=texto.replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
@@ -821,7 +872,16 @@ function pantallas(c){
       frases(v.texto).forEach(f=>S.push({x:f.t,k:'v',cita:lab,cr:p.cita,mas:f.mas}))});
     else if(/^\(.{12,}\)[:.]?$/.test(p.t))S.push({x:p.t.replace(/^\(|\)[:.]?$/g,''),k:'d'});
     else marcas(p.t).forEach(m=>{if(m.p){S.push({x:m.p.toUpperCase(),k:'p'});return}
-      const F=frases(m.t);F.forEach((f,i)=>{const q=/^[“"«][^“”"«»]+[”"»][.,;:!?]*$/.test(limpio(f.t))||/^am[eé]n[.!]*$/i.test(limpio(f.t));S.push({x:f.t,k:q?'q':'t',mas:f.mas,mira:i===F.length-1&&F.length>1})})});
+      const T=m.t.replace(/\s+/g,' ').trim(),R=[];
+      (p.oro||[]).forEach(o=>{const s0=o.s.replace(/\s+/g,' ');let j=T.indexOf(s0);while(j>=0){R.push([j,j+s0.length,o]);j=T.indexOf(s0,j+1)}});
+      let cur0=0;const F=frases(m.t);F.forEach((f,i)=>{const q=/^[“"«][^“”"«»]+[”"»][.,;:!?]*$/.test(limpio(f.t))||/^am[eé]n[.!]*$/i.test(limpio(f.t));
+        const mira=i===F.length-1&&F.length>1;
+        let pos=T.indexOf(f.t,cur0);if(pos>=0)cur0=pos+f.t.length;
+        let oro=null,ob=null;
+        if(pos>=0&&R.length){let at=pos;oro=f.t.split(' ').map(w=>{const a=at;at+=w.length+1;if(/⟦/.test(w))return null;const h=R.find(x=>a>=x[0]&&a<x[1]);if(h)ob=h[2];return!!h})}
+        const ref=(parseCita(f.t)[0]||{}).cita;
+        if(ob&&oro.every(x=>x!==false)){const lab=[ob.cita,abrev(ob.ver)].filter(Boolean);S.push({x:f.t,k:'v',cita:lab.length>1?lab[0]+' ('+lab[1]+')':lab[0],cr:ob.cita,mas:f.mas,mira});return}
+        S.push({x:f.t,k:q?'q':'t',mas:f.mas,mira,oro:ob?oro:undefined,cr:ob?ob.cita:ref})})});
   });
   return S;
 }
@@ -830,13 +890,13 @@ let tpS=[],tpI=0,tpAuto=false,tpTimer=null,tpT0=0,tpTick=null,tpBase=0;
 const MUESTRA='una herida provocada por un cuchillo filo no se mira jamás';
 function cabe(box,st,fs){box.style.fontSize=fs+'px';const H=st.clientHeight-(box.className==='v'?60:40)-($('#tpRef').textContent?fs*1.6:0)-50;return box.scrollHeight<=H&&box.scrollWidth<=box.clientWidth+1&&[...box.querySelectorAll('i')].every(w=>w.offsetWidth<=box.clientWidth+1)}
 function ajustar(box,st,max){let lo=18,hi=max;while(hi-lo>1){const m=(lo+hi)/2;if(cabe(box,st,m))lo=m;else hi=m}box.style.fontSize=lo+'px';return lo}
-const htmlFrase=x=>esc(x).split(' ').map(w=>/⟦/.test(w)?w.replace(/⟦([^⟧]+)⟧/g,'<span class="mk">$1</span>'):'<i style="font-style:inherit;display:inline-block">'+w+'</i>').join(' ');
+const htmlFrase=(x,oro)=>x.split(' ').map((w0,i)=>{const w=esc(w0);return/⟦/.test(w)?w.replace(/⟦([^⟧]+)⟧/g,'<span class="mk">$1</span>'):'<i'+(oro&&oro[i]?' class="g"':'')+' style="font-style:inherit;display:inline-block">'+w+'</i>'}).join(' ');
 function tpShow(){
   const S=tpS[tpI],st=$('#tpStage'),box=$('#tpLines');
   $('#tpCita').textContent=S.k==='v'?S.cita:S.k==='d'?'Indicación':'';
   $('#tpRef').textContent=S.k==='tit'?S.ref:'';
   box.className=S.k;box.style.width='100%';
-  box.innerHTML=htmlFrase(S.x);
+  box.innerHTML=htmlFrase(S.x,S.oro);
   if(!tpBase){const t=box.innerHTML,c=box.className;box.className='t';box.innerHTML=htmlFrase(MUESTRA);tpBase=ajustar(box,st,160);box.className=c;box.innerHTML=t;
     // en el teléfono (pantalla angosta): 3 o 4 palabras por renglón, no menos
     if(box.clientWidth<700){tpCanvas.font='800 100px "Helvetica Neue",Arial,system-ui,sans-serif';tpBase=Math.min(tpBase,100*box.clientWidth/tpCanvas.measureText('funciona el cuerpo').width)}}
@@ -851,6 +911,8 @@ function tpShow(){
 function tpGo(d){const n=tpI+d;if(n<0)return;if(n>=tpS.length){tpExit();return}tpI=n;tpShow()}
 function openTP(){
   tpS=pantallas(cur);tpI=0;tpBase=0;$('#tpT').textContent=cur.titulo;$('#tp').hidden=false;
+  if(cur.modo==='predica'&&cur.det!==DETV){const c=cur;detectarPasajes(c,codesDe(c)).then(()=>{c.mod=Date.now();saveLocal();sincronizar();
+    if(cur!==c||$('#tp').hidden)return;const x=(tpS[tpI]||{}).x;tpS=pantallas(c);const j=tpS.findIndex(s=>s.x===x);tpI=j>=0?j:Math.min(tpI,tpS.length-1);tpShow()}).catch(()=>{})}
   tpT0=Date.now();clearInterval(tpTick);tpTick=setInterval(()=>{const s=Math.floor((Date.now()-tpT0)/1000);$('#tpClock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000);
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   requestAnimationFrame(tpShow);
@@ -895,8 +957,8 @@ function codesDe(c){if(c.codes&&c.codes.length)return c.codes;const inv={};Objec
   const vs=[...new Set(c.partes.filter(p=>p.v).flatMap(p=>p.v.map(v=>inv[v.version])).filter(Boolean))];return vs.length?vs:['rv1960']}
 function tpVersiones(){
   if(tpAuto){tpAuto=false;$('#tpAuto').setAttribute('aria-pressed','false');clearTimeout(tpTimer)}
-  const L=[];const add=x=>{if(x&&findRefs(x).length&&!L.includes(x))L.push(x)};
-  (cur.sub||'').split(' · ').forEach(add);cur.partes.forEach(p=>{if(p.v)add(p.cita)});
+  const L=[];const add=x=>{if(x&&parseCita(x).length&&!L.includes(x))L.push(x)};
+  (cur.sub||'').split(' · ').forEach(add);cur.partes.forEach(p=>{if(p.v)add(p.cita)});(cur.pasajes||[]).forEach(add);
   if(!L.length){aviso('Esta prédica no tiene pasajes con cita.');return}
   let ahora='';for(let k=tpI;k>=0;k--)if(tpS[k]&&tpS[k].cr){ahora=tpS[k].cr;break}
   tpVL=L;tpVJ=Math.max(0,L.indexOf(ahora));$('#tpVer').hidden=false;pintarVers();
@@ -907,7 +969,7 @@ async function pintarVers(){
   $('#tpVerAnt').style.visibility=$('#tpVerSig').style.visibility=tpVL.length>1?'':'hidden';
   $('#tpVerCh').innerHTML=Object.keys(VNAME).map(k=>`<button type="button" data-v="${k}" aria-pressed="${codes.includes(k)}">${k==='rv1960'?'RVR1960':k.toUpperCase()}</button>`).join('');
   const B=$('#tpVerB');B.innerHTML='<div class="vc"><p>Buscando…</p></div>';
-  const rr=[];cita.split(/\s*;\s*/).forEach(x=>rr.push(...findRefs(x)));
+  const rr=[];cita.split(/\s*;\s*/).forEach(x=>rr.push(...parseCita(x)));
   const html=[];
   for(const code of codes){let d;try{d=await biblia(code)}catch(e){html.push(`<div class="vc"><h4>${esc(VNAME[code])}</h4><p>Sin internet: no se pudo traer.</p></div>`);continue}
     const tx=rr.map(r=>{const cap=d[r.b]&&d[r.b][r.c-1];return cap?cap.slice(r.v-1,r.v2).map((t,i)=>t?`<sup>${r.v+i}</sup>${esc(t)}`:'').join(' '):''}).join(' ');
@@ -1157,7 +1219,8 @@ function salida_(o) {
     <li>Cuando la frase sigue en la pantalla de al lado, sale <b>…</b> amarillo abajo a la derecha.</li>
     <li>La prédica sale <b>en el mismo orden de tu documento</b>: primero el título con la cita en dorado, después tu saludo, tu historia, y así hasta el final.</li>
     <li>Los versículos salen en dorado y cursiva, con la cita arriba, por ejemplo <b>ROMANOS 6:16 (NVI)</b>, <b>solo donde vos los leés</b>: tu lectura con los números de versículo, o una línea como «…son esclavos…» (Romanos 6:16).</li>
-    <li>Si solo mencionás una cita (por ejemplo "como dice Juan 8:34"), sale como texto normal: no se mete el pasaje.</li>
+    <li><b>Todo lo que es Biblia sale en dorado</b>, aunque esté dentro de tu texto: las palabras entre comillas que son del pasaje (por ejemplo «se entregan»), y las frases que dicen lo que dice un versículo (por ejemplo después de "Juan 8:34:"), con su cita exacta arriba.</li>
+    <li>Las citas que solo mencionás (por ejemplo "Está en Éxodo 16") no meten el pasaje en la pantalla, pero quedan en <b>📖 Versiones</b> para que las veas.</li>
     <li>Si escribís "leamos Juan 3:16" pero no copiaste el versículo, lo busca en las Biblias que marcaste.</li>
     <li><b>PAUSA</b> sale sola en su pantalla. Las marcas como <b>[Despacio]</b> salen en su lugar.</li>
     <li>Cuando sale <b>👀 Mirá a la gente</b>, es la última frase de esa parte: decila mirando a la iglesia, no a la pantalla.</li>
