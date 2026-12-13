@@ -280,27 +280,32 @@ function conectarConCodigo(txt, callado){
   return true;
 }
 
-/* 📲 Conectar otro aparato: un cuadrito (QR) con el enlace de la clínica, por si acaso.
-   Normalmente no hace falta: cualquier aparato que abre el expediente ya queda conectado solo.
-   El cuadrito NO pasa la sesión: en el otro aparato cada uno entra con su correo y su contraseña. */
-function otroAparato(){
-  const el=$id('otroAparato'); if(!el) return;
-  if(!el.classList.contains('hidden')){ el.classList.add('hidden'); return; }
-  el.classList.remove('hidden');
-  el.innerHTML=`<div class="alert alert-info" style="font-size:13px;margin-top:10px;line-height:1.5">
-      <b>En el otro aparato</b> (iPhone, tablet o computadora):<br>
-      1. Escaneá este cuadrito. En el iPhone con Chrome: dejá el dedo sobre el ícono de <b>Chrome</b> y tocá <b>Scan QR Code</b>.<br>
-      2. Se abre el expediente ya conectado a la base de datos de la clínica.<br>
-      3. Entrá con <b>tu correo y tu contraseña</b>, como siempre.</div>
-    <div id="otroQR" style="background:#fff;padding:12px;border-radius:12px;width:max-content;margin:12px auto"></div>
-    <div style="text-align:center"><button class="btn btn-secondary btn-sm" onclick="copiarTexto(enlaceConexion(),'Enlace copiado ✓ Mandátelo y abrilo en el otro aparato')">📋 Copiar enlace</button></div>
-    <div class="muted" style="font-size:12px;margin-top:8px;text-align:center">🔒 No lo publiques: es la entrada a la base de datos de la clínica (igual, sin correo y contraseña nadie ve nada).</div>`;
-  const dibujar=()=>{ const b=$id('otroQR'); if(!b) return; b.innerHTML=''; new QRCode(b,{text:enlaceConexion(),width:220,height:220,correctLevel:QRCode.CorrectLevel.L}); };
+/* 📲 Conectar: por si acaso un teléfono no muestra lo mismo que la computadora.
+   Arriba, al lado de la campana. Sale un cuadrito: el teléfono lo escanea y queda conectado
+   a la base de datos de la clínica (después entra con su correo y contraseña; la sesión no pasa). */
+function abrirConectar(){
+  let ov=$id('conectarOv');
+  if(!ov){ ov=document.createElement('div'); ov.id='conectarOv';
+    ov.style.cssText='position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+    ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
+    ov.innerHTML=`<div style="background:#fff;color:#1d2b2f;border-radius:18px;padding:20px;max-width:380px;width:100%;text-align:center;font-family:'Helvetica Neue',Arial,sans-serif">
+      <div style="font-size:20px;font-weight:800;margin-bottom:6px">📲 Conectar el teléfono</div>
+      <div style="font-size:15px;line-height:1.45">Escaneá este cuadrito con el teléfono.</div>
+      <div id="conectarQR" style="width:220px;height:220px;margin:14px auto"></div>
+      <div style="font-size:13.5px;line-height:1.45;color:#444">iPhone: dejá el dedo sobre <b>Chrome</b> → <b>Scan QR Code</b>.<br>Android: abrí la <b>cámara</b> y apuntá.<br>Después entrá con tu correo y contraseña.</div>
+      <div style="display:flex;gap:8px;margin-top:16px">
+        <button class="btn btn-secondary" style="flex:1" onclick="copiarTexto(enlaceConexion(),'Enlace copiado ✓')">📋 Copiar enlace</button>
+        <button class="btn btn-primary" style="flex:1" onclick="$id('conectarOv').remove()">Listo</button></div></div>`;
+    document.body.appendChild(ov); }
+  const dibujar=()=>{ const b=$id('conectarQR'); if(!b) return; b.innerHTML=''; new QRCode(b,{text:enlaceConexion(),width:220,height:220,correctLevel:QRCode.CorrectLevel.L}); };
   if(window.QRCode) return dibujar();
   const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
-  sc.onload=dibujar; sc.onerror=()=>{ const b=$id('otroQR'); if(b) b.outerHTML='<div class="muted" style="text-align:center;margin:12px 0">Sin internet no se puede dibujar el cuadrito. Usá 📋 Copiar enlace.</div>'; };
+  sc.onload=dibujar; sc.onerror=()=>{ const b=$id('conectarQR'); if(b){ b.style.height='auto'; b.textContent='Sin internet no sale el cuadrito: usá 📋 Copiar enlace.'; } };
   document.head.appendChild(sc);
 }
+(function(){ const av=$id('btnAvisos'); if(!av||$id('btnConectar')) return;
+  const b=document.createElement('button'); b.id='btnConectar'; b.className='salir'; b.title='Conectar el teléfono'; b.textContent='📲 Conectar'; b.onclick=abrirConectar;
+  av.parentNode.insertBefore(b, av); })();
 
 /* ================= MÉDICOS (administrador) ================= */
 let editMed=null;
@@ -503,7 +508,7 @@ function pintarGoogle(){
       + (YO.admin? `<button class="btn btn-secondary btn-sm" onclick="copiarTexto(codigoGoogleClinica(CFG.clave),'Código copiado ✓')">📋 Copiar código del servidor</button> ` : '')
       + `<button class="btn btn-ghost btn-sm" onclick="sincronizar().then(ok=>toast(ok?'Todo al día ✓':'No se pudo conectar'))">🔄 Revisar ahora</button>`
       + (YO.admin? ` <button class="btn btn-ghost btn-sm" onclick="desconectarClinica()">Desconectar este aparato</button>` : '')
-      + `<div style="margin-top:12px"><button class="btn btn-primary btn-sm" onclick="otroAparato()">📲 Conectar otro aparato</button></div><div id="otroAparato" class="hidden"></div>`;
+;
     return;
   }
   if(!YO.admin){ el.innerHTML='<div class="muted">Esta clínica todavía guarda solo en este aparato. El administrador la puede conectar a Google.</div>'; return; }
