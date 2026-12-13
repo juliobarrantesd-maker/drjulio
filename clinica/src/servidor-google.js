@@ -84,7 +84,30 @@ function recordatorios() {
     });
     if (cambio) props.setProperty('ultimo', String(reloj - 1));
     agendaDoctores(props, M, X);
+    avisoRecepcion(props, M, X);
   } finally { lock.releaseLock(); }
+}
+/* Cada mañana: a la recepción, la lista de pacientes a los que hay que mandarles el recordatorio por WhatsApp */
+function avisoRecepcion(props, M, X) {
+  var hoy = hoyMas(0), k = 'recep_' + hoy; if (props.getProperty(k)) return;
+  var meta = {}; meta[hoyMas(7)] = 'dentro de 7 días'; meta[hoyMas(1)] = 'mañana';
+  var l = [];
+  X.lista.forEach(function (p) { if (p.borrado) return; (p.citas || []).forEach(function (c) {
+    if (c.estado !== 'pend' || !meta[c.fecha]) return;
+    var off = c.fecha === hoyMas(7) ? 7 : 1; if (c.avisoMano && c.avisoMano[off]) return;
+    var doc = M.m[c.medicoId || p.medicoId], tel = String(p.telefono || '').replace(/\D/g, '');
+    l.push((c.fecha === hoyMas(1) ? '0' : '1') + (c.hora || '99') + '|' + '• ' + p.nombre + ' — ' + meta[c.fecha] + ', ' + fechaBonita(c.fecha) + (c.hora ? ' a las ' + hora12(c.hora) : '') + (doc ? ' con ' + doc.nombre : '') +
+      (tel ? '\n   Tel. ' + p.telefono + ' · WhatsApp: https://wa.me/' + (tel.length === 8 ? '505' + tel : tel) : '\n   ⚠ No tiene teléfono guardado'));
+  }); });
+  if (!l.length) { props.setProperty(k, '1'); return; }
+  l.sort();
+  var cuerpo = 'Buenos días.\n\nHoy hay que mandarle el recordatorio de su cita a ' + (l.length === 1 ? 'este paciente' : 'estos ' + l.length + ' pacientes') + ':\n\n' + l.map(function (x) { return x.split('|').slice(1).join('|'); }).join('\n\n') +
+    '\n\nLo más fácil: entrá a ' + APP + ' → Citas → "Recordatorios para mandar hoy" y tocá WhatsApp en cada uno (el mensaje sale ya escrito).';
+  var rec = Object.keys(M.m).map(function (j) { return M.m[j]; }).filter(function (r) { return r.rol === 'recepcion' && r.activo !== false && !r.eliminado && !r.pendiente; });
+  if (!rec.length) rec = Object.keys(M.m).map(function (j) { return M.m[j]; }).filter(function (a) { return a.admin && a.activo !== false && !a.eliminado; });
+  var ok = false;
+  rec.forEach(function (r) { if (correoA(r.correo, '📲 Recordatorios de citas para mandar hoy (' + l.length + ') — Clínica Seniors', 'Hola ' + r.nombre + ',\n\n' + cuerpo)) ok = true; });
+  if (ok) props.setProperty(k, '1');
 }
 /* Cada mañana: a cada doctor, un correo con todas sus citas de dentro de 2 días y de mañana */
 function agendaDoctores(props, M, X) {

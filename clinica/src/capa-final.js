@@ -144,7 +144,7 @@ function empezarSesion(silencioso){
 }
 function avisosAlEntrar(){
   if(!YO) return;
-  if(!correoDe(YO)){ alert('Poné tu correo en Respaldo → Mi perfil.\n\nCon tu correo entrás a la app y, si se te olvida la contraseña, te llega un código para cambiarla.'); return; }
+  if(!correoDe(YO)){ alert('Poné tu correo en Mi perfil (arriba a la derecha).\n\nCon tu correo entrás a la app y, si se te olvida la contraseña, te llega un código para cambiarla.'); return; }
   const pend=medicosLista().filter(m=>m.pendiente).length;
   if(YO.admin && pend) toast(pend+' doctor(es) esperando que lo aprobés en Médicos');
 }
