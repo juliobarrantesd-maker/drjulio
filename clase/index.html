@@ -423,23 +423,46 @@ const cue=f=>{const w=f.replace(/^[«»"¿¡\s]+/,'').split(/\s+/);return w.slic
 document.querySelectorAll('input[name=modo]').forEach(r=>r.onchange=()=>{$('#gen').textContent=modoSel()==='predica'?'Hacer mi teleprompter':'Hacer mis tarjetas'});
 const modoSel=()=>(document.querySelector('input[name=modo]:checked')||{}).value||'clase';
 /* prédica: texto de corrido con los versículos donde los mencionás */
+/* La prédica sale EN ORDEN, tal como la escribiste (igual que tus PowerPoint):
+   - los versículos salen solo donde vos los leés en tu documento (con su cita arriba);
+   - una cita que solo mencionás (ej. "como dice Juan 8:34") NO trae el pasaje;
+   - solo se busca en la Biblia cuando decís "leamos …" y no escribiste el versículo. */
+const LEER=/\b(le[ae]mos|lean|leer|lectura|abramos|abran)\b/i;
+const VNOM=[[/nueva versi[oó]n internacional|\bNVI\b/i,'nvi'],[/reina[- ]?valera|\bRVR?\s?1960\b|\bRV60\b/i,'rv1960'],[/lenguaje actual|\bTLA\b/i,'tla'],[/dios habla hoy|\bDHH\b/i,'dhh'],[/biblia de las am[eé]ricas|\bLBLA\b/i,'lbla'],[/palabra de dios para todos|\bPDT\b/i,'pdt'],[/biblia al d[ií]a/i,'bad']];
+const versDe=t=>{for(const[re,k]of VNOM)if(re.test(t||''))return VNAME[k];return''};
+const sinNum=t=>t.replace(/(^|\s)\d{1,3}\s+(?=\S)/g,'$1').trim();
 async function hacerPredica(texto,codes,keep){
   const L=texto.replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
-  const P=[];let titulo='';
-  for(const l of L){
-    const kp=keep&&l.match(/^📖.*·(\d+)$/);if(kp&&keep[kp[1]]){P.push(JSON.parse(JSON.stringify(keep[kp[1]])));continue}
+  const P=[];let titulo='',sub='',lect=null,nLect=0,vUlt='';
+  const vDe=t=>{const v=versDe(t);if(v)vUlt=v;return v||vUlt}; // si no decís la versión, sigue la última que dijiste
+  const ultTexto=()=>{for(let k=P.length-1;k>=0;k--){if(P[k].t)return P[k].t;if(P[k].v||P[k].h)return''}return''};
+  for(let i=0;i<L.length;i++){const l=L[i];
+    const kp=keep&&l.match(/^📖.*·(\d+)$/);if(kp&&keep[kp[1]]){P.push(JSON.parse(JSON.stringify(keep[kp[1]])));lect=null;continue}
     if(/^#T\b/.test(l)){titulo=l.replace(/^#T\s*/,'');continue}
-    if(/^#S\b/.test(l)){P.push({h:l.replace(/^#S\s*/,'')});continue}
+    if(/^#S\b/.test(l)){P.push({h:l.replace(/^#S\s*/,'')});lect=null;continue}
     if(/^#D\b/.test(l)){P.push({d:l.replace(/^#D\s*/,'').replace(/^\(|\)$/g,'')});continue}
-    if(/^#V\b/.test(l)){const ant=[...P].reverse().find(x=>x.t||x.v);const rr=ant&&ant.t?findRefs(ant.t):[];P.push({cita:rr.length?rr[rr.length-1].cita:undefined,v:[{version:'',texto:l.replace(/^#V\s*/,'').replace(/(^|\s)\d{1,3}\s+(?=\S)/g,'$1').trim()}]});continue}
+    if(/^#V\b/.test(l)){const rr=findRefs(ultTexto());P.push({cita:rr.length?rr[rr.length-1].cita:undefined,v:[{version:vDe(ultTexto()),texto:sinNum(l.replace(/^#V\s*/,''))}]});continue}
+    if(/^[—–\-_*~=·•.\s]+$/.test(l)){lect=null;continue}                       // separador "—"
+    if(titulo&&!sub&&!P.length&&findRefs(l).length&&l.length<180&&!/[.!?]$/.test(l)){ // "Romanos 6:15-23 · Culto…" debajo del título
+      sub=l.split(/\s+[·|—–]\s+/).filter(x=>findRefs(x).length).map(x=>x.trim()).join(' · ')||findRefs(l)[0].cita;continue}
+    const lm=l.match(/^\[\s*(?:lectura|leer|lee)\b([^\]]*)\]$/i);                // [LECTURA — Romanos 6:15-18]
+    if(lm){const r=findRefs(lm[1]);lect={id:++nLect,cita:r.length?r[0].cita:(findRefs(ultTexto()).pop()||{}).cita,version:vDe(ultTexto())};continue}
+    const nm=l.match(/^(\d{1,3})\s+(\S.*)$/);                                  // "15  Entonces, ¿qué? …"
+    if(nm){const sig=(L[i+1]||'').match(/^(\d{1,3})\s/),ant=P[P.length-1];
+      if(!lect&&(sig&&+sig[1]===+nm[1]+1||ant&&ant._l&&ant._n===+nm[1]-1)){const tx=ultTexto();lect={id:++nLect,cita:(findRefs(tx).pop()||{}).cita,version:vDe(tx)}}
+      if(lect){if(ant&&ant._l===lect.id){ant.v[0].texto+=' '+sinNum(nm[2]);ant._n=+nm[1]}
+        else P.push({cita:lect.cita,v:[{version:lect.version,texto:sinNum(nm[2])}],_l:lect.id,_n:+nm[1]});continue}}
+    lect=null;
+    const qm=l.match(/^[«"“](.+)[»"”]\s*\(([^)]*)\)[.:]?$/);                    // «…son esclavos…» (Romanos 6:16)
+    if(qm&&findRefs(qm[2]).length){P.push({cita:findRefs(qm[2])[0].cita,v:[{version:vDe(qm[2]),texto:qm[1].trim()}]});continue}
     const t=l.replace(/^[*>\-•#\s]+|\*+$/g,'').trim();if(!t)continue;
-    if(!titulo&&!P.length&&t.length<70&&!/[.!?;,]$/.test(t)){titulo=t;continue}
-    P.push({t,refs:findRefs(t)});
+    if(!titulo&&!P.length&&t.length<90&&!/[.!?;,]$/.test(t)){titulo=t;continue}
+    P.push({t,leer:sents(t).filter(x=>LEER.test(x)).flatMap(findRefs)});
   }
   let ok=true;
-  for(let i=0;i<P.length;i++){const p=P[i];if(!p.refs||!p.refs.length)continue;
+  for(let i=0;i<P.length;i++){const p=P[i];if(!p.leer||!p.leer.length||!codes.length)continue;
     if(P[i+1]&&P[i+1].v)continue; // tu documento ya trae el versículo
-    for(const r of p.refs){const vv=[];
+    for(const r of p.leer){const vv=[];
       for(const code of codes){let d;try{d=await biblia(code)}catch(e){ok=false;continue}
         const cap=d[r.b]&&d[r.b][r.c-1];if(!cap)continue;const tx=cap.slice(r.v-1,r.v2).filter(Boolean).join(' ');if(tx)vv.push({version:VNAME[code],texto:tx})}
       if(!vv.length)continue;
@@ -450,8 +473,8 @@ async function hacerPredica(texto,codes,keep){
       P.splice(i+1,0,{cita:r.cita,v:vv});i++}
     }
   for(let i=P.length-1;i>=0;i--)if('t' in P[i]&&!P[i].t.replace(/[«»"“”.,;:\s]/g,''))P.splice(i,1);
-  P.forEach(p=>delete p.refs);
-  return{modo:'predica',titulo,partes:P,ok};
+  P.forEach(p=>{delete p.leer;delete p._l;delete p._n});
+  return{modo:'predica',titulo,sub,partes:P,ok};
 }
 function convertir(texto){
   const lines=texto.replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
@@ -537,7 +560,7 @@ $('#f').addEventListener('submit',async e=>{
   const msg=$('#msg');msg.className='msg';
   const texto=$('#apuntes').value.trim(),codes=versSel();
   if(texto.length<40){msg.textContent='Primero subí tu documento o pegá el texto de tu clase.';msg.classList.add('err');$('#apuntes').focus();return}
-  if(!codes.length&&!/^#V/m.test(texto)&&!/"pasos"\s*:/.test(texto)){msg.textContent='Marcá al menos una Biblia (tu documento no trae los versículos).';msg.classList.add('err');return}
+  if(!codes.length&&modoSel()!=='predica'&&!/^#V/m.test(texto)&&!/"pasos"\s*:/.test(texto)){msg.textContent='Marcá al menos una Biblia (tu documento no trae los versículos).';msg.classList.add('err');return}
   $('#gen').disabled=true;msg.textContent=modoSel()==='predica'?'Preparando tu teleprompter…':'Haciendo tus tarjetas y buscando los versículos…';
   try{
     let c;
@@ -736,7 +759,7 @@ function frases(t){
   const out=[];
   const oraciones=t.replace(/\s+/g,' ').trim().split(/(?<=[.!?…»”"])\s+(?=[^a-zñáéíóú,;:)»”])/);
   for(const o of oraciones){
-    let piezas=limpio(o).length<=62?[o]:(o.match(/[^,;:]+(?:[,;:]+|$)/g)||[o]).map(x=>x.trim()).filter(Boolean);
+    let piezas=limpio(o).length<=62?[o]:(o.match(/(?:[^,;:]|[:,](?=\d))+(?:[,;:]+|$)/g)||[o]).map(x=>x.trim()).filter(Boolean);
     // pedacitos seguidos que juntos todavía se leen de un vistazo, van juntos
     piezas=piezas.reduce((a,p)=>{const L=a[a.length-1];if(L&&!/:$/.test(L)&&limpio(L+' '+p).length<=48)a[a.length-1]=L+' '+p;else a.push(p);return a},[]);
     // las piezas muy largas se parten cerca de la mitad, antes de "que", "y", "como"…
@@ -764,7 +787,7 @@ const ABR={};
 function abrev(v){if(!v)return'';if(!Object.keys(ABR).length)Object.entries(VNAME).forEach(([k,n])=>{ABR[n]=k==='rv1960'?'RVR1960':k.toUpperCase()});return ABR[v]||v}
 function pantallas(c){
   const S=[];
-  const ref=(c.partes.find(p=>p.cita)||{}).cita||'';
+  const ref=c.sub||(c.partes.find(p=>p.cita)||{}).cita||'';
   S.push({x:c.titulo,k:'tit',ref});
   c.partes.forEach(p=>{
     if(p.h)S.push({x:p.h,k:'h'});
@@ -809,7 +832,7 @@ function openTP(){
 }
 function tpExit(){$('#tpEd').hidden=true;if(pantallaComp())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}$('#tpNegro').hidden=true;clearTimeout(tpTimer);clearInterval(tpTick);$('#tp').hidden=true;$('#home').hidden=false;renderList();scrollTo(0,0)}
 /* ✏️ Editar la prédica desde el teleprompter */
-function predicaTexto(c){const keep=[];const L=['#T '+(c.titulo||'')];
+function predicaTexto(c){const keep=[];const L=['#T '+(c.titulo||'')];if(c.sub)L.push(c.sub);
   c.partes.forEach(p=>{if(p.h)L.push('#S '+p.h);else if(p.d)L.push('#D '+p.d);else if(p.v){keep.push(p);L.push('📖 '+(p.cita||'Versículo')+' ·'+(keep.length-1))}else if(p.t)L.push(p.t)});
   return{tx:L.join('\n\n'),keep}}
 let tpEdKeep=[];
@@ -831,7 +854,7 @@ async function tpEdGuardar(){
     const r=await hacerPredica($('#tpEdTx').value,codes.length?codes:['rv1960'],tpEdKeep);
     if(!r.partes.length&&!r.titulo){aviso('⚠️ La prédica quedó vacía: no se guardó');return}
     const viejo=(tpS[tpI]||{}).x;
-    cur.partes=r.partes;if(r.titulo)cur.titulo=r.titulo;cur.mod=Date.now();
+    cur.partes=r.partes;if(r.titulo)cur.titulo=r.titulo;cur.sub=r.sub||'';cur.mod=Date.now();
     saveLocal();sincronizar();
     tpS=pantallas(cur);tpBase=0;$('#tpT').textContent=cur.titulo;
     const j=tpS.findIndex(s=>s.x===viejo);tpI=j>=0?j:Math.min(tpI,tpS.length-1);
@@ -1075,7 +1098,10 @@ function salida_(o) {
   <ul>
     <li>Sale como tus PowerPoint: una frase por pantalla, letra blanca grande sobre azul marino.</li>
     <li>Cuando la frase sigue en la pantalla de al lado, sale <b>…</b> amarillo abajo a la derecha.</li>
-    <li>Los versículos salen en dorado y cursiva, con la cita arriba, por ejemplo <b>JUAN 7:24 (NVI)</b>. Marcá antes las versiones que querés: salen una después de la otra.</li>
+    <li>La prédica sale <b>en el mismo orden de tu documento</b>: primero el título con la cita en dorado, después tu saludo, tu historia, y así hasta el final.</li>
+    <li>Los versículos salen en dorado y cursiva, con la cita arriba, por ejemplo <b>ROMANOS 6:16 (NVI)</b>, <b>solo donde vos los leés</b>: tu lectura con los números de versículo, o una línea como «…son esclavos…» (Romanos 6:16).</li>
+    <li>Si solo mencionás una cita (por ejemplo "como dice Juan 8:34"), sale como texto normal: no se mete el pasaje.</li>
+    <li>Si escribís "leamos Juan 3:16" pero no copiaste el versículo, lo busca en las Biblias que marcaste.</li>
     <li><b>PAUSA</b> sale sola en su pantalla. Las marcas como <b>[Despacio]</b> salen en su lugar.</li>
     <li>Cuando sale <b>👀 Mirá a la gente</b>, es la última frase de esa parte: decila mirando a la iglesia, no a la pantalla.</li>
     <li>Truco de los que leen bien: mirá la frase, levantá la vista y decila. Una frase a la vez.</li>
