@@ -630,8 +630,7 @@
       <h2 id="encTitle">Consulta</h2>
       <div class="sub" id="encSub">—</div>
 
-      <label>Vía de atención</label>
-      <div class="segmented" id="segVia">
+      <div class="segmented hidden" id="segVia">
         <button data-via="Clínica" onclick="setVia('Clínica')">Clínica</button>
         <button data-via="Domicilio" onclick="setVia('Domicilio')">Domicilio</button>
         <button data-via="WhatsApp" onclick="setVia('WhatsApp')">WhatsApp / Telemedicina</button>
@@ -1625,7 +1624,7 @@ function resumenHTML(p){
     ${p.procedencia?`<div class="kv">Procedencia: ${esc(p.procedencia)}</div>`:''}
     ${contactoHTML(p)}
     ${proximaCitaHTML(p)}
-    ${last?`<div class="kv" style="margin-top:8px">Última cita: <b>${fmtDate(last.fecha)}</b> (${esc(last.via)})</div>
+    ${last?`<div class="kv" style="margin-top:8px">Última cita: <b>${fmtDate(last.fecha)}</b></div>
       <div class="kv">Dx previo: <b>${esc(last.dx||'—')}</b></div>`:'<div class="kv" style="margin-top:8px;color:var(--muted)">Sin consultas registradas.</div>'}
     <div class="chips">${chips}</div>
   </div>`;
@@ -1639,7 +1638,7 @@ function timelineHTML(p){
       <div class="tl-date">${fmtDateTime(e.fecha)} · ${esc(e.tipo)}</div>
       <div class="tl-card">
         <div class="dx">${esc(e.dx||'Sin diagnóstico')}</div>
-        <div class="vw">${esc(e.via)}${e.medicoNombre?' · '+esc(e.medicoNombre):''}</div>
+        <div class="vw">${e.medicoNombre?esc(e.medicoNombre):''}</div>
         ${e.mc?`<div class="txt"><b>MC:</b> ${esc(e.mc)}</div>`:''}
         ${e.plan?`<div class="txt"><b>Plan:</b> ${esc(e.plan)}</div>`:''}
         ${e.editado?`<div class="vw" style="color:var(--muted)">Editada ${fmtDateTime(e.editado)}</div>`:''}
@@ -2093,7 +2092,7 @@ function generarDocs(){
 function notaTexto(p,e){
   let t='';
   t+=`EXPEDIENTE ${p.expediente} — ${p.nombre}\n`;
-  t+=`${fmtDateTime(e.fecha)} · ${e.tipo} · Vía: ${e.via}\n\n`;
+  t+=`${fmtDateTime(e.fecha)} · ${e.tipo}\n\n`;
   if(e.mc) t+=`MC: ${e.mc}\n`;
   if(e.hea) t+=`HEA: ${e.hea}\n`;
   if(e.via!=='WhatsApp'){
@@ -2148,8 +2147,8 @@ function reporteEpi(){
   h+=`<div class="section-title">Morbilidad (diagnósticos)</div><table><tr><th>Diagnóstico</th><th>Casos</th></tr>`;
   dxSorted.forEach(([k,v])=>h+=`<tr><td>${esc(k)}</td><td>${v}</td></tr>`);
   h+=`</table>`;
-  h+=`<div class="section-title">Registro diario</div><table><tr><th>Fecha</th><th>Exp.</th><th>Paciente</th><th>Edad/Sexo</th><th>Vía</th><th>Dx</th></tr>`;
-  rows.forEach(r=>h+=`<tr><td>${fmtDate(r.fecha)}</td><td>${esc(r.exp)}</td><td>${esc(r.nombre)}</td><td>${esc(r.edad||'')}/${esc((r.sexo||'')[0]||'')}</td><td>${esc(r.via)}</td><td>${esc(r.dx)}</td></tr>`);
+  h+=`<div class="section-title">Registro diario</div><table><tr><th>Fecha</th><th>Exp.</th><th>Paciente</th><th>Edad/Sexo</th><th>Dx</th></tr>`;
+  rows.forEach(r=>h+=`<tr><td>${fmtDate(r.fecha)}</td><td>${esc(r.exp)}</td><td>${esc(r.nombre)}</td><td>${esc(r.edad||'')}/${esc((r.sexo||'')[0]||'')}</td><td>${esc(r.dx)}</td></tr>`);
   h+=`</table>`;
   h+=`<div class="actions"><button class="btn btn-secondary btn-sm" onclick="descargarEpi()">Descargar reporte (.txt)</button></div>`;
   out.innerHTML=h;
@@ -2163,7 +2162,7 @@ function descargarEpi(){
   t+=`Edad promedio: ${d.edades.length?Math.round(d.edades.reduce((a,b)=>a+b,0)/d.edades.length):'—'}\n\n=== MORBILIDAD ===\n`;
   d.dxSorted.forEach(([k,v])=>t+=`${k}: ${v}\n`);
   t+=`\n=== REGISTRO DIARIO ===\n`;
-  d.rows.forEach(r=>t+=`${fmtDate(r.fecha)} | ${r.exp} | ${r.nombre} | ${r.edad||''}/${(r.sexo||'')[0]||''} | ${r.via} | ${r.dx}\n`);
+  d.rows.forEach(r=>t+=`${fmtDate(r.fecha)} | ${r.exp} | ${r.nombre} | ${r.edad||''}/${(r.sexo||'')[0]||''} | ${r.dx}\n`);
   descargarTexto(t,`SIGCS_${d.d1||'todo'}.txt`);
   toast('Reporte SIGCS descargado');
 }
@@ -2534,7 +2533,7 @@ function pdfNota(){
   pdfHeader(doc,'NOTA DE EVOLUCIÓN / EPICRISIS');
   let y=pdfPaciente(doc,p,48);
   doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(90,90,90);
-  doc.text(`${e.tipo}  ·  Vía de atención: ${e.via}`, 16, y); y+=7;
+  doc.text(`${e.tipo}`, 16, y); y+=7;
   const bloque=(titulo,texto)=>{
     if(!texto) return;
     doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(31,95,168);
@@ -3553,7 +3552,7 @@ mergeDB = function(inc){ if(inc && inc.auto && inc.auto.clave && !(DB.auto && DB
 })();
 
 </script>
-<script>window.APP_VER="3cabb34b843d";</script>
+<script>window.APP_VER="681b9c3b2f1d";</script>
 <script type="text/plain" id="gasClinica">
 /* Servidor de la Clínica Seniors (Google Apps Script).
    Se pega UNA SOLA VEZ. Después se actualiza solo: cada vez que la app mejora, este servidor
