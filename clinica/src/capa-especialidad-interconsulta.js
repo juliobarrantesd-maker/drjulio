@@ -171,6 +171,13 @@ function icFiltrarMedicos(){
   const docs=doctores().filter(m=>m.id!==YO.id && (!e || m.especialidad===e));
   $id('ic_med').innerHTML='<option value="">— Elegí el doctor —</option>'+docs.map(m=>`<option value="${esc(m.id)}">${esc(m.nombre)}${espDe(m)?' · '+esc(espDe(m)):''}</option>`).join('');
   if(docs.length===1) $id('ic_med').value=docs[0].id;
+  icPintarCompartir();
+}
+function icPintarCompartir(){
+  const m=FULL.medicos[$id('ic_med').value], p=getPatient(IC_PACIENTE);
+  const ya=m && p && (m.id===p.medicoId || (p.compartidos||[]).indexOf(m.id)>=0);
+  $id('ic_compartirTxt').textContent = m? (ya? 'El expediente ya está compartido con '+m.nombre : 'Compartir el expediente con '+m.nombre) : 'Compartir el expediente con el doctor elegido';
+  $id('ic_compartir').checked=!!ya;
 }
 function icActualizarEpi(){
   const p=getPatient(IC_PACIENTE); if(!p) return;
@@ -181,6 +188,7 @@ function enviarInterconsulta(){
   const para=$id('ic_med').value, motivo=$id('ic_motivo').value.trim();
   if(!para) return alert('Elegí el doctor al que le pedís la interconsulta.');
   if(!motivo) return alert('Escribí el motivo: qué necesitás que valore el especialista.');
+  if(!$id('ic_compartir').checked) return alert('Primero marcá "Compartir el expediente con '+(FULL.medicos[para]||{}).nombre+'".\n\nSi no se lo compartís, no va a poder ver el expediente del paciente. Después le podés quitar el permiso en Editar datos del paciente → Compartir.');
   icActualizarEpi();
   const m=FULL.medicos[para], now=new Date().toISOString();
   p.interconsultas=p.interconsultas||[];
@@ -190,7 +198,7 @@ function enviarInterconsulta(){
   p.modificado=now;
   saveDB(DB);
   registrar('Solicitó interconsulta a', m.nombre+' para '+p.nombre+' — '+motivo.slice(0,80));
-  toast('Interconsulta enviada a '+m.nombre+' ✓');
+  toast('Expediente compartido e interconsulta enviada a '+m.nombre+' ✓');
   abrirDetalle(p.id);
 }
 function icBuscar(pid, id){ const p=getPatient(pid); return {p, ic:p && (p.interconsultas||[]).find(x=>x.id===id)}; }
