@@ -471,13 +471,15 @@ VISTAS = '''
       <div class="sub" id="ic_paciente"></div>
       <div class="row2">
         <div><label>Especialidad</label><select id="ic_esp" onchange="icFiltrarMedicos()"></select></div>
-        <div><label>Doctor</label><select id="ic_med"></select></div>
+        <div><label>Doctor</label><select id="ic_med" onchange="icPintarCompartir()"></select></div>
       </div>
       <label>Urgencia</label>
       <select id="ic_urg"><option>Rutina</option><option>Prioritaria</option><option>Urgente</option></select>
       <label>Motivo: ¿qué necesitás que valore?</label>
       <textarea id="ic_motivo" placeholder="Ej: paciente con DM2 y deterioro cognitivo reciente, solicito valoración geriátrica integral." onchange="icActualizarEpi()"></textarea>
       <label class="chk"><input type="checkbox" id="ic_agendar" checked> Pedir a recepción que agende la cita con el especialista</label>
+      <div class="ic-compartir"><label class="chk"><input type="checkbox" id="ic_compartir"> <b id="ic_compartirTxt">Compartir el expediente con el doctor elegido</b></label>
+        <div class="muted" style="font-size:12.5px;margin:2px 0 0 26px">Si no lo compartís, no va a poder ver el expediente. Después le podés quitar el permiso en <b>Editar datos del paciente → Compartir</b>.</div></div>
       <label>Epicrisis (se armó sola con el expediente; podés corregirla)</label>
       <textarea id="ic_epi" style="min-height:260px;font-size:12.5px"></textarea>
       <div class="actions">
