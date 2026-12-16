@@ -56,6 +56,9 @@ function espDe(m){ return [m.especialidad, m.subespecialidad].filter(Boolean).jo
 let ESP_ACTIVAS=[];
 function espCampo(k,c,v){
   const id=`esp_${k}_${c.k}`, val=esc(v||'');
+  // lista para elegir, pero siempre se puede escribir libre
+  const sug=(c.t==='txt'||c.t==='sel')? sugerenciasDe(k,c) : null;
+  if(sug) return `<div class="esp-f"><label>${esc(c.n)}</label><input id="${id}" list="dl_${id}" class="con-lista" placeholder="${esc(c.ph||'Elegí de la lista o escribí')}" value="${val}" autocomplete="off"><datalist id="dl_${id}">${sug.map(o=>`<option value="${esc(o)}">`).join('')}</datalist></div>`;
   if(c.t==='sel') return `<div class="esp-f"><label>${esc(c.n)}</label><select id="${id}"><option value="">—</option>${c.o.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
   if(c.t==='area') return `<div class="esp-f esp-ancho"><label>${esc(c.n)}</label><textarea id="${id}" placeholder="${esc(c.ph||'')}">${val}</textarea></div>`;
   return `<div class="esp-f"><label>${esc(c.n)}</label><input id="${id}" ${c.t==='num'?'inputmode="decimal"':''} placeholder="${esc(c.ph||'')}" value="${val}"></div>`;
