@@ -194,17 +194,28 @@ function filas(h) {
 function texto(s) { s = String(s == null ? '' : s); return /^[=+\-@0-9]/.test(s) ? "'" + s : s; }
 
 /* ---- médicos ---- */
+/* Cada perfil se guarda en trozos (una celda de Google aguanta 50 000 letras; la foto y la firma pueden pasar eso).
+   Columnas: id | trozo 1 | actualizado | trozo 2 | trozo 3 | … */
+var TROZO_MED = 45000;
 function leerMedicos(ss) {
   var h = hoja(ss, 'Medicos', ['id', 'datos', 'actualizado']);
-  var M = { h: h, m: {}, fila: {} };
-  filas(h).forEach(function (r, i) { if (!r[0]) return; try { M.m[r[0]] = JSON.parse(String(r[1]).slice(1)); M.fila[r[0]] = i + 2; } catch (e) {} });
+  var M = { h: h, m: {}, fila: {}, ancho: {} };
+  filas(h).forEach(function (r, i) {
+    if (!r[0]) return;
+    var t = String(r[1]).slice(1), n = 1;
+    for (var k = 3; k < r.length; k++) { var x = String(r[k] || ''); if (x.charAt(0) !== '~') break; t += x.slice(1); n++; }
+    try { M.m[r[0]] = JSON.parse(t); M.fila[r[0]] = i + 2; M.ancho[r[0]] = n + 2; } catch (e) {}
+  });
   return M;
 }
 function guardarMedico(M, m) {
-  var v = [m.id, '~' + JSON.stringify(m), new Date()];
-  if (M.fila[m.id]) M.h.getRange(M.fila[m.id], 1, 1, 3).setValues([v]);
+  var t = JSON.stringify(m), tr = [];
+  for (var i = 0; i < t.length; i += TROZO_MED) tr.push('~' + t.slice(i, i + TROZO_MED));
+  var v = [m.id, tr[0], new Date()].concat(tr.slice(1));
+  var f = M.fila[m.id];
+  if (f) { while (v.length < (M.ancho[m.id] || 0)) v.push(''); M.h.getRange(f, 1, 1, v.length).setValues([v]); }
   else { M.h.appendRow(v); M.fila[m.id] = M.h.getLastRow(); }
-  M.m[m.id] = m;
+  M.ancho[m.id] = v.length; M.m[m.id] = m;
 }
 function publico(m) {
   return { id: m.id, nombre: m.nombre, usuario: m.usuario, especialidad: m.especialidad || '', subespecialidad: m.subespecialidad || '', titulo: m.titulo || '', codigo: m.codigo || '',
