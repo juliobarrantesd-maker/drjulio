@@ -284,7 +284,7 @@ cambiar('''  <button data-view="ajustes">Respaldo</button>
 </nav>''', '''  <button data-view="ajustes">Respaldo</button>
   <button data-view="equipo" id="navEquipo">Equipo</button>
   <button data-view="medicos" id="navMedicos" class="hidden">Médicos</button>
-  <button data-view="actividad" id="navActividad" class="hidden">Actividad</button>
+  <button data-view="actividad" id="navActividad" class="hidden">Supervisión</button>
 </nav>
 <div id="estadoBar" class="estado hidden"></div>
 <div id="barraHerr" class="barra-herr hidden">
@@ -362,6 +362,7 @@ cambiar('''        <button class="btn btn-secondary" onclick="agendarPara(curren
         <button class="btn btn-secondary" onclick="abrirInterconsulta()">🤝 Solicitar interconsulta</button>''')
 
 # ---------- psicología no receta ni pide laboratorio: ese bloque se puede ocultar ----------
+cambiar('<button class="btn btn-danger btn-sm" onclick="eliminarPaciente()">Eliminar paciente</button>', '<button class="btn btn-danger btn-sm solo-admin" onclick="eliminarPaciente()">Eliminar paciente</button>')
 cambiar('<div class="sub-title">2 · Medicamentos (prescripción)</div>', '<div id="bloqueMedLab"><div class="sub-title">2 · Medicamentos (prescripción)</div>')
 cambiar('<div class="sub-title">4 · Plan educacional / consejería</div>', '</div><div class="sub-title">4 · Plan educacional / consejería</div>')
 

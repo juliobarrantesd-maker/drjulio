@@ -542,7 +542,7 @@ function atender(d) {
     var icAntes = {}; ((ant && ant.interconsultas) || []).forEach(function (x) { icAntes[x.id] = x.estado; });
     if (ant) {
       if (!ve(ant, yo)) return;
-      if (c.borrado && !ant.borrado && !yo.admin && ant.medicoId !== yo.id) return;
+      if (c.borrado && !ant.borrado && !yo.admin) return;   // solo los administradores borran pacientes
       var dueno = ant.medicoId, comp = ant.compartidos;
       mergePat(ant, c);
       if (!yo.admin) { ant.medicoId = dueno; if (dueno !== yo.id) ant.compartidos = comp; }

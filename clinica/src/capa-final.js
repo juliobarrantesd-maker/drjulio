@@ -596,7 +596,7 @@ readPatientForm=function(){
 const _eliminarOrig=eliminarPaciente;
 eliminarPaciente=function(){
   const p=getPatient(currentPatientId);
-  if(p && !YO.admin && p.medicoId!==YO.id) return alert('Este expediente es de '+nombreMedico(p.medicoId)+'. Solo ese médico o el administrador lo pueden eliminar.');
+  if(p && !YO.admin) return alert('Solo los administradores pueden eliminar pacientes.');
   return _eliminarOrig();
 };
 const _editarEncOrig=editarEncuentro;
