@@ -530,6 +530,8 @@ function atender(d) {
     if (!ant && !n.pendiente && n.activo !== false) correoA(n.correo, 'Tu acceso al expediente — Clínica Seniors', 'Hola ' + n.nombre + ',\n\n' + yo.nombre + ' te dio acceso al expediente clínico de la Clínica Seniors' + (n.rol === 'recepcion' ? ' (recepción: agenda de citas)' : '') + '.' + (conTemp || entra));
     else if (cambio) correoA(n.correo, 'Tu contraseña fue cambiada — Clínica Seniors', 'Hola ' + n.nombre + ',\n\nTu contraseña del expediente de la Clínica Seniors se cambió exitosamente.\n\nDesde ahora entrás en ' + APP + ' con tu correo (' + n.correo + ') y tu contraseña nueva. Si algún día la olvidás, tocá "¿Olvidaste tu contraseña?" en la pantalla de entrada y te llega un código a este correo.\n\nSi no fuiste vos quien la cambió, avisale de inmediato al administrador de la clínica.');
     else if (ant && temp) correoA(n.correo, 'Tu nuevo acceso al expediente — Clínica Seniors', 'Hola ' + n.nombre + ',\n\n' + yo.nombre + ' te reenvió el acceso al expediente clínico de la Clínica Seniors.' + conTemp);
+    // aviso por mensaje de texto: que revise su correo (la contraseña NO va en el SMS)
+    if (temp && smsActivo() && telSMS(n.tel)) enviarSMS(n.tel, 'Clínica Seniors: ' + n.nombre + ', le enviamos a su correo ' + n.correo + ' el acceso al expediente clínico, con su contraseña temporal (vale 24 horas). Revise su correo, también la carpeta de spam.');
     else if (ant && ant.pendiente && !n.pendiente && n.activo !== false) correoA(n.correo, 'Tu acceso fue aprobado — Clínica Seniors', 'Hola ' + n.nombre + ',\n\n¡Bienvenido! Tu acceso al expediente de la Clínica Seniors fue aprobado.' + entra);
   });
   if (avisarVencidas(M)) medCambio = true;
