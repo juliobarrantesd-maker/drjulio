@@ -84,6 +84,7 @@ def construir_una(origen, destino, logo_b64):
     r("'Firma y sello · Cód. MINSA 74679'", "('Firma y sello'+(CM.minsa?' · Cód. MINSA '+CM.minsa:''))", 0)
     r("\\nDr. Julio Barrantes\\nCód. MINSA 74679</div>`", "\\n${esc(CM.nombre)}${CM.minsa?'\\nCód. MINSA '+esc(CM.minsa):''}</div>`", 0)
     r("'Dr. Julio Barrantes'", 'CM.nombre', 0)
+    r('asistió a consulta médica en este consultorio', 'asistió a consulta médica en la Clínica Seniors', 0)
     r("const PREAMBULO = 'El suscrito, Dr. Julio Barrantes, Médico y Cirujano, con Código Sanitario MINSA No. 74679, por este medio HACE CONSTAR que:';",
       "const PREAMBULO = 'El/la suscrito(a), '+CM.nombre+', '+(CM.esp||'Médico y Cirujano')+(CM.minsa?', con Código Sanitario MINSA No. '+CM.minsa:'')+', por este medio HACE CONSTAR que:';", 0)
     h = re.sub(r"const MED = \{ email:'[^']*', tel:'[^']*', minsa:'[^']*',\s*nombre:'[^']*', tagline:'[^']*' \};",

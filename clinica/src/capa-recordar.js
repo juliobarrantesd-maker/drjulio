@@ -61,3 +61,12 @@ empezarSesion=function(){ const r=_empezarRec.apply(this, arguments); setTimeout
 (function(){ const st=document.createElement('style');
   st.textContent='.rec-card{border:2px solid #1fa855;background:linear-gradient(180deg,#effaf3,#fff)}.rec-item{border-top:1px solid #dbe7f0;padding:10px 0}.rec-cuando{font-size:12px;font-weight:700;background:#e6f0fb;color:#0d4d8f;border-radius:999px;padding:2px 9px}.rec-man{background:#fff1da;color:#8a5a00}';
   document.head.appendChild(st); })();
+
+/* ---- texto de los botones WhatsApp / SMS: siempre con el nombre del paciente y del doctor de la cita ---- */
+textoRecordatorio=function(p,c){
+  const nombre=(p.nombre||'').trim().split(/\s+/)[0]||'';
+  const hoy=hoyLocal(), man=mananaLocal(), m=FULL.medicos[c.medicoId||p.medicoId];
+  const cuando=(c.fecha===hoy?'hoy ':c.fecha===man?'mañana ':'el ')+diaSemana(c.fecha)+' '+fechaLarga(c.fecha);
+  return 'Hola '+nombre+', le saludamos de la Clínica Seniors. Le recordamos su cita '+cuando+', a las '+(c.hora?horaBonita(c.hora):'(hora por confirmar)')+
+    (m? ', con '+m.nombre : '')+'. Ubicación: https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Seniors+Nicaragua . Por favor confírmenos si asistirá. ¡Gracias!';
+};

@@ -473,14 +473,14 @@
     <div id="lgInicio" class="hidden">
       <div class="sub">Primero creamos al <b>médico administrador</b>: el que agrega a los demás doctores y ve lo que hace cada uno.</div>
       <label>Nombre como sale en el expediente</label>
-      <input id="i_nombre" value="Dr. Julio Barrantes">
+      <input id="i_nombre" value="" placeholder="Nombre del administrador">
       <div class="row2">
         <div><label>Especialidad</label><input id="i_esp" value="Diabetología"></div>
         <div><label>Código MINSA (opcional)</label><input id="i_cod"></div>
       </div>
       <label>Tu correo (con este entrás y recuperás la contraseña)</label>
       <input id="i_correo" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="tucorreo@gmail.com">
-      <input id="i_usuario" type="hidden" value="julio">
+      <input id="i_usuario" type="hidden" value="">
       <div class="row2">
         <div><label>Contraseña (mínimo 4)</label><input id="i_pin" type="password" autocomplete="new-password"></div>
         <div><label>Repetir contraseña</label><input id="i_pin2" type="password" autocomplete="new-password"></div>
@@ -3550,7 +3550,7 @@ mergeDB = function(inc){ if(inc && inc.auto && inc.auto.clave && !(DB.auto && DB
 })();
 
 </script>
-<script>window.APP_VER="cfd4e278aec3";</script>
+<script>window.APP_VER="0d66902f2a7a";</script>
 <script type="text/plain" id="gasClinica">
 /* Servidor de la Clínica Seniors (Google Apps Script).
    Se pega UNA SOLA VEZ. Después se actualiza solo: cada vez que la app mejora, este servidor
@@ -4149,8 +4149,8 @@ setInterval(()=>{ if(YO && !RECORDAR && Date.now()-ultimaAct > MINUTOS_BLOQUEO*6
 /* ---------- primera vez: crear al administrador ---------- */
 async function crearAdmin(){
   const nombre=$id('i_nombre').value.trim(), pin=$id('i_pin').value.trim();
-  const usuario=norm($id('i_usuario').value.trim()).replace(/\s+/g,'');
   const correo=$id('i_correo').value.trim().toLowerCase();
+  const usuario=norm($id('i_usuario').value.trim()||correo.split('@')[0]).replace(/[^a-z0-9]/g,'');
   if(!nombre) return alert('Escribí el nombre.');
   if(!correoValido(correo)) return alert('Escribí tu correo (con ese correo entrás y recuperás la contraseña).');
   if(!usuario) return alert('Escribí un usuario.');
@@ -6271,6 +6271,15 @@ empezarSesion=function(){ const r=_empezarRec.apply(this, arguments); setTimeout
 (function(){ const st=document.createElement('style');
   st.textContent='.rec-card{border:2px solid #1fa855;background:linear-gradient(180deg,#effaf3,#fff)}.rec-item{border-top:1px solid #dbe7f0;padding:10px 0}.rec-cuando{font-size:12px;font-weight:700;background:#e6f0fb;color:#0d4d8f;border-radius:999px;padding:2px 9px}.rec-man{background:#fff1da;color:#8a5a00}';
   document.head.appendChild(st); })();
+
+/* ---- texto de los botones WhatsApp / SMS: siempre con el nombre del paciente y del doctor de la cita ---- */
+textoRecordatorio=function(p,c){
+  const nombre=(p.nombre||'').trim().split(/\s+/)[0]||'';
+  const hoy=hoyLocal(), man=mananaLocal(), m=FULL.medicos[c.medicoId||p.medicoId];
+  const cuando=(c.fecha===hoy?'hoy ':c.fecha===man?'mañana ':'el ')+diaSemana(c.fecha)+' '+fechaLarga(c.fecha);
+  return 'Hola '+nombre+', le saludamos de la Clínica Seniors. Le recordamos su cita '+cuando+', a las '+(c.hora?horaBonita(c.hora):'(hora por confirmar)')+
+    (m? ', con '+m.nombre : '')+'. Ubicación: https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Seniors+Nicaragua . Por favor confírmenos si asistirá. ¡Gracias!';
+};
 
 /* ================= CUÁNTOS PACIENTES =================
    Administradores y recepción: total y por doctor. Los demás doctores: solo cuántos tienen ellos. */
