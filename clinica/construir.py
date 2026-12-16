@@ -314,7 +314,16 @@ cambiar("""<div class="pmeta">${p.edad?esc(p.edad)+' años · ':''}${esc(p.sexo|
 
 # ---------- expediente: médico tratante, compartir, quién hizo cada consulta ----------
 cambiar('<h3>${esc(p.nombre)} · Exp. ${esc(p.expediente)}</h3>', '<h3>${esc(p.nombre)} · Exp. ${esc(p.expediente)}</h3>\n    ${lineaMedicos(p)}')
-cambiar('<div class="vw">${esc(e.via)}</div>', "<div class=\"vw\">${esc(e.via)}${e.medicoNombre?' · '+esc(e.medicoNombre):''}</div>")
+cambiar('<div class="vw">${esc(e.via)}</div>', "<div class=\"vw\">${e.medicoNombre?esc(e.medicoNombre):''}</div>")
+# ---------- en la clínica todo es en la clínica: sin "vía de atención" (Clínica / Domicilio / WhatsApp) ----------
+cambiar('''      <label>Vía de atención</label>
+      <div class="segmented" id="segVia">''', '''      <div class="segmented hidden" id="segVia">''')
+cambiar(" (${esc(last.via)})</div>", "</div>")
+cambiar("t+=`${fmtDateTime(e.fecha)} · ${e.tipo} · Vía: ${e.via}\\n\\n`;", "t+=`${fmtDateTime(e.fecha)} · ${e.tipo}\\n\\n`;")
+cambiar("doc.text(`${e.tipo}  ·  Vía de atención: ${e.via}`, 16, y);", "doc.text(`${e.tipo}`, 16, y);")
+cambiar("<th>Edad/Sexo</th><th>Vía</th><th>Dx</th>", "<th>Edad/Sexo</th><th>Dx</th>")
+cambiar("<td>${esc(r.edad||'')}/${esc((r.sexo||'')[0]||'')}</td><td>${esc(r.via)}</td>", "<td>${esc(r.edad||'')}/${esc((r.sexo||'')[0]||'')}</td>")
+cambiar("${(r.sexo||'')[0]||''} | ${r.via} | ${r.dx}", "${(r.sexo||'')[0]||''} | ${r.dx}")
 cambiar('''      <input id="f_alergias" placeholder="Penicilina, AINEs, etc. — o 'Niega'">
 ''', '''      <input id="f_alergias" placeholder="Penicilina, AINEs, etc. — o 'Niega'">
 
