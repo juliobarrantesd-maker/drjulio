@@ -6,6 +6,7 @@ var CLAVE = '__CLAVE__';
 var TROZO = 40000;
 var APP = 'https://clinicaseniors.github.io';
 var ZONA = 'America/Managua';
+var HORA_AVISOS = 9;   // a esta hora salen cada día los recordatorios (el teléfono de la clínica ya está encendido)
 var CORREO_PRUEBAS = 'juliobd1994@icloud.com';   // único correo que se puede repetir (para hacer pruebas)
 var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -15,7 +16,8 @@ var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'ag
 function instalar() {
   libro();
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'recordatorios') ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger('recordatorios').timeBased().atHour(7).everyDays(1).inTimezone(ZONA).create();
+  ScriptApp.newTrigger('recordatorios').timeBased().atHour(HORA_AVISOS).everyDays(1).inTimezone(ZONA).create();
+  P().setProperty('trigHora', String(HORA_AVISOS));
   MailApp.getRemainingDailyQuota();
   UrlFetchApp.getRequest('https://api.sms-gate.app/');   // pide el permiso para mandar SMS
   carpetaAdjuntos();   // pide el permiso de Drive y crea la carpeta de estudios
@@ -348,8 +350,18 @@ function doPost(e) {
   catch (x) { return salida({ ok: false, error: String((x && x.message) || x) }); }
   finally { lock.releaseLock(); }
 }
+/* si cambió la hora de los avisos, el servidor mueve solo su alarma diaria (nadie tiene que tocar Google) */
+function ajustarHora(props) {
+  if (props.getProperty('trigHora') === String(HORA_AVISOS)) return;
+  try {
+    ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'recordatorios') ScriptApp.deleteTrigger(t); });
+    ScriptApp.newTrigger('recordatorios').timeBased().atHour(HORA_AVISOS).everyDays(1).inTimezone(ZONA).create();
+    props.setProperty('trigHora', String(HORA_AVISOS));
+  } catch (e) {}
+}
 function atender(d) {
   var ss = libro(), props = P();
+  ajustarHora(props);
   var M = leerMedicos(ss);
   var medVer = Number(props.getProperty('medVer') || 0);
   // una sola vez al estrenar esta versión: que todos los aparatos vuelvan a bajar los perfiles (con foto)
