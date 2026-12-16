@@ -58,9 +58,10 @@ function subirFotoPerfil(ev){
   const f=ev.target.files && ev.target.files[0]; ev.target.value=''; if(!f) return;
   const r=new FileReader();
   r.onload=()=>{ const img=new Image(); img.onload=()=>{
-    const s=Math.min(img.width,img.height), c=document.createElement('canvas'); c.width=c.height=240;
-    c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,240,240);   // recorte cuadrado al centro
-    guardarPerfil({foto:c.toDataURL('image/jpeg',0.8)}); toast('Foto de perfil guardada ✓');
+    const s=Math.min(img.width,img.height), c=document.createElement('canvas'); c.width=c.height=200;
+    c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,200,200);   // recorte cuadrado al centro
+    let foto=c.toDataURL('image/jpeg',0.75); if(foto.length>30000) foto=c.toDataURL('image/jpeg',0.55);
+    guardarPerfil({foto}); toast('Foto de perfil guardada ✓');
   }; img.src=r.result; };
   r.readAsDataURL(f);
 }
