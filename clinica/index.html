@@ -517,7 +517,7 @@
   <button data-view="ajustes">Respaldo</button>
   <button data-view="equipo" id="navEquipo">Equipo</button>
   <button data-view="medicos" id="navMedicos" class="hidden">Médicos</button>
-  <button data-view="actividad" id="navActividad" class="hidden">Actividad</button>
+  <button data-view="actividad" id="navActividad" class="hidden">Supervisión</button>
 </nav>
 <div id="estadoBar" class="estado hidden"></div>
 <div id="barraHerr" class="barra-herr hidden">
@@ -564,7 +564,7 @@
         <button class="btn btn-secondary" onclick="abrirInterconsulta()">🤝 Solicitar interconsulta</button>
         <button class="btn btn-secondary btn-sm" onclick="reporteCronologico()">Reporte cronológico</button>
         <button class="btn btn-ghost btn-sm" onclick="editarPaciente()">Editar datos del paciente</button>
-        <button class="btn btn-danger btn-sm" onclick="eliminarPaciente()">Eliminar paciente</button>
+        <button class="btn btn-danger btn-sm solo-admin" onclick="eliminarPaciente()">Eliminar paciente</button>
       </div>
     </div>
   </div>
@@ -3551,7 +3551,7 @@ mergeDB = function(inc){ if(inc && inc.auto && inc.auto.clave && !(DB.auto && DB
 })();
 
 </script>
-<script>window.APP_VER="9218be6e4e31";</script>
+<script>window.APP_VER="669ab7fb2783";</script>
 <script type="text/plain" id="gasClinica">
 /* Servidor de la Clínica Seniors (Google Apps Script).
    Se pega UNA SOLA VEZ. Después se actualiza solo: cada vez que la app mejora, este servidor
@@ -4559,7 +4559,7 @@ readPatientForm=function(){
 const _eliminarOrig=eliminarPaciente;
 eliminarPaciente=function(){
   const p=getPatient(currentPatientId);
-  if(p && !YO.admin && p.medicoId!==YO.id) return alert('Este expediente es de '+nombreMedico(p.medicoId)+'. Solo ese médico o el administrador lo pueden eliminar.');
+  if(p && !YO.admin) return alert('Solo los administradores pueden eliminar pacientes.');
   return _eliminarOrig();
 };
 const _editarEncOrig=editarEncuentro;
@@ -6180,7 +6180,7 @@ const _pintarPerfilAcc=pintarPerfil; pintarPerfil=function(){ const r=_pintarPer
   document.head.appendChild(st); })();
 
 /* ================= RESPALDO: solo administradores ================= */
-function pintarNavRespaldo(){ const b=document.querySelector('.nav button[data-view="ajustes"]'); if(b) b.classList.toggle('hidden', !(YO && YO.admin)); }
+function pintarNavRespaldo(){ const b=document.querySelector('.nav button[data-view="ajustes"]'); if(b) b.classList.toggle('hidden', !(YO && YO.admin)); document.querySelectorAll('.solo-admin').forEach(e=>e.classList.toggle('hidden', !(YO && YO.admin))); }
 const _showViewAcc=showView;
 showView=function(v){ if(v==='ajustes' && YO && !YO.admin) v=esRecep()? 'citas' : 'pacientes'; return _showViewAcc(v); };
 const _empezarAcc2=empezarSesion;

@@ -150,7 +150,7 @@ const _pintarPerfilAcc=pintarPerfil; pintarPerfil=function(){ const r=_pintarPer
   document.head.appendChild(st); })();
 
 /* ================= RESPALDO: solo administradores ================= */
-function pintarNavRespaldo(){ const b=document.querySelector('.nav button[data-view="ajustes"]'); if(b) b.classList.toggle('hidden', !(YO && YO.admin)); }
+function pintarNavRespaldo(){ const b=document.querySelector('.nav button[data-view="ajustes"]'); if(b) b.classList.toggle('hidden', !(YO && YO.admin)); document.querySelectorAll('.solo-admin').forEach(e=>e.classList.toggle('hidden', !(YO && YO.admin))); }
 const _showViewAcc=showView;
 showView=function(v){ if(v==='ajustes' && YO && !YO.admin) v=esRecep()? 'citas' : 'pacientes'; return _showViewAcc(v); };
 const _empezarAcc2=empezarSesion;
