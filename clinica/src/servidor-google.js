@@ -6,7 +6,8 @@ var CLAVE = '__CLAVE__';
 var TROZO = 40000;
 var APP = 'https://clinicaseniors.github.io';
 var ZONA = 'America/Managua';
-var HORA_AVISOS = 9;   // a esta hora salen cada día los recordatorios (el teléfono de la clínica ya está encendido)
+var HORA_AVISOS = 9;
+var HORA_SUPERVISION = 17;   // a esta hora se avisa a los administradores lo que NO se mandó por WhatsApp   // a esta hora salen cada día los recordatorios (el teléfono de la clínica ya está encendido)
 var CORREO_PRUEBAS = 'juliobd1994@icloud.com';   // único correo que se puede repetir (para hacer pruebas)
 var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -17,7 +18,8 @@ function instalar() {
   libro();
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'recordatorios') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('recordatorios').timeBased().atHour(HORA_AVISOS).everyDays(1).inTimezone(ZONA).create();
-  P().setProperty('trigHora', String(HORA_AVISOS));
+  ScriptApp.newTrigger('recordatorios').timeBased().atHour(HORA_SUPERVISION).everyDays(1).inTimezone(ZONA).create();
+  P().setProperty('trigHora', HORA_AVISOS + ',' + HORA_SUPERVISION);
   MailApp.getRemainingDailyQuota();
   UrlFetchApp.getRequest('https://api.sms-gate.app/');   // pide el permiso para mandar SMS
   carpetaAdjuntos();   // pide el permiso de Drive y crea la carpeta de estudios
@@ -64,6 +66,8 @@ function recordatorios() {
   var lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
     var ss = libro(), props = P(), M = leerMedicos(ss), X = leerPacientes(ss);
+    var hora = Number(Utilities.formatDate(new Date(), ZONA, 'H'));
+    if (hora >= 14 && hora < 24) { supervisionTarde(props, M, X); return; }   // la alarma de la tarde: solo la supervisión
     var meta = {}; meta[hoyMas(7)] = 'Dentro de una semana'; meta[hoyMas(1)] = 'Mañana';
     var reloj = Math.max(Date.now(), Number(props.getProperty('ultimo') || 0) + 1), cambio = false;
     X.lista.forEach(function (p) {
@@ -90,29 +94,55 @@ function recordatorios() {
   } finally { lock.releaseLock(); }
 }
 /* Cada mañana: a la recepción, la lista de pacientes a los que hay que mandarles el recordatorio por WhatsApp */
-function avisoRecepcion(props, M, X) {
-  var hoy = hoyMas(0), k = 'recep_' + hoy; if (props.getProperty(k)) return;
-  var meta = {}; meta[hoyMas(7)] = 'dentro de 7 días'; meta[hoyMas(1)] = 'mañana';
+function isoMenos(iso, n) { var p = String(iso).split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) - n, 12); return Utilities.formatDate(d, ZONA, 'yyyy-MM-dd'); }
+function diasEntre(a, b) { var pa = String(a).split('-'), pb = String(b).split('-'); return Math.round((new Date(Number(pb[0]), Number(pb[1]) - 1, Number(pb[2]), 12) - new Date(Number(pa[0]), Number(pa[1]) - 1, Number(pa[2]), 12)) / 86400000); }
+function creadaEl(c) { var n = parseInt(String(c.id || '').slice(1, 9), 36); return n > 1.6e12 && n < 4e12 ? Utilities.formatDate(new Date(n), ZONA, 'yyyy-MM-dd') : '9999-99-99'; }
+/* el recordatorio de WhatsApp que toca mandar YA (el de 1 día si ya llegó su día; si no, el de 7), con sus días de atraso */
+function avisoPendiente(c, hoy) {
+  if (c.estado !== 'pend' || !c.fecha || c.fecha < hoy) return null;
+  var am = c.avisoMano || {}, d1 = isoMenos(c.fecha, 1), d7 = isoMenos(c.fecha, 7), cr = creadaEl(c);
+  if (d1 <= hoy) { if (am[1] || cr > d1) return null; return { off: 1, atraso: diasEntre(d1, hoy) }; }
+  if (d7 <= hoy && !am[7] && cr <= d7) return { off: 7, atraso: diasEntre(d7, hoy) };
+  return null;
+}
+function listaWA(M, X, hoy) {
   var l = [];
   X.lista.forEach(function (p) { if (p.borrado) return; (p.citas || []).forEach(function (c) {
-    if (c.estado !== 'pend' || !meta[c.fecha]) return;
-    var off = c.fecha === hoyMas(7) ? 7 : 1; if (c.avisoMano && c.avisoMano[off]) return;
-    var doc = M.m[c.medicoId || p.medicoId], tel = String(p.telefono || '').replace(/\D/g, '');
-    l.push((c.fecha === hoyMas(1) ? '0' : '1') + (c.hora || '99') + '|' + '• ' + p.nombre + ' — ' + meta[c.fecha] + ', ' + fechaBonita(c.fecha) + (c.hora ? ' a las ' + hora12(c.hora) : '') + (doc ? ' con ' + doc.nombre : '') +
-      (tel ? '\n   Tel. ' + p.telefono + ' · WhatsApp: https://wa.me/' + (tel.length === 8 ? '505' + tel : tel) : '\n   ⚠ No tiene teléfono guardado'));
+    var a = avisoPendiente(c, hoy); if (!a) return;
+    var doc = M.m[c.medicoId || p.medicoId], tel = String(p.telefono || '').replace(/\D/g, ''), d = diasEntre(hoy, c.fecha);
+    l.push({ orden: (999 - a.atraso) + '' + c.fecha + (c.hora || '99'), atraso: a.atraso, texto: '• ' + p.nombre + ' — cita ' + (d <= 0 ? 'hoy' : d === 1 ? 'mañana' : 'en ' + d + ' días') + ', ' + fechaBonita(c.fecha) + (c.hora ? ' a las ' + hora12(c.hora) : '') + (doc ? ' con ' + doc.nombre : '') +
+      (a.atraso ? '\n   ⚠ ATRASADO ' + a.atraso + (a.atraso === 1 ? ' día' : ' días') + ': no se mandó en su día' : '') +
+      (tel ? '\n   Tel. ' + p.telefono + ' · WhatsApp: https://wa.me/' + (tel.length === 8 ? '505' + tel : tel) : '\n   ⚠ No tiene teléfono guardado') });
   }); });
+  return l.sort(function (a, b) { return a.orden < b.orden ? -1 : 1; });
+}
+function avisoRecepcion(props, M, X) {
+  var hoy = hoyMas(0), k = 'recep_' + hoy; if (props.getProperty(k)) return;
+  var l = listaWA(M, X, hoy);
   if (!l.length) { props.setProperty(k, '1'); return; }
-  l.sort();
-  var cuerpo = 'Buenos días.\n\nHoy hay que mandarle el recordatorio de su cita a ' + (l.length === 1 ? 'este paciente' : 'estos ' + l.length + ' pacientes') + ':\n\n' + l.map(function (x) { return x.split('|').slice(1).join('|'); }).join('\n\n') +
-    '\n\nLo más fácil: entrá a ' + APP + ' → Citas → "Recordatorios para mandar hoy" y tocá WhatsApp en cada uno (el mensaje sale ya escrito).';
+  var atr = l.filter(function (x) { return x.atraso; }).length;
+  var cuerpo = 'Buenos días.\n\nHoy hay que mandarle el recordatorio de su cita por WhatsApp a ' + (l.length === 1 ? 'este paciente' : 'estos ' + l.length + ' pacientes') + (atr ? ' (' + atr + ' atrasado' + (atr === 1 ? '' : 's') + ', primero)' : '') + ':\n\n' + l.map(function (x) { return x.texto; }).join('\n\n') +
+    '\n\nLo más fácil: entrá a ' + APP + ' y tocá ⏰ Recordar; en cada paciente tocá WhatsApp (el mensaje sale ya escrito).';
   var rec = Object.keys(M.m).map(function (j) { return M.m[j]; }).filter(function (r) { return r.rol === 'recepcion' && r.activo !== false && !r.eliminado && !r.pendiente; });
   if (!rec.length) rec = Object.keys(M.m).map(function (j) { return M.m[j]; }).filter(function (a) { return a.admin && a.activo !== false && !a.eliminado; });
   var ok = false;
   rec.forEach(function (r) {
     if (correoA(r.correo, '📲 Recordatorios de citas para mandar hoy (' + l.length + ') — Clínica Seniors', 'Hola ' + r.nombre + ',\n\n' + cuerpo)) ok = true;
-    if (smsActivo() && telSMS(r.tel) && enviarSMS(r.tel, 'Clínica Seniors: ' + String(r.nombre).split(' ')[0] + ', hoy hay ' + l.length + (l.length === 1 ? ' paciente para mandarle' : ' pacientes para mandarles') + ' recordatorio de cita por WhatsApp. Abrí el expediente y tocá ⏰ Recordar.').ok) ok = true;
+    if (smsActivo() && telSMS(r.tel) && enviarSMS(r.tel, 'Clínica Seniors: ' + String(r.nombre).split(' ')[0] + ', hoy hay ' + l.length + (l.length === 1 ? ' paciente para mandarle' : ' pacientes para mandarles') + ' recordatorio de cita por WhatsApp' + (atr ? ' (' + atr + ' atrasado' + (atr === 1 ? '' : 's') + ')' : '') + '. Abrí el expediente y tocá ⏰ Recordar.').ok) ok = true;
   });
   if (ok) props.setProperty(k, '1');
+}
+/* Por la tarde: a los administradores, los recordatorios de WhatsApp que tocaban hoy (o antes) y NO se mandaron */
+function supervisionTarde(props, M, X) {
+  var hoy = hoyMas(0), k = 'sup_' + hoy; if (props.getProperty(k)) return;
+  var l = listaWA(M, X, hoy); props.setProperty(k, '1');
+  if (!l.length) return;
+  var cuerpo = 'Estos recordatorios de cita por WhatsApp tocaban hoy (o antes) y todavía NO se han mandado:\n\n' + l.map(function (x) { return x.texto; }).join('\n\n') +
+    '\n\nPara ver quién los tenía a cargo y los que sí se mandaron: ' + APP + ' → ⏰ Recordar → Supervisión.';
+  Object.keys(M.m).forEach(function (j) { var a = M.m[j]; if (!a.admin || a.activo === false || a.eliminado) return;
+    correoA(a.correo, '⛔ Recordatorios NO enviados hoy (' + l.length + ') — Clínica Seniors', 'Hola ' + a.nombre + ',\n\n' + cuerpo);
+    if (smsActivo() && telSMS(a.tel)) enviarSMS(a.tel, 'Clínica Seniors: ' + l.length + ' recordatorio(s) de cita por WhatsApp NO se mandaron hoy. Ver: expediente → ⏰ Recordar → Supervisión.');
+  });
 }
 /* Cada mañana: a cada doctor, un correo con todas sus citas de dentro de 2 días y de mañana */
 function agendaDoctores(props, M, X) {
@@ -352,11 +382,12 @@ function doPost(e) {
 }
 /* si cambió la hora de los avisos, el servidor mueve solo su alarma diaria (nadie tiene que tocar Google) */
 function ajustarHora(props) {
-  if (props.getProperty('trigHora') === String(HORA_AVISOS)) return;
+  if (props.getProperty('trigHora') === HORA_AVISOS + ',' + HORA_SUPERVISION) return;
   try {
     ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'recordatorios') ScriptApp.deleteTrigger(t); });
     ScriptApp.newTrigger('recordatorios').timeBased().atHour(HORA_AVISOS).everyDays(1).inTimezone(ZONA).create();
-    props.setProperty('trigHora', String(HORA_AVISOS));
+    ScriptApp.newTrigger('recordatorios').timeBased().atHour(HORA_SUPERVISION).everyDays(1).inTimezone(ZONA).create();
+    props.setProperty('trigHora', HORA_AVISOS + ',' + HORA_SUPERVISION);
   } catch (e) {}
 }
 function atender(d) {
