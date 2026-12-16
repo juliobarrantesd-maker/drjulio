@@ -41,23 +41,15 @@ function marcarAvisoMano(pid,cid){
   const off= c.fecha===isoMas(7)? 7 : c.fecha===isoMas(1)? 1 : 0; if(!off) return;
   c.avisoMano=Object.assign({}, c.avisoMano||{}, {[off]:new Date().toISOString()}); c.mod=new Date().toISOString(); p.modificado=c.mod;
 }
-function yaAvise(pid,cid){ marcarAvisoMano(pid,cid); saveDB(DB); registrar('Marcó recordatorio enviado', (findCita(pid,cid).p||{}).nombre||''); pintarRecordar(); actualizarCampana(); }
-const _waRec=enviarWhatsApp; enviarWhatsApp=function(pid,cid){ marcarAvisoMano(pid,cid); const r=_waRec.apply(this, arguments); setTimeout(()=>{ pintarRecordar(); actualizarCampana(); },450); return r; };
-const _smsRec=enviarSMS; enviarSMS=function(pid,cid){ marcarAvisoMano(pid,cid); const r=_smsRec.apply(this, arguments); setTimeout(()=>{ pintarRecordar(); actualizarCampana(); },450); return r; };
+function yaAvise(pid,cid){ marcarAvisoMano(pid,cid); saveDB(DB); registrar('Marcó recordatorio enviado', (findCita(pid,cid).p||{}).nombre||''); pintarRecordar(); pintarBotonesHoy(); }
+const _waRec=enviarWhatsApp; enviarWhatsApp=function(pid,cid){ marcarAvisoMano(pid,cid); const r=_waRec.apply(this, arguments); setTimeout(()=>{ pintarRecordar(); pintarBotonesHoy(); },450); return r; };
+const _smsRec=enviarSMS; enviarSMS=function(pid,cid){ marcarAvisoMano(pid,cid); const r=_smsRec.apply(this, arguments); setTimeout(()=>{ pintarRecordar(); pintarBotonesHoy(); },450); return r; };
 const _renderCitasRec=renderCitas; renderCitas=function(){ const r=_renderCitasRec.apply(this, arguments); pintarRecordar(); return r; };
-// 🔔: también cuenta los recordatorios pendientes
-const _icNuevasRec=icNuevas; icNuevas=function(){ return _icNuevasRec() + porRecordar().length; };
-const _pintarAvisosRec=pintarAvisos;
-pintarAvisos=function(){
-  const r=_pintarAvisosRec.apply(this, arguments);
-  const box=$id('listaAvisos'); const l=porRecordar();
-  if(box && veRecordar()) box.insertAdjacentHTML('afterbegin', `<h2>📲 Recordatorios para mandar hoy</h2><div class="sub">Pacientes a los que hay que mandarles el recordatorio de su cita (7 días antes y 1 día antes).</div>${l.map(itemRecordar).join('')||'<div class="muted">No hay recordatorios pendientes hoy. ✓</div>'}<div style="height:14px"></div>`);
-  return r;
-};
+// (los recordatorios tienen su propio botón arriba: ⏰ Recordar; la 🔔 queda para interconsultas)
 const _refrescarRec=refrescarPantalla;
-refrescarPantalla=function(){ const r=_refrescarRec.apply(this, arguments); try{ actualizarCampana(); if($id('view-citas').classList.contains('active')) pintarRecordar(); }catch(e){} return r; };
+refrescarPantalla=function(){ const r=_refrescarRec.apply(this, arguments); try{ if($id('view-citas').classList.contains('active')) pintarRecordar(); pintarBotonesHoy(); }catch(e){} return r; };
 const _empezarRec=empezarSesion;
-empezarSesion=function(){ const r=_empezarRec.apply(this, arguments); setTimeout(()=>{ const n=porRecordar().length; if(n) toast('📲 Hoy hay '+n+' recordatorio(s) de cita para mandar por WhatsApp (en Citas)'); actualizarCampana(); }, 1500); return r; };
+empezarSesion=function(){ const r=_empezarRec.apply(this, arguments); setTimeout(()=>{ const n=porRecordar().length; if(n) toast('⏰ Hoy hay '+n+' recordatorio(s) de cita para mandar: tocá ⏰ Recordar arriba'); pintarBotonesHoy(); }, 1500); return r; };
 (function(){ const st=document.createElement('style');
   st.textContent='.rec-card{border:2px solid #1fa855;background:linear-gradient(180deg,#effaf3,#fff)}.rec-item{border-top:1px solid #dbe7f0;padding:10px 0}.rec-cuando{font-size:12px;font-weight:700;background:#e6f0fb;color:#0d4d8f;border-radius:999px;padding:2px 9px}.rec-man{background:#fff1da;color:#8a5a00}';
   document.head.appendChild(st); })();
@@ -70,3 +62,56 @@ textoRecordatorio=function(p,c){
   return 'Hola '+nombre+', le saludamos de la Clínica Seniors. Le recordamos su cita '+cuando+', a las '+(c.hora?horaBonita(c.hora):'(hora por confirmar)')+
     (m? ', con '+m.nombre : '')+'. Ubicación: https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Seniors+Nicaragua . Por favor confírmenos si asistirá. ¡Gracias!';
 };
+
+/* ================= BOTONES DE ARRIBA: 📋 Hoy (todos) y ⏰ Recordar (recepción) ================= */
+function citasDeHoy(){
+  const hoy=hoyLocal(), l=[];
+  (DB.patients||[]).forEach(p=>{ if(p.borrado) return; (p.citas||[]).forEach(c=>{
+    if(c.fecha!==hoy || (c.estado!=='pend' && c.estado!=='hecha')) return;
+    const med=c.medicoId||p.medicoId;
+    if(!esRecep() && med!==YO.id) return;       // cada doctor: solo los suyos
+    l.push({p,c,med});
+  }); });
+  return l.sort((a,b)=>(a.c.hora||'99').localeCompare(b.c.hora||'99'));
+}
+function pintarBotonesHoy(){
+  if(!YO) return;
+  const av=$id('btnAvisos'); if(!av) return;
+  let h=$id('btnHoy');
+  if(!h){ h=document.createElement('button'); h.id='btnHoy'; h.className='salir btn-arriba'; h.onclick=abrirHoy; av.parentNode.insertBefore(h, av); }
+  const n=citasDeHoy().filter(x=>x.c.estado==='pend').length;
+  h.innerHTML='📋<span class="act-txt"> Hoy</span>'+(n?`<span class="campana-n">${n}</span>`:''); h.title='Pacientes de hoy';
+  let r=$id('btnRecordar');
+  if(veRecordar() && esRecep()){
+    if(!r){ r=document.createElement('button'); r.id='btnRecordar'; r.className='salir btn-arriba'; r.onclick=abrirRecordar; av.parentNode.insertBefore(r, h); }
+    const k=porRecordar().length;
+    r.innerHTML='⏰<span class="act-txt"> Recordar</span>'+(k?`<span class="campana-n">${k}</span>`:''); r.classList.toggle('btn-pulso', k>0); r.title='Recordatorios para mandar hoy';
+  } else if(r) r.remove();
+}
+function modalArriba(id, html){
+  let el=$id(id); if(!el){ el=document.createElement('div'); el.id=id; el.className='eq-modal'; el.onclick=e=>{ if(e.target===el) el.classList.add('hidden'); }; document.body.appendChild(el); }
+  el.innerHTML=`<div class="eq-caja" style="max-width:520px"><button type="button" class="eq-x" onclick="$id('${id}').classList.add('hidden')">✕</button>${html}</div>`;
+  el.classList.remove('hidden');
+}
+function abrirHoy(){
+  const l=citasDeHoy(), hoy=hoyLocal();
+  modalArriba('hoyModal', `<h2 style="margin:2px 0 2px">📋 ${esRecep()?'Pacientes de hoy':'Mis pacientes de hoy'}</h2>
+    <div class="sub">${esc(diaSemana(hoy))} ${esc(fechaLarga(hoy))} · ${l.length} ${l.length===1?'cita':'citas'}</div>
+    ${l.map(x=>{ const m=FULL.medicos[x.med];
+      return `<div class="hoy-f${x.c.estado==='hecha'?' hoy-ya':''}" ${!esRecep()?`onclick="$id('hoyModal').classList.add('hidden');abrirDetalle('${x.p.id}')"`:''}>
+        <b class="hoy-h">${x.c.hora?esc(horaBonita(x.c.hora)):'Sin hora'}</b>
+        <span><b>${esc(x.p.nombre)}</b>${esRecep()&&m?`<small>con ${esc(m.nombre)}</small>`:x.c.motivo?`<small>${esc(x.c.motivo)}</small>`:''}</span>
+        ${x.c.estado==='hecha'?'<span class="hoy-ok">✓ vino</span>':''}</div>`; }).join('') || '<div class="muted" style="padding:10px 0">No hay citas para hoy.</div>'}`);
+}
+function abrirRecordar(){
+  const l=porRecordar();
+  modalArriba('recModal', `<h2 style="margin:2px 0 2px">⏰ Recordatorios para mandar hoy</h2>
+    <div class="sub">Tocá <b>WhatsApp</b>: el mensaje sale escrito, solo le das enviar.</div>
+    ${l.map(itemRecordar).join('') || '<div class="muted" style="padding:10px 0">No hay recordatorios pendientes hoy. ✓</div>'}`);
+}
+const _waRec2=enviarWhatsApp; enviarWhatsApp=function(){ const r=_waRec2.apply(this, arguments); setTimeout(()=>{ if($id('recModal') && !$id('recModal').classList.contains('hidden')) abrirRecordar(); },500); return r; };
+const _yaAviseRec=yaAvise; yaAvise=function(){ const r=_yaAviseRec.apply(this, arguments); if($id('recModal') && !$id('recModal').classList.contains('hidden')) abrirRecordar(); return r; };
+const _empezarHoy=empezarSesion; empezarSesion=function(){ const r=_empezarHoy.apply(this, arguments); setTimeout(pintarBotonesHoy, 300); return r; };
+(function(){ const st=document.createElement('style');
+  st.textContent='.btn-arriba{position:relative;white-space:nowrap}.btn-arriba .campana-n{margin-left:4px}.btn-pulso{animation:pulsoRec 1.6s infinite}@keyframes pulsoRec{0%{box-shadow:0 0 0 0 rgba(255,90,90,.7)}70%{box-shadow:0 0 0 9px rgba(255,90,90,0)}100%{box-shadow:0 0 0 0 rgba(255,90,90,0)}}@media(max-width:600px){.btn-arriba .act-txt{display:none}}@media(max-width:480px){.topbar .salir,.topbar .btn-act-arriba{padding:4px 6px!important;margin-left:3px!important;font-size:12px!important}.topbar .btn-perfil{margin-left:3px!important;padding:2px 7px 2px 2px!important;gap:3px!important;font-size:11px!important}.topbar .btn-perfil .av-mini{width:24px!important;height:24px!important}.topbar .logo img{height:24px!important}.topbar{padding-left:6px!important;padding-right:6px!important}}.hoy-f{display:flex;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid #eef1f5;cursor:pointer;font-family:"Helvetica Neue",Arial,sans-serif}.hoy-f small{display:block;color:#667;font-size:12.5px}.hoy-h{min-width:78px;color:#0d4d8f}.hoy-ya{opacity:.55}.hoy-ok{margin-left:auto;font-size:12px;color:#1f9d55;font-weight:700}';
+  document.head.appendChild(st); })();
