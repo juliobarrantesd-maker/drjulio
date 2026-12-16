@@ -555,8 +555,9 @@ VISTAS = '''
   <!-- ===== VISTA: ACTIVIDAD (administrador) ===== -->
   <div class="view" id="view-actividad">
     <div class="card">
-      <h2>¿Qué está haciendo cada médico?</h2>
-      <div class="sub">Pacientes, consultas y la última vez que entró cada uno. Tocá un médico para ver sus pacientes.</div>
+      <h2>👁️ Supervisión del equipo</h2>
+      <div class="sub">Doctores, licenciados y recepción: lo que hicieron, la última vez que entraron y lo que tienen <b>pendiente</b> (en rojo). Tocá un doctor para ver sus pacientes.</div>
+      <div id="supResumen"></div>
       <div class="res-wrap" id="resumenMedicos"></div>
     </div>
     <div class="card">

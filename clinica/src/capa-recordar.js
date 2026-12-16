@@ -148,3 +148,45 @@ const _empezarHoy=empezarSesion; empezarSesion=function(){ const r=_empezarHoy.a
 (function(){ const st=document.createElement('style');
   st.textContent='.btn-arriba{position:relative;white-space:nowrap}.btn-arriba .campana-n{margin-left:4px}.btn-pulso{animation:pulsoRec 1.6s infinite}@keyframes pulsoRec{0%{box-shadow:0 0 0 0 rgba(255,90,90,.7)}70%{box-shadow:0 0 0 9px rgba(255,90,90,0)}100%{box-shadow:0 0 0 0 rgba(255,90,90,0)}}@media(max-width:600px){.btn-arriba .act-txt{display:none}}@media(max-width:480px){.topbar .salir,.topbar .btn-act-arriba{padding:4px 6px!important;margin-left:3px!important;font-size:12px!important}.topbar .btn-perfil{margin-left:3px!important;padding:2px 7px 2px 2px!important;gap:3px!important;font-size:11px!important}.topbar .btn-perfil .av-mini{width:24px!important;height:24px!important}.topbar .logo img{height:24px!important}.topbar{padding-left:6px!important;padding-right:6px!important}}.sup-t{margin:18px 0 6px;font-size:16px}.sup-res{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;margin-bottom:6px}.sup-sub{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#667;margin:10px 0 2px}.sup-f{display:flex;gap:10px;padding:8px 0;border-top:1px solid #eef1f5;font-family:"Helvetica Neue",Arial,sans-serif;font-size:13.5px}.sup-f small{display:block;color:#667;font-size:12px}.sup-no .sup-e{color:#c0392b;font-weight:800}.sup-ok .sup-e{color:#1f7a45}.hoy-f{display:flex;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid #eef1f5;cursor:pointer;font-family:"Helvetica Neue",Arial,sans-serif}.hoy-f small{display:block;color:#667;font-size:12.5px}.hoy-h{min-width:78px;color:#0d4d8f}.hoy-ya{opacity:.55}.hoy-ok{margin-left:auto;font-size:12px;color:#1f9d55;font-weight:700}';
   document.head.appendChild(st); })();
+
+/* ================= SUPERVISIÓN DE TODO EL EQUIPO (administradores, en Actividad) ================= */
+function pendientesDe(m){
+  const hoy=hoyLocal(), lim=new Date(); lim.setDate(lim.getDate()-30); const desde=isoLocal(lim);
+  const vivos=(DB.patients||[]).filter(p=>!p.borrado), al=[], ok=[];
+  if(m.rol==='recepcion'){
+    const noEnv=supervision().noEnv.filter(x=>x.dia<hoy).length;
+    if(noEnv) al.push(noEnv+' recordatorio(s) de WhatsApp sin enviar (últimos 14 días)');
+    const web=(FULL.pedidosWeb||[]).length; if(web) al.push(web+' pedido(s) de cita de la página web sin atender');
+    try{ const ia=icPorAgendar().length; if(ia) al.push(ia+' interconsulta(s) por agendar'); }catch(e){}
+    return {al, ok};
+  }
+  let hoyT=0, hoyV=0, sinCerrar=0;
+  vivos.forEach(p=>(p.citas||[]).forEach(c=>{
+    if((c.medicoId||p.medicoId)!==m.id || c.estado==='borrar') return;
+    if(c.fecha===hoy){ hoyT++; if(c.estado==='hecha') hoyV++; }
+    if(c.fecha<hoy && c.fecha>=desde && c.estado==='pend') sinCerrar++;
+  }));
+  if(hoyT) ok.push('Hoy: '+hoyV+' de '+hoyT+' cita(s) atendidas');
+  if(sinCerrar) al.push(sinCerrar+' cita(s) pasadas sin marcar si el paciente vino');
+  let icP=0; try{ icP=icTodas().filter(x=>x.ic.para===m.id && (x.ic.estado==='pendiente'||x.ic.estado==='aceptada')).length; }catch(e){}
+  if(icP) al.push(icP+' interconsulta(s) sin responder');
+  if(m.claveTemp) al.push(tempVencida(m)? 'su acceso temporal venció sin entrar' : 'todavía no ha entrado (acceso temporal)');
+  return {al, ok};
+}
+const _pintarResumenSup=pintarResumen;
+pintarResumen=function(){
+  const r=_pintarResumenSup.apply(this, arguments);
+  const cards=[...document.querySelectorAll('#resumenMedicos .res-card')], meds=medicosLista();
+  let total=0, conPend=0;
+  meds.forEach((m,i)=>{ const card=cards[i]; if(!card) return; const s=pendientesDe(m); total+=s.al.length; if(s.al.length) conPend++;
+    card.insertAdjacentHTML('beforeend', (s.ok.length? `<div class="res-ok">${s.ok.map(esc).join('<br>')}</div>`:'') +
+      (s.al.length? `<div class="res-al">${s.al.map(x=>'⚠️ '+esc(x)).join('<br>')}</div>` : `<div class="res-ok">✅ Nada pendiente</div>`));
+    if(s.al.length) card.classList.add('res-pend');
+  });
+  const box=$id('supResumen');
+  if(box) box.innerHTML = conPend? `<div class="alert alert-warn" style="font-size:13px;margin:6px 0 10px">⚠️ <b>${conPend}</b> persona(s) del equipo tienen cosas pendientes. Están marcadas en rojo abajo.</div>` : `<div class="alert alert-info" style="font-size:13px;margin:6px 0 10px">✅ Todo el equipo está al día.</div>`;
+  return r;
+};
+(function(){ const st=document.createElement('style');
+  st.textContent='.res-al{margin-top:8px;font-size:12.5px;color:#b42318;font-weight:700;line-height:1.5}.res-ok{margin-top:6px;font-size:12.5px;color:#1f7a45;line-height:1.5}.res-pend{border-color:#e5a3a3!important;box-shadow:inset 4px 0 0 #d23c3c}';
+  document.head.appendChild(st); })();
