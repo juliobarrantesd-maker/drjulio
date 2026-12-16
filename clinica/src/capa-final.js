@@ -187,8 +187,8 @@ setInterval(()=>{ if(YO && !RECORDAR && Date.now()-ultimaAct > MINUTOS_BLOQUEO*6
 /* ---------- primera vez: crear al administrador ---------- */
 async function crearAdmin(){
   const nombre=$id('i_nombre').value.trim(), pin=$id('i_pin').value.trim();
-  const usuario=norm($id('i_usuario').value.trim()).replace(/\s+/g,'');
   const correo=$id('i_correo').value.trim().toLowerCase();
+  const usuario=norm($id('i_usuario').value.trim()||correo.split('@')[0]).replace(/[^a-z0-9]/g,'');
   if(!nombre) return alert('Escribí el nombre.');
   if(!correoValido(correo)) return alert('Escribí tu correo (con ese correo entrás y recuperás la contraseña).');
   if(!usuario) return alert('Escribí un usuario.');

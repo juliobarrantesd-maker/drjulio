@@ -240,14 +240,14 @@ LOGIN = '''<body class="sin-sesion">
     <div id="lgInicio" class="hidden">
       <div class="sub">Primero creamos al <b>médico administrador</b>: el que agrega a los demás doctores y ve lo que hace cada uno.</div>
       <label>Nombre como sale en el expediente</label>
-      <input id="i_nombre" value="Dr. Julio Barrantes">
+      <input id="i_nombre" value="" placeholder="Nombre del administrador">
       <div class="row2">
         <div><label>Especialidad</label><input id="i_esp" value="Diabetología"></div>
         <div><label>Código MINSA (opcional)</label><input id="i_cod"></div>
       </div>
       <label>Tu correo (con este entrás y recuperás la contraseña)</label>
       <input id="i_correo" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="tucorreo@gmail.com">
-      <input id="i_usuario" type="hidden" value="julio">
+      <input id="i_usuario" type="hidden" value="">
       <div class="row2">
         <div><label>Contraseña (mínimo 4)</label><input id="i_pin" type="password" autocomplete="new-password"></div>
         <div><label>Repetir contraseña</label><input id="i_pin2" type="password" autocomplete="new-password"></div>

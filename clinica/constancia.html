@@ -319,7 +319,7 @@ const TIPOS = {
       <label>Próxima cita (opcional)</label>
       <input id="e_proxima" type="date">`,
     cuerpo:(d)=>{
-      let t=`${d.nombre}${d.ident}, de ${d.edadSexo}, asistió a consulta médica en este consultorio`;
+      let t=`${d.nombre}${d.ident}, de ${d.edadSexo}, asistió a consulta médica en la Clínica Seniors`;
       t+=d.e_fatencion?` el día ${fmtFechaLarga(d.e_fatencion)}`:'';
       t+=d.e_hora?`, a las ${d.e_hora}`:'';
       t+=d.e_motivo?`, por motivo de ${d.e_motivo.replace(/\.$/,'')}.`:'.';
