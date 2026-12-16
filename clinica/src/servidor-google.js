@@ -106,12 +106,15 @@ function avisoRecepcion(props, M, X) {
   var rec = Object.keys(M.m).map(function (j) { return M.m[j]; }).filter(function (r) { return r.rol === 'recepcion' && r.activo !== false && !r.eliminado && !r.pendiente; });
   if (!rec.length) rec = Object.keys(M.m).map(function (j) { return M.m[j]; }).filter(function (a) { return a.admin && a.activo !== false && !a.eliminado; });
   var ok = false;
-  rec.forEach(function (r) { if (correoA(r.correo, '📲 Recordatorios de citas para mandar hoy (' + l.length + ') — Clínica Seniors', 'Hola ' + r.nombre + ',\n\n' + cuerpo)) ok = true; });
+  rec.forEach(function (r) {
+    if (correoA(r.correo, '📲 Recordatorios de citas para mandar hoy (' + l.length + ') — Clínica Seniors', 'Hola ' + r.nombre + ',\n\n' + cuerpo)) ok = true;
+    if (smsActivo() && telSMS(r.tel) && enviarSMS(r.tel, 'Clínica Seniors: ' + String(r.nombre).split(' ')[0] + ', hoy hay ' + l.length + (l.length === 1 ? ' paciente para mandarle' : ' pacientes para mandarles') + ' recordatorio de cita por WhatsApp. Abrí el expediente y tocá ⏰ Recordar.').ok) ok = true;
+  });
   if (ok) props.setProperty(k, '1');
 }
 /* Cada mañana: a cada doctor, un correo con todas sus citas de dentro de 2 días y de mañana */
 function agendaDoctores(props, M, X) {
-  [[2, 'pasado mañana'], [1, 'mañana']].forEach(function (d) {
+  [[2, 'pasado mañana'], [1, 'mañana'], [0, 'hoy']].forEach(function (d) {
     var fecha = hoyMas(d[0]), porDoc = {};
     X.lista.forEach(function (p) {
       if (p.borrado) return;
@@ -127,7 +130,12 @@ function agendaDoctores(props, M, X) {
       var l = porDoc[id].sort(function (a, b) { return (a.hora || '99') < (b.hora || '99') ? -1 : 1; });
       var lineas = l.map(function (x, i) { return (i + 1) + '. ' + (x.hora ? hora12(x.hora) : 'Sin hora') + ' — ' + x.nombre + (x.exp ? ' (Exp. ' + x.exp + ')' : '') + (x.motivo ? '\n   Motivo: ' + x.motivo : ''); }).join('\n');
       var n = l.length, cuantas = n === 1 ? 'una cita' : n + ' citas';
-      if (correoA(m.correo, '📅 ' + (d[0] === 1 ? 'Mañana' : 'Pasado mañana') + ' tenés ' + cuantas + ' — Clínica Seniors',
+      // hoy: además un SMS al doctor con la lista del día
+      if (d[0] === 0 && smsActivo() && telSMS(m.tel) && !props.getProperty('agsms_' + id + '_' + fecha)) {
+        var cortas = l.slice(0, 8).map(function (x) { return (x.hora ? hora12(x.hora).replace(/ ?a\. m\./, 'am').replace(/ ?p\. m\./, 'pm') : 's/h') + ' ' + String(x.nombre).split(' ').slice(0, 2).join(' '); }).join('; ');
+        if (enviarSMS(m.tel, 'Clínica Seniors: ' + m.nombre + ', hoy tiene ' + cuantas + ': ' + cortas + (l.length > 8 ? '; y ' + (l.length - 8) + ' más' : '') + '.').ok) props.setProperty('agsms_' + id + '_' + fecha, '1');
+      }
+      if (correoA(m.correo, '📅 ' + (d[0] === 0 ? 'Hoy' : d[0] === 1 ? 'Mañana' : 'Pasado mañana') + ' tenés ' + cuantas + ' — Clínica Seniors',
         'Hola ' + m.nombre + ',\n\nTe recordamos que ' + d[1] + ', ' + fechaBonita(fecha) + ', tenés ' + cuantas + ' en la Clínica Seniors:\n\n' + lineas + '\n\nPara ver los detalles entrá a ' + APP + ' → Citas.'))
         props.setProperty(k, '1');
     });
