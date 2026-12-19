@@ -222,17 +222,44 @@ let toastT=null;
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms||2600)}
 function busy(on){$('#busy').hidden=!on}
 
+/* Las Biblias se guardan en el teléfono (caché propio, que no se borra al mejorar la app),
+   así después abren SIN internet. */
+const BCACHE='mibiblia-biblias';
+const verUrl=v=>'data/'+v.toLowerCase()+'.json';
+async function openBC(){try{return await caches.open(BCACHE)}catch(e){return null}}
 async function loadVer(v){
-  const r=await fetch('data/'+v+'.json');
-  if(!r.ok)throw new Error('http '+r.status);
+  const url=verUrl(v),c=await openBC();
+  let r=null;
+  if(c){try{r=await c.match(url)}catch(e){}}
+  if(!r){
+    r=await fetch(url);
+    if(!r.ok)throw new Error('http '+r.status);
+    if(c){try{await c.put(url,r.clone())}catch(e){}}
+  }
   DATA[v]=await r.json();
+}
+/* baja en silencio las versiones que se usan, para tenerlas listas sin internet */
+async function guardarVersiones(list){
+  const c=await openBC();if(!c)return;
+  for(const v of list){
+    try{
+      const url=verUrl(v);
+      if(await c.match(url))continue;
+      const r=await fetch(url);
+      if(r.ok)await c.put(url,r);
+    }catch(e){}
+  }
 }
 async function ensure(list){
   const need=list.filter(v=>!DATA[v]);
   if(!need.length)return true;
   busy(true);
   try{await Promise.all(need.map(loadVer));return true}
-  catch(e){toast('No se pudo abrir. Revisá que tengas internet.');return false}
+  catch(e){
+    toast(navigator.onLine===false
+      ?'Esta versión todavía no está guardada en el teléfono. Abrila una vez con internet y después ya funciona sin internet.'
+      :'No se pudo abrir la Biblia. Intentá de nuevo.',5000);
+    return false}
   finally{busy(false)}
 }
 const verses=(ver,b,c)=>((DATA[ver]&&DATA[ver][b])||[])[c-1]||[];
@@ -818,6 +845,8 @@ applyLook();
 try{history.replaceState({V:{name:'home'}},'')}catch(e){}
 render();
 if(S.mark)ensure([S.ver]);   // deja lista la versión para continuar rápido
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}   // que el teléfono no borre lo guardado
+window.addEventListener('load',()=>setTimeout(()=>guardarVersiones([S.ver,...S.cmp]),1500));
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 }
