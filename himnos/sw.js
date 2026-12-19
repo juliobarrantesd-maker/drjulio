@@ -1,7 +1,7 @@
 // sw.js — red primero (para no quedarse con versiones viejas), con caché de
 // respaldo para que la app siga funcionando 100% offline sin conexión.
 
-const CACHE_NAME = 'himnario-cache-v2';
+const CACHE_NAME = 'himnario-cache-v3';
 const ARCHIVOS_PRECACHE = [
   './',
   './index.html',
