@@ -45,7 +45,7 @@ header h1{font-size:19px;margin:0;white-space:nowrap;display:flex;align-items:ce
 header h1 img{width:28px;height:28px;border-radius:7px}
 #q{flex:1;max-width:420px;margin-left:auto}
 #btnInstrucciones{order:3}
-@media(max-width:600px){header{flex-wrap:wrap}#btnInstrucciones{order:2;margin-left:auto}#q{order:3;flex-basis:100%;max-width:none;margin-left:0}}
+@media(max-width:600px){header{flex-wrap:wrap}#btnInstrucciones{order:2;margin-left:auto}#btnActualizarArriba{order:4;height:40px;padding:0 11px;margin-left:-2px}#q{order:3;flex-basis:calc(100% - 58px);max-width:none;margin-left:0}}
 main{padding:14px 16px calc(var(--nav-h) + var(--mini-h) + 24px + env(safe-area-inset-bottom,0px));max-width:1200px;margin:0 auto}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border-top:1px solid var(--line)}
 nav.tabs button{border:0;background:transparent;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;color:var(--mut);padding:4px 0}
@@ -1175,6 +1175,6 @@ async function wipeLib(){
   </ul>
 </template>
 <script src="../shared/instrucciones.js" data-en="#mmHdr"></script>
-<script src="../shared/actualizar.js" data-cache="mi-multimedia-" data-en="#updMM"></script>
+<script src="../shared/actualizar.js" data-cache="mi-multimedia-" data-arriba="#mmHdr" data-arriba-corto="1" data-guardada="1"></script>
 </body>
 </html>
