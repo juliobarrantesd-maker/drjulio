@@ -52,6 +52,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .fs{display:flex;gap:6px;flex:none}
 .fs button{width:52px;height:48px;border-radius:14px;background:linear-gradient(#ffffff,#dff1fc);color:#14507f;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;gap:1px;box-shadow:0 2px 0 rgba(0,0,0,.3)}
 .fs button:disabled{opacity:.35}
+.fs button.act-bib{width:auto;min-width:52px;padding:0 12px;font-size:15px;white-space:nowrap}
 .fs .s{font-size:16px}.fs .l{font-size:26px}
 
 main{padding:16px 14px calc(30px + var(--sab));max-width:760px;margin:0 auto}
@@ -887,6 +888,6 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   </ul>
 </template>
 <script src="../shared/instrucciones.js" data-en="ninguno"></script>
-<script src="../shared/actualizar.js"></script>
+<script src="../shared/actualizar.js" data-cache="mibiblia-v" data-arriba="#top .fs" data-arriba-clase="act-bib" data-arriba-corto="1"></script>
 </body>
 </html>
