@@ -680,7 +680,8 @@ var TOOLS=[
       note:'Una HbA1c en meta con hipoglucemias es sobretratamiento, no buen control. Metas de la ADA; en adulto mayor sano la HbA1c va entre 7.0 y 7.5%. En adultos mayores complejos se prioriza evitar hipoglucemias.'});
   }},
 
- {id:'tir',g:G2,name:'Tiempo en rango (sensor)',desc:'Metas del sensor continuo: tiempo en rango, hipoglucemias y variabilidad',kw:'tiempo en rango tir cgm sensor monitoreo continuo libre dexcom gmi hipoglucemia variabilidad time in range',
+ {id:'tir',g:G2,name:'Sensor de glucosa: tiempo en rango',desc:'Solo si el paciente usa sensor (FreeStyle Libre, Dexcom). Copie los porcentajes del reporte y le dice si está en meta',
+  que:'<b>¿Qué es?</b> El sensor mide la glucosa todo el día. El tiempo en rango es el porcentaje del día que pasó entre 70 y 180 mg/dL. Ejemplo: 70% son unas 17 horas de las 24. Si el paciente solo se pincha el dedo, use Control glucémico. Solo la primera casilla es obligatoria.',kw:'tiempo en rango tir cgm sensor monitoreo continuo libre dexcom gmi hipoglucemia variabilidad time in range',
   defaults:{perfil:'g',tir:'',tbr:'',tbr2:'',tar:'',tar2:'',act:'',gp:'',cv:''},
   fields:function(){return [
     {k:'perfil',l:'Paciente',t:'sel',wide:1,o:[['g','Adulto en general'],['s','Adulto mayor sano'],['c','Adulto mayor con varias enfermedades, o de alto riesgo']]},
@@ -705,7 +706,7 @@ var TOOLS=[
     if(act>=0){rows.push(['Sensor activo (meta 70% o más de 14 días)',f(act)+'%: '+ok(act>=70)]);if(act<70)warn.push('Con el sensor activo menos del 70% del tiempo, las métricas no son confiables.')}
     var big=f(tir),title,que;
     if(badHypo){title='Primero corrija las hipoglucemias';que='Reduzca o modifique el tratamiento hasta cumplir la meta de hipoglucemia. Revise nocturnas, las de después de comer, y las dosis de insulina o de sulfonilurea'}
-    else if(!okTir){title='Hipoglucemias en meta, pero poco tiempo en rango';que='Revise las glucosas en ayunas y los picos después de comer, y ajuste el tratamiento (ver "Insulina: ajustar con las glucemias" o la escalera)'}
+    else if(!okTir){title='Hipoglucemias en meta, pero poco tiempo en rango';que='Revise las glucosas en ayunas y los picos después de comer, y ajuste el tratamiento (vea la calculadora de Insulina o la Escalera de tratamiento)'}
     else{title='En meta';que='Siga con el tratamiento y repita la lectura del sensor en 3 meses'}
     if(act>=0&&act<70){title='Datos insuficientes: el sensor se usó menos del 70% del tiempo';que='Repita la lectura con 14 días de buen uso antes de decidir cambios'}
     rows.push(['Qué hacer',que]);
@@ -758,7 +759,7 @@ var TOOLS=[
     return R(gmi.toFixed(1),'% GMI','Indicador de manejo de glucosa',rows,{note:'GMI = 3.31 + 0.02392 × glucosa promedio. Puede diferir de la HbA1c de laboratorio.'});
   }},
 
- {id:'tyg',g:G2,name:'Índice TyG',desc:'Resistencia a la insulina con glucosa y triglicéridos',kw:'tyg resistencia insulina triglicerido glucosa',
+ {id:'tyg',g:G2,name:'Resistencia a la insulina (índice TyG)',desc:'Tamizaje con glucosa y triglicéridos en ayunas. No es para calcular dosis de insulina',kw:'tyg resistencia insulina triglicerido glucosa',
   defaults:{glu:'',tg:''},
   fields:function(){return [{k:'glu',l:'Glucosa en ayunas',u:'mg/dL',t:'num'},{k:'tg',l:'Triglicéridos en ayunas',u:'mg/dL',t:'num'}]},
   calc:function(v){
@@ -2436,7 +2437,7 @@ TOOLS.push({id:'insini',g:'_oculto',name:'Cuándo iniciar insulina',desc:'',
 var INS_MODES=[['ini','Cuándo iniciar insulina'],['ins','Dosis y receta'],['instit','Ajustar con las glucemias'],['inskin','A qué hora actúa y qué ajustar'],['marcas','Tipos y marcas']];
 var INS_SUB=function(m){return TOOLS.filter(function(x){return x.id==={ini:'insini',ins:'ins',instit:'instit',inskin:'inskin',marcas:'insmarcas'}[m]})[0]};
 var INS_SAVE={};
-TOOLS.push({id:'insulina',g:G2,name:'Insulina',desc:'Cuándo iniciar, dosis y receta, ajustar con las glucemias, a qué hora actúa y marcas',
+TOOLS.push({id:'insulina',g:G2,name:'Insulina: iniciar, dosis y ajuste',desc:'Todo lo de insulina en un solo lugar: cuándo iniciar, dosis y receta, ajustar, a qué hora actúa y marcas',
   kw:'insulina iniciar empezar basal rapida nph regular premezcla glargina dosis receta ajustar titular marcas tipos vida media cuando iniciar viene de orales metformina sulfonilurea',
   defaults:{_m:'ini'},
   onchange:function(k,v){
@@ -2493,7 +2494,9 @@ var HIPO=B('Si hubo una baja de azúcar (menos de 70): NUNCA es normal',[
   };
 });
 var GROUPS=[G9,G10,G2,G1,G3,G4,G5,G6,G7,G8];
-var S={},cur=null;
+/* orden dentro de Diabetes: primero tratamiento, luego control, al final tamizaje y laboratorio */
+var ORDEN=['insulina','escalera','inercia','gluc','a1c','tir','pie','findrisc','tyg','ldl','fib4'];
+var S={},cur=null,enLista=false,listaY=0,listaQ='';
 
 /* ---------- vistas ---------- */
 function home(){
@@ -2503,7 +2506,7 @@ function home(){
     '<div id="lists">';
   GROUPS.forEach(function(g){
     h+='<section class="grp"><h2 class="group">'+g+'</h2><div class="list">';
-    TOOLS.filter(function(t){return t.g===g}).forEach(function(t){
+    TOOLS.filter(function(t){return t.g===g}).sort(function(a,b){return ORDEN.indexOf(a.id)-ORDEN.indexOf(b.id)}).forEach(function(t){
       h+='<a href="#'+t.id+'" data-s="'+norm(t.name+' '+t.desc+' '+(t.kw||''))+'"><span><b>'+t.name+'</b><small>'+t.desc+'</small></span></a>';
     });
     h+='</div></section>';
@@ -2531,7 +2534,7 @@ function openTool(t){
   cur=t;
   S[t.id]=S[t.id]||Object.assign({},t.defaults||{});
   app.innerHTML='<a class="back" href="#home">Todas las calculadoras</a><h1>'+t.name+'</h1><p class="lead">'+t.desc+'</p>'+
-    '<div id="form"></div><div id="res" aria-live="polite"></div>'+(t.foot?'<p class="foot">'+t.foot+'</p>':'');
+    (t.que?'<p class="note">'+t.que+'</p>':'')+'<div id="form"></div><div id="res" aria-live="polite"></div>'+(t.foot?'<p class="foot">'+t.foot+'</p>':'');
   if(t.custom){t.custom($('#form'));return}
   buildForm(t);update(t);
 }
@@ -2678,9 +2681,15 @@ app.addEventListener('click',function(e){
 function route(){
   var id=location.hash.slice(1);
   var t=TOOLS.filter(function(x){return x.id===id})[0];
-  if(t)openTool(t);else home();
-  window.scrollTo(0,0);
+  /* al salir de la lista se guarda dónde iba y qué buscaba, para volver al mismo lugar */
+  if(enLista){listaY=window.pageYOffset;var q=$('#q');listaQ=q?q.value:''}
+  enLista=!t;
+  if(t){openTool(t);window.scrollTo(0,0);return}
+  home();
+  if(listaQ){$('#q').value=listaQ;filterHome(listaQ)}
+  window.scrollTo(0,listaY);
 }
+if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('hashchange',route);
 route();
 })();
