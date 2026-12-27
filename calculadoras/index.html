@@ -201,8 +201,9 @@ var FIND=[
   {k:'fam',l:'Familiares con diabetes',t:'sel',wide:1,o:[['0','No (0)'],['3','Abuelos, tíos o primos (+3)'],['5','Padres, hermanos o hijos (+5)']]}];
 
 var PIE=[
+  yn('act','Hoy tiene úlcera abierta, infección, gangrena, o el pie rojo, caliente e hinchado'),
   yn('lops','Pérdida de la sensibilidad protectora (monofilamento de 10 g)'),
-  yn('pad','Enfermedad arterial periférica (pulsos ausentes, claudicación o ITB menor de 0.9)'),
+  yn('pad','Enfermedad arterial periférica (pulsos ausentes, claudicación o ITB de 0.90 o menos)'),
   yn('def','Deformidad del pie (dedos en garra, hallux valgus, pie de Charcot)'),
   yn('ulc','Úlcera previa en el pie'),
   yn('amp','Amputación previa'),
@@ -678,7 +679,7 @@ var TOOLS=[
     else if(a>=3&&a<6&&rg&&met===tot)title='En meta, pero posible sobretratamiento';
     else title=met===tot?'Control dentro de metas':met===0?'Fuera de metas':'Control parcial';
     return R(met+' de '+tot,'metas cumplidas',title,rows,{warn:warn,
-      note:'Una HbA1c en meta con hipoglucemias es sobretratamiento, no buen control. Metas de la ADA; en adulto mayor sano la HbA1c va entre 7.0 y 7.5%. En adultos mayores complejos se prioriza evitar hipoglucemias.'});
+      note:'Una HbA1c en meta con hipoglucemias es sobretratamiento, no buen control. Metas de la ADA 2027. En un adulto sano con poco riesgo de bajas puede buscarse menos de 6.5%; en adulto mayor sano la HbA1c va entre 7.0 y 7.5%. En adultos mayores complejos se prioriza evitar hipoglucemias.'});
   }},
 
  {id:'tir',g:G2,name:'Sensor de glucosa: tiempo en rango',desc:'Solo si el paciente usa sensor (FreeStyle Libre, Dexcom). Copie los porcentajes del reporte y le dice si está en meta',
@@ -732,8 +733,9 @@ var TOOLS=[
     var nom=['Muy bajo','Bajo','Moderado','Alto'][c];
     var fr=['Una vez al año','Cada 6 a 12 meses','Cada 3 a 6 meses','Cada 1 a 3 meses'][c];
     var me=['Educación sobre el cuidado de los pies','Educación y calzado adecuado','Educación, calzado especial y valoración vascular u ortopédica','Calzado terapéutico y seguimiento por equipo de pie diabético'][c];
+    if(+v.act)return R('Refiera ya','','Pie diabético activo: no es para control de rutina',[['Úlcera, infección profunda, gangrena o isquemia','Referencia urgente a hospital o equipo de pie diabético'],['Pie rojo, caliente e hinchado','Piense en Charcot agudo: inmovilice, quite la carga del pie y refiera pronto'],['Después de resolverlo','Categoría 3: revisión cada 1 a 3 meses']],{note:'Según ADA 2027. La categoría de riesgo es para pies sin lesión activa.'});
     return R(String(c),'categoría IWGDF','Riesgo '+nom.toLowerCase(),[['Revisión de los pies',fr],['Medidas',me]],
-      {note:'Estratificación IWGDF 2023. Examine cada visita la piel, uñas, deformidades, sensibilidad con monofilamento y pulsos.'});
+      {note:'Categorías IWGDF, las mismas que usa la ADA 2027. La sensibilidad se prueba con monofilamento de 10 g y al menos otra prueba: vibración con diapasón de 128 Hz, pinchazo, temperatura o reflejo aquíleo. Examine piel, uñas, deformidades y pulsos.'});
   }},
 
  {id:'a1c',g:G2,name:'HbA1c y glucosa promedio',desc:'Glucosa promedio estimada, mmol/mol, categoría y GMI',kw:'hba1c hemoglobina glucosilada eag gmi diabetes glucosa promedio',
@@ -752,6 +754,7 @@ var TOOLS=[
       rows.push(['Glucosa promedio estimada en mmol/L',(eag/18.016).toFixed(1)+' mmol/L']);
       if(haveG){rows.push(['GMI (sensor)',gmi.toFixed(1)+'%']);rows.push(['Diferencia HbA1c y GMI',(a-gmi>=0?'+':'')+(a-gmi).toFixed(1)+' puntos'])}
       rows.push(['Meta general en adultos','menos de 7%']);
+      rows.push(['Meta más estricta (sano y con poco riesgo de bajas)','menos de 6.5%']);
       rows.push(['Meta flexible (comorbilidad o hipoglucemias)','menos de 8%']);
       return R(String(Math.round(eag)),'mg/dL promedio',cat,rows,{
         note:'La fórmula da un promedio poblacional. La HbA1c puede no reflejar la glucemia real con anemia, hemoglobinopatías, embarazo, ERC avanzada o transfusión reciente. Con 6.5% o más y sin hiperglucemia clara, confirme con una segunda prueba.'});
@@ -773,8 +776,9 @@ var TOOLS=[
   }},
 
  {id:'ldl',g:G2,name:'Perfil de lípidos (LDL)',desc:'LDL por Friedewald y Sampson, no HDL, VLDL',kw:'ldl colesterol friedewald sampson no hdl trigliceridos lipidos',
-  defaults:{ct:'',hdl:'',tg:''},
-  fields:function(){return [{k:'ct',l:'Colesterol total',u:'mg/dL',t:'num'},{k:'hdl',l:'HDL',u:'mg/dL',t:'num'},{k:'tg',l:'Triglicéridos',u:'mg/dL',t:'num',wide:1}]},
+  defaults:{ct:'',hdl:'',tg:'',dm:'n'},
+  fields:function(){return [{k:'ct',l:'Colesterol total',u:'mg/dL',t:'num'},{k:'hdl',l:'HDL',u:'mg/dL',t:'num'},{k:'tg',l:'Triglicéridos',u:'mg/dL',t:'num',wide:1},
+    {k:'dm',l:'Diabetes: para ver la meta de LDL',t:'sel',wide:1,o:[['n','No tiene diabetes'],['b','Diabetes, 40 a 75 años, sin otros factores de riesgo'],['a','Diabetes, 40 a 75 años, con otro factor de riesgo o PREVENT de 10% o más'],['e','Diabetes con infarto, ACV o enfermedad arterial'],['j','Diabetes, menor de 40 o mayor de 75 años']]}]},
   calc:function(v){
     var ct=num(v.ct),hdl=num(v.hdl),tg=num(v.tg);
     if(!(ct>0&&hdl>0&&tg>=0&&ct>=hdl))return null;
@@ -787,7 +791,16 @@ var TOOLS=[
     if(isNaN(l))return R('—','','LDL no calculable',rows,{warn:['Con triglicéridos de 800 mg/dL o más solicite LDL directo.']});
     if(tg>=400)warn.push('Con triglicéridos de 400 mg/dL o más Friedewald no es válido: se usa Sampson.');
     var t=l<100?'Óptimo':l<130?'Casi óptimo':l<160?'Límite alto':l<190?'Alto':'Muy alto';
-    return R(String(Math.round(l)),'mg/dL',t,rows,{warn:warn,note:'Metas de LDL según riesgo cardiovascular (ESC/EAS 2019): muy alto menos de 55, alto menos de 70, moderado menos de 100 mg/dL.'});
+    var MD={b:[100,'menos de 100 mg/dL','Estatina de intensidad moderada, por lo menos (atorvastatina 10 a 20 mg, rosuvastatina 5 a 10 mg)'],
+      a:[70,'menos de 70 mg/dL, e idealmente menos de 55 (no HDL menos de 85)','Estatina de alta intensidad (atorvastatina 40 a 80 mg, rosuvastatina 20 a 40 mg)'],
+      e:[55,'menos de 55 mg/dL','Estatina de alta intensidad (atorvastatina 40 a 80 mg, rosuvastatina 20 a 40 mg)']}[v.dm];
+    if(MD){
+      t=l<MD[0]?'En meta para su diabetes':'Fuera de meta para su diabetes';
+      rows.unshift(['Meta de LDL (ADA 2027)',MD[1]],['Estatina',MD[2]+'. La lleva aunque el LDL se vea normal']);
+      if(l>=MD[0])rows.splice(2,0,['Si ya toma la dosis máxima tolerada','Agregue ezetimiba; si no alcanza, inhibidor de PCSK9']);
+      warn.push('No use estatina en el embarazo. Si está en edad fértil, asegure anticoncepción.');
+    }else if(v.dm==='j')rows.unshift(['Estatina','Decisión individual a esta edad: pesan los factores de riesgo, los años de diabetes y la expectativa de vida. Si ya la toma y la tolera, siga']);
+    return R(String(Math.round(l)),'mg/dL',t,rows,{warn:warn,note:(v.dm&&v.dm!=='n'?'Con diabetes: ADA 2027. Mida Lp(a) al menos una vez. Sin diabetes: ':'')+'Metas de LDL según riesgo cardiovascular (ESC/EAS 2019): muy alto menos de 55, alto menos de 70, moderado menos de 100 mg/dL.'});
   }},
 
  {id:'ins',g:G2,name:'Dosis de insulina',desc:'Receta lista para el paciente: dosis, horas y qué hacer si no toma pastillas',kw:'insulina basal rapida nph regular premezcla 70/30 bolo dosis receta esquema una vez dos veces factor correccion carbohidrato diabetes metformina',
@@ -1250,14 +1263,17 @@ var TOOLS=[
   }},
 
  {id:'fib4',g:G2,name:'FIB-4 (fibrosis hepática)',desc:'Descarte de fibrosis avanzada en hígado graso',kw:'fib4 higado graso mash masld fibrosis ast alt plaquetas',
-  defaults:{edad:'',ast:'',alt:'',plt:''},
-  fields:function(){return [{k:'edad',l:'Edad',u:'años',t:'num'},{k:'ast',l:'AST',u:'U/L',t:'num'},{k:'alt',l:'ALT',u:'U/L',t:'num'},{k:'plt',l:'Plaquetas',u:'×10³/µL',t:'num'}]},
+  defaults:{edad:'',ast:'',alt:'',plt:'',dmob:'0'},
+  fields:function(){return [{k:'edad',l:'Edad',u:'años',t:'num'},{k:'ast',l:'AST',u:'U/L',t:'num'},{k:'alt',l:'ALT',u:'U/L',t:'num'},{k:'plt',l:'Plaquetas',u:'×10³/µL',t:'num'},{k:'dmob',l:'Tiene diabetes tipo 2 y obesidad',t:'sel',wide:1,o:[['0','No'],['1','Sí']]}]},
   calc:function(v){
     var a=num(v.edad),ast=num(v.ast),alt=num(v.alt),pl=num(v.plt);
     if(!(a>=18&&a<=110&&ast>0&&alt>0&&pl>0))return null;
     var x=a*ast/(pl*Math.sqrt(alt)),low=a>=65?2.0:1.3;
     var t=x<low?'Riesgo bajo de fibrosis avanzada':x>2.67?'Riesgo alto de fibrosis avanzada':'Indeterminado';
-    return R(x.toFixed(2),'FIB-4',t,[['Corte inferior a esta edad',String(low)],['Corte superior','2.67']],
+    var rows=[['Corte inferior a esta edad',String(low)],['Corte superior','2.67']],gris=v.dmob==='1'&&a<65&&x>=1&&x<low;
+    if(gris){t='Bajo, pero con diabetes y obesidad considere otra prueba';rows.push(['ADA 2027','Con diabetes tipo 2 y obesidad, considere estudiar más desde 1.0'])}
+    rows.push(['Qué hacer',x>2.67?'Refiera a hepatología':x>=low?'Elastografía (FibroScan), o prueba ELF si no hay':gris?'Elastografía si la puede conseguir; si no, repita el FIB-4 en 1 año':'Repita cada 1 a 3 años si sigue en riesgo']);
+    return R(x.toFixed(2),'FIB-4',t,rows,
       {note:'Fórmula: edad × AST / (plaquetas × raíz de ALT). Con resultado indeterminado o alto, pase a elastografía u otra prueba. Menos fiable en menores de 35 años.'});
   }},
 
@@ -1310,7 +1326,7 @@ var TOOLS=[
     if(h2>=20){n++;if(h2>=200)ov++;else if(h2>=153)g++;rows.push(['A las 2 horas (corte 153)',h2>=200?'Rango de diabetes':h2>=153?'Alterada':'Normal'])}
     if(!n)return null;
     var big=ov?'Diabetes':g?'Positiva':'Negativa',title=ov?'Posible diabetes previa al embarazo':g?'Diabetes gestacional':'Sin valores alterados con lo ingresado';
-    return R(big,'',title,rows,{note:'Criterios IADPSG y OMS: un solo valor alterado basta. Prueba de 75 g con ayuno de 8 a 14 horas. La ADA también acepta el esquema de dos pasos (Carpenter-Coustan).'});
+    return R(big,'',title,rows,{note:'Criterios IADPSG y OMS: un solo valor alterado basta. Prueba de 75 g con ayuno de 8 a 14 horas. Cortes vigentes en la ADA 2027, que también acepta el esquema de dos pasos (Carpenter-Coustan).'});
   }},
 
  {id:'mets',g:G9,name:'Síndrome metabólico',desc:'Criterios armonizados IDF/AHA: 3 de 5',kw:'sindrome metabolico criterios idf resistencia insulina cintura trigliceridos hdl',
@@ -1347,12 +1363,13 @@ var TOOLS=[
   }},
 
  {id:'htadx',g:G9,name:'Presión arterial: diagnóstico y clasificación',desc:'Promedia las tomas, clasifica la presión y dice si cumple criterio de hipertensión',kw:'clasificacion estadio grado normal elevada crisis hipertension arterial hta diagnostico criterios confirmar cuantas veces promedio mapa holter ampa bata blanca enmascarada presion alta sistolica aislada',
-  defaults:{fuente:'c',nvis:'1',ndias:'3'},
+  defaults:{fuente:'c',dm:'0',nvis:'1',ndias:'3'},
   fields:function(v){
     var src=v.fuente||'c',hasC=src.indexOf('c')>-1,hasH=src.indexOf('h')>-1,hasM=src.indexOf('m')>-1;
     var L=[
       {k:'fuente',l:'¿Con qué mediciones cuenta?',t:'sel',wide:1,o:[['c','Solo consultorio'],['ch','Consultorio y toma en casa'],['cm','Consultorio y MAPA (holter de presión de 24 horas)'],['chm','Consultorio, toma en casa y MAPA'],['h','Solo toma en casa'],['m','Solo MAPA']],
         h:'Toma en casa (AMPA): el paciente se toma la presión en su casa varios días. MAPA: un aparato con brazalete que el paciente lleva puesto 24 horas y mide la presión solo, cada 15 a 30 minutos. Con solo el consultorio también se puede diagnosticar.'}];
+    L.push({k:'dm',l:'¿Tiene diabetes?',t:'sel',wide:1,o:[['0','No'],['1','Sí']]});
     var pair=function(pre,lab,opt){return [{k:pre+'s',l:lab+': sistólica'+(opt?' (opcional)':''),u:'mmHg',t:'num'},{k:pre+'d',l:lab+': diastólica'+(opt?' (opcional)':''),u:'mmHg',t:'num'}]};
     if(hasC){
       L.push({t:'h',l:'Consultorio'});
@@ -1485,6 +1502,11 @@ var TOOLS=[
       if(om[0]>=180||om[1]>=120)warn.push('Con dolor torácico, déficit neurológico, disnea o confusión es emergencia. Sin síntomas, confirme y repita la medición en unos minutos.');
     }
     rows.push(['Conducta',cond]);
+    if(v.dm==='1'){
+      rows.push(['Meta con diabetes (ADA 2027)','Menos de 130/80. Con riesgo alto del corazón o riñón, sistólica menos de 120 si la tolera sin mareos. En adulto mayor muy frágil, menos de 140/90']);
+      if(haveO&&cat>=2&&big!=='Bata blanca')rows.push(['Tratamiento con diabetes',cat>=3?'Si se confirma 140/90 o más: empiece con 2 fármacos, mejor en una sola pastilla (IECA o ARA II con amlodipino o tiazida). No junte IECA con ARA II':'Entre 130/80 y 139/89 confirmada: puede empezar con 1 fármaco. Si hay albuminuria, IECA o ARA II']);
+      if(haveO&&cat>=2)warn.push('IECA y ARA II están contraindicados en el embarazo.');
+    }
     rows.push(['Cortes usados para el diagnóstico','Consultorio 140/90. Casa 135/85. MAPA de 24 h 130/80 (día 135/85, noche 120/70)']);
     rows.push(['Cuántas veces medir','Consultorio: idealmente 2 tomas por visita (con una sola también se puede), en 2 o más visitas. Casa: 3 a 7 días, mañana y noche. MAPA: una sola vez, 24 horas']);
     return R(big,'',title,rows,{warn:warn,
@@ -2007,7 +2029,7 @@ var INTERP={
    'En adultos de 35 años o más conviene el tamizaje con glucosa de todos modos, sin importar el puntaje.'])]},
  pie:function(v,r){return [B('Qué puede cambiar la categoría',[
    'La categoría sube con cada hallazgo nuevo: examine ambos pies descalzos en cada visita (piel, uñas, callosidades, deformidades, temperatura, pulsos, monofilamento).',
-   'Un índice tobillo-brazo mayor de 1.3 es falsamente normal por calcificación de las arterias (frecuente en diabetes y ERC): use el índice dedo-brazo o pulsos y Doppler.',
+   'Un índice tobillo-brazo mayor de 1.40 (1.30 en otras guías) no es valorable por calcificación de las arterias (frecuente en diabetes y ERC): use el índice dedo-brazo o pulsos y Doppler.',
    'La pérdida de sensibilidad no es siempre diabética: valore B12 (más con metformina), alcohol, hipotiroidismo, ERC y fármacos.',
    'Pie rojo, caliente e inflamado con sensibilidad perdida: piense en pie de Charcot hasta que se descarte. Úlcera con signos de infección, o que no mejora en 2 semanas: refiera a equipo de pie diabético.',
    'Calzado, higiene, tabaquismo y control de la glucemia pesan tanto como la categoría.'])]},
@@ -2031,7 +2053,7 @@ var INTERP={
   if(l>=130||nh>=160||ct>=240)L.push(B('Colesterol alto: descarte causas secundarias',[
    'Hipotiroidismo (TSH), síndrome nefrótico o ERC (creatinina y proteinuria), colestasis o hepatopatía (ALT, fosfatasa alcalina), diabetes descontrolada, embarazo, y fármacos (corticoides, tiazidas, ciclosporina, antirretrovirales, progestágenos, anabólicos). Una dieta rica en grasa saturada y la pérdida de peso poco sana también influyen.',
    l>=190?'LDL de 190 o más: piense en hipercolesterolemia familiar (antecedentes de infarto temprano en la familia, xantomas, arco corneal). Trate sin esperar el riesgo calculado y estudie a los familiares.':null,
-   'Pida Lp(a) una vez en la vida si hay antecedentes familiares de enfermedad cardiovascular temprana o LDL alto sin causa clara: modifica el riesgo.']));
+   'Pida Lp(a) al menos una vez en la vida, sobre todo con diabetes, antecedentes familiares de enfermedad cardiovascular temprana o LDL alto sin causa clara: modifica el riesgo.']));
   if(tg>=500)L.push(B('Triglicéridos de 500 o más',['Hay riesgo de pancreatitis, sobre todo con 1,000 o más. Busque diabetes descontrolada, alcohol, hipotiroidismo, estrógenos, obesidad, y fármacos. Primero baje los triglicéridos (control glucémico, alcohol, dieta sin azúcares, fibrato) antes que el LDL.']));
   else if(tg>=150)L.push(B('Triglicéridos de 150 o más',['Suelen reflejar resistencia a la insulina: valore síndrome metabólico, diabetes, hígado graso, alcohol y fármacos. Un no HDL alto con triglicéridos altos indica mayor riesgo que el LDL solo.']));
   if(hdl<40)L.push(B('HDL bajo',['Busque tabaquismo, obesidad, sedentarismo, diabetes y fármacos (anabólicos, betabloqueadores). El HDL bajo es un marcador de riesgo, pero subirlo con medicamentos no baja el riesgo: enfóquese en el LDL.']));
@@ -2061,6 +2083,7 @@ var INTERP={
   if(b==='Diabetes'||b==='Confirmar')L.push(B('Tipo de diabetes y causas secundarias',[
    'Piense en tipo 1 o LADA si es delgado, joven, con pérdida de peso, cetonas o inicio rápido: pida péptido C y anticuerpos (GAD).',
    'MODY si hay diabetes en varias generaciones con inicio antes de los 35 años.',
+   'Muy delgado o con historia de desnutrición, sin cetosis: la ADA 2027 ya reconoce la diabetes relacionada con desnutrición como un tipo aparte.',
    'Diabetes secundaria: pancreatitis, hemocromatosis, síndrome de Cushing, acromegalia, feocromocitoma, hipertiroidismo, y fármacos (corticoides, antipsicóticos, tacrolimus, antirretrovirales).',
    'En mujeres jóvenes con ciclos irregulares piense en síndrome de ovario poliquístico.']));
   if(b==='Diabetes')L.push(B('Qué evaluar al diagnosticar',[
@@ -2078,9 +2101,10 @@ var INTERP={
   L.push(B('Antes de aceptar el resultado',[
    'La prueba exige ayuno de 8 a 14 horas, al menos 3 días de dieta sin restricción de carbohidratos (150 g/día), reposo y no fumar. Vómitos, hiperémesis y ayuno inadecuado alteran los valores.',
    'Los corticoides prenatales (betametasona, dexametasona) elevan la glucosa durante 3 a 5 días: espere o repita.',
-   'Ayunas de 126 o más, o glucosa al azar de 200 o más en la primera consulta, indica diabetes previa al embarazo, no gestacional: pida HbA1c y fondo de ojo.']));
+   'Ayunas de 126 o más, o glucosa al azar de 200 o más en la primera consulta, indica diabetes previa al embarazo, no gestacional: pida HbA1c y fondo de ojo.',
+   'Antes de las 15 semanas, si tiene factores de riesgo, tamice con los criterios de cualquier adulto (HbA1c 6.5% o ayunas 126), no con los cortes de esta prueba. Con HbA1c de 5.9 a 6.4% o ayunas de 110 a 125 el riesgo es mayor: consejería y vigilancia más estrecha.']));
   if(r.big==='Positiva'||r.big==='Diabetes')L.push(B('Qué sigue',[
-   'Automonitoreo: ayunas menos de 95 mg/dL, 1 hora menos de 140 y 2 horas menos de 120. Si no se alcanzan en 1 a 2 semanas con dieta y ejercicio, inicie insulina (o metformina como alternativa).',
+   'Automonitoreo: ayunas menos de 95 mg/dL, 1 hora menos de 140 y 2 horas menos de 120. Si no se alcanzan en 1 a 2 semanas con dieta y ejercicio, inicie insulina, que es la preferida. Metformina solo si no puede usar insulina: atraviesa la placenta.',
    'Valore crecimiento fetal por ecografía y presión (más riesgo de preeclampsia).',
    'Después del parto, haga PTOG de 75 g a las 4 a 12 semanas y luego control de por vida cada 1 a 3 años: el riesgo de diabetes tipo 2 es alto.']));
   else L.push(B('Con resultado negativo',['Si hay factores de riesgo (obesidad, diabetes gestacional previa, familiares, macrosomía previa, síndrome de ovario poliquístico) y se hizo temprano, repita entre las 24 y 28 semanas.']));
@@ -2196,7 +2220,7 @@ var INTERP={
    'Siempre mida albuminuria (RAC) y orina con sedimento; ecografía renal (tamaño, asimetría, obstrucción) y presión.',
    'Causas: diabetes, hipertensión, glomerulonefritis, nefropatía por AINE, obstrucción. En trabajadores agrícolas (caña, banano), piense en la nefropatía mesoamericana (ERC de causas no tradicionales), sin diabetes ni hipertensión: pregunte la ocupación y el calor y deshidratación en el trabajo.',
    'Medicamentos: ajuste y evite AINE; metformina no se inicia con TFG de 30 a 45 ni se usa con menos de 30; revise dosis de antibióticos y otros.',
-   'Con diabetes o albuminuria: IECA o ARA II, y un iSGLT2 (se inicia con TFG de 20 o más), y estatina.',
+   'Con diabetes o albuminuria: IECA o ARA II, un iSGLT2 (se inicia con TFG de 20 o más) o un agonista GLP-1 (preferido con TFG menor de 30 si hay diabetes), y estatina.',
    'Refiera a nefrología con TFG menor de 30, albuminuria mayor de 300 mg/g, caída rápida o hematuria glomerular.']));
   else if(g<90&&!(rac>=30))L.push(B('TFG de 60 a 89 sin albuminuria',['Puede ser normal para la edad: no la llame ERC si no hay albuminuria, hematuria ni daño estructural. Repita la creatinina cada año si hay diabetes o hipertensión.']));
   if(rac>=30)L.push(B('Con albuminuria',['La albuminuria persistente (2 de 3 muestras en 3 a 6 meses) es ERC aunque la TFG sea normal, y es marcador de riesgo cardiovascular. Valore IECA o ARA II, iSGLT2 y control estricto de presión y glucosa. Ejercicio intenso, fiebre, infección urinaria y menstruación causan falsos positivos.']));
