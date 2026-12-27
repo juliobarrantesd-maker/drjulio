@@ -1539,6 +1539,42 @@ var TOOLS=[
       note:'Ecuaciones PREVENT (AHA 2023), modelo base, para adultos de 30 a 79 años sin enfermedad cardiovascular. No usan raza. Las guías ACC/AHA de presión (2025) y de lípidos (2026) las recomiendan en lugar de las ecuaciones de cohortes agrupadas. Salieron de poblaciones de EE. UU.: no se han validado en Nicaragua, úselas como guía junto con su criterio. Cortes de riesgo a 10 años: menos de 3% bajo, 3 a 5% limítrofe, 5 a 10% intermedio, 10% o más alto.'});
   }},
 
+ {id:'itb',g:G10,name:'Índice tobillo-brazo (ITB)',desc:'Con las presiones sistólicas de brazo y tobillo: enfermedad arterial periférica',kw:'itb abi indice tobillo brazo enfermedad arterial periferica eap claudicacion doppler pulsos pie diabetico presion sistolica pierna',
+  defaults:{bd:'',bi:'',pd:'',td:'',pi:'',ti:''},
+  fields:function(){return [
+    {t:'h',l:'Presión sistólica del brazo'},
+    {k:'bd',l:'Brazo derecho',u:'mmHg',t:'num'},{k:'bi',l:'Brazo izquierdo',u:'mmHg',t:'num'},
+    {t:'h',l:'Presión sistólica del tobillo derecho'},
+    {k:'pd',l:'Arteria pedia',u:'mmHg',t:'num'},{k:'td',l:'Tibial posterior',u:'mmHg',t:'num'},
+    {t:'h',l:'Presión sistólica del tobillo izquierdo'},
+    {k:'pi',l:'Arteria pedia',u:'mmHg',t:'num'},{k:'ti',l:'Tibial posterior',u:'mmHg',t:'num'}]},
+  foot:'Si solo tiene una toma por tobillo, escríbala en cualquiera de las dos casillas. Si no se oye flujo con el Doppler, escriba 0.',
+  calc:function(v){
+    var mal=false,le=function(k,min,cero){
+      if(String(v[k]||'').trim()==='')return NaN;
+      var n=num(v[k]);if(!((n>=min&&n<=350)||(cero&&n===0)))mal=true;return n;
+    };
+    var mayor=function(a,b){return isNaN(a)?b:isNaN(b)?a:Math.max(a,b)};
+    var bd=le('bd',50),bi=le('bi',50),pd=le('pd',20,true),td=le('td',20,true),pi=le('pi',20,true),ti=le('ti',20,true);
+    var br=mayor(bd,bi),tD=mayor(pd,td),tI=mayor(pi,ti);
+    if(mal||isNaN(br)||(isNaN(tD)&&isNaN(tI)))return null;
+    var itb=function(x){return isNaN(x)?NaN:Math.round(x/br*100)/100};
+    var cl=function(x){return x>1.4?'Arterias no compresibles: no es valorable':x>=1?'Normal':x>0.9?'Limítrofe':x>0.7?'Enfermedad arterial leve':x>0.4?'Enfermedad arterial moderada':'Enfermedad arterial grave'};
+    var D=itb(tD),I=itb(tI),L=[D,I].filter(function(x){return !isNaN(x)}),lo=Math.min.apply(null,L),hi=Math.max.apply(null,L);
+    /* manda la pierna enferma; si ninguna está en 0.90 o menos, manda la no compresible */
+    var x=lo>0.9&&hi>1.4?hi:lo,warn=[],rows=[];
+    if(!isNaN(D))rows.push(['Pierna derecha',D.toFixed(2)+' · '+cl(D)]);
+    if(!isNaN(I))rows.push(['Pierna izquierda',I.toFixed(2)+' · '+cl(I)]);
+    rows.push(['Presión del brazo usada',br+' mmHg']);
+    var tm=Math.min.apply(null,[tD,tI].filter(function(y){return !isNaN(y)}));
+    if(tm<50||lo<=0.4)warn.push('Posible isquemia grave de la pierna. Con dolor en reposo, úlcera o gangrena, refiera de urgencia a vascular.');
+    if(hi>1.4)warn.push('Un índice mayor de 1.40 no descarta enfermedad: pida índice dedo-brazo o Doppler arterial.');
+    if(Math.abs(bd-bi)>=15)warn.push('Los brazos difieren '+Math.round(Math.abs(bd-bi))+' mmHg: repita la toma; si persiste, valore estenosis de la subclavia.');
+    if(isNaN(D)||isNaN(I))warn.push('Falta una pierna: mida las dos.');
+    return R(x.toFixed(2),L.length>1?'ITB, pierna más afectada':'ITB',cl(x),rows,{warn:warn,
+      note:'ITB = sistólica más alta del tobillo (pedia o tibial posterior) / sistólica más alta de los dos brazos. Cortes ACC/AHA: 0.90 o menos anormal, 0.91 a 0.99 limítrofe, 1.00 a 1.40 normal, más de 1.40 no compresible. Los grados leve, moderado y grave son orientativos; otras guías usan 1.30 como límite superior.'});
+  }},
+
  {id:'centor',g:G4,name:'Centor / McIsaac',desc:'Probabilidad de faringitis estreptocócica',kw:'centor mcisaac faringitis amigdalitis estreptococo garganta',norebuild:true,
   defaults:dfl(CENTOR),fields:function(){return CENTOR},
   calc:function(v){
@@ -2107,6 +2143,15 @@ var INTERP={
   L.push(B('Ante riesgo alto',['Confirme que sea prevención primaria (sin infarto, ACV ni arteriopatía). Conversen la decisión con el paciente: el beneficio de la estatina depende del riesgo absoluto. Corrija presión, glucosa y tabaco antes o a la par.']));
   return L;
  },
+ itb:function(v,r){return [B('Antes de confiar en el número',[
+   'Paciente acostado y en reposo 5 a 10 minutos, sin fumar antes. Use Doppler y manguito adecuado; el tensiómetro automático falla con presiones bajas.',
+   'Diabetes, ERC y edad avanzada endurecen las arterias: el índice puede salir normal o alto con enfermedad. Si hay úlcera, pulsos ausentes o síntomas, pida índice dedo-brazo o Doppler.',
+   'Si hay dolor al caminar y el índice en reposo es normal o limítrofe, repítalo después de ejercicio.']),
+  B('Qué hacer si es 0.90 o menos',[
+   'Confirma enfermedad arterial periférica y es riesgo cardiovascular alto, aunque no tenga síntomas en las piernas.',
+   'Dejar de fumar, estatina de alta intensidad, control de presión y glucosa, y caminata supervisada o programada. Antiagregante si tiene síntomas; si no los tiene, valórelo según riesgo de sangrado.',
+   'Revise los pies en cada visita. Claudicación que limita a pesar del tratamiento: refiera a vascular.',
+   'Pierna fría, pálida, sin pulso y con dolor de inicio súbito es isquemia aguda: emergencia, no espere el índice.'])]},
  centor:function(v,r){return [B('Antes de pensar solo en estreptococo',[
    'Signos de alarma: trismo, voz como de papa caliente, desviación de la úvula, babeo, estridor o asimetría amigdalina (absceso periamigdalino o retrofaríngeo, epiglotitis): refiera, no es faringitis simple.',
    'Mononucleosis (adenopatía posterior, fatiga, bazo grande): no dé amoxicilina, causa erupción. VIH agudo, gonococo y difteria (membrana gris adherente en no vacunados) son otras posibilidades.',
