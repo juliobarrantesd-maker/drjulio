@@ -681,7 +681,7 @@ var TOOLS=[
   }},
 
  {id:'tir',g:G2,name:'Sensor de glucosa: tiempo en rango',desc:'Solo si el paciente usa sensor (FreeStyle Libre, Dexcom). Copie los porcentajes del reporte y le dice si está en meta',
-  que:'<b>¿Qué es?</b> El sensor mide la glucosa todo el día. El tiempo en rango es el porcentaje del día que pasó entre 70 y 180 mg/dL. Ejemplo: 70% son unas 17 horas de las 24. Si el paciente solo se pincha el dedo, use Control glucémico. Solo la primera casilla es obligatoria.',kw:'tiempo en rango tir cgm sensor monitoreo continuo libre dexcom gmi hipoglucemia variabilidad time in range',
+  que:'<b>¿Qué es?</b> El sensor mide la glucosa todo el día. El tiempo en rango es el porcentaje del día que pasó entre 70 y 180 mg/dL. Ejemplo: 70% son unas 17 horas de las 24. Si el paciente solo se pincha el dedo, use Control glucémico. Llene al menos <b>En rango</b> y <b>Menos de 70</b>; lo demás ayuda, pero no es obligatorio.',kw:'tiempo en rango tir cgm sensor monitoreo continuo libre dexcom gmi hipoglucemia variabilidad time in range',
   defaults:{perfil:'g',tir:'',tbr:'',tbr2:'',tar:'',tar2:'',act:'',gp:'',cv:''},
   fields:function(){return [
     {k:'perfil',l:'Paciente',t:'sel',wide:1,o:[['g','Adulto en general'],['s','Adulto mayor sano'],['c','Adulto mayor con varias enfermedades, o de alto riesgo']]},
@@ -2534,7 +2534,7 @@ function openTool(t){
   cur=t;
   S[t.id]=S[t.id]||Object.assign({},t.defaults||{});
   app.innerHTML='<a class="back" href="#home">Todas las calculadoras</a><h1>'+t.name+'</h1><p class="lead">'+t.desc+'</p>'+
-    (t.que?'<p class="note">'+t.que+'</p>':'')+'<div id="form"></div><div id="res" aria-live="polite"></div>'+(t.foot?'<p class="foot">'+t.foot+'</p>':'');
+    (t.que?'<p class="note" style="margin-bottom:14px">'+t.que+'</p>':'')+'<div id="form"></div><div id="res" aria-live="polite"></div>'+(t.foot?'<p class="foot">'+t.foot+'</p>':'');
   if(t.custom){t.custom($('#form'));return}
   buildForm(t);update(t);
 }
