@@ -3552,7 +3552,7 @@ mergeDB = function(inc){ if(inc && inc.auto && inc.auto.clave && !(DB.auto && DB
 })();
 
 </script>
-<script>window.APP_VER="2e589c5bdf00";</script>
+<script>window.APP_VER="d59468d10055";</script>
 <script type="text/plain" id="gasClinica">
 /* Servidor de la Clínica Seniors (Google Apps Script).
    Se pega UNA SOLA VEZ. Después se actualiza solo: cada vez que la app mejora, este servidor
@@ -6421,19 +6421,23 @@ document.addEventListener('DOMContentLoaded', ponerCorreoRecordado); setTimeout(
 
 /* ================= RECORDATORIOS PARA MANDAR A MANO (WhatsApp / SMS) =================
    El correo y el SMS automático salen solos. WhatsApp no se puede mandar solo: cada día la recepción
-   ve aquí (y en la 🔔, y por correo en la mañana) a quién hay que mandarle el recordatorio: 7 días antes y 1 día antes. */
+   ve aquí (y en la 🔔, y por correo en la mañana) a quién hay que mandarle el recordatorio: 7 días antes y 1 día antes
+   (la clínica no trabaja los domingos: lo que caería domingo toca el sábado). */
 function isoMas(n){ const d=new Date(); d.setDate(d.getDate()+n); return isoLocal(d); }
 function veRecordar(){ return !!(YO && (esRecep() || YO.admin)); }
 function isoMenos(iso,n){ const d=new Date(iso+'T12:00'); d.setDate(d.getDate()-n); return isoLocal(d); }
 function diasEntre(a,b){ return Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/86400000); }
 function creadaEl(c){ const n=parseInt(String(c.id||'').slice(1,9),36); return n>1.6e12 && n<4e12 ? isoLocal(new Date(n)) : '9999-99-99'; }   // si no se sabe, no se cuenta como olvidado
+function esDomingo(iso){ return new Date(iso+'T12:00').getDay()===0; }
+function diaAviso(fecha,n){ const d=isoMenos(fecha,n); return esDomingo(d)? isoMenos(d,1) : d; }   // domingo → sábado
+function diasAtraso(due,hoy){ let n=0; for(let i=diasEntre(due,hoy)-1;i>=0;i--) if(!esDomingo(isoMenos(hoy,i))) n++; return n; }   // sin contar domingos
 /* el recordatorio que toca mandar YA para esta cita (o null): el de 1 día si ya llegó su día; si no, el de 7 días.
    Si no se mandó en su día, sigue aquí como atrasado hasta que se mande o pase la cita. */
 function avisoPendiente(c, hoy){
   if(c.estado!=='pend' || !c.fecha || c.fecha<hoy) return null;
-  const am=c.avisoMano||{}, d1=isoMenos(c.fecha,1), d7=isoMenos(c.fecha,7), cr=creadaEl(c);
-  if(d1<=hoy){ if(am[1] || cr>d1) return null; return {off:1, due:d1, atraso:diasEntre(d1,hoy)}; }
-  if(d7<=hoy && !am[7] && cr<=d7) return {off:7, due:d7, atraso:diasEntre(d7,hoy)};
+  const am=c.avisoMano||{}, d1=diaAviso(c.fecha,1), d7=diaAviso(c.fecha,7), cr=creadaEl(c);
+  if(d1<=hoy){ if(am[1] || cr>d1) return null; return {off:1, due:d1, atraso:diasAtraso(d1,hoy)}; }
+  if(d7<=hoy && !am[7] && cr<=d7) return {off:7, due:d7, atraso:diasAtraso(d7,hoy)};
   return null;
 }
 function porRecordar(){
@@ -6461,12 +6465,12 @@ function pintarRecordar(){
   if(!box){ box=document.createElement('div'); box.id='recordarHoy'; const pw=$id('pedidosWeb'); if(pw) pw.insertAdjacentElement('afterend', box); else vista.insertBefore(box, vista.firstChild); }
   const l=porRecordar();
   box.innerHTML= !l.length? '' : `<div class="card rec-card"><h2>📲 Recordatorios para mandar hoy <span class="web-n">${l.length}</span></h2>
-    <div class="sub">Citas de <b>dentro de 7 días</b> y de <b>mañana</b>. Tocá <b>WhatsApp</b>: se abre el mensaje ya escrito, solo le das enviar. Al mandarlo, sale de esta lista.</div>
+    <div class="sub">Citas de <b>dentro de 7 días</b> y de <b>mañana</b> (lo del domingo se manda el sábado). Tocá <b>WhatsApp</b>: se abre el mensaje ya escrito, solo le das enviar. Al mandarlo, sale de esta lista.</div>
     ${l.map(itemRecordar).join('')}</div>`;
 }
 function marcarAvisoMano(pid,cid,via){
   const {p,c}=findCita(pid,cid); if(!c) return;
-  const a=avisoPendiente(c, hoyLocal()); const off= a? a.off : (c.fecha<=isoMas(1)? 1 : 7);
+  const a=avisoPendiente(c, hoyLocal()); const off= a? a.off : (diaAviso(c.fecha,1)<=hoyLocal()? 1 : 7);
   c.avisoMano=Object.assign({}, c.avisoMano||{}, {[off]:{t:new Date().toISOString(), por:(YO&&YO.nombre)||'', via:via||'WhatsApp'}}); c.mod=new Date().toISOString(); p.modificado=c.mod;
 }
 function yaAvise(pid,cid){ marcarAvisoMano(pid,cid,'marcado a mano'); saveDB(DB); registrar('Marcó recordatorio enviado', (findCita(pid,cid).p||{}).nombre||''); pintarRecordar(); pintarBotonesHoy(); }
@@ -6587,7 +6591,7 @@ function supervision(){
   (DB.patients||[]).forEach(p=>{ if(p.borrado) return; (p.citas||[]).forEach(c=>{
     if(c.estado==='borrar' || !c.fecha) return;
     [7,1].forEach(off=>{
-      const dia=isoMenos(c.fecha,off); if(dia>hoy || dia<lim) return;
+      const dia=diaAviso(c.fecha,off); if(dia>hoy || dia<lim) return;
       const a=infoAviso(c.avisoMano&&c.avisoMano[off]);
       if(a){ env.push({p,c,off,dia,a}); return; }
       if(off===1 && c.fecha<hoy && creadaEl(c)<=dia) pasados.push({p,c,off,dia,a:null});   // la cita pasó y el de 1 día nunca se mandó

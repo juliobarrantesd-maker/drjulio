@@ -97,12 +97,17 @@ function recordatorios() {
 function isoMenos(iso, n) { var p = String(iso).split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) - n, 12); return Utilities.formatDate(d, ZONA, 'yyyy-MM-dd'); }
 function diasEntre(a, b) { var pa = String(a).split('-'), pb = String(b).split('-'); return Math.round((new Date(Number(pb[0]), Number(pb[1]) - 1, Number(pb[2]), 12) - new Date(Number(pa[0]), Number(pa[1]) - 1, Number(pa[2]), 12)) / 86400000); }
 function creadaEl(c) { var n = parseInt(String(c.id || '').slice(1, 9), 36); return n > 1.6e12 && n < 4e12 ? Utilities.formatDate(new Date(n), ZONA, 'yyyy-MM-dd') : '9999-99-99'; }
+/* La clínica no trabaja los domingos: el recordatorio que caería domingo toca el sábado */
+function esDomingo(iso) { var p = String(iso).split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12).getDay() === 0; }
+function diaAviso(fecha, n) { var d = isoMenos(fecha, n); return esDomingo(d) ? isoMenos(d, 1) : d; }
+/* días de atraso, sin contar los domingos */
+function diasAtraso(due, hoy) { var n = 0; for (var i = diasEntre(due, hoy) - 1; i >= 0; i--) if (!esDomingo(isoMenos(hoy, i))) n++; return n; }
 /* el recordatorio de WhatsApp que toca mandar YA (el de 1 día si ya llegó su día; si no, el de 7), con sus días de atraso */
 function avisoPendiente(c, hoy) {
   if (c.estado !== 'pend' || !c.fecha || c.fecha < hoy) return null;
-  var am = c.avisoMano || {}, d1 = isoMenos(c.fecha, 1), d7 = isoMenos(c.fecha, 7), cr = creadaEl(c);
-  if (d1 <= hoy) { if (am[1] || cr > d1) return null; return { off: 1, atraso: diasEntre(d1, hoy) }; }
-  if (d7 <= hoy && !am[7] && cr <= d7) return { off: 7, atraso: diasEntre(d7, hoy) };
+  var am = c.avisoMano || {}, d1 = diaAviso(c.fecha, 1), d7 = diaAviso(c.fecha, 7), cr = creadaEl(c);
+  if (d1 <= hoy) { if (am[1] || cr > d1) return null; return { off: 1, atraso: diasAtraso(d1, hoy) }; }
+  if (d7 <= hoy && !am[7] && cr <= d7) return { off: 7, atraso: diasAtraso(d7, hoy) };
   return null;
 }
 function listaWA(M, X, hoy) {
@@ -117,7 +122,7 @@ function listaWA(M, X, hoy) {
   return l.sort(function (a, b) { return a.orden < b.orden ? -1 : 1; });
 }
 function avisoRecepcion(props, M, X) {
-  var hoy = hoyMas(0), k = 'recep_' + hoy; if (props.getProperty(k)) return;
+  var hoy = hoyMas(0), k = 'recep_' + hoy; if (esDomingo(hoy) || props.getProperty(k)) return;
   var l = listaWA(M, X, hoy);
   if (!l.length) { props.setProperty(k, '1'); return; }
   var atr = l.filter(function (x) { return x.atraso; }).length;
@@ -134,7 +139,7 @@ function avisoRecepcion(props, M, X) {
 }
 /* Por la tarde: a los administradores, los recordatorios de WhatsApp que tocaban hoy (o antes) y NO se mandaron */
 function supervisionTarde(props, M, X) {
-  var hoy = hoyMas(0), k = 'sup_' + hoy; if (props.getProperty(k)) return;
+  var hoy = hoyMas(0), k = 'sup_' + hoy; if (esDomingo(hoy) || props.getProperty(k)) return;
   var l = listaWA(M, X, hoy); props.setProperty(k, '1');
   if (!l.length) return;
   var cuerpo = 'Estos recordatorios de cita por WhatsApp tocaban hoy (o antes) y todavía NO se han mandado:\n\n' + l.map(function (x) { return x.texto; }).join('\n\n') +
