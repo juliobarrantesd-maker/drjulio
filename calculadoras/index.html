@@ -76,7 +76,8 @@ h1{font-size:28px;line-height:1.15;margin:6px 0 6px;letter-spacing:-.01em}
 .ref ul{margin:8px 0 0;padding-left:20px;color:var(--mute);font-size:15.5px;line-height:1.4}
 .ref li{margin:5px 0}
 .ref a{color:var(--acc);font-weight:700;word-break:break-all}
-.rx{margin-top:14px}
+.rx,.nota{margin-top:14px}
+.nota summary{cursor:pointer;margin:0}
 .rx summary{cursor:pointer;margin:0;list-style:none}
 .rx summary::-webkit-details-marker{display:none}
 .rx[open] summary{margin-bottom:10px}
@@ -693,7 +694,7 @@ var TOOLS=[
   calc:function(v){
     var tir=num(v.tir),tbr=num(v.tbr),tbr2=num(v.tbr2),tar=num(v.tar),tar2=num(v.tar2),act=num(v.act),gp=num(v.gp),cv=num(v.cv);
     if(!(tir>=0&&tir<=100))return null;
-    var T={g:{tir:70,tbr:4,tar:25,tar2:5},s:{tir:70,tbr:4,tar:25,tar2:5},c:{tir:50,tbr:1,tar:null,tar2:10}}[v.perfil]||{tir:70,tbr:4,tar:25,tar2:5};
+    var T={g:{tir:70,tbr:4,tar:25,tar2:5},s:{tir:70,tbr:4,tar:25,tar2:5},c:{tir:50,tbr:1,tar:50,tar2:10}}[v.perfil]||{tir:70,tbr:4,tar:25,tar2:5};
     var rows=[],warn=[],badHypo=false,okTir=tir>T.tir;
     var ok=function(b){return b?'En meta':'Fuera de meta'};
     rows.push(['En rango 70 a 180 (meta más de '+T.tir+'%)',f(tir)+'%: '+ok(okTir)]);
@@ -711,7 +712,7 @@ var TOOLS=[
     if(act>=0&&act<70){title='Datos insuficientes: el sensor se usó menos del 70% del tiempo';que='Repita la lectura con 14 días de buen uso antes de decidir cambios'}
     rows.push(['Qué hacer',que]);
     return R(big,'% del tiempo en rango',title,rows,{warn:warn,
-      note:'Metas del consenso internacional y de las Standards of Care 2026 de la ADA para adultos no embarazadas. Más de 70% de tiempo en rango equivale a una HbA1c cercana a 7%. En adultos mayores o de alto riesgo se prioriza evitar hipoglucemias. Lea el sensor con al menos 14 días de datos.'});
+      note:'Metas del consenso internacional y de las Standards of Care 2027 de la ADA para adultos no embarazadas. Más de 70% de tiempo en rango equivale a una HbA1c cercana a 7%. En adultos mayores o de alto riesgo se prioriza evitar hipoglucemias. Lea el sensor con al menos 14 días de datos.'});
   }},
 
  {id:'findrisc',g:G2,name:'Riesgo de diabetes (FINDRISC)',desc:'Tamizaje: probabilidad de diabetes tipo 2 en 10 años',kw:'findrisc riesgo diabetes tamizaje cuestionario prediabetes',norebuild:true,
@@ -830,12 +831,14 @@ var TOOLS=[
   }},
 
  {id:'escalera',g:G2,name:'Escalera de tratamiento (tipo 2)',desc:'Qué sigue: subir dosis, cambiar o sumar un oral, cuándo insulina, y cada cuánto controlar',kw:'escalera tratamiento diabetes tipo 2 metformina sulfonilurea sglt2 dpp4 glp1 pioglitazona insulina cuando iniciar sumar cambiar orales control 3 meses 6 meses intensificar',
-  defaults:{tipo:'2',perfil:'a',trat:'n',a1c:'',glu:'',cat:'0',ceto:'0',dm:'1',adh:'1',resp:'s',mes:'1',ecv:'0',obes:'0',tfg:'',acc:'0',ay:'',dosis:'',hipo:'0',peso:'',ctl:'0',com:'r'},
+  defaults:{evo:'d',meta:'7',org:'0',tipo:'2',perfil:'a',trat:'n',a1c:'',glu:'',cat:'0',ceto:'0',dm:'1',adh:'1',resp:'s',mes:'1',ecv:'0',obes:'0',tfg:'',acc:'0',ay:'',dosis:'',hipo:'0',peso:'',ctl:'0',com:'r'},
   fields:function(v){
     var L=[
       {k:'tipo',l:'Tipo de diabetes',t:'sel',o:[['2','Tipo 2'],['1','Tipo 1']]},
       {k:'perfil',l:'Paciente',t:'sel',o:[['a','Adulto'],['f','Adulto mayor frágil']]}];
     if(v.tipo!=='1')L.push({k:'trat',l:'Tratamiento actual',t:'sel',wide:1,o:[['n','No toma nada'],['m1','Metformina sola'],['m2','Metformina y 1 oral más'],['m3','Metformina y 2 orales más'],['x','Orales sin metformina'],['b','Orales e insulina basal'],['m','Premezcla o 2 dosis al día'],['bb','Basal y rápida antes de las comidas']]});
+    if(v.tipo!=='1'&&v.trat==='m1')L.push({k:'evo',l:'¿Por qué empezó la metformina?',t:'sel',wide:1,o:[['d','Ya tenía diabetes'],['p','Por prediabetes, y ya pasó a diabetes (confirmada con 2 resultados)'],['q','Por prediabetes, y este es el primer examen en rango de diabetes']]});
+    if(v.tipo!=='1'&&v.perfil!=='f')L.push({k:'meta',l:'Meta de HbA1c',t:'sel',wide:1,o:[['7','Menos de 7% (la mayoría de adultos)'],['65','Menos de 6.5% (más estricta: buena salud y poco riesgo de bajas)']]});
     L.push({k:'a1c',l:'HbA1c',u:'%',t:'num'},{k:'glu',l:'Glucosa actual',u:'mg/dL',t:'num'});
     L.push({k:'cat',l:'Pérdida de peso sin causa o síntomas marcados de azúcar alta',t:'sel',wide:1,o:[['0','No'],['1','Sí']]});
     L.push({k:'ceto',l:'Cetonas positivas, vómitos, dolor abdominal o respiración rápida',t:'sel',wide:1,o:[['0','No'],['1','Sí']]});
@@ -850,6 +853,7 @@ var TOOLS=[
       L.push({k:'ecv',l:'Enfermedad cardiovascular, insuficiencia cardíaca o enfermedad renal crónica',t:'sel',wide:1,o:[['0','No'],['1','Sí']]});
       L.push({k:'obes',l:'Obesidad (IMC 30 o más)',t:'sel',o:[['0','No'],['1','Sí']]});
       L.push({k:'acc',l:'Puede conseguir iSGLT2 o agonista GLP-1',t:'sel',o:[['0','No'],['1','Sí']]});
+      if(v.trat!=='n'&&v.trat!=='m1')L.push({k:'org',l:'¿Ya usa iSGLT2 o agonista GLP-1?',t:'sel',wide:1,o:[['0','Ninguno'],['s','iSGLT2 (empagliflozina, dapagliflozina)'],['g','Agonista GLP-1 o tirzepatida'],['sg','Los dos']]});
       L.push({k:'tfg',l:'TFG (opcional)',u:'mL/min',t:'num',wide:1});
       if(v.trat==='b'||v.trat==='m'||v.trat==='bb'){
         L.push({k:'ay',l:'Glucosa en ayunas (promedio)',u:'mg/dL',t:'num'});
@@ -864,7 +868,7 @@ var TOOLS=[
   },
   calc:function(v){
     var T1=v.tipo==='1',a=num(v.a1c),g=num(v.glu),p=num(v.peso),tfg=num(v.tfg),dosis=num(v.dosis),ay=num(v.ay);
-    var goal=v.perfil==='f'?8:7,tr=v.trat||'n',cat=v.cat==='1',ecv=v.ecv==='1',ob=v.obes==='1',acc=v.acc==='1',hipo=v.hipo==='1',low=v.perfil==='f';
+    var goal=v.perfil==='f'?8:v.meta==='65'?6.5:7,tr=v.trat||'n',cat=v.cat==='1',ecv=v.ecv==='1',ob=v.obes==='1',acc=v.acc==='1',hipo=v.hipo==='1',low=v.perfil==='f';
     var haveP=p>=10&&p<=400,rows=[],warn=[],rx=null;
     if(v.ceto==='1')return R('Hospital','','Posible cetoacidosis: refiera',[],{warn:['Con azúcar alta y cetonas, vómitos, dolor abdominal o respiración rápida, refiera a hospital de inmediato.']});
     if(T1){
@@ -875,15 +879,29 @@ var TOOLS=[
     }
     if(!(a>=3)&&!(g>=20)&&!cat)return null;
 
-    var POS={n:'No toma nada',m1:'Paso 1: estilo de vida y metformina',m2:'Paso 2: metformina y un oral más',m3:'Paso 3: metformina y 2 orales más',x:'Orales sin metformina',b:'Paso 4: orales e insulina basal',m:'Paso 5: premezcla o 2 dosis al día',bb:'Paso 5: basal y rápida en las comidas'};
+    var POS={n:'No toma nada',m1:'Metformina sola',m2:'Metformina y un oral más',m3:'Metformina y 2 orales más',x:'Orales sin metformina',b:'Orales e insulina basal',m:'Premezcla o 2 dosis al día',bb:'Basal y rápida en las comidas'};
     rows.push(['Dónde está en la escalera',POS[tr]]);
 
+    var org=(tr==='n'||tr==='m1')?'0':(v.org||'0'),hasS=org.indexOf('s')>-1,hasG=org.indexOf('g')>-1;
+    var evo=tr==='m1'?(v.evo||'d'):'d',noMet=tfg>0&&tfg<45;
+    /* lo que protege corazón y riñón y todavía no usa (ADA 2027, rec. 9.6 a 9.11) */
+    var prot=[];
+    if(acc){
+      if(!hasS&&!(tfg>0&&tfg<20))prot.push('iSGLT2 (empagliflozina, dapagliflozina)'+(ecv?': de elección si hay insuficiencia cardíaca o enfermedad renal':''));
+      if(!hasG)prot.push('agonista GLP-1 (semaglutida, dulaglutida) o tirzepatida'+(ecv?': de elección si hay infarto, ACV o TFG menor de 30':ob?': es lo que más baja de peso':''));
+      if(ob||(tfg>0&&tfg<30))prot.reverse();
+    }
+    var dpp=hasG?'':'iDPP4 (sitagliptina, linagliptina)';
     var pick2=function(){
-      if(low)return 'iDPP4 (sitagliptina, linagliptina): casi no dan hipoglucemia. Evite la glibenclamida; si usa sulfonilurea, glimepirida o gliclazida a dosis baja';
-      if(ecv)return acc?'iSGLT2 (empagliflozina, dapagliflozina) si hay insuficiencia cardíaca o renal; agonista GLP-1 (semaglutida, dulaglutida) si hay enfermedad cardiovascular. Protegen corazón y riñón':'iDPP4 (sitagliptina, linagliptina) o glimepirida o gliclazida. Evite la pioglitazona si hay insuficiencia cardíaca';
-      if(ob)return acc?'Agonista GLP-1 (semaglutida, liraglutida, dulaglutida) o iSGLT2: bajan de peso':'iSGLT2 si lo consigue; si no, iDPP4 (no sube el peso). Evite sulfonilurea y pioglitazona: suben de peso';
-      return 'Glimepirida o gliclazida (económicas; vigile hipoglucemias), iDPP4 (menos hipoglucemia, más costoso), iSGLT2 o pioglitazona (no si hay insuficiencia cardíaca)';
+      if(low&&!(ecv&&prot.length))return (dpp?dpp+': casi no dan hipoglucemia. ':'')+'Evite la glibenclamida; si usa sulfonilurea, glimepirida o gliclazida a dosis baja';
+      if(prot.length)return 'Primero '+prot.join('; o ')+'. No junte iDPP4 con agonista GLP-1';
+      if(ecv)return (dpp?dpp+', ':'')+'glimepirida o gliclazida. Evite la pioglitazona si hay insuficiencia cardíaca. Insista en conseguir un iSGLT2 o GLP-1: son los que protegen corazón y riñón';
+      if(ob)return (dpp?dpp+': no sube el peso. ':'')+'Evite sulfonilurea y pioglitazona si puede: suben de peso';
+      if(a<7)return pickSeg();
+      return 'Glimepirida o gliclazida (económicas; vigile hipoglucemias)'+(dpp?', '+dpp+' (menos hipoglucemia, más costoso)':'')+' o pioglitazona (no si hay insuficiencia cardíaca)';
     };
+    /* con HbA1c casi normal, solo fármacos que no dan bajas */
+    var pickSeg=function(){return prot.length&&!low?pick2():(dpp?dpp+', ':'')+'o pioglitazona a dosis baja (no si hay insuficiencia cardíaca). Evite la sulfonilurea: con esta HbA1c puede dar bajas'};
     if(tfg>=15&&tfg<60)warn.push('TFG menor de 60: evite la glibenclamida y ajuste dosis. Los iSGLT2 protegen el riñón.');
     if(tfg>=30&&tfg<45)warn.push('TFG de 30 a 44: metformina máximo 1000 mg al día y no la inicie. Con menos de 30 está contraindicada.');
     if(tfg>0&&tfg<30)warn.push('TFG menor de 30: no use metformina.');
@@ -904,17 +922,56 @@ var TOOLS=[
         rows.push(['Qué hacer',(sch==='1'?(tr==='n'?'Empiece con insulina basal':'Agregue insulina basal a sus pastillas'):sch==='2'?'Empiece con 2 inyecciones al día (premezcla, o NPH y regular)'+(tr==='n'?'':'. Siga la metformina y suspenda la glibenclamida o glimepirida: con insulina de las comidas dan hipoglucemias'):'Empiece con basal y rápida en las comidas'+(tr==='n'?'':'. Siga la metformina y suspenda la glibenclamida o glimepirida: con insulina de las comidas dan hipoglucemias'))+(tr==='n'?'. Agregue también metformina':'')]);
         if(td===null)rows.push(['Dosis','Escriba el peso para calcular las dosis']);
         else{rx=rxText(sch,td,{p:p,pil:tr==='n'?'n':'s'});rows.push(kinRow(sch,'g','s',false))}
+      }else if(tfg>0&&tfg<30&&(tr==='m1'||tr==='m2'||tr==='m3')){
+        big='Cambiar';title='TFG menor de 30: suspenda la metformina';
+        rows.push(['Opciones',prot.length?pick2():'Linagliptina (no se ajusta por riñón) si no la usa. Si no alcanza, insulina basal a dosis baja']);
+        rows.push(['Además','Refiera a nefrología. Evite la glibenclamida']);
+      }else if(evo==='q'&&(!(a>=3)||a>=6.5)){
+        big='Confirmar';title='Primer resultado en rango de diabetes: confírmelo ya';
+        rows.push(['Qué hacer','Repita la HbA1c o pida glucosa en ayunas en estos días; no espere 3 meses. Sirven 2 resultados alterados, de la misma muestra o de dos']);
+        rows.push(['Si se confirma','Cambie arriba a "ya pasó a diabetes (confirmada)": la metformina sola no lo frenó y conviene intensificar']);
+      }else if(evo==='p'&&a<goal&&!low){
+        if(v.adh==='0'){
+          big='Adherencia';title='Pasó a diabetes, pero no toma bien la metformina';
+          rows.push(['Qué hacer','Resuelva primero por qué no la toma (costo, olvido, diarrea). Si la toma bien y aun así progresó, sume un segundo fármaco']);
+        }else{
+          big='Sumar';title='Pasó de prediabetes a diabetes con metformina: no la deje sola';
+          rows.push(['Por qué','La HbA1c de '+f(a)+'% parece buena, pero es con la metformina puesta: la enfermedad avanzó a pesar de ella']);
+          rows.push(['Opciones',pickSeg()]);
+          rows.push(['Además',(v.dm==='0'?'Suba la metformina a la dosis máxima tolerada. ':'')+'Baje de peso si tiene sobrepeso, y busque ya riñón, ojos, pies, lípidos y presión']);
+          rows.push(['Qué dice la ADA 2027','No trae una regla específica para este caso. Sí apoya no demorar cambios, usar temprano iSGLT2 o GLP-1, y una meta menor de 6.5% si hay poco riesgo de bajas. Sumar aquí es criterio clínico']);
+        }
+      }else if(tr==='n'&&a>=6.5&&a<goal&&!low){
+        big='Tratar';title='Diabetes sin tratamiento: empiece desde el diagnóstico';
+        rows.push(['Qué hacer',prot.length?'Estilo de vida y '+prot.join('; o ')+'. Puede combinarlo con metformina':noMet?'Estilo de vida y linagliptina. Con TFG menor de 45 no inicie metformina':'Estilo de vida y metformina 500 mg con la cena, subiendo hasta 2000 mg al día o la máxima tolerada']);
+        rows.push(['Antes','Confirme que tenga 2 resultados en rango de diabetes']);
+        if(!prot.length&&!noMet)rx=rxText('0',0,{pil:'n'});
+      }else if(a<goal&&ecv&&prot.length&&!hasS&&!hasG){
+        big='Sumar';title='HbA1c en meta, pero falta proteger corazón y riñón';
+        rows.push(['Opciones',pick2()]);
+        rows.push(['Por qué','Con enfermedad del corazón o del riñón, la ADA los recomienda sin importar la HbA1c. Si usa sulfonilurea, bájela o quítela al agregarlo']);
       }else if(a<goal){
         big='Mantener';title='En meta: siga con el mismo tratamiento';stable=true;changed=false;
         rows.push(['Qué hacer','No suba de escalón. Estilo de vida y adherencia']);
       }else if(tr==='n'){
-        big='Metformina';title='Paso 1: estilo de vida y metformina';
-        rows.push(['Qué hacer','Metformina 500 mg con la cena, subiendo cada 1 a 2 semanas hasta 2000 mg al día o la máxima tolerada, más cambios de estilo de vida']);
-        if(a>=goal+1.5)rows.push(['Considere','Empezar con 2 fármacos (metformina y un segundo), porque la HbA1c está 1.5 puntos o más sobre la meta']);
-        rx=rxText('0',0,{pil:'n'});
+        if(prot.length&&!(low&&!ecv)){
+          big=ob||(tfg>0&&tfg<30)?'GLP-1':'iSGLT2 o GLP-1';title='Paso 1: estilo de vida y un fármaco que proteja corazón y riñón';
+          rows.push(['Opciones',pick2()]);
+          rows.push(['Metformina',noMet?'No la inicie con TFG menor de 45':'Puede agregarla desde el inicio. En la ADA 2027 ya no es la primera: generalmente queda de tercera si puede conseguir los otros dos']);
+        }else if(noMet){
+          big='Linagliptina';title='TFG menor de 45: no inicie metformina';
+          rows.push(['Opciones','Linagliptina (no se ajusta por riñón), o insulina basal si la HbA1c está muy alta. Insista en conseguir un agonista GLP-1']);
+        }else{
+          big='Metformina';title='Paso 1: estilo de vida y metformina';
+          rows.push(['Qué hacer','Metformina 500 mg con la cena, subiendo cada 1 a 2 semanas hasta 2000 mg al día o la máxima tolerada, más cambios de estilo de vida']);
+          rows.push(['Por qué metformina','La ADA 2027 pone primero iSGLT2 y GLP-1. Si no los puede conseguir, la metformina sigue siendo una opción eficaz, segura y barata']);
+          rx=rxText('0',0,{pil:'n'});
+        }
+        if(a>=goal+1.5)rows.push(['Considere','Empezar con 2 fármacos desde el inicio, porque la HbA1c está 1.5 puntos o más sobre la meta']);
       }else if(tr==='x'){
-        big='Metformina';title='Agregue metformina si no hay contraindicación';
-        rows.push(['Qué hacer','Metformina es la base del tratamiento. Agréguela a lo que ya toma, si la función del riñón lo permite']);
+        if(prot.length&&!(low&&!ecv)){big='Sumar';title='Sume un iSGLT2 o un agonista GLP-1';rows.push(['Opciones',pick2()]);rows.push(['Metformina',noMet?'No la inicie con TFG menor de 45':'También puede agregarla si no hay contraindicación'])}
+        else if(noMet){big='Cambiar o sumar';title='No puede iniciar metformina por el riñón';rows.push(['Opciones','Linagliptina si no la usa, o insulina basal si sigue sin meta'])}
+        else{big='Metformina';title='Agregue metformina si no hay contraindicación';rows.push(['Qué hacer','Es eficaz, barata y no da bajas. Agréguela a lo que ya toma'])}
       }else{
         // metformina sola, +1 oral, +2 orales
         var next=tr==='m1'?'un segundo oral':tr==='m2'?'un tercer oral':null;
@@ -922,7 +979,8 @@ var TOOLS=[
           big='Adherencia';title='Antes de subir de escalón, revise que las tome';
           rows.push(['Qué hacer','Averigüe por qué no las toma (costo, olvido, efectos). Un oral que no se toma no fracasó']);
         }else if(v.dm==='0'){
-          big='Subir dosis';title='Suba las pastillas a la dosis máxima tolerada antes de cambiar o sumar';
+          big='Subir dosis';title='Suba las pastillas a la dosis máxima tolerada';
+          if(prot.length||evo==='p')rows.push(['No espere para sumar',pick2()]);
           rows.push(['Metformina','Hasta 2000 mg al día (1000 mg si la TFG es de 30 a 44)']);
         }else if(v.mes==='0'){
           big='Esperar';title='Menos de 3 meses con este tratamiento: reevalúe a los 3 meses';changed=false;
@@ -931,14 +989,18 @@ var TOOLS=[
           big='Cambiar';title=v.resp==='i'?'No las tolera: cambie el oral que le cae mal':'Contraindicación nueva: cambie ese oral';
           rows.push(['Opciones',pick2()]);
           if(v.resp==='i')rows.push(['Si es la metformina','Pruebe la de liberación prolongada antes de cambiarla']);
+        }else if((tr==='m3'||(tr==='m2'&&a>=9))&&acc&&!hasG&&!low){
+          big='GLP-1';title='Antes que insulina: agregue un agonista GLP-1';
+          rows.push(['Qué hacer','Semaglutida, dulaglutida o tirzepatida, subiendo la dosis poco a poco. Si toma iDPP4, suspéndalo. Si toma sulfonilurea, bájela para evitar hipoglucemias']);
+          rows.push(['Por qué','Sin síntomas ni azúcar muy alta, la ADA 2027 lo prefiere a la insulina']);
+          rows.push(['Si en 3 meses no llega a meta','Agregue insulina basal y siga con el GLP-1']);
         }else if(tr==='m3'||(tr==='m2'&&a>=9)){
           big='Insulina';title=tr==='m3'?'Con 3 orales sin meta: agregue insulina basal a las pastillas':'HbA1c de 9 o más con 2 orales: agregue insulina basal';
           rows.push(['Qué hacer','Insulina basal sumada a las pastillas. No quite los orales; si hay hipoglucemias, la sulfonilurea es la primera que se baja']);
           if(!haveP&&true)rows.push(['Dosis','Escriba el peso para calcular las dosis']);
           else{rx=rxText('1',haveP?p*(low?0.1:0.15):10,{p:p,pil:'s'});rows.push(kinRow('1','g','s',false))}
-          if(acc)rows.push(['Antes de insulina','Si lo tiene a su alcance, un agonista GLP-1 también es una opción']);
         }else{
-          big='Sumar';title='Sume '+next+' a lo que ya toma';
+          big='Sumar';title=evo==='p'&&a>=goal?'Pasó a diabetes con metformina y está fuera de meta: sume ya':prot.length?'Sume un iSGLT2 o un agonista GLP-1':'Sume '+next+' a lo que ya toma';
           rows.push(['Opciones',pick2()]);
           rows.push(['Si en 3 meses no llega a meta',tr==='m1'?'Tercer oral; si aun así no llega, insulina basal sumada a las pastillas':'Insulina basal sumada a las pastillas']);
         }
@@ -952,7 +1014,8 @@ var TOOLS=[
       }else if(ovb){
         big='Agregar rápida';title='La basal ya es alta: no la suba más, agregue rápida con la comida';
         rows.push(['Dosis actual',f(r1(dosis/p,2))+' unidades por kilo (más de 0.5)']);
-        rx=rxRapidaExtra(false);
+        if(acc&&!hasG){big='Agregar GLP-1';title='La basal ya es alta: no la suba más, agregue un agonista GLP-1';rows.push(['Por qué','La ADA 2027 lo prefiere antes que la rápida: menos bajas y menos peso. Si toma iDPP4, suspéndalo. Reajuste la insulina al agregarlo'])}
+        else rx=rxRapidaExtra(false);
       }else if(!(ay>=20)&&!(a>=3)){
         return null;
       }else if(!(ay>=20)){
@@ -966,8 +1029,8 @@ var TOOLS=[
       }else if(a>=goal){
         if(tr==='b'){
           big='Agregar rápida';title='Ayunas bien pero HbA1c alta: agregue rápida en la comida donde más sube';
-          rows.push(['Cómo avanzar','Rápida en 1 comida; si no alcanza, en 2; luego en 3. O cambie a premezcla 2 veces al día']);
-          rx=rxRapidaExtra(false);
+          if(acc&&!hasG){big='Agregar GLP-1';title='Ayunas bien pero HbA1c alta: agregue un agonista GLP-1 antes que rápida';rows.push(['Por qué','Menos bajas y menos peso que la rápida. Si toma iDPP4, suspéndalo. Si no alcanza, agregue rápida en la comida donde más sube'])}
+          else{rows.push(['Cómo avanzar','Rápida en 1 comida; si no alcanza, en 2; luego en 3. O cambie a premezcla 2 veces al día']);rx=rxRapidaExtra(false)}
         }else if(tr==='m'){
           big='Ajustar';title='Ajuste cada dosis según el azúcar de la siguiente toma';
           rows.push(['Si sigue alta','Si el azúcar del almuerzo y de la tarde sigue alta, pase a basal y rápida en cada comida']);
@@ -982,6 +1045,9 @@ var TOOLS=[
       if(v.com==='i'&&tr!=='bb')warn.push('Con comidas irregulares la premezcla y la NPH dan más hipoglucemias: prefiera basal sola, o rápida solo cuando coma.');
     }
 
+    if(onIns&&ecv&&prot.length&&!hasS&&!hasG&&big!=='Agregar GLP-1')rows.push(['Falta proteger corazón y riñón',pick2()+'. Va sin importar la HbA1c; al agregarlo, reajuste la insulina']);
+    if(v.meta==='65'&&!low&&(onIns||tr==='m2'||tr==='m3'||tr==='x'))warn.push('Meta menor de 6.5%: no la busque a costa de bajas. Si usa sulfonilurea o insulina, mejor menos de 7%.');
+
     /* seguimiento */
     if(stable){
       rows.push(['Próxima HbA1c',v.ctl==='2'?'En 6 meses (ya lleva 2 controles seguidos en meta)':'En 3 meses; con 2 controles seguidos en meta pase a cada 6 meses']);
@@ -993,15 +1059,13 @@ var TOOLS=[
     if(onIns&&big!=='Mantener')rows.push(['Mientras ajusta insulina','Contacto cada 1 a 2 semanas con las glucemias anotadas']);
     rows.push(['En cada visita','Peso, presión arterial, glucemias anotadas, hipoglucemias y revisión de los pies']);
     rows.push(['Cada año','Creatinina con TFG y albuminuria, perfil de lípidos, examen de los ojos y del pie con monofilamento']);
+    rows.push(['Sensor de glucosa','La ADA 2027 lo recomienda desde el diagnóstico, use o no insulina, si puede costearlo']);
     if(!onIns)rows.push(['Insulina sí o sí cuando',cuandoIns]);
 
     rows.push(['La escalera completa','']);
-    rows.push(['Paso 1','Estilo de vida y metformina']);
-    rows.push(['Paso 2','Metformina y un segundo oral, según el paciente']);
-    rows.push(['Paso 3','Metformina y 2 orales más, o un agonista GLP-1']);
-    rows.push(['Paso 4','Sumar insulina basal a las pastillas']);
-    rows.push(['Paso 5','Subir la basal hasta ayunas de 80 a 130; luego rápida en 1, 2 y 3 comidas, o premezcla 2 veces al día']);
-    return R(big,'',title,rows,{warn:warn,rx:rx,note:'Se sube de escalón si pasan 3 meses sin llegar a meta, con buena adherencia y dosis máxima tolerada. La insulina de entrada se salta la escalera. U = unidades.'});
+    rows.push(['Si consigue iSGLT2 o GLP-1','1: estilo de vida y uno de los dos (con o sin metformina). 2: el otro. 3: metformina si aún no la toma, u otro oral. 4: insulina basal. 5: rápida con las comidas']);
+    rows.push(['Si no los consigue','1: estilo de vida y metformina. 2: un segundo oral. 3: un tercer oral. 4: insulina basal sumada a las pastillas. 5: rápida en 1, 2 y 3 comidas, o premezcla 2 veces al día']);
+    return R(big,'',title,rows,{warn:warn,rx:rx,note:'Según ADA 2027 (Standards of Care, secciones 6 y 9), adaptado a lo que el paciente puede conseguir. Se sube de escalón si pasan 3 meses sin llegar a meta, con buena adherencia y dosis máxima tolerada. La insulina de entrada se salta la escalera. U = unidades.'});
   }},
 
  {id:'instit',g:G2,name:'Insulina: ajustar con las glucemias',desc:'Escriba las glucosas: cuándo subir, mantener o bajar, y cuándo agregar rápida',kw:'insulina titulacion ajustar subir mantener bajar basal agregar rapida glucemias registro conteo control sobrebasalizacion',
@@ -1199,13 +1263,14 @@ var TOOLS=[
 
  /* ===== Criterios diagnósticos ===== */
  {id:'dm',g:G9,name:'Prediabetes y diabetes',desc:'Criterios con glucosa en ayunas, PTOG, HbA1c o glucosa al azar',kw:'prediabetes diabetes criterios diagnostico glucosa ayunas ptog tolerancia hba1c ada',
-  defaults:{ay:'',pt:'',a1c:'',az:'',sint:'0'},
+  defaults:{ay:'',pt:'',a1c:'',az:'',sint:'0',met:'0'},
   fields:function(){return [
     {k:'ay',l:'Glucosa en ayunas (8 h)',u:'mg/dL',t:'num'},
     {k:'pt',l:'PTOG a las 2 horas (75 g)',u:'mg/dL',t:'num'},
     {k:'a1c',l:'HbA1c',u:'%',t:'num'},
     {k:'az',l:'Glucosa al azar',u:'mg/dL',t:'num'},
-    {k:'sint',l:'Síntomas clásicos (poliuria, polidipsia, pérdida de peso)',t:'sel',wide:1,o:[['0','No'],['1','Sí']]}]},
+    {k:'sint',l:'Síntomas clásicos (poliuria, polidipsia, pérdida de peso)',t:'sel',wide:1,o:[['0','No'],['1','Sí']]},
+    {k:'met',l:'¿Ya toma metformina u otro fármaco que baja la glucosa?',t:'sel',wide:1,o:[['0','No'],['1','Sí']]}]},
   calc:function(v){
     var ay=num(v.ay),pt=num(v.pt),a=num(v.a1c),az=num(v.az),rows=[],dm=0,pre=0,n=0,l,sx=v.sint==='1';
     var TX=['Normal','Prediabetes','Rango de diabetes'];
@@ -1224,9 +1289,13 @@ var TOOLS=[
     var conf=azar||dm>=2,big,title,paso;
     if(conf){big='Diabetes';title='Diabetes confirmada';paso='Evalúe complicaciones, inicie tratamiento y educación'}
     else if(dm===1||(az>=200&&!azar)){big='Confirmar';title='Un criterio de diabetes: falta confirmar';paso='Repita la misma prueba en otra muestra, o pida una prueba distinta'}
-    else if(pre>0){big='Prediabetes';title='Prediabetes';paso='Cambios de estilo de vida y control anual. Considere metformina si el IMC es mayor de 35, es menor de 60 años o tuvo diabetes gestacional'}
+    else if(pre>0){big='Prediabetes';title='Prediabetes';paso='Estilo de vida: bajar 5 a 7% del peso si tiene sobrepeso y 150 minutos de ejercicio a la semana. Control al menos cada año, antes si el riesgo es alto. Considere metformina si el riesgo es alto, sobre todo de 25 a 59 años con IMC de 35 o más, glucosa en ayunas más alta, HbA1c de 6.0% o más, o diabetes gestacional previa'}
     else{big='Normal';title='Sin criterios de diabetes ni prediabetes';paso='Repita el tamizaje cada 3 años, antes si hay factores de riesgo'}
     rows.push(['Conducta',paso]);
+    if(v.met==='1'){
+      if(big==='Diabetes')rows.push(['Ya tomaba tratamiento','Progresó a pesar del fármaco. Aunque la HbA1c sea de 6.5%, no lo deje igual: vea "Escalera de tratamiento"']);
+      else rows.push(['Ya toma tratamiento','El fármaco baja estos valores: un resultado normal o de prediabetes no descarta que haya avanzado. Compare con los exámenes previos']);
+    }
     return R(big,'',title,rows,{
       note:'Criterios ADA: HbA1c 6.5% o más, ayunas 126 o más, PTOG a las 2 h 200 o más, o glucosa al azar 200 o más con síntomas. Sin hiperglucemia clara se necesitan 2 resultados anormales. La OMS define glucosa alterada en ayunas desde 110 mg/dL. Tamizaje desde los 35 años, o antes con sobrepeso y un factor de riesgo.'});
   }},
@@ -1772,10 +1841,11 @@ var TOOLS=[
 
  /* ===== Utilidades ===== */
  {id:'inercia',g:G2,name:'Inercia terapéutica',desc:'¿Se está tardando en intensificar el tratamiento? Qué hacer y qué lo está frenando',kw:'inercia terapeutica intensificar tratamiento retraso hba1c sobre meta barreras adherencia costo miedo insulina',
-  defaults:{perfil:'a',a1c:'',meses:'0',barrera:'0'},
+  defaults:{perfil:'a',a1c:'',pro:'0',meses:'0',barrera:'0'},
   fields:function(){return [
     {k:'perfil',l:'Paciente',t:'sel',wide:1,o:[['a','Adulto (meta menos de 7%)'],['f','Adulto mayor frágil (meta menos de 8%)']]},
     {k:'a1c',l:'HbA1c actual',u:'%',t:'num'},
+    {k:'pro',l:'¿Pasó de prediabetes a diabetes tomando metformina, y sigue solo con ella?',t:'sel',wide:1,o:[['0','No'],['1','Sí']]},
     {k:'meses',l:'Tiempo sobre la meta sin cambiar el tratamiento',t:'sel',wide:1,o:[['0','Menos de 3 meses'],['3','3 a 5 meses'],['6','6 a 11 meses'],['12','12 meses o más']]},
     {k:'barrera',l:'Qué lo está frenando',t:'sel',wide:1,o:[['0','Nada conocido'],['adh','No toma bien el tratamiento'],['costo','Costo o acceso a los medicamentos'],['hipo','Miedo a la hipoglucemia'],['ins','Miedo a la insulina o a inyectarse'],['frag','Fragilidad u otras enfermedades'],['dieta','Se esperaba que mejorara con dieta y ejercicio']]}];
   },
@@ -1783,6 +1853,9 @@ var TOOLS=[
     var a=num(v.a1c),goal=v.perfil==='f'?8:7,m=+v.meses;
     if(!(a>=3&&a<=20))return null;
     var rows=[],big,title;
+    if(v.pro==='1'&&a<goal&&v.perfil!=='f'){
+      return R('Sí','posible inercia','La HbA1c se ve bien, pero la enfermedad avanzó con metformina',[['Qué hacer','No deje la metformina sola. Use "Escalera de tratamiento", elija "Metformina sola" y luego "ya pasó a diabetes"']],{note:'Criterio clínico: la ADA 2027 no trae una regla específica para este caso, pero sí pide no demorar los cambios de tratamiento.'});
+    }
     if(a<goal){
       return R('No','','Está en meta: no hay inercia',[['Qué hacer','Siga con el tratamiento y controle según la evolución (cada 3 meses, luego cada 6)']],{note:'La inercia terapéutica es no iniciar o no intensificar el tratamiento cuando está indicado.'});
     }
@@ -2369,14 +2442,16 @@ TOOLS.push({id:'insini',g:'_oculto',name:'Cuándo iniciar insulina',desc:'',
     var big,title,go=false,why=[],cuando='Pérdida de peso o síntomas de azúcar alta, HbA1c mayor de 10%, glucosa de 300 o más, 3 o más orales sin meta, embarazo, cirugía o enfermedad grave, o si no puede usar los orales (TFG menor de 30 o enfermedad del hígado)';
     if(v.del==='1')warn.push('Delgado, joven o de inicio rápido: piense en diabetes tipo 1 de inicio adulto (LADA) o secundaria. Pida péptido C y anticuerpos (GAD). Si se confirma, necesita basal y rápida siempre y no se retira.');
     if(sev.length){go=true;title='Empiece insulina ahora';why.push('Hay '+sev.join(', '))}
-    else if(contra){go=true;title='No puede usar metformina: la insulina es la opción';why.push('TFG menor de 30')}
+    else if(contra&&a>=goal&&v.acc==='1'){big='Todavía no';title='TFG menor de 30: prefiera un agonista GLP-1';rows.push(['Qué hacer','Semaglutida o dulaglutida. La ADA 2027 lo prefiere en enfermedad renal avanzada: menos bajas y protege el corazón. Suspenda la metformina']);rows.push(['Si no alcanza','Agregue insulina basal a dosis baja'])}
+    else if(contra&&(a>=goal||!(a>=3))){go=true;title='No puede usar metformina: la insulina es la opción';why.push('TFG menor de 30')}
     else if(!(a>=3)){return R('Falta dato','','Escriba la HbA1c para decidir',[['Qué hacer','Sin síntomas marcados ni glucosa de 300 o más, la decisión depende de la HbA1c y de los orales que ya toma']])}
-    else if(a<goal){big='Todavía no';title='En meta: no necesita insulina';rows.push(['Qué hacer','Siga con lo mismo y controle la HbA1c en 3 a 6 meses']);rows.push(['Por qué','Ya está en meta: cambiar algo solo aumenta el riesgo de bajas'])}
+    else if(a<goal){big='Todavía no';title='En meta: no necesita insulina';rows.push(['Qué hacer','Siga con lo mismo y controle la HbA1c en 3 a 6 meses']);rows.push(['Por qué','Ya está en meta: la insulina solo aumentaría el riesgo de bajas']);rows.push(['Pero ojo','Si pasó de prediabetes a diabetes tomando metformina, o tiene enfermedad del corazón o del riñón, puede necesitar otro fármaco aunque esté en meta: vea "Escalera de tratamiento"']);if(contra)rows.push(['Riñón','Con TFG menor de 30, suspenda la metformina'])}
+    else if(tr==='n'&&v.acc==='1'){big='Todavía no';title='Recién diagnosticado: empiece con un agonista GLP-1 o iSGLT2';rows.push(['Qué hacer','Estilo de vida y agonista GLP-1 o iSGLT2'+(tfg>0&&tfg<45?'. Con TFG menor de 45 no inicie metformina':', con o sin metformina')]);rows.push(['Por qué','La ADA 2027 los pone primero porque protegen corazón y riñón, y prefiere el GLP-1 a la insulina si no hay síntomas ni azúcar muy alta'])}
     else if(tr==='n'){big='Todavía no';title='Recién diagnosticado: metformina y estilo de vida primero';
       rows.push(['Qué hacer','Metformina 500 mg con la cena, subiendo cada 1 a 2 semanas hasta 2000 mg al día o la máxima tolerada, más dieta y ejercicio']);
-      rows.push(['Por qué','La metformina es la base: es barata, no sube de peso, no da bajas de azúcar y protege el corazón. Subirla despacio evita la diarrea y el malestar de estómago. Sin síntomas marcados ni HbA1c muy alta, la insulina todavía no hace falta'])
+      rows.push(['Por qué','Si no consigue iSGLT2 ni GLP-1, que la ADA 2027 pone primero, la metformina es buena opción: es barata, no sube de peso, no da bajas de azúcar y protege el corazón. Subirla despacio evita la diarrea y el malestar de estómago. Sin síntomas marcados ni HbA1c muy alta, la insulina todavía no hace falta'])
       if(a>=goal+1.5)rows.push(['Considere','Empezar con 2 fármacos desde el inicio, porque la HbA1c está 1.5 puntos o más sobre la meta'])}
-    else if(tr==='x'){big='Todavía no';title='Agregue metformina primero';rows.push(['Qué hacer','Metformina es la base del tratamiento: agréguela a lo que ya toma, si el riñón lo permite. Reevalúe en 3 meses']);rows.push(['Por qué','Sin metformina se pierde el fármaco más seguro y barato, y la glibenclamida o glimepirida solas dan bajas de azúcar'])}
+    else if(tr==='x'){big='Todavía no';title='Agregue metformina primero';rows.push(['Qué hacer','Agregue metformina a lo que ya toma, si el riñón lo permite. Reevalúe en 3 meses']);rows.push(['Por qué','Sin metformina se pierde el fármaco más seguro y barato, y la glibenclamida o glimepirida solas dan bajas de azúcar'])}
     else if(v.adh==='0'){big='Todavía no';title='Antes de insulina, revise que tome las pastillas';rows.push(['Qué hacer','Averigüe por qué no las toma (costo, olvido, efectos). Un oral que no se toma no ha fallado. Si la insulina tampoco se va a usar bien, no resuelve nada'])}
     else if(v.dm==='0'){big='Todavía no';title='Suba las pastillas a la dosis máxima tolerada primero';rows.push(['Metformina','Hasta 2000 mg al día (1000 mg si la TFG es de 30 a 44)'])}
     else if(v.mes==='0'){big='Todavía no';title='Menos de 3 meses con este tratamiento: reevalúe a los 3 meses';rows.push(['Por qué','La HbA1c necesita unos 3 meses para reflejar el cambio'])}
@@ -2431,7 +2506,7 @@ TOOLS.push({id:'insini',g:'_oculto',name:'Cuándo iniciar insulina',desc:'',
       rows.push(['Control','Cita en 3 meses con HbA1c. Si sigue sin meta, dé el siguiente paso en esa cita']);
     }
     if(!go)rows.push(['Cuándo sí iniciar insulina',cuando]);
-    return R(big,'',title,rows,{warn:warn,rx:rx,note:'Según ADA 2026 (Standards of Care) y ALAD, adaptado a lo que suele haber en el consultorio y en el sistema público en Nicaragua. Son dosis de partida: ajuste con las glucemias.'});
+    return R(big,'',title,rows,{warn:warn,rx:rx,note:'Según ADA 2027 (Standards of Care, sección 9) y ALAD, adaptado a lo que suele haber en el consultorio y en el sistema público en Nicaragua. Son dosis de partida: ajuste con las glucemias.'});
   }});
 
 var INS_MODES=[['ini','Cuándo iniciar insulina'],['ins','Dosis y receta'],['instit','Ajustar con las glucemias'],['inskin','A qué hora actúa y qué ajustar'],['marcas','Tipos y marcas']];
@@ -2530,11 +2605,29 @@ function filterHome(q){
   $('#none').hidden=any;
 }
 
+/* sugerencias del médico: solo en este teléfono (localStorage) */
+function notasLeer(){try{return JSON.parse(localStorage.getItem('calc-sugerencias'))||{}}catch(e){return {}}}
+function notaInit(t){
+  var ta=$('#nota'),b=$('#notaCopiar');
+  ta.value=notasLeer()[t.id]||'';
+  ta.addEventListener('input',function(){
+    var N=notasLeer();if(ta.value.trim())N[t.id]=ta.value;else delete N[t.id];
+    try{localStorage.setItem('calc-sugerencias',JSON.stringify(N))}catch(e){}
+  });
+  b.addEventListener('click',function(){
+    var N=notasLeer();if(ta.value.trim())N[t.id]=ta.value;
+    var L=TOOLS.filter(function(x){return N[x.id]}).map(function(x){return x.name+':\n'+N[x.id].trim()});
+    if(!L.length){ta.focus();return}
+    copy('Sugerencias para las calculadoras clínicas\n\n'+L.join('\n\n'),b);
+  });
+}
 function openTool(t){
   cur=t;
   S[t.id]=S[t.id]||Object.assign({},t.defaults||{});
   app.innerHTML='<a class="back" href="#home">Todas las calculadoras</a><h1>'+t.name+'</h1><p class="lead">'+t.desc+'</p>'+
-    (t.que?'<p class="note" style="margin-bottom:14px">'+t.que+'</p>':'')+'<div id="form"></div><div id="res" aria-live="polite"></div>'+(t.foot?'<p class="foot">'+t.foot+'</p>':'');
+    (t.que?'<p class="note" style="margin-bottom:14px">'+t.que+'</p>':'')+'<div id="form"></div><div id="res" aria-live="polite"></div>'+(t.foot?'<p class="foot">'+t.foot+'</p>':'')+
+    '<details class="card nota"><summary class="ctitle">Escribir una sugerencia</summary><p class="note">¿Falta un caso o algo no cuadra? Escríbalo aquí. Se guarda en este teléfono; cópielo y péguelo en el chat con Claude. No ponga nombres de pacientes.</p><div class="fld"><textarea id="nota" rows="4" aria-label="Sugerencia"></textarea></div><button type="button" class="copy" id="notaCopiar">Copiar todas mis sugerencias</button></details>';
+  notaInit(t);
   if(t.custom){t.custom($('#form'));return}
   buildForm(t);update(t);
 }
