@@ -324,14 +324,14 @@ cambiar("doc.text(`${e.tipo}  ·  Vía de atención: ${e.via}`, 16, y);", "doc.t
 cambiar("<th>Edad/Sexo</th><th>Vía</th><th>Dx</th>", "<th>Edad/Sexo</th><th>Dx</th>")
 cambiar("<td>${esc(r.edad||'')}/${esc((r.sexo||'')[0]||'')}</td><td>${esc(r.via)}</td>", "<td>${esc(r.edad||'')}/${esc((r.sexo||'')[0]||'')}</td>")
 cambiar("${(r.sexo||'')[0]||''} | ${r.via} | ${r.dx}", "${(r.sexo||'')[0]||''} | ${r.dx}")
-cambiar('''      <input id="f_alergias" placeholder="Penicilina, AINEs, etc. — o 'Niega'">
-''', '''      <input id="f_alergias" placeholder="Penicilina, AINEs, etc. — o 'Niega'">
-
-      <div id="f_compartirBox" class="hidden">
+cambiar('''      <div class="actions">
+        <button class="btn btn-primary" onclick="guardarPaciente()">''', '''      <div id="f_compartirBox" class="hidden">
         <div class="section-title">Médicos de la clínica que también pueden ver este expediente</div>
         <div id="f_compartir"></div>
       </div>
-''')
+
+      <div class="actions">
+        <button class="btn btn-primary" onclick="guardarPaciente()">''')
 cambiar("id:'e'+Date.now().toString(36),", "id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),")
 
 # ---------- citas: con qué doctor, paciente nuevo y calendario ----------
