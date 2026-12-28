@@ -222,6 +222,10 @@
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
   /* Radio group vía atención */
+  .enc-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px;}
+  .enc-tabs button{padding:11px 6px;border:1.5px solid var(--teal-light);border-radius:10px;background:#fff;color:var(--teal-deep);font-family:'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;}
+  .enc-tabs button.active{background:var(--teal-deep);color:#fff;border-color:var(--teal-deep);}
+  @media(max-width:560px){.enc-tabs{grid-template-columns:1fr 1fr;}}
   .segmented{display:flex;gap:0;border:1.5px solid var(--teal-light);border-radius:9px;overflow:hidden;margin-bottom:12px;}
   .segmented button{flex:1;background:#fff;border:none;padding:10px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:600;color:var(--teal-deep);cursor:pointer;border-right:1px solid var(--teal-light);}
   .segmented button:last-child{border-right:none;}
@@ -351,6 +355,7 @@
         <button class="btn btn-primary" onclick="nuevoEncuentro()">+ Nueva evolución (SOAP)</button>
         <button class="btn btn-secondary" onclick="agendarPara(currentPatientId)">📅 Agendar cita</button>
         <button class="btn btn-secondary btn-sm" onclick="reporteCronologico()">Reporte cronológico</button>
+        <button class="btn btn-secondary btn-sm" onclick="verAntecedentes()">📋 Antecedentes y vacunas</button>
         <button class="btn btn-ghost btn-sm" onclick="editarPaciente()">Editar datos del paciente</button>
         <button class="btn btn-danger btn-sm" onclick="eliminarPaciente()">Eliminar paciente</button>
       </div>
@@ -386,6 +391,9 @@
       <label>Dirección</label>
       <input id="f_direccion">
 
+      <div id="antHostNuevo">
+      <div id="antBloque">
+      <div id="antGen">
       <div class="section-title">Antecedentes</div>
       <label>Personales patológicos (APP)</label>
       <textarea id="f_app" placeholder="HTA, DM2, cardiopatías, etc."></textarea>
@@ -397,6 +405,8 @@
       </div>
       <label>Alérgicos <span class="muted">(importante — se marcará en rojo en el resumen)</span></label>
       <input id="f_alergias" placeholder="Penicilina, AINEs, etc. — o 'Niega'">
+      </div>
+      <div id="antGo">
       <div id="f_agoBox">
         <div class="section-title" style="margin-top:22px">Antecedentes gineco-obstétricos (AGO)</div>
         <div class="row2">
@@ -441,6 +451,9 @@
         <label>Otros datos (FUM, embarazo actual, ciclos…)</label>
         <textarea id="f_ago"></textarea>
       </div>
+      <div id="antGoNo" class="muted hidden" style="padding:14px 0">No aplica: el paciente está registrado como masculino.</div>
+      </div>
+      <div id="antVac">
       <div class="section-title">Vacunas</div>
         <div class="row2">
           <div><label>Pentavalente</label><select id="vac_penta"><option value="">—</option><option>Completa</option><option>Incompleta</option><option>No aplicada</option><option>No recuerda</option></select></div>
@@ -474,6 +487,9 @@
           <div><label>VPH</label><select id="vac_vph" onchange="document.getElementById('ago_vph').value=this.value"><option value="">—</option><option>Completa</option><option>Incompleta</option><option>No aplicada</option><option>No recuerda</option></select></div>
           <div><label>VPH: dosis / fecha</label><input id="vac_vphDet" placeholder="Ej.: 2 dosis, 2024"></div>
         </div>
+      </div>
+      </div>
+      </div>
 
       <div class="actions">
         <button class="btn btn-primary" onclick="guardarPaciente()">Guardar y continuar a consulta ›</button>
@@ -497,12 +513,21 @@
         <button data-via="WhatsApp" onclick="setVia('WhatsApp')">WhatsApp / Telemedicina</button>
       </div>
 
+      <div class="enc-tabs" id="encTabs">
+        <button type="button" data-tab="mc" class="active" onclick="encTab('mc')">Motivo de consulta</button>
+        <button type="button" data-tab="gen" onclick="encTab('gen')">Antecedentes</button>
+        <button type="button" data-tab="go" onclick="encTab('go')">Gineco-obstétricos</button>
+        <button type="button" data-tab="vac" onclick="encTab('vac')">Vacunas</button>
+      </div>
+      <div id="antHostEnc" class="hidden"></div>
+      <div id="encMotivo">
       <div class="section-title">Motivo de consulta e historia actual</div>
       <label>Motivo de consulta (MC)</label>
       <textarea id="e_mc"></textarea>
       <label>Historia de la enfermedad actual (HEA)</label>
       <textarea id="e_hea" oninput="checkAlertsDeb()"></textarea>
       <div id="cop_root" class="cop-root"></div>
+      </div>
 
       <!-- Examen físico (oculto si WhatsApp) -->
       <div id="examenFisico">
@@ -850,6 +875,7 @@ function genExpediente(cedula){
 
 /* ================= NAVEGACIÓN ================= */
 function showView(v){
+  antGuardar(); antUbicar(v);
   document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
   document.getElementById('view-'+v).classList.add('active');
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
@@ -942,7 +968,55 @@ function editarPaciente(){
 function verAgo(){
   const oculto=document.getElementById('f_sexo').value==='Masculino' && !document.getElementById('f_ago').value.trim() && !Object.keys(leerCampos('ago',AGO_CAMPOS)).some(k=>k!=='vph');
   document.getElementById('f_agoBox').classList.toggle('hidden', oculto);
+  document.getElementById('antGoNo').classList.toggle('hidden', !(oculto && antPid));
 }
+/* ----- Antecedentes dentro de la consulta -----
+   Las mismas casillas del expediente se pasan a la consulta y se guardan solas en el paciente
+   (solo lo que se tocó), aunque no se guarde la consulta. */
+let antPid=null; const antSucios=new Set();
+function antUbicar(v){
+  const enc=v==='encuentro', b=document.getElementById('antBloque');
+  if(!enc && v!=='nuevo'){ antPid=null; return; }
+  document.getElementById(enc?'antHostEnc':'antHostNuevo').appendChild(b);
+  if(enc){
+    const p=getPatient(currentPatientId); if(!p) return;
+    antPid=p.id;
+    ['app','apnp','afam','aqx','ago','alergias'].forEach(k=>{ document.getElementById('f_'+k).value=p[k]||''; });
+    document.getElementById('f_sexo').value=p.sexo||'';
+    ponerCampos(p);
+  } else { antPid=null; ['antGen','antGo','antVac'].forEach(id=>document.getElementById(id).classList.remove('hidden')); }
+  verAgo();
+  if(enc) encTab(encTabActual);
+}
+let encTabActual='mc';
+function encTab(t){
+  antGuardar(); encTabActual=t;
+  document.querySelectorAll('#encTabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===t));
+  document.getElementById('encMotivo').classList.toggle('hidden', t!=='mc');
+  document.getElementById('antHostEnc').classList.toggle('hidden', t==='mc');
+  if(antPid) [['gen','antGen'],['go','antGo'],['vac','antVac']].forEach(x=>document.getElementById(x[1]).classList.toggle('hidden', x[0]!==t));
+}
+function antGuardar(){
+  if(!antPid || !antSucios.size) return;
+  const p=getPatient(antPid), ids=[...antSucios]; antSucios.clear(); if(!p) return;
+  const poner=(grupo,k,v)=>{ const o=Object.assign({},p[grupo]); if(v) o[k]=v; else delete o[k]; p[grupo]=o; };
+  ids.forEach(id=>{
+    const v=document.getElementById(id).value.trim(), k=id.slice(id.indexOf('_')+1);
+    if(id==='ago_vph'||id==='vac_vph'){ poner('agoD','vph',v); poner('vac','vph',v); }
+    else if(id.startsWith('f_')) p[k]=v;
+    else poner(id.startsWith('ago_')?'agoD':'vac', k, v);
+  });
+  p.modificado=new Date().toISOString(); saveDB(DB);
+  document.getElementById('encuentroResumen').innerHTML=resumenHTML(p);
+  checkAlerts();
+}
+['input','change'].forEach(ev=>document.getElementById('antBloque').addEventListener(ev,e=>{
+  if(!antPid || !e.target.id) return;
+  antSucios.add(e.target.id); if(ev==='change') antGuardar();
+}));
+window.addEventListener('pagehide',()=>antGuardar());
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) antGuardar(); });
+function verAntecedentes(){ editarPaciente(); document.getElementById('antBloque').scrollIntoView({block:'start'}); window.scrollBy(0,-70); }
 /* Casillas de gineco-obstétricos (p.agoD) y vacunas (p.vac). La vacuna VPH es una sola: sale en los dos lugares. */
 const AGO_CAMPOS=[['menarca','Menarca'],['ivsa','IVSA'],['metodo','Método de planificación'],['tipoMetodo','Tipo de método'],
   ['gesta','Gesta'],['para','Para'],['cesarea','Cesárea'],['aborto','Aborto'],['legrado','Legrado'],['menopausia','Menopausia'],
@@ -1169,6 +1243,7 @@ function nuevoEncuentro(){
   setVia('Clínica');
   document.getElementById('encuentroResumen').innerHTML=resumenHTML(p);
   setModoEdicion(null);
+  encTab('mc');
   showView('encuentro');
 }
 function salirNuevo(){ if(editingPatientId){ abrirDetalle(editingPatientId); } else { showView('pacientes'); } }
@@ -1480,6 +1555,7 @@ function readEncounter(){
   };
 }
 function guardarEncuentro(){
+  antGuardar();
   const p=getPatient(currentPatientId); if(!p) return;
   let e=readEncounter();
   if(!e.dx && !e.mc){ toast('Escribí al menos motivo o diagnóstico'); return; }
