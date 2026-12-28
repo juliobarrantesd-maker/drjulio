@@ -226,6 +226,13 @@
   .enc-tabs button{padding:11px 6px;border:1.5px solid var(--teal-light);border-radius:10px;background:#fff;color:var(--teal-deep);font-family:'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;}
   .enc-tabs button.active{background:var(--teal-deep);color:#fff;border-color:var(--teal-deep);}
   @media(max-width:560px){.enc-tabs{grid-template-columns:1fr 1fr;}}
+  .menu-mas{width:100%;margin-top:5px;padding:8px 10px;font-size:13px;color:var(--teal-deep);background:var(--cream-2);}
+  .menu-combo{position:relative;display:block;margin-bottom:11px;}
+  .menu-combo > input{padding-right:46px;margin-bottom:0;}
+  .con-menu{margin-bottom:0 !important;}
+  .menu-flecha{position:absolute;top:1px;right:1px;width:42px;height:calc(100% - 2px);border-left:1px solid var(--line);border-radius:0 9px 9px 0;background:var(--cream-2);color:var(--teal-deep);display:flex;align-items:center;justify-content:center;font-size:12px;}
+  .menu-flecha select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;font-size:16px;}
+  .menu-flecha:focus-within{outline:2px solid var(--teal);}
   .segmented{display:flex;gap:0;border:1.5px solid var(--teal-light);border-radius:9px;overflow:hidden;margin-bottom:12px;}
   .segmented button{flex:1;background:#fff;border:none;padding:10px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:600;color:var(--teal-deep);cursor:pointer;border-right:1px solid var(--teal-light);}
   .segmented button:last-child{border-right:none;}
@@ -415,9 +422,8 @@
         </div>
         <div class="row2">
           <div><label>Método de planificación</label><select id="ago_metodo"><option value="">—</option><option>Sí</option><option>No</option></select></div>
-          <div><label>Tipo de método de planificación</label><input id="ago_tipoMetodo" placeholder="Pastillas, inyección, DIU, implante…" list="ago_metodos"></div>
+          <div><label>Tipo de método de planificación</label><input id="ago_tipoMetodo" placeholder="Pastillas, inyección, DIU, implante…"></div>
         </div>
-        <datalist id="ago_metodos"><option value="Anticonceptivos orales"><option value="Inyectable mensual"><option value="Inyectable trimestral"><option value="Implante subdérmico"><option value="DIU de cobre"><option value="DIU hormonal"><option value="Preservativo"><option value="Esterilización quirúrgica"><option value="Método natural"></datalist>
         <div class="row3">
           <div><label>Gesta</label><input id="ago_gesta" placeholder="0" inputmode="numeric"></div>
           <div><label>Para</label><input id="ago_para" placeholder="0" inputmode="numeric"></div>
@@ -970,6 +976,59 @@ function verAgo(){
   document.getElementById('f_agoBox').classList.toggle('hidden', oculto);
   document.getElementById('antGoNo').classList.toggle('hidden', !(oculto && antPid));
 }
+/* ----- Menús para elegir, además del texto libre -----
+   En los cuadros grandes y en Alérgicos lo elegido se va sumando; en las casillas cortas se pone lo elegido. */
+const _nums=(a,b)=>Array.from({length:b-a+1},(_,i)=>String(a+i));
+const _anios=()=>{ const h=new Date().getFullYear(); return ['Nunca','No recuerda'].concat(Array.from({length:12},(_,i)=>String(h-i))); };
+const _birads=['Normal','BI-RADS 0','BI-RADS 1','BI-RADS 2','BI-RADS 3','BI-RADS 4','BI-RADS 5','BI-RADS 6','Pendiente','No recuerda'];
+const _dosis=['1 dosis','2 dosis','3 dosis','4 dosis','Refuerzo aplicado','Esquema de la infancia','No recuerda la fecha'];
+const MENUS_SUMA={
+  f_app:['Niega','Hipertensión arterial','Diabetes mellitus tipo 2','Diabetes mellitus tipo 1','Prediabetes','Dislipidemia','Obesidad','Hipotiroidismo','Hipertiroidismo','Cardiopatía isquémica','Insuficiencia cardíaca','Fibrilación auricular','Evento cerebrovascular','Enfermedad renal crónica','Asma','EPOC','Epilepsia','Migraña','Gastritis / ERGE','Hígado graso','Artritis reumatoide','Artrosis','Gota','Osteoporosis','Anemia','Cáncer','Depresión','Ansiedad','Demencia','VIH','Tuberculosis'],
+  f_apnp:['Niega tabaco, alcohol y drogas','Tabaco: fumador activo','Tabaco: exfumador','Alcohol: ocasional','Alcohol: frecuente','Drogas: sí','Actividad física regular','Sedentario','Alimentación balanceada','Dieta alta en carbohidratos','Dieta alta en grasas','Café diario','Exposición a humo de leña','Duerme bien','Insomnio'],
+  f_afam:['Niega','Padre: hipertensión','Madre: hipertensión','Padre: diabetes','Madre: diabetes','Hermanos: hipertensión','Hermanos: diabetes','Infarto en la familia','Evento cerebrovascular en la familia','Enfermedad renal en la familia','Cáncer de mama en la familia','Cáncer de colon en la familia','Cáncer de próstata en la familia','Cáncer cervicouterino en la familia','Enfermedad tiroidea en la familia','Asma en la familia','Demencia en la familia'],
+  f_aqx:['Niega','Apendicectomía','Colecistectomía','Cesárea','Histerectomía','Esterilización quirúrgica','Hernioplastia inguinal','Hernioplastia umbilical','Amigdalectomía','Tiroidectomía','Prostatectomía','Cirugía de cataratas','Cirugía de rodilla','Cirugía de cadera','Cirugía de columna','Osteosíntesis por fractura','Cirugía cardíaca','Amputación'],
+  f_alergias:['Niega','Penicilina','Amoxicilina','Cefalosporinas','Sulfas','AINEs','Aspirina','Diclofenac','Ibuprofeno','Metamizol (dipirona)','Tramadol','Medio de contraste','Látex','Mariscos','Maní','Huevo','Leche','Polvo / ácaros','Picadura de insectos'],
+  f_ago:['Ciclos regulares','Ciclos irregulares','Dismenorrea','Sangrado abundante','No recuerda la FUM','Embarazo actual','Niega embarazo actual','Lactancia materna','Embarazo ectópico previo','Preeclampsia previa','Diabetes gestacional previa','Óbito fetal previo','Parto prematuro previo','Miomatosis uterina','Endometriosis','Ovario poliquístico','Quiste ovárico','Infección de transmisión sexual previa'],
+  ago_cirugiaCual:['Histerectomía','Esterilización quirúrgica','Miomectomía','Ooforectomía','Quiste ovárico','Cono / LEEP','Cirugía por embarazo ectópico','Colporrafia','Cirugía de mama']
+};
+const MENUS_PONE={
+  ago_menarca:_nums(8,18).concat('No recuerda'), ago_ivsa:['No ha iniciado'].concat(_nums(12,35),'No recuerda'),
+  ago_tipoMetodo:['Anticonceptivos orales','Inyectable mensual','Inyectable trimestral','Implante subdérmico','DIU de cobre','DIU hormonal','Parche','Anillo vaginal','Preservativo','Esterilización quirúrgica','Vasectomía de la pareja','Método natural'],
+  ago_gesta:_nums(0,15), ago_para:_nums(0,15), ago_cesarea:_nums(0,6), ago_aborto:_nums(0,10), ago_legrado:_nums(0,10),
+  ago_menopausia:['No'].concat(_nums(35,60),'Quirúrgica','No recuerda'),
+  ago_mamoFecha:_anios(), ago_usMamaFecha:_anios(), ago_papFecha:_anios(),
+  ago_mamoRes:_birads, ago_usMamaRes:_birads,
+  ago_papRes:['Normal / negativo','Inflamatorio','ASC-US','ASC-H','LSIL (NIC 1)','HSIL (NIC 2-3)','AGC','Carcinoma','VPH positivo','Pendiente','No recuerda']
+};
+function menuElegir(id, v, suma){
+  const el=document.getElementById(id), cur=el.value.trim();
+  if(!suma || !cur || /^niega\.?$/i.test(cur) || v==='Niega'){
+    if(suma && v==='Niega' && cur && !/^niega\.?$/i.test(cur) && !confirm('Ya hay algo escrito. ¿Cambiarlo por "Niega"?')) return;
+    el.value=v;
+  } else {
+    if(cur.split(/[,;\n]+/).some(x=>norm(x.trim())===norm(v)) || (v.includes(',') && norm(cur).includes(norm(v)))) return toast('Ya está anotado');
+    el.value=cur.replace(/[\s,;]+$/,'')+', '+v;
+  }
+  el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true}));
+}
+function menusCrear(){
+  const opciones=(l,t)=>'<option value="">'+t+'</option>'+l.map(o=>'<option>'+esc(o)+'</option>').join('');
+  const hacer=(id,lista,suma)=>{
+    const el=document.getElementById(id), sel=document.createElement('select');
+    const lb=el.parentNode.querySelector('label'); 
+    sel.setAttribute('aria-label','Elegir de la lista'+(el.tagName==='INPUT'&&lb?': '+lb.textContent:''));
+    sel.onchange=()=>{ const v=sel.value; sel.value=''; if(v) menuElegir(id,v,suma); };
+    if(el.tagName==='TEXTAREA' || id==='f_alergias'){
+      el.classList.add('con-menu'); sel.className='menu-mas'; sel.innerHTML=opciones(lista,'＋ Elegir de la lista…'); el.after(sel);
+    } else {
+      const w=document.createElement('span'); w.className='menu-combo'; el.before(w); w.appendChild(el);
+      const f=document.createElement('span'); f.className='menu-flecha'; f.textContent='▼';
+      sel.innerHTML=opciones(lista,'Elegir…'); f.appendChild(sel); w.appendChild(f);
+    }
+  };
+  Object.keys(MENUS_SUMA).forEach(id=>hacer(id,MENUS_SUMA[id],true));
+  Object.keys(MENUS_PONE).forEach(id=>hacer(id,MENUS_PONE[id],false));
+}
 /* ----- Antecedentes dentro de la consulta -----
    Las mismas casillas del expediente se pasan a la consulta y se guardan solas en el paciente
    (solo lo que se tocó), aunque no se guarde la consulta. */
@@ -1039,6 +1098,8 @@ function vacTexto(p){
   const v=p.vac||{};
   return VACUNAS.filter(c=>v[c[0]]||v[c[0]+'Det']).map(c=>c[1]+': '+[v[c[0]],v[c[0]+'Det']].filter(Boolean).join(', ')).join('; ');
 }
+VACUNAS.forEach(v=>{ MENUS_PONE['vac_'+v[0]+'Det']=_dosis; });
+menusCrear();
 function calcEdad(){
   const f=document.getElementById('f_fnac').value; if(!f){document.getElementById('f_edad').value='';return;}
   const b=new Date(f), n=new Date(); let e=n.getFullYear()-b.getFullYear();
