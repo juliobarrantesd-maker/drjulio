@@ -133,7 +133,7 @@ function generarEpicrisis(p, motivo){
   L.push(`Paciente: ${p.nombre}${p.edad?' · '+p.edad+' años':''}${p.sexo?' · '+p.sexo:''} · Exp. ${p.expediente||''}${p.cedula?' · Cédula '+p.cedula:''}`);
   L.push(`Médico tratante: ${nombreMedico(p.medicoId)}`);
   if(motivo) L.push(`\nMOTIVO DE LA INTERCONSULTA\n${motivo}`);
-  const ant=[p.app&&'Personales patológicos: '+p.app, p.apnp&&'No patológicos: '+p.apnp, p.aqx&&'Quirúrgicos: '+p.aqx, p.afam&&'Familiares: '+p.afam].filter(Boolean);
+  const ant=[p.app&&'Personales patológicos: '+p.app, p.apnp&&'No patológicos: '+p.apnp, p.aqx&&'Quirúrgicos: '+p.aqx, p.afam&&'Familiares: '+p.afam, p.ago&&'Gineco-obstétricos: '+p.ago].filter(Boolean);
   if(ant.length) L.push('\nANTECEDENTES\n'+ant.join('\n'));
   L.push('Alergias: '+(p.alergias||'No registradas'));
   const dx={}; enc.forEach(e=>{ String(e.dx||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(d=>{ if(!dx[d]) dx[d]=e.fecha; }); });

@@ -373,7 +373,7 @@
         <div><label>Edad</label><input id="f_edad" placeholder="años" readonly></div>
       </div>
       <div class="row3">
-        <div><label>Sexo</label><select id="f_sexo"><option value="">—</option><option>Femenino</option><option>Masculino</option></select></div>
+        <div><label>Sexo</label><select id="f_sexo" onchange="verAgo()"><option value="">—</option><option>Femenino</option><option>Masculino</option></select></div>
         <div><label>Estado civil</label><select id="f_civil"><option value="">—</option><option>Soltero/a</option><option>Casado/a</option><option>Unión de hecho</option><option>Divorciado/a</option><option>Viudo/a</option></select></div>
         <div><label>Ocupación</label><input id="f_ocupacion"></div>
       </div>
@@ -394,6 +394,10 @@
       <div class="row2">
         <div><label>Familiares</label><textarea id="f_afam"></textarea></div>
         <div><label>Quirúrgicos</label><textarea id="f_aqx"></textarea></div>
+      </div>
+      <div id="f_agoBox">
+        <label>Gineco-obstétricos (AGO)</label>
+        <textarea id="f_ago" placeholder="Menarca, ciclos, FUM, G_ P_ C_ A_, método anticonceptivo, último Papanicolaou, menopausia…"></textarea>
       </div>
       <label>Alérgicos <span class="muted">(importante — se marcará en rojo en el resumen)</span></label>
       <input id="f_alergias" placeholder="Penicilina, AINEs, etc. — o 'Niega'">
@@ -829,8 +833,9 @@ function goNuevo(){
   editingPatientId=null;
   document.getElementById('nuevoTitle').textContent='Apertura de expediente';
   { const bb=document.getElementById('nuevoBackBtn'); if(bb) bb.textContent='‹ Cancelar'; }
-  ['f_nombre','f_cedula','f_fnac','f_edad','f_ocupacion','f_procedencia','f_telefono','f_correo','f_direccion','f_app','f_apnp','f_afam','f_aqx','f_alergias'].forEach(id=>document.getElementById(id).value='');
+  ['f_nombre','f_cedula','f_fnac','f_edad','f_ocupacion','f_procedencia','f_telefono','f_correo','f_direccion','f_app','f_apnp','f_afam','f_aqx','f_ago','f_alergias'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('f_sexo').value=''; document.getElementById('f_civil').value='';
+  verAgo();
   showView('nuevo');
 }
 function editarPaciente(){
@@ -853,8 +858,15 @@ function editarPaciente(){
   document.getElementById('f_apnp').value=p.apnp||'';
   document.getElementById('f_afam').value=p.afam||'';
   document.getElementById('f_aqx').value=p.aqx||'';
+  document.getElementById('f_ago').value=p.ago||'';
   document.getElementById('f_alergias').value=p.alergias||'';
+  verAgo();
   showView('nuevo');
+}
+/* Gineco-obstétricos: no se muestra en hombres (salvo que ya tenga algo escrito, para no esconder datos) */
+function verAgo(){
+  const oculto=document.getElementById('f_sexo').value==='Masculino' && !document.getElementById('f_ago').value.trim();
+  document.getElementById('f_agoBox').classList.toggle('hidden', oculto);
 }
 function calcEdad(){
   const f=document.getElementById('f_fnac').value; if(!f){document.getElementById('f_edad').value='';return;}
@@ -879,6 +891,7 @@ function readPatientForm(){
     apnp:document.getElementById('f_apnp').value.trim(),
     afam:document.getElementById('f_afam').value.trim(),
     aqx:document.getElementById('f_aqx').value.trim(),
+    ago:document.getElementById('f_ago').value.trim(),
     alergias:document.getElementById('f_alergias').value.trim()
   };
 }
@@ -1292,7 +1305,9 @@ function getAlertCtx(p){
   const text = norm([p.app,p.apnp,p.afam,p.aqx,dom].join(' '));
   return {
     text,
-    preg: /embaraz|gestante|gestacion|prenatal|semanas de gest|gravida/.test(text),
+    // en gineco-obstétricos solo cuenta el embarazo ACTUAL (no "2 embarazos previos")
+    preg: /embaraz|gestante|gestacion|prenatal|semanas de gest|gravida/.test(text)
+      || /embarazada|embarazo actual|embarazo en curso|embarazo (de )?\d+ ?sem|gestante|semanas de (gest|embaraz)/.test(norm(p.ago).replace(/\b(no|niega|sin)( esta)? (embarazada|embarazo actual|embarazo en curso|gestante)/g,'')),
     renal: /\berc\b|insuficiencia renal|enfermedad renal|nefropat|tfg baj|dialisis|creatinina elevada|falla renal/.test(text),
     edad: parseInt(p.edad)||0
   };
@@ -1434,7 +1449,7 @@ function reporteCronologico(){
   let t=`REPORTE CLÍNICO CRONOLÓGICO\nExpediente ${p.expediente} — ${p.nombre}\n`;
   t+=`${p.edad?p.edad+' años · ':''}${p.sexo||''}\n`;
   t+=`Generado: ${fmtDateTime(new Date().toISOString())}\n`;
-  t+=`\n=== ANTECEDENTES ===\nAPP: ${p.app||'—'}\nAPNP: ${p.apnp||'—'}\nFamiliares: ${p.afam||'—'}\nQuirúrgicos: ${p.aqx||'—'}\nAlergias: ${p.alergias||'—'}\n`;
+  t+=`\n=== ANTECEDENTES ===\nAPP: ${p.app||'—'}\nAPNP: ${p.apnp||'—'}\nFamiliares: ${p.afam||'—'}\nQuirúrgicos: ${p.aqx||'—'}\n${p.ago||p.sexo!=='Masculino'?`Gineco-obstétricos: ${p.ago||'—'}\n`:''}Alergias: ${p.alergias||'—'}\n`;
   const enc=(p.encuentros||[]).slice().sort((a,b)=>a.fecha.localeCompare(b.fecha));
   t+=`\n=== EVOLUCIÓN (${enc.length} consultas) ===\n`;
   enc.forEach(e=>{ t+='\n'+notaTexto(p,e); });

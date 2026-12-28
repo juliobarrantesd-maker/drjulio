@@ -712,7 +712,7 @@ function guardarPacienteCita(){
   const now=new Date().toISOString();
   const p={id:uid(), expediente:genExpediente(v('cedula')), creado:now, modificado:now, encuentros:[], citas:[],
     nombre:v('nombre'), cedula:v('cedula'), fnac:v('fnac'), edad, sexo:$id('cp_sexo').value, civil:'', ocupacion:'', procedencia:'',
-    telefono:v('tel'), correo:v('correo'), direccion:v('dir'), app:'', apnp:'', afam:'', aqx:'', alergias:'', medicoId:med, compartidos:[]};
+    telefono:v('tel'), correo:v('correo'), direccion:v('dir'), app:'', apnp:'', afam:'', aqx:'', ago:'', alergias:'', medicoId:med, compartidos:[]};
   DB.patients.push(p); saveDB(DB);
   ['nombre','cedula','fnac','tel','correo','dir'].forEach(k=>$id('cp_'+k).value=''); $id('cp_sexo').value='';
   $id('cpForm').classList.add('hidden');

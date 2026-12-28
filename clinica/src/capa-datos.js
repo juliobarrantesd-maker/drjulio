@@ -267,7 +267,7 @@ function migrarViejo(){
     if(o.borrado) return;
     const p={id:o.id, expediente:o.exp||'', nombre:o.nombre||'', cedula:o.cedula||'', fnac:o.nac||'', edad:edadDe(o.nac), sexo:o.sexo||'', civil:o.civil||'',
       ocupacion:o.ocup||'', procedencia:'', telefono:o.tel||'', correo:'', direccion:o.dir||'',
-      app:[o.app, o.meds?'Medicamentos: '+o.meds:''].filter(Boolean).join('\n'), apnp:[o.apnp, o.go?'Gineco-obstétricos: '+o.go:''].filter(Boolean).join('\n'),
+      app:[o.app, o.meds?'Medicamentos: '+o.meds:''].filter(Boolean).join('\n'), apnp:o.apnp||'', ago:o.go||'',
       afam:o.af||'', aqx:o.quir||'', alergias:o.alergias||'', creado:new Date().toISOString(), modificado:new Date().toISOString(),
       medicoId:o.medicoId, compartidos:o.compartidos||[], encuentros:[], citas:[], _upd:Date.now()};
     cons.filter(c=>c.pacienteId===o.id).forEach(c=>{
