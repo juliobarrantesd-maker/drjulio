@@ -106,6 +106,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .big .u{font-size:18px;color:var(--outMute)}
 .big .n.sm{font-size:42px;line-height:1.1;letter-spacing:-.01em}
 .ttl{font-size:20px;font-weight:700;margin-top:10px;line-height:1.25}
+.fld.sw{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:48px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.sw>span{margin:0}
+.sw small{display:block;font-weight:400}
+.sw i{flex:none;position:relative;width:52px;height:32px;border-radius:16px;background:#8791a5;transition:background .15s}
+.sw i::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-checked=true] i{background:#1d4ed8}
+.sw[aria-checked=true] i::after{transform:translateX(20px)}
 .rows{margin:16px 0 0}
 .rows div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid rgba(255,255,255,.2)}
 .rows dt{color:var(--outMute)}
@@ -575,6 +582,13 @@ var FQ={1:'una vez al día',2:'cada 12 horas',3:'cada 8 horas',4:'cada 6 horas',
 function pedDrug(v){return DRUGS.filter(function(x){return x.id===v.drug})[0]||DRUGS[0]}
 function pedInd(v){var L=IND[pedDrug(v).id];return L[+v.ind]||L[0]}
 function pedMeses(v){var e=num(v.edad);return e>=0?(v.edu==='m'?e:v.edu==='d'?e/30.4:e*12):null}
+/* peso ideal: mediana para la edad, promedio de niño y niña (OMS hasta 10 años, CDC después): [meses, kg] */
+var PESO50=[[0,3.3],[1,4.3],[2,5.4],[3,6.1],[4,6.7],[5,7.2],[6,7.6],[9,8.6],[12,9.3],[18,10.6],[24,11.9],[36,14.1],[48,16.2],[60,18.2],[72,20.4],[84,22.7],[96,25.2],[108,28.2],[120,31.6],[132,36.5],[144,41],[156,45.5],[168,50],[180,54],[192,57.5],[204,60],[216,61.5]];
+function pesoIdeal(m){
+  for(var i=1;i<PESO50.length;i++)if(m<=PESO50[i][0]){var a=PESO50[i-1],b=PESO50[i];return r1(a[1]+(b[1]-a[1])*(m-a[0])/(b[0]-a[0]))}
+  return NaN;
+}
+function pedKg(v){if(v.sp!=='1')return num(v.kg);var m=pedMeses(v);return m===null?NaN:pesoIdeal(m)}
 /* valor que puede cambiar con la edad (o el peso) */
 function porEdad(x,k){if(!Array.isArray(x))return x;for(var i=0;i<x.length;i++)if(k<x[i][0])return x[i][1];return x[x.length-1][1]}
 function pedModo(d,i){return i.fix||(d.mode==='band'&&!i.d)?'fix':(i.m||(d.mode==='dose'?'dose':'day'))}
@@ -1865,13 +1879,13 @@ var TOOLS=[
 
  /* ===== Pediatría ===== */
  {id:'ped',g:G6,name:'Dosis pediátricas',desc:'Ponga la edad, el peso y para qué es: le dice cuánto dar, cada cuánto y por cuántos días, en jarabe, gotas o tabletas',kw:'dosis pediatricas pediatria niños mg kg jarabe suspension gotas tabletas antibiotico acetaminofen ibuprofeno amoxicilina antiparasitario antihistaminico vitamina salbutamol puffs',
-  defaults:{edad:'',edu:'a',kg:'',drug:'apap',ind:'0',pres:'L0',conc:'',aj:'r',dose:'',divs:'4'},
+  defaults:{edad:'',edu:'a',kg:'',sp:'',drug:'apap',ind:'0',pres:'L0',conc:'',aj:'r',dose:'',divs:'4'},
   onchange:function(k,v){
     var d=pedDrug(v);
     if(k==='drug'){v.ind='0';v.conc='';v.aj='r';v.pres=pedPresDef(d,pedInd(v))}
     if(k==='ind'){v.aj='r';if(pedInd(v).p)v.pres=pedInd(v).p}
     if(k==='aj'&&v.aj==='m'){
-      var r=pedRec(d,pedInd(v),pedMeses(v),num(v.kg));
+      var r=pedRec(d,pedInd(v),pedMeses(v),pedKg(v));
       v.dose=isFinite(r.x)?String(r1(r.x,3)):'';v.divs=String(r.n);
     }
   },
@@ -1879,9 +1893,9 @@ var TOOLS=[
     var d=pedDrug(v),i=pedInd(v),U=d.u||'mg',m=pedMeses(v);
     var opts=DRUGS.slice().sort(function(a,b){return a.n.localeCompare(b.n,'es')}).map(function(x){return [x.id,x.n,x.kw||'',x.cls||'']});
     var L=[{k:'edad',l:'Edad',t:'num'},{k:'edu',l:'La edad está en',t:'sel',o:[['a','años'],['m','meses'],['d','días']]},
-      {k:'kg',l:'Peso',u:'kg',t:'num',wide:1},
+      {k:'sp',l:'No hay peso',t:'sw',wide:1,h:'Calcula con el peso ideal para la edad'}].concat(v.sp==='1'?[]:[{k:'kg',l:'Peso',u:'kg',t:'num',wide:1}],[
       {k:'drug',l:'Medicamento',t:'sel',o:opts,wide:1},
-      {k:'ind',l:'¿Para qué es?',t:'sel',wide:1,o:IND[d.id].map(function(x,j){return [String(j),x.l]})}];
+      {k:'ind',l:'¿Para qué es?',t:'sel',wide:1,o:IND[d.id].map(function(x,j){return [String(j),x.l]})}]);
     var pres=d.pres.map(function(p,j){return ['L'+j,p[0]]}).concat((TAB[d.id]||[]).map(function(p,j){return ['T'+j,p[0]]}));
     if(!d.pres.length&&pres.length)pres.unshift(['auto','La que mejor calce']);
     if(d.id!=='salbi')L.push({k:'pres',l:'¿Qué presentación tiene?',t:'sel',o:pres.concat([['custom','Otra concentración'],['none','Solo calcular '+U]]),wide:1});
@@ -1895,11 +1909,11 @@ var TOOLS=[
     return L;
   },
   calc:function(v){
-    var d=pedDrug(v),i=pedInd(v),U=d.u||'mg',m=pedMeses(v),kg=num(v.kg),warn=[],yo=v.aj==='m',hayKg=kg>=0.5&&kg<=150;
+    var d=pedDrug(v),i=pedInd(v),U=d.u||'mg',m=pedMeses(v),sp=v.sp==='1',kg=pedKg(v),warn=[],yo=v.aj==='m',hayKg=kg>=0.5&&kg<=150;
     var falta=function(b,t){return R(b,'',t,[],{falta:true})};
     if(m===null)return falta('Falta la edad','Escriba la edad del niño para calcular la dosis.');
     if(m>=216)return falta('Ya es adulto','Desde los 18 años use la dosis de adulto.');
-    if(pedPideKg(d,i,m)&&!hayKg)return falta('Falta el peso',num(v.kg)>150||num(v.kg)<0.5?'Revise el peso: debe estar entre 0.5 y 150 kg.':'Escriba el peso del niño.');
+    if(pedPideKg(d,i,m)&&!hayKg)return falta('Falta el peso',num(v.kg)>150||num(v.kg)<0.5?'Revise el peso: debe estar entre 0.5 y 150 kg.':'Escriba el peso del niño, o active "No hay peso".');
 
     /* ¿se puede a esta edad? */
     var no='',alt=PALT[d.id]?'Mejor: '+PALT[d.id]+'.':'',min=Math.max(d.minMes||0,i.min||0);
@@ -1926,7 +1940,9 @@ var TOOLS=[
     if(yo&&d.maxDayKg&&kg>0&&!i.once&&q*n/kg>d.maxDayKg+1e-9)warn.push('El total del día supera '+d.maxDayKg+' '+U+'/kg.');
     if(i.a)warn.push(i.a);
     if(d.id==='apap'&&m<3&&i.l==='Fiebre')warn.unshift('Fiebre en menor de 3 meses: refiera hoy mismo. No es para tratar en casa.');
-    if(hayKg&&m<156){
+    var usaKg=pedPideKg(d,i,m)||!!d.kgMin;
+    if(sp&&usaKg)warn.push('Peso estimado, no medido. Si el niño se ve delgado o pequeño, la dosis puede quedar alta: péselo en cuanto pueda.');
+    if(!sp&&hayKg&&m<156){
       var esp=m<3?3.3+m*.9:m<12?m/2+4:m<72?m/6+8:m/4+7;
       if(kg/esp>1.7||kg/esp<.6)warn.unshift('El peso no cuadra con la edad (se esperan unos '+f(r1(esp,0))+' kg). Revise que sean kilos y no libras.');
     }
@@ -1949,6 +1965,7 @@ var TOOLS=[
     var cant=sirve||mg(q)+' '+U,rows=[];
 
     rows.push(['Motivo',i.l]);
+    if(sp&&usaKg)rows.push(['Peso usado',f(kg)+' kg (ideal para la edad)']);
     if(q2)rows.push(['Día 1',cant+', una vez'],[i.lu.l,(sirve2||mg(q2)+' '+U)+', una vez al día']);
     rows.push(['Cada cuánto',fr]);
     if(tt)rows.push(['Cuánto tiempo',tt.replace(/^por /,'')]);
@@ -2542,7 +2559,7 @@ var INTERP={
    'Ganancia por encima: valore diabetes gestacional y macrosomía. Ganancia por debajo: descarte hiperémesis, desnutrición, infecciones y restricción del crecimiento (ecografía).',
    'En adolescentes embarazadas o de talla baja el rango puede ser distinto: individualice.'])]},
  ped:function(v,r,t){
-  var d=DRUGS.filter(function(x){return x.id===v.drug})[0]||DRUGS[0],kg=num(v.kg),m=pedMeses(v),L=[],P=[];
+  var d=DRUGS.filter(function(x){return x.id===v.drug})[0]||DRUGS[0],kg=v.sp==='1'?NaN:num(v.kg),m=pedMeses(v),L=[],P=[];
   if(r.falta)return [];
   if(kg>0){
    var esp=m<12?(m/2+4):m<72?(2*(m/12)+8):m<156?(3*(m/12)+7):NaN;
@@ -2555,7 +2572,7 @@ var INTERP={
     else if(ra<0.8)P.push('Pesa menos de lo esperado: valore desnutrición, parasitosis, enfermedad crónica o deshidratación aguda. Use el peso real actual; si el peso bajó por deshidratación, dosifique con el peso habitual o previo y reevalúe. Con desnutrición el hígado y el riñón eliminan menos: más cuidado con los fármacos de margen estrecho.');
     else P.push('Peso dentro de lo esperado para la edad.');
    }
-  }else P.push('No escribió el peso: esta dosis va por edad. Péselo de todos modos en el consultorio, con poca ropa.');
+  }else P.push(v.sp==='1'?'Se usó el peso ideal para la edad ('+f(pesoIdeal(m))+' kg): es un promedio de niños y niñas. En un niño con desnutrición use un peso menor; en obesidad, este peso evita pasarse.':'No escribió el peso: esta dosis va por edad. Péselo de todos modos en el consultorio, con poca ropa.');
   L.push(B('Peso y edad: ¿está en peso ideal?',P));
   var C=PED_CLS[d.cls];
   if(C)L.push(B('Antes de recetar '+d.n,C));
@@ -2857,6 +2874,8 @@ function buildForm(t){
         h+='<label class="'+cls+'"><span>'+x.l+'</span><div class="inp"><input data-k="'+x.k+'" data-w="1" inputmode="decimal" autocomplete="off" value="'+shown+'"><button type="button" class="ub" data-wk="'+x.k+'" aria-label="Cambiar entre kilos y libras">'+(lb?'lb':'kg')+' ⇄</button></div><small class="wh" data-wh="'+x.k+'">'+(lb&&v[x.k]?'= '+v[x.k]+' kg':'Toque kg para cambiar a libras')+'</small></label>';
       }else
       h+='<label class="'+cls+'"><span>'+x.l+'</span><div class="inp"><input data-k="'+x.k+'" inputmode="decimal" autocomplete="off" value="'+(v[x.k]||'')+'">'+(x.u?'<i>'+x.u+'</i>':'')+'</div>'+(x.h?'<small>'+x.h+'</small>':'')+'</label>';
+    }else if(x.t==='sw'){
+      h+='<button type="button" role="switch" class="'+cls+' sw" data-k="'+x.k+'" aria-checked="'+(v[x.k]==='1')+'"><span>'+x.l+'<small>'+x.h+'</small></span><i></i></button>';
     }else if(x.t==='txt'){
       h+='<label class="'+cls+'"><span>'+x.l+'</span><textarea data-k="'+x.k+'" rows="'+(x.rows||2)+'" autocomplete="off" autocapitalize="off" spellcheck="false">'+String(v[x.k]||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</textarea>'+(x.h?'<small>'+x.h+'</small>':'')+'</label>';
     }else if(x.t==='date'||x.t==='time'){
@@ -2981,6 +3000,8 @@ function openSheet(btn){
 app.addEventListener('click',function(e){
   var b=e.target.closest?e.target.closest('.combo'):null;
   if(b&&cur)openSheet(b);
+  var w=e.target.closest?e.target.closest('.sw'):null;
+  if(w&&cur)pick(w.dataset.k,S[cur.id][w.dataset.k]==='1'?'':'1',w);
 });
 
 function route(){
