@@ -687,6 +687,13 @@ function crDias(v){
   var a=num(v.aa),m=num(v.mm);
   return isNaN(a)&&isNaN(m)?NaN:Math.ceil(((a||0)*12+(m||0))*MESD);
 }
+/* brazo delgado con peso normal: no cuadra. Se compara con el peso para la talla; si falta la talla, con el peso para la edad */
+function crNoCuadra(v,d){
+  var m=d/MESD,b=num(v.b),p=num(v.p),t=num(v.t),eg=v.prem==='1'?num(v.eg):NaN,q;
+  if(!(m>=6&&m<60&&b>=8&&b<12.5&&p>0)||v.ede==='1')return false;
+  q=t>0?crPT(v.sexo,d,t):crRef('p',v.sexo,d,eg);
+  return !!q&&q.z(p)>=-1;
+}
 /* qué medir y qué revisar según la edad */
 function crGuia(d,sexo,prem){
   var m=d/MESD,M=[],V=[],cita;
@@ -2046,6 +2053,7 @@ var TOOLS=[
  /* ===== Pediatría ===== */
  {id:'crece',g:G6,name:'Crecimiento del niño',desc:'De recién nacido a 19 años: qué medir según la edad, gráficas de la OMS y qué pensar según su historia',
   kw:'crecimiento peso talla percentil oms curva grafica perimetro cefalico desnutricion talla baja sobrepeso obesidad prematuro niño adolescente recien nacido estatura desarrollo peso ideal',dyn:true,
+  onchange:function(k,v){if(k==='bc')v._bs=[v.b,v.p,v.t].join('|')},
   defaults:{sexo:'',ef:'am',aa:'',mm:'',dd:'',fnac:'',hu:'m',pub:''},
   fields:function(v){
     var d=crDias(v),L=[{k:'sexo',l:'Sexo',t:'sel',o:[['','Escoja'],['M','Niño'],['F','Niña']]},{k:'ef',l:'Pondré la edad en',t:'sel',o:[['am','años y meses'],['d','días'],['f','fecha de nacimiento']]}];
@@ -2058,6 +2066,8 @@ var TOOLS=[
     L.push({t:'h',l:'Medidas de hoy'},{k:'p',l:'Peso',u:'kg',t:'num',wide:1},{k:'t',l:d<731?'Longitud (acostado)':'Talla (de pie)',u:'cm',t:'num',wide:m>=60});
     if(m<36)L.push({k:'c',l:'Perímetro cefálico',u:'cm',t:'num'});
     if(m>=6&&m<60)L.push({k:'b',l:'Perímetro del brazo',u:'cm',t:'num'});
+    if(v.bc==='1'&&v._bs!==[v.b,v.p,v.t].join('|'))v.bc='';
+    if(crNoCuadra(v,d))sw('bc',v.bc==='1'?'Brazo medido otra vez: da igual':'Ya medí el brazo otra vez y da igual','No cuadra con el peso: repita antes de decidir');
     if(d<731)L.push({k:'pn',l:'Peso al nacer (si lo sabe)',u:'kg',t:'num',wide:1});
     L.push({t:'h',l:'Su historia (active lo que aplique)'});
     sw('ant','Tengo un control anterior','Es lo que dice si de verdad está creciendo');
@@ -2094,7 +2104,7 @@ var TOOLS=[
     var Rp=p>0?crRef('p',S,d,eg):null,Rt=t>0?crRef('t',S,d,eg):null,Rc=c>0?crRef('c',S,d,eg):null;
     var pmaBajo=corr&&eg+d/7<40,Rw=p>0&&t>0&&!pmaBajo?crPT(S,d,t):null;
     var zp=Rp?Rp.z(p):NaN,zt=Rt?Rt.z(t):NaN,zc=Rc?Rc.z(c):NaN,zw=Rw?Rw.z(p):NaN;
-    var rows=rE,warn=[],nivel=0,desn=false,mot=[],ctx=[],pas=[];
+    var rows=rE,warn=[],nivel=0,desn=false,choca=crNoCuadra(v,d),conf=choca&&v.bc==='1',duda=choca&&!conf,mot=[],ctx=[],pas=[];
     var A=function(n,x){nivel=Math.max(nivel,n);mot.push([n,x])};
     var fila=function(n,val,u,q,z){if(q)rows.push([n,f(val)+' '+u+' · '+pctl(z)+' (z '+zTxt(z)+')'],['Habitual para la edad',f(r1(q.y(-2)))+' a '+f(r1(q.y(2)))+' '+u])};
     fila('Peso',p,'kg',Rp,zp);fila(d<731?'Longitud':'Talla',t,'cm',Rt,zt);
@@ -2103,7 +2113,7 @@ var TOOLS=[
       rows.push(['Peso que le toca a su talla',f(r1(Rw.y(-1)))+' a '+f(r1(Rw.y(1)))+' kg']);
     }
     fila('P. cefálico',c,'cm',Rc,zc);
-    if(Math.abs(zp)>6||Math.abs(zt)>6||Math.abs(zw)>5||Math.abs(zc)>6)return R('Revise la medida','','Un dato sale casi imposible para la edad. Vuelva a medir, y confirme kilos o libras y la edad.',rows,{ip:guia});
+    if(Math.abs(zp)>6||Math.abs(zt)>6||Math.abs(zw)>5||Math.abs(zc)>6||b<8||b>30)return R('Revise la medida','','Un dato sale casi imposible para la edad. Vuelva a medir, y confirme la edad, kilos o libras, y que lo demás esté en centímetros.',rows,{ip:guia});
 
     /* historia */
     var on=function(k){return v[k]==='1'},peg=false,recup=false;
@@ -2172,9 +2182,21 @@ var TOOLS=[
 
     /* estado de hoy */
     var joven=corr||(peg&&m<48);
-    if(on('ede')||b<11.5||(zw<-3&&m>=1)||(isNaN(zw)&&zp<-3&&!corr&&m>=1))desn=true;
+    if(on('ede')||(b<11.5&&!duda)||(zw<-3&&m>=1)||(isNaN(zw)&&zp<-3&&!corr&&m>=1))desn=true;
     if(on('ede'))A(3,'Hinchazón en los dos pies: puede ser desnutrición grave (kwashiorkor), riñón o corazón. El peso sale más alto de lo real.');
-    if(b>0){rows.push(['Perímetro del brazo',f(b)+' cm']);if(b<11.5)A(3,'Brazo menor de 11.5 cm: desnutrición aguda grave.');else if(b<12.5)A(2,'Brazo de 11.5 a 12.4 cm: desnutrición aguda moderada.')}
+    if(b>0){rows.push(['Perímetro del brazo',f(b)+' cm']);
+      if(duda){
+        A(2,'El brazo ('+f(b)+' cm) sale de desnutrición, pero el peso es normal'+(isNaN(zw)?' para la edad':' para su talla')+'. Mida otra vez antes de decidir.');
+        pas.push('Repita el brazo: izquierdo, colgando y relajado, a la mitad entre hombro y codo, cinta sin apretar. Es la medida que más falla.',
+          'Repita también el peso (sin ropa ni pañal) y la '+(d<731?'longitud':'talla')+': una talla mal tomada cambia el peso que le toca.',
+          'Apriete los dos pies 3 segundos: si queda el hueco, el líquido hace que el peso parezca normal. Active "Hinchazón en los dos pies".',
+          'Si al repetir da lo mismo, active "Ya medí el brazo otra vez y da igual".');
+      }else if(conf){
+        A(b<11.5?3:2,b<11.5?'Brazo menor de 11.5 cm confirmado: aunque el peso sea normal, se maneja como desnutrición aguda grave.':'Brazo de 11.5 a 12.4 cm confirmado: se maneja como desnutrición aguda moderada, aunque el peso sea normal.');
+        ctx.push('El peso normal no lo descarta: el brazo mide el músculo y el peso no distingue músculo de líquido o grasa. Pasa más en '+(m<12?'bebés de 6 a 11 meses como este, que tienen el brazo más pequeño':'niños pequeños o bajitos')+'. Decida con el apetito, cómo se ve y si viene bajando de carril.');
+      }else if(b<11.5)A(3,'Brazo menor de 11.5 cm: desnutrición aguda grave.');else if(b<12.5)A(2,'Brazo de 11.5 a 12.4 cm: desnutrición aguda moderada.');
+      else if(zw<-2&&m>=1)ctx.push('El brazo sale normal, pero el peso para la talla no. No siempre coinciden: con uno solo alterado basta para actuar. Confirme peso y '+(d<731?'longitud':'talla')+'.');
+    }
     var may=d>1826;
     if(m<1&&!isNaN(zw))ctx.push('En el primer mes no se decide por el peso para la talla: importa que recupere el peso al nacer y que después gane 20 a 30 g al día.');
     else if(!isNaN(zw)){
@@ -2226,13 +2248,16 @@ var TOOLS=[
     if(zc<-2&&zp<-2&&zt<-2)pas.push('Cabeza, peso y talla pequeños a la vez: piense en algo desde el embarazo (infección, alcohol, genético).');
     if(desn)pas.push('Desnutrición grave: glucosa, temperatura, hidratación, signos de infección y prueba de apetito. Con edema, sin apetito, menor de 6 meses o enfermo: hospital.');
     if(nivel===3&&!desn)pas.push('Examínelo hoy, corrija la alimentación y péselo de nuevo en 24 horas. Si está decaído, no mama o tiene fiebre: hospital.');
-    if(nivel===2)pas.push('Repita usted mismo la medida antes de pedir exámenes. Control en '+(m<1?'2 a 3 días':m<12?'1 a 2 semanas':m<60?'2 a 4 semanas':'1 a 3 meses')+'.');
+    if(nivel===2&&!duda)pas.push('Repita usted mismo la medida antes de pedir exámenes. Control en '+(m<1?'2 a 3 días':m<12?'1 a 2 semanas':m<60?'2 a 4 semanas':'1 a 3 meses')+'.');
     if(nivel===1)pas.push('Vuelva a medir en '+(m<12?'2 a 4 semanas':m<60?'1 a 3 meses':'3 a 6 meses')+', con la misma balanza y el mismo tallímetro.');
     if(!prev)pas.push('Hoy solo hay un punto. Un punto dice cómo está, no si crece: busque medidas en el carné, o anote estas y compárelas en el próximo control.');
 
     mot.sort(function(x,y){return y[0]-x[0]});
     var big=['Crece bien','Vigilar','Estudiar','Actuar hoy'][nivel],tit;
-    if(nivel===0){
+    if(duda&&nivel===2){
+      mot.sort(function(x,y){return (/^El brazo \(/.test(y[1])?1:0)-(/^El brazo \(/.test(x[1])?1:0)});
+      big='No cuadra';tit=mot[0][1];
+    }else if(nivel===0){
       if(!prev)big='En rango hoy';
       tit=prev?'Sigue su carril y está en lo habitual para su edad.':'Está en lo habitual, pero falta saber si viene creciendo: active "Tengo un control anterior".';
     }else tit=mot[0][1];
