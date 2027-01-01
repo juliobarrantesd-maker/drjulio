@@ -822,11 +822,7 @@
       <textarea id="e_lab_otros" placeholder="Cualquier examen adicional no listado arriba…" oninput="labSync()"></textarea>
       <textarea id="e_lab" style="display:none"></textarea>
 
-      <div class="lab-lugar-t">📍 ¿Dónde realizarlo? — queda escrito en la nota</div>
-      <div class="lab-presets"><button type="button" class="lab-preset" onclick="labLugar('Laboratorio Clínico Inmaculada Concepción')">Inmaculada Concepción</button><button type="button" class="lab-preset" onclick="labLugar('Laboratorio Clínico Nicaragüense (LCN)')">Lab. Nicaragüense (LCN)</button><button type="button" class="lab-preset" onclick="labLugar('Laboratorio BioAnálisis')">BioAnálisis</button><button type="button" class="lab-preset" onclick="labLugar('Laboratorio Clínico Oreamuno')">Oreamuno</button><button type="button" class="lab-preset" onclick="labLugar('Laboratorio CORPOGEN')">CORPOGEN</button><button type="button" class="lab-preset" onclick="labLugar('Laboratorio Clínico Santa Julia')">Santa Julia</button><button type="button" class="lab-preset" onclick="labLugar('Laboratorio Hospital Vivian Pellas')">Hosp. Vivian Pellas</button><button type="button" class="lab-preset" onclick="labLugar('Laboratorio Hospital Bautista')">Hosp. Bautista</button><button type="button" class="lab-preset" onclick="labLugar('Laboratorio Hospital Militar')">Hosp. Militar</button></div>
-      <div class="lab-lugar-s">Centros de imagen / ultrasonido</div>
-      <div class="lab-presets"><button type="button" class="lab-preset" onclick="labLugar('Clínica EcoDiagnóstica (imagenología)')">EcoDiagnóstica</button><button type="button" class="lab-preset" onclick="labLugar('Centro de Diagnóstico por Imágenes Linda Vista')">Imágenes Linda Vista</button><button type="button" class="lab-preset" onclick="labLugar('Radioimagen YM')">Radioimagen YM</button><button type="button" class="lab-preset" onclick="labLugar('Ultradiagnóstico')">Ultradiagnóstico</button><button type="button" class="lab-preset" onclick="labLugar('Imagenología Hospital Vivian Pellas')">Vivian Pellas (Imagen)</button><button type="button" class="lab-preset" onclick="labLugar('Imagenología Hospital Bautista')">Bautista (Imagen)</button><button type="button" class="lab-preset" onclick="labLugar('Imagenología Hospital Militar')">Militar (Imagen)</button></div>
-      <input id="e_lab_lugar" class="cop-inp" style="width:100%;margin-top:6px" placeholder="Lugar indicado (podés escribirlo o editarlo)" oninput="labSync()">
+      <input id="e_lab_lugar" type="hidden">
 
       </div><div class="sub-title">4 · Plan educacional / consejería</div>
       <textarea id="e_educ" placeholder="Ej: se explica enfermedad, signos de alarma, técnica de insulina, adherencia, dieta…"></textarea>
@@ -3072,7 +3068,6 @@ function labPreset(key){
   (LAB_PRESETS[key]||[]).forEach(nm=>{ const cb=document.getElementById('elab-'+labSlug(nm)); if(cb) cb.checked=true; });
   labSync();
 }
-function labLugar(n){ const el=document.getElementById('e_lab_lugar'); if(!el) return; el.value=n; labSync(); }
 function labClearExams(){
   document.querySelectorAll('#e_lab_container input[type=checkbox]:checked').forEach(cb=>cb.checked=false);
   const o=document.getElementById('e_lab_otros'); if(o) o.value='';
@@ -3802,7 +3797,7 @@ mergeDB = function(inc){ if(inc && inc.auto && inc.auto.clave && !(DB.auto && DB
 })();
 
 </script>
-<script>window.APP_VER="ee88f6d6b872";</script>
+<script>window.APP_VER="357290dadcfe";</script>
 <script type="text/plain" id="gasClinica">
 /* Servidor de la Clínica Seniors (Google Apps Script).
    Se pega UNA SOLA VEZ. Después se actualiza solo: cada vez que la app mejora, este servidor

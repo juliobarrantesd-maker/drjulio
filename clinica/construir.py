@@ -625,6 +625,12 @@ for resto in ['Dr. Julio Barrantes', 'emr_julio', '74679']:
         if resto in ln and 'julio barrantes/i' not in ln and 'i_nombre' not in ln and 'i_cod' not in ln and 'consultorio del Dr' not in ln:
             print('AVISO: quedó', repr(resto), '→', ln.strip()[:120])
 
+# ---------- sin "¿Dónde realizarlo?": la clínica no indica a qué laboratorio o centro de imagen ir ----------
+# Queda solo una casilla oculta, para que una consulta vieja que ya lo traía escrito no lo pierda al editarla.
+h, _n = re.subn(r'      <div class="lab-lugar-t">.*?<input id="e_lab_lugar"[^>]*>', '      <input id="e_lab_lugar" type="hidden">', h, flags=re.S)
+assert _n == 1, 'lugar de laboratorio'
+cambiar("function labLugar(n){ const el=document.getElementById('e_lab_lugar'); if(!el) return; el.value=n; labSync(); }\n", '')
+
 # ---------- color azul de la clínica (en vez del verde del expediente personal) ----------
 for verde, azul in [('#0c3d3d','#082c55'), ('#0f4c4c','#0b3a6e'), ('#1c7373','#1f5fa8'), ('#5fa8a3','#6a9fd4'), ('15,76,76','11,58,110'), ('28,115,115','31,95,168')]:
     h = h.replace(verde, azul)

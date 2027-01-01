@@ -517,11 +517,6 @@ document.addEventListener('DOMContentLoaded',function(){
 
   <h2 class="section-title">Indicaciones para el paciente</h2>
   <div class="field">
-    <div style="font-size:12.5px;font-weight:600;color:#0f5b53;margin:2px 0 5px">📍 ¿Dónde realizarlo? (toca uno)</div>
-    <div style="font-size:11px;color:#6b6b6b;margin-bottom:3px">Laboratorios</div>
-    <div class="presets" style="margin-bottom:8px"><button type="button" class="preset-btn" onclick="insertLugar('Laboratorio Clínico Inmaculada Concepción')">Inmaculada Concepción</button><button type="button" class="preset-btn" onclick="insertLugar('Laboratorio Clínico Nicaragüense (LCN)')">Lab. Nicaragüense (LCN)</button><button type="button" class="preset-btn" onclick="insertLugar('Laboratorio BioAnálisis')">BioAnálisis</button><button type="button" class="preset-btn" onclick="insertLugar('Laboratorio Clínico Oreamuno')">Oreamuno</button><button type="button" class="preset-btn" onclick="insertLugar('Laboratorio CORPOGEN')">CORPOGEN</button><button type="button" class="preset-btn" onclick="insertLugar('Laboratorio Clínico Santa Julia')">Santa Julia</button><button type="button" class="preset-btn" onclick="insertLugar('Laboratorio Hospital Vivian Pellas')">Hosp. Vivian Pellas</button><button type="button" class="preset-btn" onclick="insertLugar('Laboratorio Hospital Bautista')">Hosp. Bautista</button><button type="button" class="preset-btn" onclick="insertLugar('Laboratorio Hospital Militar')">Hosp. Militar</button></div>
-    <div style="font-size:11px;color:#6b6b6b;margin-bottom:3px">Centros de imagen / ultrasonido</div>
-    <div class="presets" style="margin-bottom:10px"><button type="button" class="preset-btn" onclick="insertLugar('Clínica EcoDiagnóstica (imagenología)')">EcoDiagnóstica</button><button type="button" class="preset-btn" onclick="insertLugar('Centro de Diagnóstico por Imágenes Linda Vista')">Imágenes Linda Vista</button><button type="button" class="preset-btn" onclick="insertLugar('Radioimagen YM')">Radioimagen YM</button><button type="button" class="preset-btn" onclick="insertLugar('Ultradiagnóstico')">Ultradiagnóstico</button><button type="button" class="preset-btn" onclick="insertLugar('Imagenología Hospital Vivian Pellas')">Vivian Pellas (Imagen)</button><button type="button" class="preset-btn" onclick="insertLugar('Imagenología Hospital Bautista')">Bautista (Imagen)</button><button type="button" class="preset-btn" onclick="insertLugar('Imagenología Hospital Militar')">Militar (Imagen)</button></div>
     <textarea id="pIndic" placeholder="Ej. Presentarse en ayunas de 8 a 12 horas. Recolectar la primera orina de la mañana…"></textarea>
   </div>
 
@@ -1155,13 +1150,6 @@ function removeReviewItem(gi, ii){
   openReview();
 }
 
-function insertLugar(n){
-  const el=document.getElementById('pIndic'); const cur=el.value;
-  const linea='Recomendado realizar en: '+n;
-  if(/(Recomendado\s+)?realizar en:.*/i.test(cur)){ el.value = cur.replace(/(Recomendado\s+)?realizar en:.*/i, linea); }
-  else { el.value = (cur.trim()? cur.trim()+'\n':'') + linea; }
-  el.dispatchEvent(new Event('input'));
-}
 // Paso 2: confirmar -> arma las líneas finales y genera el PDF
 function confirmarPDF(){
   const grouped = REVIEW_DATA.map(g=>{

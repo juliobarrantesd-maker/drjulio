@@ -89,6 +89,11 @@ def construir_una(origen, destino, logo_b64):
       "const PREAMBULO = 'El/la suscrito(a), '+CM.nombre+', '+(CM.esp||'Médico y Cirujano')+(CM.minsa?', con Código Sanitario MINSA No. '+CM.minsa:'')+', por este medio HACE CONSTAR que:';", 0)
     h = re.sub(r"const MED = \{ email:'[^']*', tel:'[^']*', minsa:'[^']*',\s*nombre:'[^']*', tagline:'[^']*' \};",
                "const MED = { email:CM.correo, tel:CM.tel, minsa:CM.minsa, nombre:CM.nombre, tagline:CM.lema };", h)
+    # la clínica no indica a qué laboratorio o centro de imagen ir
+    if origen == 'laboratorio':
+        h, n1 = re.subn(r'    <div style="[^"]*">📍 ¿Dónde realizarlo\?.*?(?=    <textarea id="pIndic")', '', h, flags=re.S)
+        h, n2 = re.subn(r'function insertLugar\(n\)\{.*?\n\}\n', '', h, flags=re.S)
+        assert n1 == 1 and n2 == 1, 'lugar de laboratorio'
     # textos en pantalla
     h = h.replace('<h1>Dr. Julio Barrantes</h1>', '<h1 data-cm="nombre">Clínica Seniors</h1>')
     h = re.sub(r'<(p|small)>Dr\. Julio Barrantes · Cód\. MINSA 74679</\1>', r'<\1 data-cm="linea2"></\1>', h)
