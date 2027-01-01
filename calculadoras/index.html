@@ -1246,12 +1246,17 @@ var TOOLS=[
   }},
 
  /* ===== Diabetes y metabolismo ===== */
- {id:'edadmet',g:G2,name:'Edad metabólica',desc:'Cuántos años aparenta su metabolismo: con presión y laboratorio, o con la báscula',kw:'edad metabolica edad biologica edad del corazon cardiovascular riesgo prevent metabolismo basal tmb bascula bioimpedancia envejecimiento',
-  defaults:{met:'f',ecv:'0',sexo:'M',edad:'',sbp:'',tc:'',hdl:'',cr:'',dm:'0',smk:'0',bptx:'0',stat:'0',peso:'',talla:'',tmb:''},
+ {id:'edadmet',g:G2,name:'Edad metabólica',desc:'Cuántos años aparenta su cuerpo. Basta con edad, peso y talla; si tiene laboratorio o báscula, también se puede',kw:'edad metabolica edad biologica edad del corazon cardiovascular riesgo prevent metabolismo basal tmb bascula bioimpedancia envejecimiento',
+  defaults:{met:'s',ecv:'0',sexo:'M',edad:'',sbp:'',tc:'',hdl:'',cr:'',dm:'0',smk:'0',bptx:'0',stat:'0',peso:'',talla:'',tmb:''},
   fields:function(v){
     var YN=[['0','No'],['1','Sí']],L=[
-      {k:'met',l:'Cómo calcularla',t:'sel',wide:1,o:[['f','Con presión y laboratorio (recomendada)'],['b','Con báscula de composición corporal']]},
+      {k:'met',l:'Cómo calcularla',t:'sel',wide:1,o:[['s','Con datos básicos: edad, peso y talla'],['f','Con presión y laboratorio'],['b','Con báscula de composición corporal']]},
       {k:'sexo',l:'Sexo',t:'sel',o:[['M','Hombre'],['F','Mujer']]},{k:'edad',l:'Edad',u:'años',t:'num'}];
+    if(v.met==='s')return L.concat([
+      {k:'peso',l:'Peso',u:'kg',t:'num'},{k:'talla',l:'Talla',u:'cm',t:'num'},
+      {k:'sbp',l:'Presión sistólica (opcional)',u:'mmHg',t:'num',wide:1,h:'Si la tiene, el resultado es más exacto'},
+      {k:'dm',l:'Diabetes',t:'sel',o:YN},{k:'smk',l:'Fuma actualmente',t:'sel',o:YN},
+      {k:'bptx',l:'Toma medicamento para la presión',t:'sel',wide:1,o:YN}]);
     if(v.met==='b')return L.concat([
       {k:'peso',l:'Peso',u:'kg',t:'num'},{k:'talla',l:'Talla',u:'cm',t:'num'},
       {k:'tmb',l:'Metabolismo basal que marca la báscula',u:'kcal',t:'num',wide:1,h:'En la báscula puede salir como TMB o BMR'}]);
@@ -1265,6 +1270,27 @@ var TOOLS=[
   calc:function(v){
     var age=num(v.edad),fem=v.sexo==='F',rows=[],warn=[];
     var dif=function(e){var d=Math.round(e)-Math.round(age);return d===0?'Igual a su edad':Math.abs(d)+(Math.abs(d)===1?' año ':' años ')+(d>0?'mayor':'menor')+' que su edad'};
+    if(v.met==='s'){
+      /* edad del corazón de Framingham sin laboratorio (D'Agostino 2008): referencia PAS 125, IMC 22.5, sin tratamiento, tabaco ni diabetes */
+      var w=num(v.peso),ta=num(v.talla),ps=num(v.sbp),hay=ps>=70&&ps<=260;
+      if(!(age>=18&&age<=100&&w>=25&&w<=350&&ta>=120&&ta<=230))return null;
+      if(String(v.sbp||'').trim()&&!hay)return null;
+      var c=fem?{e:2.72107,i:0.51125,u:2.81291,t:2.88267,s:0.61868,d:0.77763}:{e:3.11296,i:0.79277,u:1.85508,t:1.92672,s:0.70953,d:0.5316};
+      var im=w/Math.pow(ta/100,2),pa=hay?ps:125;
+      var A=[['IMC de '+im.toFixed(1),c.i*Math.log(im/22.5)],
+        [hay?'Presión sistólica de '+f(ps):'Presión',c.u*Math.log(pa/125)],
+        ['Tratamiento para la presión',v.bptx==='1'?(c.t-c.u)*Math.log(pa):0],
+        ['Diabetes',v.dm==='1'?c.d:0],['Fumar',v.smk==='1'?c.s:0]];
+      var tot=A.reduce(function(a,x){return a+x[1]},0),em=age*Math.exp(tot/c.e);
+      A.map(function(x){return [x[0],em-age*Math.exp((tot-x[1])/c.e)]}).filter(function(x){return Math.abs(Math.round(x[1]))>=1}).sort(function(a,b){return b[1]-a[1]}).forEach(function(x){
+        var n=Math.round(x[1]),k=Math.abs(n);rows.push([x[0],(n>0?'suma':'resta')+' cerca de '+k+(k===1?' año':' años')])});
+      if(!hay)warn.push('Sin la presión se supuso normal (125). Si la tiene alta, el resultado sería mayor: tómela y complete la casilla.');
+      if(age<30||age>74)warn.push('El método se hizo para personas de 30 a 74 años: a esta edad el resultado es solo orientativo.');
+      if(im<18.5)warn.push('Tiene bajo peso: aquí resta años, pero eso no significa mejor salud.');
+      if(!rows.some(function(x){return x[0].indexOf('IMC')===0}))rows.push(['IMC',im.toFixed(1)+' kg/m²']);
+      return R(em>100?'Más de 100':String(Math.round(em)),'años',em>100?'Mucho mayor que su edad':dif(em),rows,{warn:warn,
+        note:'No hay una fórmula única de edad metabólica. Esta usa la edad del corazón de Framingham sin laboratorio (Circulation 2008): la edad que tendría una persona con ese mismo riesgo, pero con presión de 125, IMC de 22.5, sin diabetes y sin fumar. Solo para personas sin infarto, ACV ni enfermedad arterial; no usar en embarazo. Sirve para motivar al paciente; no es un diagnóstico. Los años de cada factor son aproximados y no se suman exacto. Puede dar distinto que con laboratorio, porque es otro método. No se ha validado en Nicaragua.'});
+    }
     if(v.met==='b'){
       var p=num(v.peso),h=num(v.talla),t=num(v.tmb);
       if(!(age>=18&&age<=100&&p>=30&&p<=300&&h>=120&&h<=230&&t>=500&&t<=5000))return null;
