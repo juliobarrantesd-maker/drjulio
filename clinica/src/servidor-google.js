@@ -448,6 +448,19 @@ function apartarVacia(props) {
   f.moveTo(carpetaFija('carpetaVacia', 'Clínica Seniors — Hoja vacía (no se usa)')); props.deleteProperty('libro_vacio');
   return true;
 }
+/* ¿el teléfono de los SMS está conectado y qué pasó con los últimos mensajes? Solo lectura, sin textos ni números. */
+function estadoSMS() {
+  var pr = P(), u = pr.getProperty('smsUser'), c = pr.getProperty('smsPass'), o = { activo: !!(u && c) }; if (!o.activo) return o;
+  function pedir(ruta) {
+    try { var r = UrlFetchApp.fetch('https://api.sms-gate.app/3rdparty/v1/' + ruta, { muteHttpExceptions: true, headers: { Authorization: 'Basic ' + Utilities.base64Encode(u + ':' + c) } });
+      var j = null; try { j = JSON.parse(r.getContentText()); } catch (e) {} return { code: r.getResponseCode(), j: j };
+    } catch (e) { return { code: -1, error: String(e.message || e).slice(0, 150) }; }
+  }
+  var d = pedir('devices'), m = pedir('messages?limit=30');
+  o.telefonos = { code: d.code, error: d.error, lista: (Array.isArray(d.j) ? d.j : []).map(function (x) { return { visto: x.lastSeen, creado: x.createdAt }; }) };
+  o.mensajes = { code: m.code, error: m.error, lista: (Array.isArray(m.j) ? m.j : []).map(function (x) { return { estado: x.state, pasos: x.states, falla: (x.recipients || []).map(function (y) { return y.error ? String(y.error).replace(/\d{6,}/g, '#').slice(0, 120) : ''; }).join('') }; }) };
+  return o;
+}
 /* Revisión: qué hojas de la clínica hay en esta cuenta y cuántas filas tienen (sin datos de nadie). Solo lectura. */
 function diagnostico(d) {
   var h = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(d.llave || '')).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
@@ -467,7 +480,7 @@ function diagnostico(d) {
   });
   var hecho = {};
   if (d.mantenimiento) { try { var s0 = libro(); hecho.copia = copiaDiaria(s0, P(), leerMedicos(s0)); } catch (e) { hecho.errorCopia = String(e.message || e); } try { hecho.vacia = apartarVacia(P()); } catch (e) { hecho.errorVacia = String(e.message || e); } }
-  return { ok: true, hecho: hecho, libros: out, errores: err, medVer: P().getProperty('medVer'), ultimo: P().getProperty('ultimo') };
+  return { ok: true, hecho: hecho, sms: d.sms ? estadoSMS() : null, libros: out, errores: err, medVer: P().getProperty('medVer'), ultimo: P().getProperty('ultimo') };
 }
 /* Si el servidor quedó apuntando a una hoja vacía, vuelve a la que tiene los médicos. Solo cambia a cuál apunta:
    no borra ni modifica ninguna hoja, y si hay duda (ninguna o más de una con datos) no hace nada. */
