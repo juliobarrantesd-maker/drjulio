@@ -41,6 +41,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
 main{max-width:560px;margin:0 auto;padding:18px 16px 48px}
 a{color:inherit}
 h1{font-size:28px;line-height:1.15;margin:6px 0 6px;letter-spacing:-.01em}
+.portada{display:block;width:100%;height:auto;border-radius:18px;margin:8px 0 16px}
 .lead{color:var(--mute);margin:0 0 18px}
 .q{width:100%;min-height:52px;font:inherit;font-size:18px;padding:10px 14px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;margin-bottom:4px}
 .group{margin:26px 2px 8px;font-size:15px;font-weight:700;color:var(--mute)}
@@ -3579,7 +3580,7 @@ var S={},cur=null,enLista=false,listaY=0,listaQ='';
 /* ---------- vistas ---------- */
 function home(){
   cur=null;
-  var h='<h1>Calculadoras clínicas</h1><p class="lead">Calculadoras y criterios diagnósticos para consulta. Todo se calcula en el teléfono.</p>'+
+  var h='<img class="portada" src="portada.svg" width="1120" height="440" alt=""><h1>Calculadoras clínicas</h1><p class="lead">Calculadoras y criterios diagnósticos para consulta. Todo se calcula en el teléfono.</p>'+
     '<input id="q" class="q" type="search" placeholder="Buscar: HbA1c, TFG, Wells, dosis..." autocomplete="off">'+
     '<div id="lists">';
   GROUPS.forEach(function(g){
