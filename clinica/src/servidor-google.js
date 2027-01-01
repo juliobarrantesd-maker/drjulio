@@ -182,7 +182,11 @@ function agendaDoctores(props, M, X) {
 function P() { return PropertiesService.getScriptProperties(); }
 function libro() {
   var id = P().getProperty('libro');
-  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }
+  // si ya había hoja, NUNCA se crea otra vacía: se reintenta y, si no abre, se avisa del error
+  if (id) {
+    for (var i = 0; i < 3; i++) { try { return SpreadsheetApp.openById(id); } catch (e) { Utilities.sleep(700); } }
+    throw new Error('No se pudo abrir la hoja de la clínica. Probá otra vez en un momento.');
+  }
   var ss = SpreadsheetApp.create('Expediente Clínica Seniors (no borrar)');
   P().setProperty('libro', ss.getId());
   return ss;
@@ -406,10 +410,33 @@ function ajustarHora(props) {
     props.setProperty('trigHora', HORA_AVISOS + ',' + HORA_SUPERVISION);
   } catch (e) {}
 }
+/* Revisión: qué hojas de la clínica hay en esta cuenta y cuántas filas tienen (sin datos de nadie). Solo lectura. */
+function diagnostico(d) {
+  var h = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(d.llave || '')).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+  if (h !== '137c669ab06e888130d5b7b0741eb8b52d58fb364d218468b94671814a4b4f35') return { ok: false, error: 'accion' };
+  var actual = P().getProperty('libro'), vistos = {}, out = [];
+  function ver(id, f) {
+    if (!id || vistos[id]) return; vistos[id] = 1;
+    var o = { id: id, actual: id === actual };
+    try { f = f || DriveApp.getFileById(id); o.creada = f.getDateCreated().toISOString(); o.cambiada = f.getLastUpdated().toISOString(); o.papelera = f.isTrashed(); } catch (e) { o.errorDrive = String(e.message || e); }
+    try { o.hojas = SpreadsheetApp.openById(id).getSheets().map(function (s) { return [s.getName(), Math.max(0, s.getLastRow() - 1)]; }); } catch (e) { o.errorHoja = String(e.message || e); }
+    out.push(o);
+  }
+  ver(actual);
+  var err = [];
+  ["title contains 'Seniors' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false", "title contains 'Seniors' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = true"].forEach(function (q) {
+    try { var it = DriveApp.searchFiles(q), n = 0; while (it.hasNext() && n++ < 15) { var f = it.next(); ver(f.getId(), f); } } catch (e) { err.push(String(e.message || e)); }
+  });
+  return { ok: true, libros: out, errores: err, medVer: P().getProperty('medVer'), ultimo: P().getProperty('ultimo') };
+}
 function atender(d) {
+  if (d.accion === 'diagnostico') return diagnostico(d);
   var ss = libro(), props = P();
   ajustarHora(props);
   var M = leerMedicos(ss);
+  // la clínica ya tenía médicos y la lista salió vacía: algo anda mal con la hoja. No se responde "contraseña equivocada"
+  // (eso haría que los aparatos cierren la sesión y borren su copia) ni se deja empezar de cero encima.
+  if (!Object.keys(M.m).length && Number(props.getProperty('medVer') || 0) > 0) return { ok: false, error: 'La base de datos de la clínica está en reparación. No cierres la sesión ni borrés la app.' };
   var medVer = Number(props.getProperty('medVer') || 0);
   // una sola vez al estrenar esta versión: que todos los aparatos vuelvan a bajar los perfiles (con foto)
   if (!props.getProperty('mig_v4')) { medVer++; props.setProperty('medVer', String(medVer)); props.setProperty('mig_v4', '1'); }
