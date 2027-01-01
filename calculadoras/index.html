@@ -442,9 +442,9 @@ var DRUGS=[
   note:'Solución al 66.7%. El resultado sale directo en mL.'},
  {id:'peg',n:'Polietilenglicol 3350',cls:'Laxante',kw:'miralax estreñimiento constipacion',mode:'day',u:'g',lo:0.4,hi:0.8,def:0.7,divs:[1,2],defdiv:1,maxDayAbs:17,pres:[],
   note:'Disolver en un vaso de agua o jugo. Para desimpactación se usan dosis mayores, bajo supervisión.'},
- {id:'zinc',n:'Zinc (diarrea)',cls:'Suplemento',kw:'diarrea gastroenteritis',mode:'band',by:'meses',bands:[[6,10,1],[1e9,20,1]],
-  pres:[['Jarabe 10 mg/5 mL',2],['Jarabe 20 mg/5 mL',4]],
-  note:'Zinc elemental una vez al día por 10 a 14 días.'},
+ {id:'zinc',n:'Zinc (diarrea)',cls:'Zinc',kw:'diarrea gastroenteritis',mode:'band',by:'meses',bands:[[1e9,5,1]],
+  pres:[['Jarabe 20 mg/5 mL',4],['Jarabe 10 mg/5 mL',2]],
+  note:'Mg de zinc elemental. La tableta se puede deshacer en una cucharadita de agua o de leche materna.'},
  /* ---- vitaminas y suplementos ---- */
  {id:'hierro',n:'Hierro (anemia)',cls:'Suplemento',kw:'sulfato ferroso anemia ferropenica',mode:'day',lo:3,hi:6,def:3,divs:[1,2,3],defdiv:1,maxDayAbs:150,
   pres:[['Gotas 15 mg Fe/mL',15],['Gotas 25 mg Fe/mL',25],['Jarabe 15 mg Fe/5 mL',3]],
@@ -507,6 +507,7 @@ var IND={
   {l:'Neumonía (tratamiento en casa)',d:80,n:2,t:5,a:'Refiera si satura menos de 92%, tiene tiraje, no come o es menor de 3 meses.',w:'Dosis alta por neumococo. Reevalúe a las 48 horas.'},
   {l:'Sinusitis bacteriana',d:[[24,80],[1e9,45]],n:2,t:10,w:'Dosis alta en menores de 2 años. También úsela si va a guardería o tomó antibiótico el último mes.'},
   {l:'Infección de muela',d:45,n:3,md:1500,t:5,a:'El antibiótico no sustituye al dentista.'},
+  {l:'Leptospirosis leve',d:50,n:3,md:1500,t:7},
   {l:'Prevenir endocarditis antes del dentista',m:'dose',d:50,mx:2000,once:1,w:'Se da 30 a 60 minutos antes. Solo en cardiopatías de alto riesgo.'}],
  amoxclav:[{l:'Otitis media (falló amoxicilina o la tomó el último mes)',d:90,n:2,t:T_OMA,p:'L1',w:W_OMA+' Con esta dosis alta use la de 600/42.9 (14:1) para no pasarse de clavulánico.'},
   {l:'Sinusitis bacteriana',d:45,n:2,t:10},{l:'Mordedura de perro, gato o persona',d:45,n:2,t:5,w:'5 días si es para prevenir. Si ya está infectada, 7 a 10.',a:'Revise tétanos y rabia.'},
@@ -570,7 +571,7 @@ var IND={
  omep:[{l:'Reflujo con síntomas o esofagitis',fix:[[10,5],[20,10],[1e9,20]],por:'kg',n:1,t:'4 a 8 semanas'},{l:'Gastritis o úlcera',fix:[[10,5],[20,10],[1e9,20]],por:'kg',n:1,t:'4 a 8 semanas'},{l:'Helicobacter pylori (con 2 antibióticos)',fix:[[15,10],[25,20],[35,30],[1e9,40]],por:'kg',n:2,t:14}],
  lactu:[{l:'Estreñimiento',d:1.5,n:1,t:'al menos 2 meses; ajuste hasta heces blandas diarias'}],
  peg:[{l:'Estreñimiento: mantenimiento',d:0.7,n:1,t:'al menos 2 meses; ajuste hasta heces blandas diarias'},{l:'Heces retenidas: desimpactar',d:1.5,n:1,md:100,t:'3 a 6 días',a:'Descarte antes una obstrucción.'}],
- zinc:[{l:'Diarrea aguda',t:10,w:'Acorta la diarrea y evita que repita. Siempre con suero oral.'}],
+ zinc:[{l:'Diarrea aguda',t:'10 a 14 días',w:'La OMS bajó la dosis de 20 a 5 mg en 2024: sirve igual y da menos vómito. Siempre con suero oral.'}],
  hierro:[{l:'Anemia por falta de hierro: tratar',d:3,n:1,t:'3 meses',w:'Una toma al día funciona igual que varias. Repita hemoglobina a las 4 semanas.'},{l:'Prevenir anemia',d:1,n:1,md:30,min:4,t:'según el control',w:'Desde los 4 meses en bebé con pecho. En prematuro, 2 mg/kg.'}],
  vitd:[{l:'Prevenir falta de vitamina D',t:'diario'},{l:'Raquitismo o deficiencia: tratar',fix:[[12,2000],[144,3000],[1e9,6000]],por:'meses',n:1,t:90,w:'Mínimo 3 meses, junto con calcio (500 mg al día). Luego siga con la dosis de prevención.'}],
  vita:[{l:'Suplemento de rutina',once:1,w:'Se repite cada 4 a 6 meses.'},{l:'Sarampión',fix:[[6,50000],[12,100000],[1e9,200000]],por:'meses',n:1,t:2}],
@@ -588,7 +589,7 @@ var TAB={apap:[['Tableta 500 mg',500,.5]],ibu:[['Tableta 200 mg',200,.5],['Table
  tmp:[['Tableta 80/400 mg',80,.5],['Tableta 160/800 mg',160,.5]],nitro:[['Cápsula 50 mg',50,1],['Cápsula 100 mg',100,1]],doxi:[['Tableta 100 mg',100,.5]],cipro:[['Tableta 250 mg',250,.5],['Tableta 500 mg',500,.5]],metro:[['Tableta 250 mg',250,.5],['Tableta 500 mg',500,.5]],fluco:[['Cápsula 150 mg',150,1]],aciclo:[['Tableta 200 mg',200,.5],['Tableta 400 mg',400,.5]],
  oselta:[['Cápsula 30 mg',30,1],['Cápsula 45 mg',45,1],['Cápsula 75 mg',75,1]],albe:[['Tableta 200 mg',200,.5],['Tableta 400 mg',400,.5]],mebe:[['Tableta 100 mg',100,1]],iver:[['Tableta 6 mg',6000,.5]],prazi:[['Tableta 600 mg',600,.25]],nita:[['Tableta 500 mg',500,1]],secni:[['Tableta 500 mg',500,.5]],tini:[['Tableta 500 mg',500,.5]],
  lora:[['Tableta 10 mg',10,.5]],ceti:[['Tableta 10 mg',10,.5]],deslo:[['Tableta 5 mg',5,.5]],cloro:[['Tableta 4 mg',4,.5]],hidrox:[['Tableta 10 mg',10,.5],['Tableta 25 mg',25,.5]],monte:[['Masticable 4 mg',4,1],['Masticable 5 mg',5,1],['Tableta 10 mg',10,1]],salbj:[['Tableta 4 mg',4,.5]],pred:[['Tableta 5 mg',5,.5],['Tableta 20 mg',20,.5]],dexa:[['Tableta 4 mg',4,.5]],
- ambrox:[['Tableta 30 mg',30,.5]],ond:[['Tableta 4 mg',4,.5],['Tableta 8 mg',8,.5]],meto:[['Tableta 10 mg',10,.5]],domp:[['Tableta 10 mg',10,.5]],hiosc:[['Gragea 10 mg',10,1]],omep:[['Cápsula 10 mg',10,1],['Cápsula 20 mg',20,1]],zinc:[['Tableta dispersable 20 mg',20,.5]],hierro:[['Tableta sulfato ferroso 300 mg (60 mg Fe)',60,1]],
+ ambrox:[['Tableta 30 mg',30,.5]],ond:[['Tableta 4 mg',4,.5],['Tableta 8 mg',8,.5]],meto:[['Tableta 10 mg',10,.5]],domp:[['Tableta 10 mg',10,.5]],hiosc:[['Gragea 10 mg',10,1]],omep:[['Cápsula 10 mg',10,1],['Cápsula 20 mg',20,1]],zinc:[['Tableta 20 mg',20,.25]],hierro:[['Tableta sulfato ferroso 300 mg (60 mg Fe)',60,1]],
  vita:[['Cápsula 100,000 UI',100000,1],['Cápsula 200,000 UI',200000,1]],terbi:[['Tableta 250 mg',250,.25]],griseo:[['Tableta 500 mg',500,.5]],dimen:[['Tableta 50 mg',50,.25]],racec:[['Sobre 10 mg',10,1],['Sobre 30 mg',30,1]]};
 /* qué usar en su lugar cuando la edad no lo permite */
 var PALT={ibu:'acetaminofén',napx:'acetaminofén, o ibuprofeno desde los 6 meses',dicl:'acetaminofén, o ibuprofeno desde los 6 meses',keto:'acetaminofén',dipi:'acetaminofén y busque la causa hoy mismo',domp:'ondansetrón desde los 6 meses',meto:'ondansetrón desde los 6 meses',ond:'suero oral en sorbos y valoración',dimen:'ondansetrón si es por gastroenteritis',lora:'cetirizina o desloratadina desde los 6 meses',cloro:'cetirizina o desloratadina desde los 6 meses',hidrox:'cetirizina o desloratadina desde los 6 meses',ambrox:'lavados de nariz con suero fisiológico y líquidos',tini:'metronidazol',nita:'metronidazol si es giardia',claritro:'azitromicina',terbi:'griseofulvina desde los 2 años',iver:'permetrina en crema si es sarna'};
@@ -603,7 +604,7 @@ var AIV='Antibiótico inyectable';
  /* digestivo y probióticos */
  {id:'boul',n:'Saccharomyces boulardii (Perenteryl)',cls:'Probiótico',kw:'perenterol perenteryl perenteril floratil probiotico diarrea levadura',minMes:3,mode:'fix',pres:[],tab:[['Sobre 250 mg',250,1],['Cápsula 250 mg',250,1],['Sobre 200 mg',200,1]],
   note:'Rango 250 a 750 mg al día. Disuelva el polvo en agua o leche a temperatura ambiente, no caliente. No junto con antifúngicos.',
-  ind:[{l:'Diarrea aguda',fix:[[1e9,250]],por:'meses',n:[[12,1],[1e9,2]],t:5,w:'Acorta la diarrea cerca de un día. Va además del suero oral y el zinc, no en su lugar.',a:'No lo use en prematuros, con catéter central, defensas bajas o muy grave: puede pasar a la sangre.'},
+  ind:[{l:'Diarrea aguda',fix:[[1e9,250]],por:'meses',n:[[12,1],[1e9,2]],t:5,w:'Las guías no coinciden: la europea (ESPGHAN 2023) lo acepta y la OMS (2024) sugiere no darlo. Lo que sí sirve es suero oral y zinc.',a:'No lo use en prematuros, con catéter central, defensas bajas o muy grave: puede pasar a la sangre.'},
    {l:'Prevenir diarrea por antibiótico',fix:[[1e9,250]],por:'meses',n:[[12,1],[1e9,2]],t:'mientras dure el antibiótico',a:'No lo use en prematuros, con catéter central o defensas bajas.'}]},
  {id:'lgg',n:'Lactobacillus rhamnosus GG',cls:'Probiótico',kw:'probiotico lactobacilo culturelle diarrea',mode:'fix',u:'mil millones UFC',pres:[],ind:[{l:'Diarrea aguda',fix:[[1e9,10]],por:'meses',n:1,t:5,a:'No lo use en prematuros, con catéter central o defensas bajas.'}]},
  {id:'reut',n:'Lactobacillus reuteri gotas',cls:'Probiótico',kw:'biogaia probiotico colico lactante',mode:'fix',u:'gotas',pres:[],note:'Gotas de 100 millones por cada 5 gotas.',ind:[{l:'Cólico del lactante (toma pecho)',fix:[[1e9,5]],por:'meses',n:1,t:21,max:6}]},
@@ -646,7 +647,7 @@ var AIV='Antibiótico inyectable';
  {id:'levof',n:'Levofloxacina',cls:'Antibiótico',kw:'quinolona neumonia',minMes:6,mode:'day',lo:10,hi:20,def:10,defdiv:1,maxDayAbs:500,pres:[['Solución 125 mg/5 mL',25]],tab:[['Tableta 500 mg',500,.5]],note:'Uso restringido en niños: solo sin otra opción.',ind:[{l:'Neumonía (alergia grave o resistencia)',d:[[60,20],[1e9,10]],n:[[60,2],[1e9,1]],t:7,a:'Puede afectar tendones, ritmo del corazón y glucosa.'}]},
  {id:'linez',n:'Linezolid',cls:'Antibiótico',kw:'zyvox sarm piel',mode:'dose',lo:10,hi:15,def:10,defdiv:3,maxDose:600,pres:[['Suspensión 100 mg/5 mL',20]],tab:[['Tableta 600 mg',600,.5]],ind:[{l:'Estafilococo resistente (con cultivo)',d:[[144,10],[1e9,15]],n:[[144,3],[1e9,2]],t:10,a:'Hemograma cada semana. No con antidepresivos ISRS.'}]},
  {id:'fosfo',n:'Fosfomicina trometamol',cls:'Antibiótico urinario',kw:'monurol cistitis urinaria',minMes:72,mode:'fix',u:'g',pres:[],tab:[['Sobre 2 g',2,1],['Sobre 3 g',3,1]],note:'En ayunas, al acostarse, después de orinar.',ind:[{l:'Infección urinaria baja (sin fiebre)',fix:[[144,2],[1e9,3]],por:'meses',once:1}]},
- {id:'furaz',n:'Furazolidona',cls:'Antiparasitario y antibiótico',kw:'furoxona giardia diarrea',mode:'day',lo:6,hi:8,def:6,defdiv:4,maxDayAbs:400,pres:[['Suspensión 50 mg/15 mL',3.3333]],tab:[['Tableta 100 mg',100,.5]],note:'La orina se pone oscura. Puede causar hemólisis en déficit de G6PD.',ind:[{l:'Giardia',d:6,n:4,t:7}]},
+ {id:'furaz',n:'Furazolidona',cls:'Antiparasitario y antibiótico',kw:'furoxona giardia diarrea',mode:'day',lo:6,hi:8,def:6,defdiv:4,maxDayAbs:400,pres:[['Suspensión 50 mg/15 mL',3.3333]],tab:[['Tableta 100 mg',100,.5]],note:'La orina se pone oscura. Puede causar hemólisis en déficit de G6PD.',ind:[{l:'Giardia',d:6,n:4,t:7},{l:'Diarrea con sangre (disentería)',d:7,n:4,t:5,min:1}]},
  {id:'rifa',n:'Rifampicina',cls:'Antibiótico',kw:'profilaxis meningitis meningococo tuberculosis',mode:'dose',lo:10,hi:20,def:10,defdiv:2,maxDose:600,pres:[['Suspensión 100 mg/5 mL',20]],tab:[['Cápsula 300 mg',300,1]],note:'Tiñe orina y lágrimas de naranja. Anula anticonceptivos.',ind:[{l:'Contacto de meningitis por meningococo',d:10,n:2,t:2},{l:'Contacto de meningitis por Haemophilus',d:20,n:1,t:4}]},
  {id:'inh',n:'Isoniazida',cls:'Antibiótico',kw:'tuberculosis preventiva contacto tb',mode:'day',lo:7,hi:15,def:10,defdiv:1,maxDayAbs:300,pres:[],tab:[['Tableta 100 mg',100,.5],['Tableta 300 mg',300,.5]],note:'Agregue piridoxina si hay desnutrición, VIH o toma pecho.',ind:[{l:'Contacto de tuberculosis (preventivo)',d:10,n:1,t:'6 meses',a:'Descarte primero tuberculosis activa. Notifique al programa de TB.'}]},
  /* inyectables */
@@ -694,7 +695,7 @@ var AIV='Antibiótico inyectable';
  /* vitaminas */
  {id:'folic',n:'Ácido fólico',cls:'Vitamina',kw:'folato anemia',mode:'fix',pres:[],tab:[['Tableta 1 mg',1,.5],['Tableta 5 mg',5,.5]],ind:[{l:'Falta de folato o anemia falciforme',fix:[[12,.5],[1e9,1]],por:'meses',n:1,t:'según el control',w:'Descarte antes falta de B12.'}]},
  {id:'vitk',n:'Vitamina K (IM)',cls:'Vitamina',kw:'fitomenadiona recien nacido konakion',neo:1,mode:'fix',via:'IM',pres:[['Ampolla 10 mg/mL',10],['Ampolla 1 mg/0.5 mL',2]],ind:[{l:'Recién nacido: dosis al nacer',fix:[[1.5,.5],[1e9,1]],por:'kg',once:1,max:1,w:'Previene sangrado. Póngala en las primeras 6 horas.'}]},
- {id:'calc',n:'Calcio (carbonato)',cls:'Suplemento',kw:'raquitismo calcio',minMes:1,mode:'fix',pres:[],tab:[['Tableta 500 mg de calcio',500,.5],['Tableta 600 mg de calcio',600,.5]],note:'Mg de calcio elemental. Con comida.',ind:[{l:'Raquitismo (con vitamina D)',fix:[[1e9,500]],por:'meses',n:1,t:90}]},
+ {id:'calc',n:'Calcio (carbonato)',cls:'Calcio',kw:'raquitismo calcio',minMes:1,mode:'fix',pres:[],tab:[['Tableta 500 mg de calcio',500,.5],['Tableta 600 mg de calcio',600,.5]],note:'Mg de calcio elemental. Con comida.',ind:[{l:'Raquitismo (con vitamina D)',fix:[[1e9,500]],por:'meses',n:1,t:90}]},
  /* emergencias */
  {id:'dext',n:'Dextrosa al 10% (IV)',cls:'Emergencia',kw:'glucosa hipoglucemia azucar baja parenteral inyectable',neo:1,mode:'dose',u:'mL',lo:2,hi:5,def:5,defdiv:1,maxDose:250,via:'IV',h:1,pres:[],note:'Si solo hay al 50%: 1 parte con 4 partes de agua estéril.',ind:[{l:'Azúcar baja con síntomas',d:[[1,2],[1e9,5]],once:1,w:'Mida la glucosa a los 15 minutos y repita si sigue baja.'}]},
  {id:'ssn',n:'Solución salina 0.9% en bolo (IV)',cls:'Emergencia',kw:'suero fisiologico choque deshidratacion hartmann lactato ringer parenteral',mode:'dose',u:'mL',lo:10,hi:20,def:20,defdiv:1,maxDose:1000,via:'IV',h:1,pres:[],ind:[{l:'Choque por deshidratación',d:20,once:1,w:'En 15 a 30 minutos; reevalúe y repita si sigue mal. También sirve lactato de Ringer.'},{l:'Choque por sepsis',d:10,once:1,w:'Reevalúe tras cada bolo: crépitos o hígado grande obligan a parar.'}]},
@@ -725,7 +726,80 @@ var CUENTA=['puffs','gotas','disparos','aplicación','supositorio infantil'];
 function uni(q,U){return mg(q)+' '+(q===1&&/s$/.test(U)?U.slice(0,-1):U)}
 var VTXT={rectal:'por el recto, ',neb:'nebulizado, ',piel:'en la piel, ',ojo:'en el ojo, ',oido:'en el oído, ',nariz:'por la nariz, ',bucal:'entre mejilla y encía, '};
 function pedDrug(v){return DRUGS.filter(function(x){return x.id===v.drug})[0]||DRUGS[0]}
-function pedInd(v){var L=IND[pedDrug(v).id];return L[+v.ind]||L[0]}
+/* ---------- dosis del MINSA (Nicaragua) ----------
+   Clave: medicamento, y comienzo del motivo. Solo lo leído en las normativas; r = rango escrito en ellas (se usa el mínimo).
+   s: A = Normativa 146, H = Normativa 017, M = Normativa 114. x = solo texto, no se calcula. it = qué dice la guía internacional si no usa este medicamento */
+var MFUE={A:'Normativa 146, AIEPI atención primaria (2018)',H:'Normativa 017, AIEPI hospitalario (2018)',M:'Normativa 114, malaria (2013)'};
+var T710='7 a 10 días',T1014='10 a 14 días';
+var MINSA={
+ apap:{'Fiebre':{d:15,n:4,t:'hasta que pase la fiebre alta',s:'A'},'Dolor':{d:15,n:4,t:'hasta que pase el dolor',s:'A'}},
+ amox:{'Otitis':{d:80,r:'80 a 90 mg/kg/día',n:2,t:5,s:'A'},'Neumonía':{d:80,r:'80 a 90 mg/kg/día',n:2,t:5,s:'A'},'Leptospirosis':{d:50,n:2,t:5,s:'A'}},
+ amoxclav:{'Otitis':{d:90,n:2,t:'5 a 10 días',s:'H'},'Infección urinaria':{d:20,r:'20 a 40 mg/kg/día',n:2,t:7,s:'H'}},
+ penb:{'Faringoamigdalitis':{fix:[[1e9,600000]],por:'meses',once:1,min:24,s:'A'}},
+ penp:{'Neumonía':{d:50000,n:1,t:5,s:'A'}},
+ cefix:{'Infección urinaria':{d:8,n:1,t:7,s:'H'}},
+ cftx:{'Neumonía':{x:'IV: 75 a 100 mg/kg/día, dividido cada 12 horas, 7 a 10 días',s:'H'},'Infección urinaria':{x:'IV: 50 a 75 mg/kg una vez al día, 2 a 4 días, y luego por la boca',s:'H'},'Sospecha de meningitis':{x:'100 mg/kg/día, dividido cada 12 horas (máximo 4 g al día)',s:'H'}},
+ azi:{'Neumonía atípica':{d:10,n:1,t:5,mx:500,s:'H'},'Tos ferina':{d:10,n:1,t:5,mx:500,s:'H'}},
+ claritro:{'Neumonía atípica':{d:15,n:2,t:T1014,s:'H'},'Tos ferina':{d:15,n:2,t:7,s:'H'}},
+ eritro:{'Neumonía atípica':{d:40,n:4,t:T1014,s:'H'},'Tos ferina':{d:40,n:4,t:14,s:'H'}},
+ nitro:{'Infección urinaria baja':{d:5,r:'5 a 7 mg/kg/día',n:4,t:7,s:'H'}},
+ cipro:{'Diarrea con sangre':{d:30,n:2,md:1000,t:3,s:'H'}},
+ furaz:{'Diarrea con sangre':{d:5,r:'5 a 9 mg/kg/día',n:4,t:5,s:'A',it:'No la usa: ciprofloxacina 15 mg/kg cada 12 horas por 3 días (OMS)'}},
+ zinc:{'Diarrea':{fix:[[6,10],[1e9,20]],por:'meses',n:1,t:14,s:'A'}},
+ albe:{'Áscaris':{fix:[[1e9,400]],por:'meses',once:1,min:12,s:'A'}},
+ mebe:{'Áscaris':{fix:[[1e9,100]],por:'meses',n:2,t:3,min:12,s:'A'}},
+ hierro:{'Anemia':{d:4,n:1,t:'según el control',s:'A'},'Prevenir':{d:[[6,3],[24,1],[1e9,2]],r:'de 1 a 5 meses 3 mg/kg/día; de 6 meses a 2 años 1 a 2; de 2 a 4 años 2 a 3',n:1,t:'según el control',s:'A'}},
+ pred:{'Crisis de asma':{d:1,n:1,t:5,md:[[24,20],[1e9,30]],s:'A'},'Crup':{d:1,n:1,t:3,md:40,s:'H'}},
+ dexa:{'Crup':{d:0.6,mx:10,once:1,s:'H'}},
+ hidroc:{'Crisis de asma':{d:5,mx:200,n:4,t:'hasta que tolere lo oral',s:'H'}},
+ mpred:{'Crisis de asma':{d:1,mx:40,n:4,t:'hasta que tolere lo oral',s:'H'}},
+ mgso:{'Crisis de asma':{d:40,r:'40 a 50 mg/kg',mx:2000,once:1,s:'H'}},
+ salbi:{'Crisis de asma':{fix:[[1e9,2]],por:'meses',fq:'cada 20 minutos, 3 veces; luego cada 4 horas',s:'A'}},
+ salbn:{'Crisis de asma':{d:0.15,r:'0.15 a 0.3 mg/kg',fq:'cada 20 minutos, 3 veces; luego reevalúe',s:'H'}},
+ diaz:{'Convulsión':{d:0.3,mx:10,once:1,s:'H',nt:'La Normativa 146 (atención primaria) escribe 0.1 mg/kg: no coinciden.'}},
+ diazi:{'Convulsión':{x:'0.1 a 0.3 mg/kg por dosis IV (máximo 10 mg)',s:'H'}},
+ fenii:{'Estado':{d:20,mx:1000,once:1,s:'H'}},
+ fenbi:{'Convulsión':{d:20,mx:1000,once:1,s:'H'}},
+ morf:{'Dolor':{x:'0.1 a 0.2 mg/kg por dosis, cada 2 a 4 horas (máximo 15 mg)',s:'H'}},
+ dipi:{'Fiebre':{x:'10 a 30 mg/kg por dosis; no dice cada cuánto',s:'H'},'Dolor':{x:'10 a 30 mg/kg por dosis; no dice cada cuánto',s:'H'}},
+ ampi:{'Neumonía':{d:150,r:'150 a 200 mg/kg/día',n:4,md:12000,t:T710,s:'H'},'Meningitis':{d:400,n:4,md:12000,t:G_,s:'H'}},
+ peng:{'Neumonía':{d:250000,r:'250,000 a 300,000 U/kg/día',n:4,t:T710,s:'H'},'Meningitis':{x:'Meningitis: 400,000 U/kg/día, cada 6 horas (máximo 24 millones)',s:'H'}},
+ cefot:{'Infección grave':{d:200,r:'200 a 300 mg/kg/día',n:4,t:G_,s:'H'},'Meningitis':{d:200,r:'200 a 300 mg/kg/día',n:4,md:10000,t:G_,s:'H'}},
+ ceftz:{'Pseudomonas':{d:150,n:3,md:6000,t:G_,s:'H'}},
+ vanco:{'Estafilococo':{d:60,n:4,t:G_,s:'H'}},
+ clini:{'Piel':{d:40,n:3,t:G_,s:'H'}},
+ oxa:{'Hueso':{x:'Usa cloxacilina: 150 mg/kg/día, cada 4 a 6 horas',s:'H'}},
+ genta:{'Infección urinaria':{d:6,r:'2 a 2.5 mg/kg por dosis; también acepta una sola dosis al día',n:3,t:G_,s:'H'}},
+ amika:{'Infección urinaria':{d:15,r:'7.5 mg/kg por dosis; también acepta una sola dosis al día',n:2,t:G_,s:'H'}},
+ merop:{'Meningitis':{d:120,n:3,md:6000,t:G_,s:'H'}},
+ ssn:{'Choque por deshidratación':{d:20,once:1,s:'H'},'Choque por sepsis':{d:20,once:1,s:'H'}},
+ dext:{'Azúcar baja':{x:'2 a 3 mL/kg por dosis IV',s:'H'}},
+ carbon:{'Intoxicación':{d:0.5,once:1,s:'H'}},
+ cipot:{'Otitis':{x:'Otitis crónica: gotas al 0.2%, 2 gotas cada 12 horas, 7 a 14 días',s:'A'}},
+ cloroq:{'Malaria por vivax: días':{fix:[[6,37.5],[12,75],[84,150],[144,300],[180,450],[1e9,600]],por:'meses',n:1,t:3,
+   lu:{fix:[[6,37.5],[12,75],[36,75],[84,150],[144,225],[180,300],[1e9,450]],k:2,l:'Días 2 y 3'},s:'M',h:216,a:'Esta pauta ya incluye los 3 días. Desde los 6 meses agregue primaquina. No la dé con el estómago vacío.'},
+  'Malaria por vivax: día 3':{fix:[[6,37.5],[12,75],[36,75],[84,150],[144,225],[180,300],[1e9,450]],por:'meses',once:1,s:'M',h:216}},
+ prima:{'Malaria':{fix:[[12,5],[36,10],[84,15],[144,20],[1e9,30]],por:'meses',n:1,t:7,s:'M',h:216}}
+};
+(function(){for(var k in MINSA)for(var c in MINSA[k])IND[k].forEach(function(i){if(!i.mi&&i.l.indexOf(c)===0)i.mi=MINSA[k][c]})})();
+/* la 146 cubre de 2 meses a 4 años y la 017 de 1 mes a 4 años; malaria, todas las edades (h = hasta qué mes) */
+function pedCubre(i,m){return !!i.mi&&(m==null||(m<(i.mi.h||60)&&m>=({A:2,H:1}[i.mi.s]||0)))}
+function pedBase(v){var L=IND[pedDrug(v).id];return L[+v.ind]||L[0]}
+function pedInd(v){
+  var i=pedBase(v),o={},k;
+  if(v.gui!=='m'||!i.mi||i.mi.x||!pedCubre(i,pedMeses(v)))return i;
+  for(k in i)if('d fix por m mx md n t once fq lu'.split(' ').indexOf(k)<0)o[k]=i[k];
+  for(k in i.mi)o[k]=i.mi[k];
+  return o;
+}
+/* la misma receta con la otra guía, en una línea */
+function pedLinea(v,g){
+  var w={},k;for(k in v)w[k]=v[k];w.gui=g;w.aj='r';w.solo=1;
+  var r=TOOLS.filter(function(t){return t.id==='ped'})[0].calc(w);
+  if(!r)return 'No se pudo calcular';
+  if(r.falta)return r.title;
+  return r.big+(r.eq?' ('+r.eq+')':'')+', '+r.unit+(r.title&&!r.sint?'. '+r.title:'');
+}
 function pedMeses(v){var e=num(v.edad);return e>=0?(v.edu==='m'?e:v.edu==='d'?e/30.4:e*12):null}
 /* ---------- crecimiento ----------
    Tablas LMS oficiales de la OMS: nacimiento a 5 años (2006) y 5 a 19 años (2007).
@@ -2449,10 +2523,11 @@ var TOOLS=[
   foot:'La gráfica no hace el diagnóstico. Mida dos veces, compare al niño consigo mismo y decida con su historia y su examen.'},
 
  {id:'ped',g:G6,name:'Dosis pediátricas',desc:'Más de 160 medicamentos. Ponga la edad, el peso y para qué es: le dice cuánto dar, cada cuánto y por cuántos días, en jarabe, gotas o tabletas',kw:'dosis pediatricas pediatria niños mg kg jarabe suspension gotas tabletas antibiotico acetaminofen ibuprofeno amoxicilina antiparasitario antihistaminico vitamina salbutamol puffs',
-  defaults:{edad:'',edu:'a',kg:'',sp:'',drug:'apap',ind:'0',pres:'L0',conc:'',aj:'r',dose:'',divs:'4'},
+  defaults:{edad:'',edu:'a',kg:'',sp:'',drug:'apap',ind:'0',gui:'i',pres:'L0',conc:'',aj:'r',dose:'',divs:'4'},
   onchange:function(k,v){
     var d=pedDrug(v);
     if(k==='drug'){v.ind='0';v.conc='';v.aj='r';v.pres=pedPresDef(d,pedInd(v))}
+    if(k==='gui')v.aj='r';
     if(k==='ind'){v.aj='r';if(pedInd(v).p)v.pres=pedInd(v).p}
     if(k==='aj'&&v.aj==='m'){
       var r=pedRec(d,pedInd(v),pedMeses(v),pedKg(v));
@@ -2466,6 +2541,8 @@ var TOOLS=[
       {k:'sp',l:'No hay peso',t:'sw',wide:1,h:'Calcula con el peso ideal para la edad'}].concat(v.sp==='1'?[]:[{k:'kg',l:'Peso',u:'kg',t:'num',wide:1}],[
       {k:'drug',l:'Medicamento',t:'sel',o:opts,wide:1},
       {k:'ind',l:'¿Para qué es?',t:'sel',wide:1,o:IND[d.id].map(function(x,j){return [String(j),x.l]})}]);
+    var bi=pedBase(v);
+    if(bi.mi&&!bi.mi.x&&pedCubre(bi,m))L.push({k:'gui',l:'¿Qué guía usar?',t:'sel',wide:1,o:[['i','Internacional'],['m','MINSA Nicaragua']]});
     var pres=d.pres.map(function(p,j){return ['L'+j,p[0]]}).concat((TAB[d.id]||[]).map(function(p,j){return ['T'+j,p[0]]}));
     if(!d.pres.length&&pres.length)pres.unshift(['auto','La que mejor calce']);
     if(CUENTA.indexOf(U)<0)L.push({k:'pres',l:'¿Qué presentación tiene?',t:'sel',o:pres.concat([['custom','Otra concentración'],['none','Solo calcular '+U]]),wide:1});
@@ -2494,7 +2571,15 @@ var TOOLS=[
     else if(rec.x===0)no='No se usa a esta edad para este motivo.';
     else if(d.kgMin&&!hayKg)no='Escriba el peso.';
     else if(d.kgMin&&kg<d.kgMin)no='Se usa desde '+d.kgMin+' kg de peso.';
-    if(no&&!(yo&&num(v.dose)>0))return R('No darlo','',no,[['Motivo',i.l]].concat(alt?[['En su lugar',alt.replace('Mejor: ','')]]:[]),{falta:true,note:d.note});
+    var fue='',comp=[];
+    if(!v.solo){
+      var bi=pedBase(v),mi=bi.mi,cub=pedCubre(bi,m);
+      comp=[['Dosis MINSA',!mi?'No la encontré en las normativas que revisé':!cub?'Su normativa no cubre esta edad: es para menores de 5 años':mi.x||pedLinea(v,'m')],
+        ['Dosis internacional',(mi&&mi.it)||pedLinea(v,'i')]];
+      if(!mi)comp.pop();
+      if(mi&&cub)fue='MINSA: '+MFUE[mi.s]+'.'+(mi.r?' Escribe '+mi.r+(/meses/.test(mi.r)?'.':'; aquí se usa el mínimo.'):'')+(mi.nt?' '+mi.nt:'')+' ';
+    }
+    if(no&&!(yo&&num(v.dose)>0))return R('No darlo','',no,[['Motivo',i.l]].concat(mi&&cub?comp:[]).concat(alt?[['En su lugar',alt.replace('Mejor: ','')]]:[]),{falta:true,note:fue+(d.note||'')});
     if(no)warn.push(no+' '+alt);
 
     /* dosis */
@@ -2521,7 +2606,7 @@ var TOOLS=[
 
     /* segunda fase (por ejemplo azitromicina días 2 a 5) */
     var q2=0,igual=false;
-    if(i.lu&&!yo){q2=Math.min(kg*porEdad(i.lu.d,m),porEdad(i.lu.mx,m));if(Math.abs(q2-q)<1e-9){q2=0;igual=true}}
+    if(i.lu&&!yo){q2=i.lu.fix?porEdad(i.lu.fix,m):Math.min(kg*porEdad(i.lu.d,m),porEdad(i.lu.mx,m));if(Math.abs(q2-q)<1e-9){q2=0;igual=true}}
 
     var via=i.via||PVIA[d.id],iny=/IM|IV/.test(via||''),t=porEdad(i.t,m),dias=typeof t==='number'?t:0;
     var fr=i.once?'una sola vez':(i.fq||FQ[n])+(i.prn?', solo si lo necesita':'');
@@ -2537,8 +2622,10 @@ var TOOLS=[
     var cant=sirve||uni(q,U),rows=[];
 
     rows.push(['Motivo',i.l]);
+    rows=rows.concat(comp);
     if(sp&&usaKg)rows.push(['Peso usado',f(kg)+' kg (ideal para la edad)']);
     if(q2)rows.push(['Día 1',cant+', una vez'],[i.lu.l,(sirve2||mg(q2)+' '+U)+', una vez al día']);
+    if(v.pres==='auto'&&sel&&sirve)rows.push(['Con',sel.l]);
     rows.push(['Cada cuánto',fr]);
     if(tt)rows.push(['Cuánto tiempo',tt.replace(/^por /,'')]);
     if(CUENTA.indexOf(U)<0&&U!=='mL')rows.push(['Equivale a',mg(q)+' '+U+' por dosis'+(kg>0&&modo!=='fix'?' ('+f(r1(modo==='day'?q*n/kg:q/kg,2),2)+' '+U+'/kg por '+(modo==='day'?'día':'dosis')+')':'')]);
@@ -2560,7 +2647,7 @@ var TOOLS=[
         (sel&&sel.c&&sirve?'\nMedir con jeringa, no con cuchara.':'');
     }
     var titulo=q2?'Día 1. Luego '+(sirve2||mg(q2)+' '+U)+' una vez al día, '+i.lu.l.toLowerCase():(tt?tt.charAt(0).toUpperCase()+tt.slice(1):'')||i.l;
-    return R(cant,(iny?'por vía '+via+', ':VTXT[via]||'')+fr,titulo,rows,{warn:warn,note:d.note,rx:rx});
+    return R(cant,(iny?'por vía '+via+', ':VTXT[via]||'')+fr,titulo,rows,{warn:warn,note:fue+(d.note||''),rx:rx,sint:titulo===i.l,eq:sirve&&U!=='mL'?mg(q)+' '+U:''});
   },
   foot:'Dosis de referencia pediátrica de uso habitual. Verifique siempre la indicación, las alergias, la función renal y el déficit de G6PD, y confirme con su fuente antes de recetar. Usted decide la dosis final.'},
 
@@ -2731,7 +2818,8 @@ var TOOLS=[
 var B=function(h,a){return {h:h,a:a.filter(function(x){return x})}};
 var A1C_CONF='Anemia por falta de hierro, B12 o folato (la sube); hemólisis, sangrado reciente, transfusión, hierro o B12 recién iniciados, EPO, cirrosis o embarazo (la bajan); rasgo falciforme u otra hemoglobinopatía; ERC avanzada. Si no cuadra con las glucemias, use glucosa en ayunas, fructosamina o sensor';
 var PED_CLS={
- 'Probiótico':['Es una ayuda: lo que salva en la diarrea es el suero oral y seguir comiendo. Dura menos si se agrega zinc.','Revise deshidratación, sangre en las heces, fiebre alta y orina.'],
+ 'Zinc':['Siempre junto con suero oral, pecho y comida. Complete los días aunque la diarrea ya haya parado.','Si vomita en los primeros 30 minutos, repita la dosis una vez. Revise deshidratación y sangre en las heces.'],
+ 'Probiótico':['En diarrea es opcional: la OMS (2024) sugiere no usar probióticos. Lo que salva es el suero oral y seguir comiendo, más zinc.','Revise deshidratación, sangre en las heces, fiebre alta y orina.'],
  'Analgésico y antipirético':['La fiebre es un síntoma: busque el foco (oído, garganta, pulmón, orina, piel, dengue). En menores de 3 meses con 38 °C o más no es para tratar en casa: refiera.','Revise que no esté recibiendo otro producto con paracetamol (jarabes de gripe, supositorios): se duplica la dosis sin querer.','Más cuidado con desnutrición, ayuno prolongado o enfermedad del hígado: el hígado tolera menos.'],
  'Antiinflamatorio':['Confirme que tome líquidos y orine bien: con deshidratación, vómito, diarrea o dengue los AINE dañan el riñón o sangran.','Evítelo si hay asma que empeora con aspirina o AINE, gastritis o úlcera, ERC, varicela (infección de piel) o sospecha de dengue.','Con comida, y la menor dosis por el menor tiempo.'],
  'Antiinflamatorio inyectable':['Confirme hidratación, función renal y que no haya sangrado ni sospecha de dengue. Máximo 5 días en total.'],
