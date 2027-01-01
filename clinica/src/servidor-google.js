@@ -38,7 +38,7 @@ function enviarSMS(tel, texto) {
   try {
     var r = UrlFetchApp.fetch('https://api.sms-gate.app/3rdparty/v1/messages', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
       headers: { Authorization: 'Basic ' + Utilities.base64Encode(u + ':' + c) },
-      payload: JSON.stringify({ textMessage: { text: texto }, phoneNumbers: [tel] }) });
+      payload: JSON.stringify({ textMessage: { text: texto }, phoneNumbers: [tel], ttl: 43200 }) });
     var code = r.getResponseCode(); return { ok: code >= 200 && code < 300, code: code };
   } catch (e) { return { ok: false, code: -1, error: String(e) }; }
 }
@@ -67,6 +67,7 @@ function recordatorios() {
   try {
     var ss = libro(), props = P(), M = leerMedicos(ss), X = leerPacientes(ss);
     try { copiaDiaria(ss, props, M); } catch (e) { avisarFalla('copia', 'no se pudo hacer la copia de seguridad de hoy (' + String(e.message || e) + ').'); }
+    try { var malSMS = revisarSMS(props); if (malSMS) avisarFalla('sms', 'los mensajes de texto NO están saliendo: ' + malSMS); } catch (e) {}
     var hora = Number(Utilities.formatDate(new Date(), ZONA, 'H'));
     if (hora >= 14 && hora < 24) { supervisionTarde(props, M, X); return; }   // la alarma de la tarde: solo la supervisión
     var meta = {}; meta[hoyMas(7)] = 'Dentro de una semana'; meta[hoyMas(1)] = 'Mañana';
@@ -449,6 +450,19 @@ function apartarVacia(props) {
   return true;
 }
 /* ¿el teléfono de los SMS está conectado y qué pasó con los últimos mensajes? Solo lectura, sin textos ni números. */
+/* ¿de verdad están saliendo? Devuelve '' si todo bien, o qué le pasa al teléfono */
+function revisarSMS(props) {
+  props.setProperty('smsRev', String(Date.now())); var mal = '';
+  if (smsActivo()) {
+    var e = estadoSMS(), t = e.telefonos.lista, visto = Math.max.apply(null, [0].concat(t.map(function (x) { return Date.parse(x.visto) || 0; })));
+    var fin = e.mensajes.lista.filter(function (x) { return x.estado !== 'Pending' && x.estado !== 'Processed'; }).slice(0, 3);
+    if (e.telefonos.code === 401) mal = 'el usuario o la contraseña de SMS Gateway ya no sirven.';
+    else if (e.telefonos.code !== 200) return props.getProperty('smsMal') || '';   // el servicio no contestó: no se saca ninguna conclusión
+    else if (!visto || Date.now() - visto > 24 * 3600000) mal = 'el teléfono de la clínica no se conecta a SMS Gateway' + (visto ? ' desde el ' + Utilities.formatDate(new Date(visto), ZONA, 'dd/MM/yyyy') : '') + '.';
+    else if (fin.length && fin.every(function (x) { return x.estado === 'Failed'; })) mal = 'el teléfono está conectado, pero los últimos mensajes fallaron al enviarse. Revisen el saldo y el chip.';
+  }
+  props.setProperty('smsMal', mal); return mal;
+}
 function estadoSMS() {
   var pr = P(), u = pr.getProperty('smsUser'), c = pr.getProperty('smsPass'), o = { activo: !!(u && c) }; if (!o.activo) return o;
   function pedir(ruta) {
@@ -704,7 +718,9 @@ function atender(d) {
   });
   var res = { ok: true, ahora: ultimo, pacientes: out, exps: Object.keys(exps) };
   if (Number(d.medVer) !== medVer) { res.medicos = listaMedicos(M); res.medVer = medVer; }
-  if (yo.admin || yo.rol === 'recepcion') { res.smsActivo = smsActivo(); res.pedidosWeb = pedidosWeb(ss, d.webHechas, yo); }
+  if (yo.admin || yo.rol === 'recepcion') { res.smsActivo = smsActivo();
+    if (res.smsActivo && Date.now() - Number(props.getProperty('smsRev') || 0) > 15 * 60000) { try { revisarSMS(props); } catch (e) {} }
+    res.smsMal = props.getProperty('smsMal') || ''; res.pedidosWeb = pedidosWeb(ss, d.webHechas, yo); }
   if (yo.admin) {
     if (!props.getProperty('claveSms')) props.setProperty('claveSms', Utilities.getUuid().replace(/-/g, ''));
     res.claveSms = props.getProperty('claveSms');

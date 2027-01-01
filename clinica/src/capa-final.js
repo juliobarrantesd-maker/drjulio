@@ -621,7 +621,7 @@ function probarSMS2(){
   FULL.smsPruebaTel=t; guardarFull(); toast('Mandando mensaje de prueba…'); sincronizar();
 }
 function avisoPruebaSMS(r){
-  alert(r.ok? '✅ Listo: el mensaje de prueba salió del teléfono de la clínica. Revisá tu celular.' :
+  alert(r.ok? '📨 El servicio recibió el mensaje de prueba. Solo funciona si te llega al celular en unos minutos. Si no te llega, revisá el saldo y el internet del teléfono de la clínica.' :
     r.code===401? '❌ El usuario o la contraseña de SMS Gateway no son correctos. Copialos otra vez de la app del teléfono.' :
     r.code===0? '❌ Primero guardá el usuario y la contraseña de SMS Gateway.' :
     '❌ No salió (código '+r.code+'). Revisá que en el teléfono de la clínica la app SMS Gateway esté abierta, con "Cloud server" encendido y con internet.');
@@ -629,14 +629,14 @@ function avisoPruebaSMS(r){
 function pintarSMS(){
   const el=$id('smsCard'); if(!el) return;
   el.classList.toggle('hidden', !(YO && (YO.admin || esRecep()) && modoGoogle()));
-  const est=$id('smsEstado'); if(est) est.innerHTML = FULL.smsActivo? '<div class="alert alert-info" style="font-size:13px">✅ <b>Teléfono conectado.</b> Los mensajes salen solos: al agendar, 7 días antes y 1 día antes. <a href="#" onclick="quitarSMS();return false">Desconectar</a></div>' : '<div class="alert alert-warn" style="font-size:13px">⏳ <b>Todavía no conectado:</b> hasta que lo conectés, no sale ningún mensaje de texto.</div>';
+  const est=$id('smsEstado'); if(est) est.innerHTML = FULL.smsActivo && FULL.smsMal? '<div class="alert alert-warn" style="font-size:13px">⚠️ <b>Los mensajes NO están saliendo:</b> '+esc(FULL.smsMal)+' <a href="#" onclick="quitarSMS();return false">Desconectar</a></div>' : FULL.smsActivo? '<div class="alert alert-info" style="font-size:13px">✅ <b>Teléfono conectado.</b> Los mensajes salen solos: al agendar, 7 días antes y 1 día antes. <a href="#" onclick="quitarSMS();return false">Desconectar</a></div>' : '<div class="alert alert-warn" style="font-size:13px">⏳ <b>Todavía no conectado:</b> hasta que lo conectés, no sale ningún mensaje de texto.</div>';
 }
 function pintarAvisoRec(){
   pintarSMS();
   const el=$id('estadoMensajes'); if(!el) return;
   const g=modoGoogle();
   el.innerHTML=`<div class="est-linea">📧 <span><b>Correos a pacientes:</b> ${g?'✅ funcionando solos':'⏳ se activan con la base de datos de la clínica'}</span></div>
-    <div class="est-linea">📱 <span><b>Mensajes de texto:</b> ${FULL.smsActivo?'✅ funcionando solos':'⏳ todavía no activados (falta el teléfono Android)'}</span></div>
+    <div class="est-linea">📱 <span><b>Mensajes de texto:</b> ${FULL.smsActivo&&FULL.smsMal?'⚠️ NO están saliendo: '+esc(FULL.smsMal):FULL.smsActivo?'✅ funcionando solos':'⏳ todavía no activados (falta el teléfono Android)'}</span></div>
     <div class="est-linea">💬 <span><b>WhatsApp / SMS a mano:</b> ✅ botones en cada cita</span></div>`;
 }
 function doctores(){ return medicosLista().filter(m=>m.rol!=='recepcion' && m.activo!==false && !m.pendiente).sort((a,b)=>a.nombre.localeCompare(b.nombre)); }

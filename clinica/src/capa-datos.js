@@ -227,6 +227,7 @@ function aplicarServidor(r){
   if(r.accesos) FULL.accesos=r.accesos;
   if(r.claveSms) FULL.claveSms=r.claveSms;
   if(r.smsActivo!==undefined) FULL.smsActivo=r.smsActivo;
+  if(r.smsMal!==undefined) FULL.smsMal=r.smsMal;
   if(r.smsPrueba && typeof avisoPruebaSMS==='function') setTimeout(()=>avisoPruebaSMS(r.smsPrueba),50);
   if(r.ahora) FULL.since[YO.id]=r.ahora;
   const yo=FULL.medicos[YO.id];
