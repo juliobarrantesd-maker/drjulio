@@ -1196,6 +1196,36 @@ var TOOLS=[
       note:'Para adultos. En menores de 19 años use percentiles o puntaje Z de la OMS. El IMC puede sobreestimar la grasa en personas musculosas y subestimarla con sarcopenia: confirme el exceso de adiposidad con cintura o relación cintura/talla.'});
   }},
 
+ {id:'pideal',g:G1,name:'Peso ideal del adulto',desc:'Con la talla: cuánto debería pesar, su rango saludable y cuánto le falta bajar o subir',kw:'peso ideal adulto saludable devine lemmens ajustado bajar subir obesidad sobrepeso talla estatura cuanto debe pesar',
+  defaults:{sexo:'M',talla:'',peso:''},
+  fields:function(){return [
+    {k:'sexo',l:'Sexo',t:'sel',o:[['M','Hombre'],['F','Mujer']],wide:1},
+    {k:'talla',l:'Talla',u:'cm',t:'num'},{k:'peso',l:'Peso actual (opcional)',u:'kg',t:'num'}]},
+  calc:function(v){
+    var h=num(v.talla),p=num(v.peso),fem=v.sexo==='F';
+    if(!(h>=120&&h<=230))return null;
+    var m=h/100,id=22*m*m,lo=18.5*m*m,hi=24.9*m*m,rows=[],t='Para su talla (IMC de 22)';
+    rows.push(['Rango saludable (IMC 18.5 a 24.9)',f(r1(lo))+' a '+f(r1(hi))+' kg']);
+    var con=p>=20&&p<=400;
+    if(con){
+      var b=p/(m*m);
+      t='Hoy '+(b<18.5?'está por debajo del peso saludable':b<25?'está en un peso saludable':b<30?'tiene sobrepeso':'tiene obesidad');
+      rows.push(['IMC actual',b.toFixed(1)+' kg/m²']);
+      if(b>=25){
+        rows.push(['Para llegar al rango saludable','bajar '+f(r1(p-hi))+' kg']);
+        rows.push(['Primera meta: bajar del 5 al 10%','quedar entre '+f(r1(p*0.9))+' y '+f(r1(p*0.95))+' kg']);
+      }
+      if(b<18.5)rows.push(['Para llegar al rango saludable','subir '+f(r1(lo-p))+' kg']);
+    }
+    if(h>=152.4){
+      var ibw=(fem?45.5:50)+2.3*(h/2.54-60);
+      rows.push(['Para calcular dosis: peso ideal (Devine)',f(r1(ibw))+' kg']);
+      if(con&&p>1.2*ibw)rows.push(['Para calcular dosis: peso ajustado (ideal + 40% del exceso)',f(r1(ibw+0.4*(p-ibw)))+' kg']);
+    }else rows.push(['Para calcular dosis: peso ideal (Devine)','No aplica: solo sirve desde 152.4 cm']);
+    return R(f(r1(id)),'kg de peso ideal',t,rows,{
+      note:'Solo para adultos; no usar en embarazo. Es una guía, no una meta obligatoria: la masa muscular, la edad y la retención de líquidos cambian el peso. En el adulto mayor no busque bajar hasta el peso ideal sin valorar el riesgo de perder músculo. El peso ideal usa la fórmula de Lemmens (22 × talla²), que también sirve en personas bajas; la de Devine se usa para dosificar algunos medicamentos.'});
+  }},
+
  {id:'get',g:G1,name:'Calorías diarias',desc:'Cuántas calorías necesita al día y cuántas para bajar o subir de peso',kw:'calorias tmb get dieta metabolismo basal mifflin',
   defaults:{sexo:'M',edad:'',peso:'',talla:'',act:'1.375'},
   fields:function(){return [
@@ -1216,6 +1246,62 @@ var TOOLS=[
   }},
 
  /* ===== Diabetes y metabolismo ===== */
+ {id:'edadmet',g:G2,name:'Edad metabólica',desc:'Cuántos años aparenta su metabolismo: con presión y laboratorio, o con la báscula',kw:'edad metabolica edad biologica edad del corazon cardiovascular riesgo prevent metabolismo basal tmb bascula bioimpedancia envejecimiento',
+  defaults:{met:'f',ecv:'0',sexo:'M',edad:'',sbp:'',tc:'',hdl:'',cr:'',dm:'0',smk:'0',bptx:'0',stat:'0',peso:'',talla:'',tmb:''},
+  fields:function(v){
+    var YN=[['0','No'],['1','Sí']],L=[
+      {k:'met',l:'Cómo calcularla',t:'sel',wide:1,o:[['f','Con presión y laboratorio (recomendada)'],['b','Con báscula de composición corporal']]},
+      {k:'sexo',l:'Sexo',t:'sel',o:[['M','Hombre'],['F','Mujer']]},{k:'edad',l:'Edad',u:'años',t:'num'}];
+    if(v.met==='b')return L.concat([
+      {k:'peso',l:'Peso',u:'kg',t:'num'},{k:'talla',l:'Talla',u:'cm',t:'num'},
+      {k:'tmb',l:'Metabolismo basal que marca la báscula',u:'kcal',t:'num',wide:1,h:'En la báscula puede salir como TMB o BMR'}]);
+    return L.concat([
+      {k:'ecv',l:'¿Ya tuvo infarto, ACV o tiene enfermedad arterial?',t:'sel',wide:1,o:YN},
+      {k:'sbp',l:'Presión sistólica',u:'mmHg',t:'num'},{k:'cr',l:'Creatinina',u:'mg/dL',t:'num'},
+      {k:'tc',l:'Colesterol total',u:'mg/dL',t:'num'},{k:'hdl',l:'HDL',u:'mg/dL',t:'num'},
+      {k:'dm',l:'Diabetes',t:'sel',o:YN},{k:'smk',l:'Fuma actualmente',t:'sel',o:YN},
+      {k:'bptx',l:'Toma medicamento para la presión',t:'sel',o:YN},{k:'stat',l:'Toma estatina',t:'sel',o:YN}]);
+  },
+  calc:function(v){
+    var age=num(v.edad),fem=v.sexo==='F',rows=[],warn=[];
+    var dif=function(e){var d=Math.round(e)-Math.round(age);return d===0?'Igual a su edad':Math.abs(d)+(Math.abs(d)===1?' año ':' años ')+(d>0?'mayor':'menor')+' que su edad'};
+    if(v.met==='b'){
+      var p=num(v.peso),h=num(v.talla),t=num(v.tmb);
+      if(!(age>=18&&age<=100&&p>=30&&p<=300&&h>=120&&h<=230&&t>=500&&t<=5000))return null;
+      var base=10*p+6.25*h+(fem?-161:5),e=(base-t)/5,esp=base-5*age;
+      rows.push(['Metabolismo esperado para su edad',Math.round(esp)+' kcal/día']);
+      rows.push(['Diferencia',(t>=esp?'+':'−')+Math.abs(Math.round(t-esp))+' kcal/día']);
+      return R(e<18?'Menos de 18':e>90?'Más de 90':String(Math.round(e)),'años',e<18?'Menor que su edad':e>90?'Mayor que su edad':dif(e),rows,{
+        warn:['Dato orientativo: 50 kcal de diferencia en la báscula cambian el resultado 10 años. No lo use para diagnosticar ni para decidir tratamiento.'],
+        note:'Es la edad en la que una persona del mismo sexo, peso y talla gastaría esas calorías en reposo, según Mifflin-St Jeor. Cada marca de báscula usa su propia fórmula, así que puede no coincidir con la edad que muestra la báscula.'});
+    }
+    if(v.ecv==='1')return R('No aplica','','Ya tiene enfermedad cardiovascular',[['Qué hacer','Prevención secundaria. Este cálculo solo sirve en personas sin infarto, ACV ni enfermedad arterial']],{});
+    var tc=num(v.tc),hdl=num(v.hdl),sbp=num(v.sbp),cr=num(v.cr);
+    if(!(age>=18&&tc>0&&hdl>0&&sbp>0&&cr>0))return null;
+    if(age<30||age>79)return R('—','','Solo sirve de 30 a 79 años',[],{note:'La ecuación PREVENT no está hecha para otras edades.'});
+    if(hdl>=tc)return R('—','','Revise el colesterol: el HDL no puede ser igual o mayor que el total',[],{});
+    var egfr=ckdepi21(cr,age,fem);
+    var cl=function(x,lo,hi,nm){if(x<lo||x>hi){x=x<lo?lo:hi;warn.push(nm+' fuera del rango del modelo: se usó '+x)}return x};
+    var o={fem:fem,age:age,tc:cl(tc,130,320,'Colesterol total'),hdl:cl(hdl,20,100,'HDL'),sbp:cl(sbp,90,200,'Presión sistólica'),bmi:25,egfr:cl(egfr,15,140,'TFG'),bptx:+v.bptx,dm:+v.dm,smk:+v.smk,statin:+v.stat};
+    /* perfil óptimo de la edad de riesgo PREVENT (Krishnan, JAMA Cardiol 2025): no HDL 120, HDL 50, PAS 110, TFG 90 */
+    var edadR=function(x){
+      var meta=prevCalc(x,10).total,lo=10,hi=130,i,mid;
+      for(i=0;i<50;i++){mid=(lo+hi)/2;if(prevCalc({fem:fem,age:mid,tc:170,hdl:50,sbp:110,bmi:25,egfr:90,bptx:0,dm:0,smk:0,statin:0},10).total<meta)lo=mid;else hi=mid}
+      return lo};
+    var er=edadR(o),sin=function(c){return er-edadR(Object.assign({},o,c))},Q=[];
+    if(o.dm)Q.push(['Diabetes',sin({dm:0})]);
+    if(o.smk)Q.push(['Fumar',sin({smk:0})]);
+    if(o.sbp>110)Q.push(['Presión sistólica de '+f(o.sbp),sin({sbp:110})]);
+    if(o.tc-o.hdl>120)Q.push(['Colesterol no HDL de '+f(r1(o.tc-o.hdl)),sin({tc:o.hdl+120})]);
+    if(o.hdl<50)Q.push(['HDL bajo ('+f(o.hdl)+')',sin({hdl:50,tc:o.tc-o.hdl+50})]);
+    if(o.egfr<90)Q.push(['Función del riñón (TFG '+Math.round(o.egfr)+')',sin({egfr:90})]);
+    Q=Q.filter(function(q){return Math.round(q[1])>=1}).sort(function(a,b){return b[1]-a[1]});
+    Q.forEach(function(q){var n=Math.round(q[1]);rows.push([q[0],'suma cerca de '+n+(n===1?' año':' años')])});
+    rows.push(['Riesgo cardiovascular total a 10 años',(prevCalc(o,10).total*100).toFixed(1)+'%']);
+    return R(er<30?'Menos de 30':er>=90?'90 o más':String(Math.round(er)),'años',er<30?(age<30.5?'Igual o menor que su edad':'Menor que su edad'):er>=90?'Mucho mayor que su edad':dif(er),rows,{warn:warn,
+      note:'No hay una fórmula única de edad metabólica. Esta usa la edad de riesgo PREVENT (JAMA Cardiology 2025): la edad que tendría una persona con ese mismo riesgo cardiovascular, pero con presión, colesterol y riñón óptimos, sin diabetes y sin fumar. Sirve para explicarle el riesgo al paciente; no es un diagnóstico. Los años de cada factor son aproximados y no se suman exacto. El peso no entra en este cálculo: véalo en Peso ideal del adulto. No se ha validado en Nicaragua.'});
+  }},
+
  {id:'gluc',g:G2,name:'Control glucémico',desc:'¿Está en meta? Ayunas, postprandial, HbA1c e hipoglucemias',kw:'control glucemico metas seguimiento hba1c ayunas postprandial hipoglucemia diabetes sobretratamiento',
   defaults:{perfil:'g',riesgo:'0',ay:'',pp:'',a1c:'',hipo:'0'},
   fields:function(){return [
