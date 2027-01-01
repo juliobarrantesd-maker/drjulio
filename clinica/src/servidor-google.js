@@ -66,6 +66,7 @@ function recordatorios() {
   var lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
     var ss = libro(), props = P(), M = leerMedicos(ss), X = leerPacientes(ss);
+    try { copiaDiaria(ss, props, M); } catch (e) { avisarFalla('copia', 'no se pudo hacer la copia de seguridad de hoy (' + String(e.message || e) + ').'); }
     var hora = Number(Utilities.formatDate(new Date(), ZONA, 'H'));
     if (hora >= 14 && hora < 24) { supervisionTarde(props, M, X); return; }   // la alarma de la tarde: solo la supervisión
     var meta = {}; meta[hoyMas(7)] = 'Dentro de una semana'; meta[hoyMas(1)] = 'Mañana';
@@ -185,6 +186,7 @@ function libro() {
   // si ya había hoja, NUNCA se crea otra vacía: se reintenta y, si no abre, se avisa del error
   if (id) {
     for (var i = 0; i < 3; i++) { try { return SpreadsheetApp.openById(id); } catch (e) { Utilities.sleep(700); } }
+    avisarFalla('hoja', 'el servidor no pudo abrir la hoja donde se guardan los datos.');
     throw new Error('No se pudo abrir la hoja de la clínica. Probá otra vez en un momento.');
   }
   var ss = SpreadsheetApp.create('Expediente Clínica Seniors (no borrar)');
@@ -410,6 +412,42 @@ function ajustarHora(props) {
     props.setProperty('trigHora', HORA_AVISOS + ',' + HORA_SUPERVISION);
   } catch (e) {}
 }
+/* ---- copia de seguridad: cada día una copia completa de la hoja, en su propia carpeta; se guardan las últimas 30 ---- */
+var CARPETA_COPIAS = 'Clínica Seniors — Copias de seguridad (no borrar)';
+var COPIAS = 30;
+function carpetaFija(prop, nombre) {
+  var id = P().getProperty(prop);
+  if (id) { try { var c = DriveApp.getFolderById(id); if (!c.isTrashed()) return c; } catch (e) {} }
+  var f = DriveApp.createFolder(nombre); P().setProperty(prop, f.getId()); return f;
+}
+function copiaDiaria(ss, props, M) {
+  var hoy = hoyMas(0); if (props.getProperty('copia') === hoy) return false;
+  var ids = Object.keys(M.m); if (!ids.length) throw new Error('la lista de médicos salió vacía');   // nunca se copia una hoja vacía
+  var carpeta = carpetaFija('carpetaCopias', CARPETA_COPIAS);
+  DriveApp.getFileById(ss.getId()).makeCopy('Copia ' + hoy + ' — Expediente Clínica Seniors', carpeta);
+  props.setProperty('copia', hoy);
+  props.setProperty('correosAdmin', ids.map(function (k) { return M.m[k]; }).filter(function (m) { return m.admin && m.activo !== false && !m.eliminado && m.correo; }).map(function (m) { return m.correo; }).join(','));
+  var l = [], it = carpeta.getFiles(); while (it.hasNext()) { var f = it.next(); if (/^Copia \d{4}-\d\d-\d\d — /.test(f.getName())) l.push(f); }
+  l.sort(function (a, b) { return a.getName() < b.getName() ? 1 : -1; }).slice(COPIAS).forEach(function (f) { f.setTrashed(true); });
+  return true;
+}
+/* si algo falla, los administradores se enteran (máximo un correo cada 6 horas por cada tipo de falla) */
+function avisarFalla(tipo, detalle) {
+  try {
+    var k = 'falla_' + tipo; if (Date.now() - Number(P().getProperty(k) || 0) < 6 * 3600000) return;
+    P().setProperty(k, String(Date.now()));
+    String(P().getProperty('correosAdmin') || '').split(',').forEach(function (c) { if (c) correoA(c, '⚠️ Falla en el expediente — Clínica Seniors', 'Hola,\n\nEl expediente de la clínica tuvo un problema: ' + detalle + '\n\nNo borren nada en Google ni en la app. Si sigue pasando, avisen a quien les da soporte.'); });
+  } catch (e) {}
+}
+/* la hoja vacía que se creó por error se pasa a otra carpeta (solo si de verdad está vacía y no está en uso) */
+function apartarVacia(props) {
+  var id = props.getProperty('libro_vacio'); if (!id || id === props.getProperty('libro')) return false;
+  var v = SpreadsheetApp.openById(id);
+  if (v.getSheets().some(function (s) { return s.getLastRow() > 1; })) return false;
+  var f = DriveApp.getFileById(id); f.setName('VACÍA (creada por error, sin datos)');
+  f.moveTo(carpetaFija('carpetaVacia', 'Clínica Seniors — Hoja vacía (no se usa)')); props.deleteProperty('libro_vacio');
+  return true;
+}
 /* Revisión: qué hojas de la clínica hay en esta cuenta y cuántas filas tienen (sin datos de nadie). Solo lectura. */
 function diagnostico(d) {
   var h = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(d.llave || '')).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
@@ -427,7 +465,9 @@ function diagnostico(d) {
   ["title contains 'Seniors' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false", "title contains 'Seniors' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = true"].forEach(function (q) {
     try { var it = DriveApp.searchFiles(q), n = 0; while (it.hasNext() && n++ < 15) { var f = it.next(); ver(f.getId(), f); } } catch (e) { err.push(String(e.message || e)); }
   });
-  return { ok: true, libros: out, errores: err, medVer: P().getProperty('medVer'), ultimo: P().getProperty('ultimo') };
+  var hecho = {};
+  if (d.mantenimiento) { try { var s0 = libro(); hecho.copia = copiaDiaria(s0, P(), leerMedicos(s0)); } catch (e) { hecho.errorCopia = String(e.message || e); } try { hecho.vacia = apartarVacia(P()); } catch (e) { hecho.errorVacia = String(e.message || e); } }
+  return { ok: true, hecho: hecho, libros: out, errores: err, medVer: P().getProperty('medVer'), ultimo: P().getProperty('ultimo') };
 }
 /* Si el servidor quedó apuntando a una hoja vacía, vuelve a la que tiene los médicos. Solo cambia a cuál apunta:
    no borra ni modifica ninguna hoja, y si hay duda (ninguna o más de una con datos) no hace nada. */
