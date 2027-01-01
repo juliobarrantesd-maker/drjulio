@@ -429,6 +429,20 @@ function diagnostico(d) {
   });
   return { ok: true, libros: out, errores: err, medVer: P().getProperty('medVer'), ultimo: P().getProperty('ultimo') };
 }
+/* Si el servidor quedó apuntando a una hoja vacía, vuelve a la que tiene los médicos. Solo cambia a cuál apunta:
+   no borra ni modifica ninguna hoja, y si hay duda (ninguna o más de una con datos) no hace nada. */
+function reconectarHoja(ss, props) {
+  var buenas = [], it = DriveApp.searchFiles("title = 'Expediente Clínica Seniors (no borrar)' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false and 'me' in owners");
+  while (it.hasNext()) {
+    var id = it.next().getId(); if (id === ss.getId()) continue;
+    var otro = SpreadsheetApp.openById(id);
+    if (!otro.getSheetByName('Medicos') || !otro.getSheetByName('Pacientes')) continue;
+    if (Object.keys(leerMedicos(otro).m).length) buenas.push(id);
+  }
+  if (buenas.length !== 1) return false;
+  props.setProperty('libro_vacio', ss.getId()); props.setProperty('libro', buenas[0]);
+  return true;
+}
 function atender(d) {
   if (d.accion === 'diagnostico') return diagnostico(d);
   var ss = libro(), props = P();
@@ -436,6 +450,7 @@ function atender(d) {
   var M = leerMedicos(ss);
   // la clínica ya tenía médicos y la lista salió vacía: algo anda mal con la hoja. No se responde "contraseña equivocada"
   // (eso haría que los aparatos cierren la sesión y borren su copia) ni se deja empezar de cero encima.
+  if (!Object.keys(M.m).length && Number(props.getProperty('medVer') || 0) > 0 && reconectarHoja(ss, props)) { ss = libro(); M = leerMedicos(ss); }
   if (!Object.keys(M.m).length && Number(props.getProperty('medVer') || 0) > 0) return { ok: false, error: 'La base de datos de la clínica está en reparación. No cierres la sesión ni borrés la app.' };
   var medVer = Number(props.getProperty('medVer') || 0);
   // una sola vez al estrenar esta versión: que todos los aparatos vuelvan a bajar los perfiles (con foto)
